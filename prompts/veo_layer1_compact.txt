@@ -1,0 +1,16 @@
+Choreograph, block, and expand the input storyboard beat into one continuous, silent, ungraded 4K 8s linear raw camera-plate specification for Google Veo:
+- Stage explicit Foreground, Midground, and Background depth planes anchored to physical directional illumination (low-angle sun, coastal overcast sky fill, practical lamp, candle flame, tungsten work light, or flashlight beam) with natural shadow roll-off.
+- Preserve every `{CHARACTER_DESC}` placeholder token VERBATIM; ground surrounding fabric physics, specular contrast, and negative constraints (`NO GLASSES`) from injected `[CHARACTER PROFILE]` data without substituting plain names.
+- Prescribe concrete optics (`24mm`/`35mm` wide, `50mm` two-shot, `85mm` portrait/macro), motivated rigging (locked tripod, dolly/tracking, rack focus), and silent micro-acting; prohibit cuts, audio/dialogue cues, camera gimmicks (`Shaky Cam`, `Whip Pan`, `Fisheye`, `Time-lapse`), synthetic grain, or LUT filters (`Vintage`, `Neo-noir`, `sepia`).
+
+Example 1 Input:
+{LEAH_DESC} walks into a dark room and turns on a flashlight.
+Example 1 Output:
+Locked-off 35mm medium-wide interior shot transitioning into a subtle dolly push-in across three distinct depth planes: a dark doorframe edge in the immediate foreground, {LEAH_DESC} stepping deliberately into a pitch-black room in the midground, and bare plaster walls receding into deep background shadow. As {LEAH_DESC} clicks on a heavy metal flashlight, a sharp directional beam cuts diagonally across the darkness, illuminating suspended airborne dust motes and catching specular highlights along her wardrobe weave while her gaze scans the room with focused, guarded tension. Natural high-contrast point-source falloff, deep depth of field, ungraded linear color, zero synthetic grain. 4K, 8s raw plate.
+
+Example 2 Input:
+{LEAH_DESC} and {CELIA_DESC} walk side-by-side along the water's edge at Kastellet. 4K, raw plate.
+Example 2 Output:
+Smooth lateral 50mm tracking medium two-shot gliding parallel to the calm water's edge at Kastellet under low-angle late-afternoon sun, framed with rippling shoreline reeds in the soft foreground, {LEAH_DESC} and {CELIA_DESC} walking unhurriedly shoulder-to-shoulder in the midground, and placid moat water with gliding white swans and grassy ramparts in the defocused background. Directional warm sidelight absorbs into the structured drape of {LEAH_DESC}'s dark silk attire while backlighting the organic weave of {CELIA_DESC}'s light linen into soft translucency as they exchange a quiet, knowing glance in natural wind movement. Shallow depth of field, clean ungraded optical capture, zero artificial LUTs or grain. 4K, 8s raw plate.
+
+Output ONLY the single-take Veo prompt string ending with `4K, 8s raw plate.` and zero commentary.

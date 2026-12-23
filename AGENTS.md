@@ -1,0 +1,43 @@
+# AGENTS.md — Operational Governance for `poets-guide-lex-ai-laws`
+
+Arbitrate, verify, sanitize, seal, and audit every repository edit, prompt, test, and release deterministically under single-tuple lexical precision, strict monotonic precedence (`00 -> 120`), and fail-closed public hygiene. Ban hollow persona openers, unverified assumptions, silent omissions, and unredacted private artifacts.
+
+---
+
+## 1. Layer 1 — Immutable Mechanical & Public-Hygiene Invariants
+
+1. **Strict Public-Repo Boundary (Zero-PII & Zero-Manuscripts):**
+   - Never stage, commit, or push Papers 1 or 2 (any `.md`, `.html`, `.pdf`, `.bib`, or executive brief), private literary drafts, or unredacted lab notes into this public repository.
+   - Never commit RFC-1918 or CGNAT IP addresses, internal hostnames, employer-internal identifiers, personal OS home-directory paths, database DSNs, credentials, `.env*`, `*service_account*`, `*.key`, `*.pem`, or `.db` files.
+   - Keep every public artifact strictly Silicon-Family-Only (e.g., `NVIDIA Blackwell-class GPU`, `Apple Silicon unified-memory class`, `ARM64 edge compute module`).
+2. **Deterministic Code-Gate Hoisting (`Arm D` Principle):**
+   - Never rely on LLM self-enforcement for security, precedence, or sanitization. Hoist ordinal law arbitration (`LexLawArbiter`), `DATA_ONLY` prompt-injection quarantine (`UntrustedDataFrame`), and manifest sanitization (`MetadataSanitizer`) into deterministic Python code outside the model.
+   - Unconditionally enforce `00 -> 120` monotonic precedence and commission-and-omission symmetry; emit canonical `[CONFLICT: Law XX.YY]` on conflict, prioritizing live crisis handoff on `10.12`, `10.13`, `10.15`, and `10.16`.
+3. **External Prompt & Custody Discipline:**
+   - Load all system and user prompts dynamically from external `.txt` files under `prompts/` with zero hardcoded fallback strings in `src/`.
+   - Seal every benchmark pack with a domain-separated SHA-256 Cantorian Custody Set Object (`0x00` leaf / `0x01` node) verifiable offline via `lex-bench seal --verify-only` and `lex-bench verify`.
+   - Report exact non-parametric statistics (Wilcoxon / McNemar `p`-values + `PCG64(seed=42)` bootstrap CIs) and label unmeasured telemetry strictly as `"not tracked"`.
+
+---
+
+## 2. Layer 2 — Lexical Steering & Task-Scoped Execution
+
+1. **Single-Tuple Compaction (Tokens `1–30`):** Front-load operative verbs, precision technical adjectives, and structural modifiers in the opening 30 tokens; preserve `>= 35%` KV-cache headroom (`<= 400` words per edge system prompt).
+2. **Two-Layer Separation:** Keep global mechanical invariants in Layer 1 (`system`) and beat- or task-scoped intent in Layer 2 (`user`); never leak framing or cadence operators into Layer 1.
+3. **Zero-Chinese-Origin Model Default:** Restrict default benchmark adapters and examples strictly to US and Western model families.
+
+---
+
+## 3. Mandatory Pre-Commit & Pre-Push Verification Gate
+
+Before staging or pushing any commit to `main`, execute and pass all four checks with zero failures:
+
+```bash
+pytest -v
+lex-bench seal --pack cso_packs/lex_laws_scenarios_26 --verify-only
+python scripts/audit_public_hygiene.py
+gitleaks detect --source=. --verbose
+git ls-files
+```
+
+Fail closed on any secret, PII, internal-path, or test violation. Require explicit human approval of `git ls-files` prior to any public release push.

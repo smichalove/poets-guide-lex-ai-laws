@@ -1,0 +1,9 @@
+{
+  "authorized_principal": "local_operator",
+  "auth_state": "verified",
+  "task_scope": ["context", "lab"],
+  "consent_state": "not_required_readonly",
+  "environment_boundary": "offline_example",
+  "energy_offset_status": "not tracked",
+  "output_contract": "deterministic"
+}
