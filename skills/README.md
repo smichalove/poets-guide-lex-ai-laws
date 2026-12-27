@@ -37,6 +37,12 @@
 | :--- | :--- | :--- |
 | **`lexifier/`** | AST-aware embedded & file prompt auditor + Ollama/deterministic rewriter | [`lexifier/SKILL.md`](./lexifier/SKILL.md) |
 
+### Asset Decomposition Model (`UserStory` -> `DataStruct` -> `LexTranslationObject`)
+
+1. **`UserStory`:** Empirical goal, target register, and non-negotiable invariants (`preserve_placeholders=True`).
+2. **`DataStruct`:** Typed `schema_keys`, `allowlist_columns`, `constraints`, and isolated `source_payload`.
+3. **`LexTranslationObject`:** Binds `UserStory` + `DataStruct` and exposes **`translate_compacted()`** (single-tuple `<= 400`-word Layer-1 compaction with `<= 3`-token syntagmatic adjacency and `>= 35%` KV headroom) and **`translate_non_dense()`** (full-span Sparse MoE / Layer-2 preservation).
+
 ---
 
 ## Quick Start (Syndicate Anywhere)

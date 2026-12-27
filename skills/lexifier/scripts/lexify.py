@@ -141,6 +141,69 @@ class LexifyResult:
         )
 
 
+@dataclass(frozen=True)
+class UserStory:
+    """Empirical user story defining operational goal, register, and non-negotiable invariants."""
+
+    goal: str
+    target_register: str
+    invariants: tuple[str, ...] = ()
+    preserve_placeholders: bool = True
+
+
+@dataclass(frozen=True)
+class DataStruct:
+    """Typed data structure isolating allowlisted schema keys and payload from prose."""
+
+    schema_keys: tuple[str, ...]
+    allowlist_columns: frozenset[str] = frozenset()
+    constraints: tuple[str, ...] = ()
+    source_payload: str = ""
+
+
+@dataclass(frozen=True)
+class LexTranslationObject:
+    """Binds a UserStory and DataStruct to Compacted vs. Non-Dense LEX translation methods."""
+
+    user_story: UserStory
+    data_struct: DataStruct
+
+    def _render_base_prompt(self) -> str:
+        """Render a structured prompt from the bound UserStory and DataStruct."""
+        keys = ", ".join(self.data_struct.schema_keys) if self.data_struct.schema_keys else "structured output"
+        inv = " ".join(self.user_story.invariants)
+        cons = " ".join(self.data_struct.constraints)
+        parts = [f"{self.user_story.goal} ({self.user_story.target_register}; keys: {keys}).", inv, cons]
+        if self.data_struct.source_payload:
+            parts.append(self.data_struct.source_payload)
+        return "\n".join(p.strip() for p in parts if p and p.strip())
+
+    def translate_compacted(
+        self,
+        *,
+        num_ctx: int = 8192,
+        use_ollama: bool = True,
+        ollama_url: str = "http://127.0.0.1:11434",
+        ollama_model: str = "gemma4:12b",
+    ) -> LexifyResult:
+        """Execute Single-Tuple Compacted LEX translation (<=400 words, >=35% KV headroom)."""
+        raw = self._render_base_prompt()
+        cand = PromptCandidate(Path("<translation>"), "text_file", "LexTranslationObject.compacted", 1, 1, 0, 0, raw)
+        return lexify_candidate(
+            cand,
+            num_ctx=num_ctx,
+            use_ollama=use_ollama,
+            ollama_url=ollama_url,
+            ollama_model=ollama_model,
+        )
+
+    def translate_non_dense(self, *, num_ctx: int = 8192) -> LexifyResult:
+        """Execute Non-Dense (Sparse MoE / full-span) LEX translation preserving full detail."""
+        raw = self._render_base_prompt()
+        cand = PromptCandidate(Path("<translation>"), "text_file", "LexTranslationObject.non_dense", 1, 1, 0, 0, raw)
+        return lexify_candidate(cand, num_ctx=num_ctx, use_ollama=False)
+
+
 def estimate_tokens(text: str) -> int:
     """Estimate token count deterministically (~1.33 tokens per word)."""
     words = len(_WORD_RE.findall(text))

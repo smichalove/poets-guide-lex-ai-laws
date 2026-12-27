@@ -106,3 +106,24 @@ def test_syntagmatic_adjacency_requires_local_coupling(tmp_path: Path) -> None:
     coupled = "Extract strict JSON from the historical county archive record."
     assert mod.audit_prompt(scattered).syntagmatic_adjacency_pass is False
     assert mod.audit_prompt(coupled).syntagmatic_adjacency_pass is True
+
+
+def test_asset_decomposition_translation_object() -> None:
+    """Verify UserStory + DataStruct -> LexTranslationObject Compacted & Non-Dense methods."""
+    from lex_bench.lexifier import DataStruct, LexTranslationObject, UserStory
+
+    story = UserStory(
+        goal="Extract strict JSON",
+        target_register="deed_ocr",
+        invariants=("Preserve {deed_id} verbatim.",),
+    )
+    struct = DataStruct(
+        schema_keys=("grantor", "grantee", "parcel_id"),
+        constraints=("Return only valid JSON.",),
+    )
+    translator = LexTranslationObject(user_story=story, data_struct=struct)
+    res_compact = translator.translate_compacted(use_ollama=False)
+    res_nondense = translator.translate_non_dense()
+    assert "{deed_id}" in res_compact.lexified_text
+    assert "{deed_id}" in res_nondense.lexified_text
+    assert res_compact.after_audit.passes_single_tuple_law is True
