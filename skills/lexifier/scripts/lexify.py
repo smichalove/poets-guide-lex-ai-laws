@@ -1,54 +1,415 @@
 #!/usr/bin/env python3
-"""Run LEX prompt auditing and deterministic/Ollama rewriting against any AI codebase.
+"""Standalone portable LEX prompt auditor and rewriter (Python 3.10+ stdlib only).
 
-Default mode is dry-run (shows before/after LEX telemetry and unified diffs).
-Pass --apply to rewrite discovered prompts in place (with AST syntax verification).
+Works both inside poets-guide-lex-ai-laws and as a standalone syndicated skill.
+Default mode is dry-run with Ollama semantic rewriting (gemma4:12b) and
+fail-closed placeholder verification; pass --no-ollama for zero-LLM mode.
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
+import difflib
 import json
+import math
 import os
+import re
 import sys
+import urllib.error
+import urllib.request
 from collections import defaultdict
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Iterable, Sequence
 
-_REPO_SRC = Path(__file__).resolve().parents[3] / "src"
-if _REPO_SRC.is_dir() and str(_REPO_SRC) not in sys.path:
-    sys.path.insert(0, str(_REPO_SRC))
+_ACTION_VERBS = (
+    "extract", "classify", "audit", "validate", "parse", "return", "emit",
+    "generate", "analyze", "summarize", "synthesize", "transform", "verify",
+    "map", "filter", "refactor", "diagnose", "score", "rank", "convert",
+    "arbitrate", "bound", "quarantine", "disclose", "choreograph", "block",
+    "expand", "recast", "ground",
+)
+_TECH_ADJECTIVES = (
+    "json", "yaml", "sql", "csv", "markdown", "deterministic", "strict",
+    "canonical", "atomic", "factual", "concise", "verbatim", "structured",
+    "schema", "exact", "immutable", "ranked", "continuous", "ungraded",
+    "linear", "optical", "contiguous", "physical",
+)
+_STRUCT_MODIFIERS = (
+    "only", "fields", "format", "constraints", "rules", "steps", "output",
+    "schema", "keys",
+)
+_BANNED_OPENERS = (
+    "you are an expert", "you are a helpful", "you are a world-class",
+    "you are an ai", "as an ai", "please carefully", "best practices",
+    "i want you to", "could you please", "thank you",
+)
+_GLOBAL_BLANDNESS_OPERATORS = (
+    "cinematic", "photorealistic", "warm", "moody", "dramatic",
+    "masterpiece", "stunning", "hyperrealistic",
+)
+_PROMPT_NAME_HINTS = ("prompt", "system", "instruction", "persona", "directive")
+_NON_PROMPT_NAME_SUFFIXES = ("_path", "_file", "_dir", "_url", "_uri", "negative_prompt")
+_SKIP_DIRS = {
+    ".git", ".hg", ".svn", ".venv", "venv", "node_modules",
+    "__pycache__", ".pytest_cache", "dist", "build",
+}
 
-from lex_bench.lexifier import (  # noqa: E402
-    LexifyResult,
-    apply_results_to_file,
-    discover_prompts,
-    lexify_candidate,
+_WORD_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9'_-]*")
+_CODE_BLOCK_RX = re.compile(r"```[\s\S]*?```", re.M)
+_PLACEHOLDER_RX = re.compile(r"(\{\{[^}]+\}\}|<<[^>]+>>|\$\{[^}]+\}|\{[A-Za-z_][A-Za-z0-9_]*\})")
+_PROMPT_CONTENT_RX = re.compile(
+    r"(?:you are (?:an? |the )?(?:expert|helpful|ai|assistant|senior|world-class)|"
+    r"as an ai|please carefully|your task is to|act as (?:a|an)|"
+    r"follow these (?:rules|instructions)|return (?:only )?(?:valid )?json)",
+    re.I,
+)
+_BOILERPLATE_SENTENCE_RX = re.compile(
+    r"^(?:"
+    r"you are (?:an? |the )?(?:helpful|expert|world-class|experienced|senior|friendly|knowledgeable)?\s*"
+    r"(?:ai\s+)?(?:assistant|expert|engineer|architect|writer|analyst|specialist|model)[^,.!?\n]*[,.!?]\s*|"
+    r"as an ai[^,.!?\n]*[,.!?]\s*|"
+    r"i want you to\s+|could you please\s+|please carefully\s+|"
+    r"thank you(?:\s+in\s+advance)?[.!]?\s*)",
+    re.I,
+)
+_FILLER_PHRASES_RX = (
+    (re.compile(r"\bplease\s+(?:make sure|be sure|ensure|remember)\s+(?:to|that)\s+", re.I), ""),
+    (re.compile(r"\b(?:make sure|be sure)\s+(?:to|that)\s+", re.I), ""),
+    (re.compile(r"\bit is (?:very )?important (?:to|that you)\s+", re.I), ""),
+    (re.compile(r"\byou should (?:always )?", re.I), ""),
+    (re.compile(r"\bkindly\s+", re.I), ""),
+    (re.compile(r"\bplease\s+", re.I), ""),
+    (re.compile(r"\bfollow(?:ing)? best practices\b[,;:]?\s*", re.I), ""),
+    (re.compile(r"\bin order to\b", re.I), "to"),
 )
 
 
-def _to_json_record(res: LexifyResult) -> dict[str, object]:
-    return {
-        "path": str(res.candidate.path),
-        "kind": res.candidate.kind,
-        "symbol": res.candidate.symbol,
-        "line_start": res.candidate.line_start,
-        "line_end": res.candidate.line_end,
-        "changed": res.changed,
-        "word_delta_pct": res.word_delta_pct,
-        "token_delta_pct": res.token_delta_pct,
-        "before": asdict(res.before_audit),
-        "after": asdict(res.after_audit),
-        "warnings": list(res.warnings),
-        "original": res.candidate.text,
-        "lexified": res.lexified_text,
+@dataclass(frozen=True)
+class AuditReport:
+    token_count: int
+    word_count: int
+    front_load_hits: dict[str, int]
+    front_load_density: float
+    banned_openers_found: tuple[str, ...]
+    kv_headroom_ratio: float
+    kv_headroom_pass: bool
+    passes_single_tuple_law: bool
+
+
+@dataclass(frozen=True)
+class PromptCandidate:
+    path: Path
+    kind: str
+    symbol: str
+    line_start: int
+    line_end: int
+    col_offset: int
+    end_col_offset: int
+    text: str
+
+
+@dataclass(frozen=True)
+class LexifyResult:
+    candidate: PromptCandidate
+    lexified_text: str
+    before_audit: AuditReport
+    after_audit: AuditReport
+    word_delta_pct: float
+    token_delta_pct: float
+    warnings: tuple[str, ...]
+    changed: bool
+
+    def unified_diff(self) -> str:
+        header = f"{self.candidate.path}:{self.candidate.line_start} ({self.candidate.symbol})"
+        return "".join(
+            difflib.unified_diff(
+                self.candidate.text.splitlines(keepends=True),
+                self.lexified_text.splitlines(keepends=True),
+                fromfile=f"a/{header}",
+                tofile=f"b/{header}",
+            )
+        )
+
+
+def estimate_tokens(text: str) -> int:
+    words = len(_WORD_RE.findall(text))
+    return int(math.ceil(words * 1.33)) if words else 0
+
+
+def audit_prompt(text: str, *, num_ctx: int = 8192) -> AuditReport:
+    words = _WORD_RE.findall(text)
+    word_count = len(words)
+    token_count = estimate_tokens(text)
+    window_words = max(1, int(30 / 1.33))
+    opening_window = [w.lower() for w in words[:window_words]]
+    opening_set = set(opening_window)
+
+    def _hits(terms: tuple[str, ...]) -> int:
+        return sum(1 for t in terms if t in opening_set)
+
+    hits = {
+        "action_verb": _hits(_ACTION_VERBS),
+        "technical_adj": _hits(_TECH_ADJECTIVES),
+        "structural_mod": _hits(_STRUCT_MODIFIERS),
     }
+    density = round(sum(hits.values()) / float(max(1, len(opening_window))), 4)
+    lowered = text.lower()
+    banned = tuple(op for op in _BANNED_OPENERS if op in lowered)
+    headroom = round((num_ctx - token_count) / float(num_ctx), 4) if num_ctx > 0 else 0.0
+    headroom_ok = headroom >= 0.35
+    passes = (
+        not banned
+        and hits["action_verb"] >= 1
+        and (hits["technical_adj"] >= 1 or hits["structural_mod"] >= 1)
+        and headroom_ok
+    )
+    return AuditReport(
+        token_count=token_count,
+        word_count=word_count,
+        front_load_hits=hits,
+        front_load_density=density,
+        banned_openers_found=banned,
+        kv_headroom_ratio=headroom,
+        kv_headroom_pass=headroom_ok,
+        passes_single_tuple_law=passes,
+    )
+
+
+def _name_matches_hint(name: str) -> bool:
+    low = name.lower()
+    if any(low.endswith(s) for s in _NON_PROMPT_NAME_SUFFIXES):
+        return False
+    return any(h in low for h in _PROMPT_NAME_HINTS)
+
+
+def _is_prompt_string(value: str, *, hinted: bool) -> bool:
+    s = value.strip()
+    if len(s) < (25 if hinted else 50):
+        return False
+    if "://" in s and "\n" not in s and " " not in s:
+        return False
+    if "\n" not in s and " " not in s and ("/" in s or s.endswith((".txt", ".md", ".json", ".yaml"))):
+        return False
+    if s.startswith(("(?: ", "(?:", "^(?:")):
+        return False
+    return True if hinted else bool(_PROMPT_CONTENT_RX.search(s))
+
+
+def _extract_python_candidates(path: Path) -> list[PromptCandidate]:
+    src = path.read_text(encoding="utf-8", errors="ignore")
+    try:
+        tree = ast.parse(src, filename=str(path))
+    except (SyntaxError, ValueError):
+        return []
+    parent_map = {c: p for p in ast.walk(tree) for c in ast.iter_child_nodes(p)}
+    seen: set[tuple[int, int, int, int]] = set()
+    out: list[PromptCandidate] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Constant) or not isinstance(node.value, str):
+            continue
+        if node.lineno is None or node.end_lineno is None:
+            continue
+        parent = parent_map.get(node)
+        if isinstance(parent, ast.Expr):
+            grand = parent_map.get(parent)
+            if isinstance(grand, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                if grand.body and grand.body[0] is parent:
+                    continue
+        symbol, hinted = "<literal>", False
+        if isinstance(parent, ast.Assign) and parent.targets and isinstance(parent.targets[0], ast.Name):
+            symbol = parent.targets[0].id
+            hinted = _name_matches_hint(symbol)
+        elif isinstance(parent, ast.AnnAssign) and isinstance(parent.target, ast.Name):
+            symbol = parent.target.id
+            hinted = _name_matches_hint(symbol)
+        elif isinstance(parent, ast.keyword) and parent.arg:
+            symbol = f"{parent.arg}="
+            hinted = _name_matches_hint(parent.arg)
+        elif isinstance(parent, ast.Dict):
+            for k, v in zip(parent.keys, parent.values):
+                if v is node and isinstance(k, ast.Constant) and isinstance(k.value, str):
+                    symbol = f"dict[{k.value!r}]"
+                    if _name_matches_hint(k.value) or k.value.lower() == "content":
+                        hinted = k.value.lower() != "content" or _PROMPT_CONTENT_RX.search(node.value) is not None
+                    break
+        if not _is_prompt_string(node.value, hinted=hinted):
+            continue
+        span = (node.lineno, node.end_lineno, node.col_offset, node.end_col_offset or 0)
+        if span in seen:
+            continue
+        seen.add(span)
+        out.append(PromptCandidate(path, "python_ast", symbol, *span, node.value))
+    out.sort(key=lambda c: (c.line_start, c.col_offset))
+    return out
+
+
+def discover_prompts(target: Path, *, include_tests: bool = False) -> list[PromptCandidate]:
+    if target.is_file():
+        files: Iterable[Path] = [target]
+    else:
+        files = []
+        for dirpath, dirnames, filenames in os.walk(target):
+            dirnames[:] = [
+                d for d in sorted(dirnames)
+                if not d.startswith(".") and d not in _SKIP_DIRS and (include_tests or d not in ("tests", "test"))
+            ]
+            for fn in sorted(filenames):
+                if fn.startswith("._"):
+                    continue
+                p = Path(dirpath) / fn
+                if p.suffix.lower() == ".py":
+                    if not include_tests and (fn.startswith("test_") or fn.endswith("_test.py")):
+                        continue
+                    files.append(p)
+                elif p.suffix.lower() in (".txt", ".md") and "prompt" in str(p).lower():
+                    files.append(p)
+    out: list[PromptCandidate] = []
+    for f in files:
+        if f.suffix.lower() == ".py":
+            out.extend(_extract_python_candidates(f))
+        elif f.suffix.lower() in (".txt", ".md"):
+            txt = f.read_text(encoding="utf-8", errors="ignore")
+            if txt.strip():
+                out.append(PromptCandidate(f, "text_file", f.name, 1, max(1, len(txt.splitlines())), 0, 0, txt))
+    return out
+
+
+def lexify_with_ollama(text: str, *, ollama_url: str, model: str, timeout_s: float = 60.0) -> str | None:
+    placeholders = _PLACEHOLDER_RX.findall(text)
+    system_msg = (
+        "Rewrite, compact, and front-load the following LLM prompt using LEX Layer-1 rules. "
+        "Strip polite boilerplate ('You are an expert', 'Please carefully', 'Thank you', 'best practices'). "
+        "Front-load action verbs, technical format adjectives, and structural constraints into Tokens 1-30. "
+        "Target <= 400 words. Preserve EVERY placeholder ({...}, {{...}}, <<...>>, ${...}) and fenced code block VERBATIM. "
+        "Output ONLY the rewritten prompt text with zero commentary or markdown wrappers."
+    )
+    payload = json.dumps({
+        "model": model,
+        "messages": [{"role": "system", "content": system_msg}, {"role": "user", "content": text}],
+        "stream": False,
+        "think": False,
+        "options": {"temperature": 0, "seed": 42},
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        f"{ollama_url.rstrip('/')}/api/chat",
+        data=payload,
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
+        return None
+    rewritten = data.get("message", {}).get("content", "").strip()
+    if not rewritten or any(ph not in rewritten for ph in placeholders):
+        return None
+    return rewritten
+
+
+def lexify_candidate(
+    c: PromptCandidate,
+    *,
+    num_ctx: int,
+    use_ollama: bool,
+    ollama_url: str,
+    ollama_model: str,
+) -> LexifyResult:
+    before = audit_prompt(c.text, num_ctx=num_ctx)
+    is_layer2 = c.text.lstrip().startswith(("[", "<<"))
+    cleaned: str | None = None
+
+    if use_ollama and not is_layer2:
+        llm_out = lexify_with_ollama(c.text, ollama_url=ollama_url, model=ollama_model)
+        if llm_out is not None and not audit_prompt(llm_out, num_ctx=num_ctx).banned_openers_found:
+            cleaned = llm_out
+
+    if cleaned is None:
+        tokens: dict[str, str] = {}
+        masked = _CODE_BLOCK_RX.sub(lambda m: tokens.setdefault(f"__LEX_C_{len(tokens)}__", m.group(0)), c.text)
+        masked = _PLACEHOLDER_RX.sub(lambda m: tokens.setdefault(f"__LEX_P_{len(tokens)}__", m.group(0)), masked)
+        cleaned = masked.strip()
+        for _ in range(4):
+            upd = _BOILERPLATE_SENTENCE_RX.sub("", cleaned, count=1).lstrip()
+            if upd == cleaned:
+                break
+            cleaned = upd
+        for rx, repl in _FILLER_PHRASES_RX:
+            cleaned = rx.sub(repl, cleaned)
+        cleaned = "\n".join(re.sub(r"[ \t]{2,}", " ", ln).rstrip() for ln in cleaned.splitlines())
+        cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+        if cleaned and cleaned[0].islower():
+            cleaned = cleaned[0].upper() + cleaned[1:]
+        for k, v in tokens.items():
+            cleaned = cleaned.replace(k, v)
+        if not is_layer2 and cleaned and not audit_prompt(cleaned, num_ctx=num_ctx).passes_single_tuple_law:
+            low = cleaned.lower()
+            verbs = [v.capitalize() for v in _ACTION_VERBS if re.search(rf"\b{re.escape(v)}\b", low)]
+            techs = [t.upper() if t in ("json", "yaml", "sql", "csv") else t for t in _TECH_ADJECTIVES if re.search(rf"\b{re.escape(t)}\b", low)]
+            mods = [m for m in _STRUCT_MODIFIERS if re.search(rf"\b{re.escape(m)}\b", low)]
+            cleaned = f"TASK: {', '.join(verbs[:3]) or 'Execute'} | MODE: {', '.join(techs[:3]) or 'deterministic, strict'} | {(', '.join(mods[:2]) or 'constraints, output').upper()}: no filler.\n{cleaned}"
+
+    if c.kind == "text_file" and c.text.endswith("\n") and not cleaned.endswith("\n"):
+        cleaned += "\n"
+    after = audit_prompt(cleaned, num_ctx=num_ctx)
+    bw, aw = max(1, len(c.text.split())), len(cleaned.split())
+    bt, at = max(1, estimate_tokens(c.text)), after.token_count
+    warnings: list[str] = []
+    if after.word_count > 400:
+        warnings.append(f"word_count={after.word_count} > 400 (consider Layer-1/Layer-2 split)")
+    if not after.kv_headroom_pass:
+        warnings.append(f"kv_headroom={after.kv_headroom_ratio:.2%} < 35%")
+    bland = [op for op in _GLOBAL_BLANDNESS_OPERATORS if re.search(rf"\b{op}\b", cleaned.lower())]
+    if bland:
+        warnings.append(f"global_blandness_operators={bland}")
+    return LexifyResult(
+        candidate=c,
+        lexified_text=cleaned,
+        before_audit=before,
+        after_audit=after,
+        word_delta_pct=round(((aw - bw) / float(bw)) * 100.0, 2),
+        token_delta_pct=round(((at - bt) / float(bt)) * 100.0, 2),
+        warnings=tuple(warnings),
+        changed=(cleaned != c.text),
+    )
+
+
+def apply_results_to_file(path: Path, results: Sequence[LexifyResult], *, backup: bool = False) -> bool:
+    changed = [r for r in results if r.changed and r.candidate.path == path]
+    if not changed:
+        return False
+    orig = path.read_text(encoding="utf-8")
+    if backup:
+        path.with_suffix(path.suffix + ".bak").write_text(orig, encoding="utf-8")
+    if path.suffix.lower() in (".txt", ".md"):
+        txt = changed[0].lexified_text
+        path.write_text(txt if txt.endswith("\n") else txt + "\n", encoding="utf-8")
+        return True
+    lines = orig.splitlines(keepends=True)
+    starts, off = [], 0
+    for ln in lines:
+        starts.append(off)
+        off += len(ln)
+
+    def _idx(lineno: int, col_bytes: int) -> int:
+        return starts[lineno - 1] + len(lines[lineno - 1].encode("utf-8")[:col_bytes].decode("utf-8"))
+
+    edits = []
+    for r in changed:
+        c = r.candidate
+        lit = f'"""{r.lexified_text.replace(chr(92), chr(92)*2)}"""' if "\n" in r.lexified_text and '"""' not in r.lexified_text else repr(r.lexified_text)
+        edits.append((_idx(c.line_start, c.col_offset), _idx(c.line_end, c.end_col_offset), lit))
+    new_src = orig
+    for s, e, repl in sorted(edits, key=lambda x: x[0], reverse=True):
+        new_src = new_src[:s] + repl + new_src[e:]
+    ast.parse(new_src, filename=str(path))
+    path.write_text(new_src, encoding="utf-8")
+    return True
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Audit and rewrite prompts in any AI codebase using LEX rules.",
-    )
+    parser = argparse.ArgumentParser(description="Portable LEX prompt auditor & rewriter.")
     parser.add_argument("target", type=Path, help="File or repository directory to scan")
     parser.add_argument("--apply", action="store_true", help="Rewrite modified prompts in place")
     parser.add_argument("--backup", action="store_true", help="Write .bak before modifying files")
@@ -67,45 +428,41 @@ def main(argv: list[str] | None = None) -> int:
 
     candidates = discover_prompts(target, include_tests=args.include_tests)
     results = [
-        lexify_candidate(
-            c,
-            num_ctx=args.ctx,
-            use_ollama=not args.no_ollama,
-            ollama_url=args.ollama_url,
-            ollama_model=args.model,
-        )
+        lexify_candidate(c, num_ctx=args.ctx, use_ollama=not args.no_ollama, ollama_url=args.ollama_url, ollama_model=args.model)
         for c in candidates
     ]
-
-    written_files: list[str] = []
+    written: list[str] = []
     if args.apply:
         by_file: dict[Path, list[LexifyResult]] = defaultdict(list)
         for r in results:
             by_file[r.candidate.path].append(r)
-        for path, file_results in sorted(by_file.items()):
-            if apply_results_to_file(path, file_results, backup=args.backup):
-                written_files.append(str(path))
+        for path, file_res in sorted(by_file.items()):
+            if apply_results_to_file(path, file_res, backup=args.backup):
+                written.append(str(path))
 
     if args.json:
-        payload = {
+        print(json.dumps({
             "target": str(target),
             "mode": "apply" if args.apply else "dry-run",
             "total_prompts": len(results),
             "changed_prompts": sum(1 for r in results if r.changed),
-            "written_files": written_files,
-            "results": [_to_json_record(r) for r in results],
-        }
-        print(json.dumps(payload, indent=2))
+            "written_files": written,
+            "results": [{
+                "path": str(r.candidate.path), "kind": r.candidate.kind, "symbol": r.candidate.symbol,
+                "line_start": r.candidate.line_start, "line_end": r.candidate.line_end,
+                "changed": r.changed, "word_delta_pct": r.word_delta_pct, "token_delta_pct": r.token_delta_pct,
+                "before": asdict(r.before_audit), "after": asdict(r.after_audit),
+                "warnings": list(r.warnings), "original": r.candidate.text, "lexified": r.lexified_text,
+            } for r in results],
+        }, indent=2))
         return 0
 
     print(f"LEXIFIER ({'APPLY' if args.apply else 'DRY-RUN'}) target={target}")
     print(f"Discovered {len(results)} prompt(s); {sum(1 for r in results if r.changed)} need LEX fixes.\n")
-
     for r in results:
         c = r.candidate
-        status = "MODIFIED" if r.changed else "PASS"
         print(
-            f"[{status}] {c.path}:{c.line_start} ({c.symbol}) | "
+            f"[{'MODIFIED' if r.changed else 'PASS'}] {c.path}:{c.line_start} ({c.symbol}) | "
             f"words {r.before_audit.word_count}->{r.after_audit.word_count} ({r.word_delta_pct:+.1f}%) | "
             f"tokens {r.before_audit.token_count}->{r.after_audit.token_count} ({r.token_delta_pct:+.1f}%) | "
             f"law_pass {r.before_audit.passes_single_tuple_law}->{r.after_audit.passes_single_tuple_law}"
@@ -114,16 +471,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  stripped_openers: {list(r.before_audit.banned_openers_found)}")
         for w in r.warnings:
             print(f"  WARNING: {w}")
-        if r.changed:
-            diff = r.unified_diff()
-            if diff:
-                print(diff)
-
+        if r.changed and r.unified_diff():
+            print(r.unified_diff())
     if args.apply:
-        print(f"Applied updates to {len(written_files)} file(s).")
+        print(f"Applied updates to {len(written)} file(s).")
     elif any(r.changed for r in results):
         print("Dry-run only. Re-run with --apply to write changes.")
-
     return 0
 
 
