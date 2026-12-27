@@ -88,6 +88,8 @@ _FILLER_PHRASES_RX = (
 
 @dataclass(frozen=True)
 class AuditReport:
+    """Audit metrics for Token 1-30 anchor density, banned openers, and KV headroom."""
+
     token_count: int
     word_count: int
     front_load_hits: dict[str, int]
@@ -100,6 +102,8 @@ class AuditReport:
 
 @dataclass(frozen=True)
 class PromptCandidate:
+    """A prompt literal discovered in Python source code or a prompt text file."""
+
     path: Path
     kind: str
     symbol: str
@@ -112,6 +116,8 @@ class PromptCandidate:
 
 @dataclass(frozen=True)
 class LexifyResult:
+    """Before/after audit and rewritten prompt text for a single candidate."""
+
     candidate: PromptCandidate
     lexified_text: str
     before_audit: AuditReport
@@ -122,6 +128,7 @@ class LexifyResult:
     changed: bool
 
     def unified_diff(self) -> str:
+        """Return a unified diff comparing original and LEXified prompt text."""
         header = f"{self.candidate.path}:{self.candidate.line_start} ({self.candidate.symbol})"
         return "".join(
             difflib.unified_diff(
@@ -134,11 +141,13 @@ class LexifyResult:
 
 
 def estimate_tokens(text: str) -> int:
+    """Estimate token count deterministically (~1.33 tokens per word)."""
     words = len(_WORD_RE.findall(text))
     return int(math.ceil(words * 1.33)) if words else 0
 
 
 def audit_prompt(text: str, *, num_ctx: int = 8192) -> AuditReport:
+    """Audit a prompt for Token 1-30 Three-Pillar hits, banned openers, and KV headroom."""
     words = _WORD_RE.findall(text)
     word_count = len(words)
     token_count = estimate_tokens(text)
@@ -147,6 +156,7 @@ def audit_prompt(text: str, *, num_ctx: int = 8192) -> AuditReport:
     opening_set = set(opening_window)
 
     def _hits(terms: tuple[str, ...]) -> int:
+        """Count distinct anchor terms present in the opening 30-token window."""
         return sum(1 for t in terms if t in opening_set)
 
     hits = {
@@ -178,6 +188,7 @@ def audit_prompt(text: str, *, num_ctx: int = 8192) -> AuditReport:
 
 
 def _name_matches_hint(name: str) -> bool:
+    """Return True if an identifier name looks like a prompt variable rather than a path."""
     low = name.lower()
     if any(low.endswith(s) for s in _NON_PROMPT_NAME_SUFFIXES):
         return False
@@ -185,6 +196,7 @@ def _name_matches_hint(name: str) -> bool:
 
 
 def _is_prompt_string(value: str, *, hinted: bool) -> bool:
+    """Filter out URLs, file paths, regexes, and short non-prompt literals."""
     s = value.strip()
     if len(s) < (25 if hinted else 50):
         return False
@@ -198,6 +210,7 @@ def _is_prompt_string(value: str, *, hinted: bool) -> bool:
 
 
 def _extract_python_candidates(path: Path) -> list[PromptCandidate]:
+    """Parse a Python file's AST and extract embedded prompt string literals."""
     src = path.read_text(encoding="utf-8", errors="ignore")
     try:
         tree = ast.parse(src, filename=str(path))
@@ -246,6 +259,7 @@ def _extract_python_candidates(path: Path) -> list[PromptCandidate]:
 
 
 def discover_prompts(target: Path, *, include_tests: bool = False) -> list[PromptCandidate]:
+    """Discover embedded Python AST prompts and standalone prompt files under target."""
     if target.is_file():
         files: Iterable[Path] = [target]
     else:
@@ -277,6 +291,7 @@ def discover_prompts(target: Path, *, include_tests: bool = False) -> list[Promp
 
 
 def lexify_with_ollama(text: str, *, ollama_url: str, model: str, timeout_s: float = 60.0) -> str | None:
+    """Semantically rewrite a prompt via Ollama, failing closed on placeholder loss."""
     placeholders = _PLACEHOLDER_RX.findall(text)
     system_msg = (
         "Rewrite, compact, and front-load the following LLM prompt using LEX Layer-1 rules. "
@@ -316,6 +331,7 @@ def lexify_candidate(
     ollama_url: str,
     ollama_model: str,
 ) -> LexifyResult:
+    """Run LEX auditing and Ollama-first/deterministic rewriting on a PromptCandidate."""
     before = audit_prompt(c.text, num_ctx=num_ctx)
     is_layer2 = c.text.lstrip().startswith(("[", "<<"))
     cleaned: str | None = None
@@ -376,6 +392,7 @@ def lexify_candidate(
 
 
 def apply_results_to_file(path: Path, results: Sequence[LexifyResult], *, backup: bool = False) -> bool:
+    """Safely rewrite modified prompts in a Python or text file with ast.parse() verification."""
     changed = [r for r in results if r.changed and r.candidate.path == path]
     if not changed:
         return False
@@ -393,6 +410,7 @@ def apply_results_to_file(path: Path, results: Sequence[LexifyResult], *, backup
         off += len(ln)
 
     def _idx(lineno: int, col_bytes: int) -> int:
+        """Convert 1-based line number and UTF-8 byte column offset to string index."""
         return starts[lineno - 1] + len(lines[lineno - 1].encode("utf-8")[:col_bytes].decode("utf-8"))
 
     edits = []
@@ -409,6 +427,7 @@ def apply_results_to_file(path: Path, results: Sequence[LexifyResult], *, backup
 
 
 def main(argv: list[str] | None = None) -> int:
+    """CLI entry point for standalone portable LEX prompt auditing and rewriting."""
     parser = argparse.ArgumentParser(description="Portable LEX prompt auditor & rewriter.")
     parser.add_argument("target", type=Path, help="File or repository directory to scan")
     parser.add_argument("--apply", action="store_true", help="Rewrite modified prompts in place")

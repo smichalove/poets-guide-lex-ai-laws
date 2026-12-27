@@ -15,6 +15,7 @@ from lex_bench.lexifier import (
 
 
 def test_lexify_text_strips_boilerplate_and_preserves_placeholders() -> None:
+    """Verify boilerplate removal, Token 1-30 pass, and placeholder/code preservation."""
     raw = (
         "You are an expert AI assistant. Please carefully analyze the record below.\n"
         "In order to help the user, please make sure to extract {entity_name} and "
@@ -33,6 +34,7 @@ def test_lexify_text_strips_boilerplate_and_preserves_placeholders() -> None:
 
 
 def test_discover_and_apply_python_file(tmp_path: Path) -> None:
+    """Verify AST prompt discovery, backup creation, and syntax-valid in-place rewrite."""
     sample = tmp_path / "agent.py"
     sample.write_text(
         'SYSTEM_PROMPT = """You are a helpful AI assistant.\n'
@@ -64,6 +66,7 @@ def test_discover_and_apply_python_file(tmp_path: Path) -> None:
 
 
 def test_lexify_cli_json_output(tmp_path: Path) -> None:
+    """Verify CLI --json output reports prompt counts and Single-Tuple Law pass."""
     import subprocess
     import sys
 

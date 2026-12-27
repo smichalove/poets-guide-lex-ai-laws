@@ -28,6 +28,7 @@ from lex_bench.lexifier import (  # noqa: E402
 
 
 def _to_json_record(res: LexifyResult) -> dict[str, object]:
+    """Serialize a LexifyResult into a JSON-safe dictionary."""
     return {
         "path": str(res.candidate.path),
         "kind": res.candidate.kind,
@@ -46,6 +47,7 @@ def _to_json_record(res: LexifyResult) -> dict[str, object]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """CLI entry point for scanning and rewriting prompts across a codebase."""
     parser = argparse.ArgumentParser(
         description="Audit and deterministically rewrite prompts in any AI codebase using LEX rules.",
     )

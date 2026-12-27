@@ -205,6 +205,7 @@ class LexifyResult:
     changed: bool
 
     def unified_diff(self) -> str:
+        """Return a unified diff comparing original and LEXified prompt text."""
         rel = str(self.candidate.path)
         header = f"{rel}:{self.candidate.line_start} ({self.candidate.symbol})"
         return "".join(
@@ -218,6 +219,7 @@ class LexifyResult:
 
 
 def _name_matches_hint(name: str) -> bool:
+    """Return True if an identifier name looks like a prompt variable rather than a path."""
     low = name.lower()
     if any(low.endswith(suf) for suf in _NON_PROMPT_NAME_SUFFIXES):
         return False
@@ -225,6 +227,7 @@ def _name_matches_hint(name: str) -> bool:
 
 
 def _is_prompt_string(value: str, *, hinted: bool) -> bool:
+    """Filter out URLs, file paths, regexes, and short non-prompt literals."""
     stripped = value.strip()
     if len(stripped) < (25 if hinted else 50):
         return False
@@ -242,6 +245,7 @@ def _is_prompt_string(value: str, *, hinted: bool) -> bool:
 
 
 def _extract_python_candidates(path: Path) -> list[PromptCandidate]:
+    """Parse a Python file's AST and extract embedded prompt string literals."""
     src = path.read_text(encoding="utf-8", errors="ignore")
     try:
         tree = ast.parse(src, filename=str(path))
@@ -368,14 +372,17 @@ def discover_prompts(
 
 
 def _mask_protected(text: str) -> tuple[str, dict[str, str]]:
+    """Temporarily replace fenced code blocks and template placeholders with sentinel tokens."""
     tokens: dict[str, str] = {}
 
     def _sub_code(m: re.Match[str]) -> str:
+        """Mask a fenced code block."""
         key = f"__LEX_CODE_{len(tokens)}__"
         tokens[key] = m.group(0)
         return key
 
     def _sub_ph(m: re.Match[str]) -> str:
+        """Mask a template placeholder."""
         key = f"__LEX_PH_{len(tokens)}__"
         tokens[key] = m.group(0)
         return key
@@ -386,12 +393,14 @@ def _mask_protected(text: str) -> tuple[str, dict[str, str]]:
 
 
 def _unmask_protected(text: str, tokens: dict[str, str]) -> str:
+    """Restore previously masked code blocks and template placeholders."""
     for key, val in tokens.items():
         text = text.replace(key, val)
     return text
 
 
 def _build_front_load_header(text: str, profile: LexicalPillarProfile) -> str:
+    """Build a compact Token 1-30 Three-Pillar anchor header from terms in text."""
     low = text.lower()
     verbs = [v.capitalize() for v in profile.action_verbs if re.search(rf"\b{re.escape(v)}\b", low)]
     techs = [t.upper() if t in ("json", "yaml", "sql", "csv") else t for t in profile.technical_adjectives if re.search(rf"\b{re.escape(t)}\b", low)]
@@ -529,6 +538,7 @@ def lexify_candidate(
     ollama_url: str = "http://127.0.0.1:11434",
     ollama_model: str = "gemma4:12b",
 ) -> LexifyResult:
+    """Run LEX auditing and rewriting on a discovered PromptCandidate."""
     lexified, before, after, warnings = lexify_text(
         candidate.text,
         profile=profile,
@@ -553,6 +563,7 @@ def lexify_candidate(
 
 
 def _format_python_string_literal(text: str) -> str:
+    """Format a Python string literal safely, using triple quotes for multiline prompts."""
     if "\n" in text and '"""' not in text:
         escaped = text.replace("\\", "\\\\")
         return f'"""{escaped}"""'
@@ -590,6 +601,7 @@ def apply_results_to_file(
         offset += len(ln)
 
     def _to_char_idx(lineno: int, col_bytes: int) -> int:
+        """Convert 1-based line number and UTF-8 byte column offset to string index."""
         ln_bytes = lines[lineno - 1].encode("utf-8")
         prefix_chars = len(ln_bytes[:col_bytes].decode("utf-8"))
         return line_starts[lineno - 1] + prefix_chars
