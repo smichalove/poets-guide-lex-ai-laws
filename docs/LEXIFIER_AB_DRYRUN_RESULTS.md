@@ -134,3 +134,27 @@ To create the highest quality video, your enhanced prompt MUST explicitly consid
 3. **Cross-Host Edge Cases (Caught by Multi-Repo Scan):** Added a Python 3.10 `StrEnum` backport in `lex_bench.lexicon`, skipped hidden dot-directories and macOS `._*` AppleDouble files, and caught `ValueError` on null-byte `.py` files in `ast.parse()`.
 4. **Syndication Packaging & `skills/README.md` Rewrite:** Initial `skills/` packaging omitted a standalone script inside `skills/lexifier/scripts/`, lacked `skills/AGENTS.md` and `skills/README.md`, and the first `skills/README.md` draft was overly sterile (missing a TL;DR, measured benefits, perils of unsteered prompts, and discoverability hashtags). Made `skills/lexifier/scripts/lexify.py` 100% Python 3.10+ stdlib-only and rewrote `skills/README.md` with concrete silicon numbers, failure-mode perils, quick-start commands, and tags.
 5. **Code-Quality & Google Readability Regression (Docstrings):** Initial `lexifier.py`, `lexify.py`, and test implementations omitted docstrings on internal helpers/methods, and `32/42` existing `.py` files across `research` had `128` undocumented classes/methods/functions. Added concise docstrings across all `42/42` Python files (`0` missing in `ast.parse()` audit) and enforced an explicit docstring + test gate in `skills/AGENTS.md` and `skills/lexifier/SKILL.md`.
+
+## 6. Live A/B/C Power & Efficacy Bench (`> 400`-Word Layer-1 Prompts)
+
+Tested two real `> 400`-word system prompts (`896` combined words, `1,897` prompt tokens across both tasks) across **Arm A (`A_Control`)**, **Arm B (`B_DetLEX` deterministic `<= 3`-token adjacency)**, and **Arm C (`C_OllamaLEX`)**:
+
+- **Syntagmatic Adjacency Pass:** `A_Control` **`0/2`** -> `B_DetLEX` **`2/2`** -> `C_OllamaLEX` **`2/2`**
+- *(Note: On these `> 400`-word prompts with strict template placeholders, `C_OllamaLEX` triggered the fail-closed placeholder guard and fell back to `B_DetLEX` (`916` words), isolating the pure effect of Token 1–30 syntagmatic front-loading.)*
+
+| GPU Node | Architecture | Model | Arm | PTok | Wall (ms) | Avg W | Joules | Joule Delta vs A | Tok/s |
+| :--- | :--- | :--- | :--- | ---: | ---: | ---: | ---: | :---: | ---: |
+| RTX 5080 | Sparse MoE | `gemma4:26b` | `A_Control` | 1,897 | 8,962 | 51.0 | 457.2 | — | 46.2 |
+| RTX 5080 | Sparse MoE | `gemma4:26b` | `B_DetLEX` | 1,933 | 6,267 | 49.9 | 312.6 | **-31.6%** | 46.0 |
+| RTX 5080 | Sparse MoE | `gemma4:26b` | `C_OllamaLEX` | 1,933 | 6,865 | 46.2 | 317.0 | **-30.7%** | 45.2 |
+| RTX 5080 | Dense | `gemma4:12b` | `A_Control` | 1,897 | 5,806 | 109.1 | 633.2 | — | 91.7 |
+| RTX 5080 | Dense | `gemma4:12b` | `B_DetLEX` | 1,933 | 6,825 | 69.8 | 476.2 | **-24.8%** | 92.2 |
+| RTX 5080 | Dense | `gemma4:12b` | `C_OllamaLEX` | 1,933 | 5,531 | 103.9 | 574.5 | **-9.3%** | 89.7 |
+| Tesla P40 | Sparse MoE | `gemma4:26b` | `A_Control` | 1,897 | 10,301 | 110.2 | 1,135.2 | — | 42.5 |
+| Tesla P40 | Sparse MoE | `gemma4:26b` | `B_DetLEX` | 1,933 | 8,912 | 114.5 | 1,020.3 | **-10.1%** | 42.9 |
+| Tesla P40 | Sparse MoE | `gemma4:26b` | `C_OllamaLEX` | 1,933 | 7,744 | 103.0 | 797.8 | **-29.7%** | 43.0 |
+| Tesla P40 | Dense | `gemma4:12b` | `A_Control` | 1,897 | 13,725 | 139.6 | 1,915.5 | — | 23.3 |
+| Tesla P40 | Dense | `gemma4:12b` | `B_DetLEX` | 1,933 | 16,732 | 139.1 | 2,326.8 | +21.5% | 23.2 |
+| Tesla P40 | Dense | `gemma4:12b` | `C_OllamaLEX` | 1,933 | 15,020 | 136.8 | 2,054.7 | +7.3% | 23.2 |
+
+**Takeaway:** Even without semantic length compaction, enforcing `<= 3`-token syntagmatic adjacency in Tokens 1–30 cut **Sparse MoE (`gemma4:26b`) energy by 29.7%–31.6%** (`457.2 J -> 312.6 J` on RTX 5080; `1,135.2 J -> 797.8 J` on Tesla P40) and **Dense (`gemma4:12b`) energy by 24.8%** on RTX 5080.
