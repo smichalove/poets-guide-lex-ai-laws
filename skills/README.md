@@ -1,6 +1,14 @@
 # LEX Skills — Portable, Law-Governed Prompt Engineering for Humans & AI Agents
 
-**TL;DR:** Unsteered prompts bleed accuracy, KV-cache headroom, and Watts on both local silicon and frontier models. Drop `skills/lexifier/` into any agent or run `lexify.py` standalone (Python 3.10+ stdlib, zero external dependencies) to **discover embedded + standalone prompts**, **strip polite boilerplate**, **front-load Token 1–30 domain anchors**, and **enforce the 13 ranked LEX Laws (00–120)**.
+**TL;DR:** Unsteered prompts bleed accuracy, cloud API dollars, KV-cache headroom, and physical Watts on both local silicon and frontier models. Drop `skills/lexifier/` into any agent or run `lexify.py` standalone (Python 3.10+ stdlib, zero external dependencies) to **discover embedded + standalone prompts**, **strip polite boilerplate**, **front-load Token 1–30 domain anchors**, and **enforce the 13 ranked LEX Laws (00–120)**.
+
+---
+
+## The Business Case: Token Spend & Power Costs
+
+- **Cuts Cloud API & Token Bills:** Every system prompt bloated past `400` words with conversational filler is billed on *every single turn* across an agent loop. Compacting system prompts and stripping boilerplate lowers recurring input-token spend and reduces wasted KV-cache memory.
+- **Lowers Local Power, Cooling & Generator/UPS Draw:** Faster wall-clock execution (**1.22x–2.46x** on local MoE/Dense silicon) and zero-LLM deterministic passes (`--no-ollama`) directly cut GPU Watt-hours, thermal load, and electricity costs—making **Law 120 (Bare-Metal Energy & Host-Community Reciprocity)** a direct financial win.
+- **Eliminates Silent Retry Waste:** Broken JSON schemas and attention-sink drift force expensive multi-turn retries that multiply both cloud token charges and local GPU Joules. Front-loading Tokens 1–30 gets first-pass compliance right.
 
 ---
 
