@@ -86,3 +86,23 @@ def test_lexify_cli_json_output(tmp_path: Path) -> None:
     assert payload["total_prompts"] == 1
     assert payload["changed_prompts"] == 1
     assert payload["results"][0]["after"]["passes_single_tuple_law"] is True
+
+
+def test_syntagmatic_adjacency_requires_local_coupling(tmp_path: Path) -> None:
+    """Verify unordered scattered keywords fail adjacency while <=3-token coupling passes."""
+    import importlib.util
+    import sys
+
+    spec = importlib.util.spec_from_file_location(
+        "portable_lexify",
+        Path(__file__).resolve().parent.parent / "skills" / "lexifier" / "scripts" / "lexify.py",
+    )
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["portable_lexify"] = mod
+    spec.loader.exec_module(mod)
+
+    scattered = "Extract the historical county record from the archive and then eventually produce valid JSON."
+    coupled = "Extract strict JSON from the historical county archive record."
+    assert mod.audit_prompt(scattered).syntagmatic_adjacency_pass is False
+    assert mod.audit_prompt(coupled).syntagmatic_adjacency_pass is True

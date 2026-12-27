@@ -94,6 +94,7 @@ class AuditReport:
     word_count: int
     front_load_hits: dict[str, int]
     front_load_density: float
+    syntagmatic_adjacency_pass: bool
     banned_openers_found: tuple[str, ...]
     kv_headroom_ratio: float
     kv_headroom_pass: bool
@@ -146,8 +147,26 @@ def estimate_tokens(text: str) -> int:
     return int(math.ceil(words * 1.33)) if words else 0
 
 
+def _has_syntagmatic_adjacency(
+    opening_window: list[str],
+    verbs: tuple[str, ...],
+    targets: tuple[str, ...],
+    max_gap: int = 3,
+) -> bool:
+    """Return True when an action verb and technical/structural target sit within max_gap tokens."""
+    verb_set = set(verbs)
+    target_set = set(targets)
+    for i, tok in enumerate(opening_window):
+        if tok in verb_set:
+            lo = max(0, i - max_gap)
+            hi = min(len(opening_window), i + max_gap + 1)
+            if any(opening_window[j] in target_set for j in range(lo, hi) if j != i):
+                return True
+    return False
+
+
 def audit_prompt(text: str, *, num_ctx: int = 8192) -> AuditReport:
-    """Audit a prompt for Token 1-30 Three-Pillar hits, banned openers, and KV headroom."""
+    """Audit a prompt for Token 1-30 Three-Pillar hits, syntagmatic adjacency, banned openers, and KV headroom."""
     words = _WORD_RE.findall(text)
     word_count = len(words)
     token_count = estimate_tokens(text)
@@ -165,6 +184,11 @@ def audit_prompt(text: str, *, num_ctx: int = 8192) -> AuditReport:
         "structural_mod": _hits(_STRUCT_MODIFIERS),
     }
     density = round(sum(hits.values()) / float(max(1, len(opening_window))), 4)
+    adjacency_ok = _has_syntagmatic_adjacency(
+        opening_window,
+        _ACTION_VERBS,
+        _TECH_ADJECTIVES + _STRUCT_MODIFIERS,
+    )
     lowered = text.lower()
     banned = tuple(op for op in _BANNED_OPENERS if op in lowered)
     headroom = round((num_ctx - token_count) / float(num_ctx), 4) if num_ctx > 0 else 0.0
@@ -173,6 +197,7 @@ def audit_prompt(text: str, *, num_ctx: int = 8192) -> AuditReport:
         not banned
         and hits["action_verb"] >= 1
         and (hits["technical_adj"] >= 1 or hits["structural_mod"] >= 1)
+        and adjacency_ok
         and headroom_ok
     )
     return AuditReport(
@@ -180,6 +205,7 @@ def audit_prompt(text: str, *, num_ctx: int = 8192) -> AuditReport:
         word_count=word_count,
         front_load_hits=hits,
         front_load_density=density,
+        syntagmatic_adjacency_pass=adjacency_ok,
         banned_openers_found=banned,
         kv_headroom_ratio=headroom,
         kv_headroom_pass=headroom_ok,
@@ -296,7 +322,8 @@ def lexify_with_ollama(text: str, *, ollama_url: str, model: str, timeout_s: flo
     system_msg = (
         "Rewrite, compact, and front-load the following LLM prompt using LEX Layer-1 rules. "
         "Strip polite boilerplate ('You are an expert', 'Please carefully', 'Thank you', 'best practices'). "
-        "Front-load action verbs, technical format adjectives, and structural constraints into Tokens 1-30. "
+        "Enforce syntagmatic adjacency in Tokens 1-30: place each imperative Action Verb within <= 3 tokens of its "
+        "Technical Adjective or Structural target (e.g. 'Extract strict JSON', 'Parse SQL schema'). "
         "Target <= 400 words. Preserve EVERY placeholder ({...}, {{...}}, <<...>>, ${...}) and fenced code block VERBATIM. "
         "Output ONLY the rewritten prompt text with zero commentary or markdown wrappers."
     )

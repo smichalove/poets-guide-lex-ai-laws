@@ -424,7 +424,8 @@ def lexify_with_ollama(
     system_msg = (
         "Rewrite, compact, and front-load the following LLM prompt using LEX Layer-1 rules. "
         "Strip polite boilerplate ('You are an expert', 'Please carefully', 'Thank you', 'best practices'). "
-        "Front-load action verbs, technical format adjectives, and structural constraints into Tokens 1-30. "
+        "Enforce syntagmatic adjacency in Tokens 1-30: place each imperative Action Verb within <= 3 tokens of its "
+        "Technical Adjective or Structural target (e.g. 'Extract strict JSON', 'Parse SQL schema'). "
         "Target <= 400 words. Preserve EVERY placeholder ({...}, {{...}}, <<...>>, ${...}) and fenced code block VERBATIM. "
         "Output ONLY the rewritten prompt text with zero commentary or markdown wrappers."
     )
