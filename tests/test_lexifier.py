@@ -1,0 +1,85 @@
+"""Tests for lex_bench.lexifier and scripts/lexify.py."""
+
+from __future__ import annotations
+
+import ast
+import json
+from pathlib import Path
+
+from lex_bench.lexifier import (
+    apply_results_to_file,
+    discover_prompts,
+    lexify_candidate,
+    lexify_text,
+)
+
+
+def test_lexify_text_strips_boilerplate_and_preserves_placeholders() -> None:
+    raw = (
+        "You are an expert AI assistant. Please carefully analyze the record below.\n"
+        "In order to help the user, please make sure to extract {entity_name} and "
+        "<<DATE_RANGE>> in valid JSON format.\n"
+        "```json\n{\"entity\": \"value\"}\n```"
+    )
+    cleaned, before, after, warnings = lexify_text(raw, use_ollama=False)
+    assert "you are an expert" in before.banned_openers_found
+    assert not after.banned_openers_found
+    assert after.passes_single_tuple_law
+    assert "{entity_name}" in cleaned
+    assert "<<DATE_RANGE>>" in cleaned
+    assert '```json\n{"entity": "value"}\n```' in cleaned
+    assert after.word_count < before.word_count
+    assert not warnings
+
+
+def test_discover_and_apply_python_file(tmp_path: Path) -> None:
+    sample = tmp_path / "agent.py"
+    sample.write_text(
+        'SYSTEM_PROMPT = """You are a helpful AI assistant.\n'
+        'Please carefully extract the invoice_id and total_usd from {document_text}.\n'
+        'Return only valid JSON.\n'
+        '"""\n'
+        '\n'
+        'def build_messages(doc: str) -> list[dict[str, str]]:\n'
+        '    return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": doc}]\n',
+        encoding="utf-8",
+    )
+
+    candidates = discover_prompts(sample)
+    assert len(candidates) == 1
+    assert candidates[0].symbol == "SYSTEM_PROMPT"
+
+    results = [lexify_candidate(c, use_ollama=False) for c in candidates]
+    assert results[0].changed
+    assert results[0].after_audit.passes_single_tuple_law
+
+    wrote = apply_results_to_file(sample, results, backup=True)
+    assert wrote
+    assert (tmp_path / "agent.py.bak").is_file()
+
+    updated_src = sample.read_text(encoding="utf-8")
+    ast.parse(updated_src)
+    assert "You are a helpful AI assistant" not in updated_src
+    assert "{document_text}" in updated_src
+
+
+def test_lexify_cli_json_output(tmp_path: Path) -> None:
+    import subprocess
+    import sys
+
+    sample = tmp_path / "worker.py"
+    sample.write_text(
+        'prompt = "You are an expert engineer. Please kindly parse the SQL schema and return JSON."\n',
+        encoding="utf-8",
+    )
+    repo_root = Path(__file__).resolve().parent.parent
+    proc = subprocess.run(
+        [sys.executable, str(repo_root / "scripts" / "lexify.py"), str(sample), "--no-ollama", "--json"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    payload = json.loads(proc.stdout)
+    assert payload["total_prompts"] == 1
+    assert payload["changed_prompts"] == 1
+    assert payload["results"][0]["after"]["passes_single_tuple_law"] is True

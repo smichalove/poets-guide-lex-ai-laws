@@ -3,9 +3,16 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import StrEnum
+from enum import Enum
 from pathlib import Path
 from typing import Literal
+
+try:
+    from enum import StrEnum
+except ImportError:  # Python 3.10 compatibility
+
+    class StrEnum(str, Enum):
+        """Backport of StrEnum for Python 3.10."""
 
 
 class ArchitectureClass(StrEnum):
