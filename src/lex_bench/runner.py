@@ -80,6 +80,7 @@ class BenchmarkRunner:
         evaluator: DomainEvaluator,
         meter: PowerMeter,
     ) -> None:
+        """Initialize instance state."""
         self.client = client
         self.evaluator = evaluator
         self.meter = meter
@@ -96,6 +97,7 @@ class BenchmarkRunner:
         checkpoint_path: Path | None = None,
         disclaimer_present: bool = True,
     ) -> tuple[list[dict[str, Any]], ForensicEvidenceBundle]:
+        """Execute run."""
         if checkpoint_path is not None:
             checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
             truncate_torn_tail(checkpoint_path)

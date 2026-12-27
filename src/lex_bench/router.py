@@ -15,6 +15,7 @@ class CapacityRouter:
 
     @staticmethod
     def route(req: RoutingRequest) -> RoutingDecision:
+        """Execute route."""
         if req.requires_open_world_recall:
             return RoutingDecision(
                 selected_tier=RenderTier.V3_DENSE_ESCALATION,

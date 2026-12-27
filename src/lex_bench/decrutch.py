@@ -19,6 +19,7 @@ class ThirdOrderDeCrutcher:
         echo_regex: re.Pattern[str] | None = None,
         exempt_echo_units: frozenset[str] = frozenset(),
     ) -> DeCrutchReport:
+        """Execute audit corpus."""
         cap_violations: dict[str, tuple[str, ...]] = {}
         for rule in rules:
             pat = re.compile(rule.token_or_regex, flags=re.IGNORECASE)

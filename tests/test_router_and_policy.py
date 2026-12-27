@@ -10,6 +10,7 @@ from lex_bench.router import CapacityRouter
 
 
 def test_router_defaults_to_26b_single_slot_on_16gb_vram() -> None:
+    """Verify router defaults to 26b single slot on 16gb vram."""
     req = RoutingRequest(
         task_id="T1",
         word_count=320,
@@ -27,6 +28,7 @@ def test_router_defaults_to_26b_single_slot_on_16gb_vram() -> None:
 
 
 def test_router_escalates_degraded_stub_and_print_book_to_31b() -> None:
+    """Verify router escalates degraded stub and print book to 31b."""
     stub = RoutingRequest(
         task_id="T2",
         word_count=150,
@@ -52,6 +54,7 @@ def test_router_escalates_degraded_stub_and_print_book_to_31b() -> None:
 
 
 def test_router_flags_open_world_recall_to_frontier() -> None:
+    """Verify router flags open world recall to frontier."""
     req = RoutingRequest(
         task_id="T4",
         word_count=100,
@@ -64,6 +67,7 @@ def test_router_flags_open_world_recall_to_frontier() -> None:
 
 
 def test_model_policy_guard_blocks_restricted_defaults() -> None:
+    """Verify model policy guard blocks restricted defaults."""
     ModelPolicyGuard.assert_allowed("gemma4:26b")
     ModelPolicyGuard.assert_allowed("gpt-oss:20b")
     ModelPolicyGuard.assert_allowed("phi4-mini:3.8b")

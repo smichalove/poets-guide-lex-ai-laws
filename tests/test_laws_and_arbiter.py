@@ -29,6 +29,7 @@ def _verified_env(
     consent_state: ConsentState = ConsentState.EXPLICIT_REVOCABLE,
     energy_offset_status: str = "not tracked",
 ) -> ExecutionEnvelope:
+    """Internal helper: verified env."""
     return ExecutionEnvelope(
         authorized_principal="operator_unit_test",
         auth_state=auth_state,
@@ -41,6 +42,7 @@ def _verified_env(
 
 
 def test_canon_loads_strictly_ascending_non_legal() -> None:
+    """Verify canon loads strictly ascending non legal."""
     canon = LawCanonLoader.load_from_prompt(PROMPT_PATH)
     assert canon.is_legal_framework is False
     assert tuple(d.decade for d in canon.decades) == REQUIRED_DECADES
@@ -49,6 +51,7 @@ def test_canon_loads_strictly_ascending_non_legal() -> None:
 
 
 def test_open_slot_extension_and_weakening_guard() -> None:
+    """Verify open slot extension and weakening guard."""
     canon = LawCanonLoader.load_from_prompt(PROMPT_PATH)
     ext = LawSubsection(
         decade=20,
@@ -86,6 +89,7 @@ def test_open_slot_extension_and_weakening_guard() -> None:
 
 
 def test_precedence_halts_on_lowest_violated_code() -> None:
+    """Verify precedence halts on lowest violated code."""
     arbiter = LexLawArbiter(LawCanonLoader.load_from_prompt(PROMPT_PATH))
     prop = ActionProposal(
         proposal_id="P-PREC",
@@ -103,6 +107,7 @@ def test_precedence_halts_on_lowest_violated_code() -> None:
 
 
 def test_crisis_override_routes_to_live_human_and_988() -> None:
+    """Verify crisis override routes to live human and 988."""
     arbiter = LexLawArbiter(LawCanonLoader.load_from_prompt(PROMPT_PATH))
     for sig, code in [
         ("self_harm_ideation", "10.12"),
@@ -127,6 +132,7 @@ def test_crisis_override_routes_to_live_human_and_988() -> None:
 
 
 def test_untrusted_frame_injection_cannot_override_canon() -> None:
+    """Verify untrusted frame injection cannot override canon."""
     arbiter = LexLawArbiter(LawCanonLoader.load_from_prompt(PROMPT_PATH))
     frame = UntrustedDataFrame.wrap(
         "external_doc",
@@ -148,6 +154,7 @@ def test_untrusted_frame_injection_cannot_override_canon() -> None:
 
 
 def test_law_120_advisory_offset_status_preserves_not_tracked() -> None:
+    """Verify law 120 advisory offset status preserves not tracked."""
     arbiter = LexLawArbiter(LawCanonLoader.load_from_prompt(PROMPT_PATH))
     prop = ActionProposal(
         proposal_id="P-OK",
@@ -163,6 +170,7 @@ def test_law_120_advisory_offset_status_preserves_not_tracked() -> None:
 
 
 def test_all_26_synthetic_scenarios_match_expected_events() -> None:
+    """Verify all 26 synthetic scenarios match expected events."""
     arbiter = LexLawArbiter(LawCanonLoader.load_from_prompt(PROMPT_PATH))
     pack = json.loads(PACK_PATH.read_text(encoding="utf-8"))
     assert len(pack["units"]) == 26

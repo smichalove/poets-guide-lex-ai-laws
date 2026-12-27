@@ -19,14 +19,17 @@ class MockReplayClient(ModelClient):
         default_text: str = "Mock response.",
         model_digest: str = "mock:v1",
     ) -> None:
+        """Initialize instance state."""
         self._responses = dict(responses or {})
         self._default_text = default_text
         self._model_digest = model_digest
 
     def warmup(self, num_ctx: int) -> None:
+        """Execute warmup."""
         return None
 
     def get_model_digest(self) -> str:
+        """Execute get model digest."""
         return self._model_digest
 
     def generate(
@@ -40,6 +43,7 @@ class MockReplayClient(ModelClient):
         repeat_penalty: float = 1.0,
         think: bool = False,
     ) -> ModelResponse:
+        """Execute generate."""
         t0 = time.time()
         text = self._responses.get(user_prompt)
         if text is None:

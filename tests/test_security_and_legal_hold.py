@@ -12,6 +12,7 @@ from lex_bench.storage.sqlite_store import SQLiteStore
 
 
 def test_metadata_sanitizer_blocks_private_ip_path_and_email() -> None:
+    """Verify metadata sanitizer blocks private ip path and email."""
     san = MetadataSanitizer(blocked_tokens=("secret-lab-host",))
     assert san.scan({"note": "clean benchmark summary"}) == ()
     with pytest.raises(ValueError, match="private_ip_detected"):
@@ -25,6 +26,7 @@ def test_metadata_sanitizer_blocks_private_ip_path_and_email() -> None:
 
 
 def test_legal_hold_blocks_writes_inside_protected_root(tmp_path: Path) -> None:
+    """Verify legal hold blocks writes inside protected root."""
     protected = tmp_path / "ro_archive"
     protected.mkdir()
     with pytest.raises(ValueError, match="Legal-hold"):
@@ -33,6 +35,7 @@ def test_legal_hold_blocks_writes_inside_protected_root(tmp_path: Path) -> None:
 
 
 def test_jsonl_and_sqlite_stores_roundtrip_and_readonly(tmp_path: Path) -> None:
+    """Verify jsonl and sqlite stores roundtrip and readonly."""
     js = JSONLStore(tmp_path / "jsonl")
     js.record_ledger({"ledger_id": "L1", "cso_id": "C1"})
     js.record_evaluation({"trial_evidence_sha256": "abc", "cso_id": "C1", "unit_id": "U1"})

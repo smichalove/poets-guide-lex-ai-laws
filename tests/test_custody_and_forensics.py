@@ -13,6 +13,7 @@ from lex_bench.telemetry.noop import NullPowerMeter
 
 
 def _make_sample_cso():
+    """Internal helper: make sample cso."""
     units = [
         CustodyUnit.build("U02", "W02", {"val": 2}, "base 2", ("evt_b",)),
         CustodyUnit.build("U01", "W01", {"val": 1}, "base 1", ("evt_a",)),
@@ -21,6 +22,7 @@ def _make_sample_cso():
 
 
 def test_merkle_root_domain_separation_and_order_determinism() -> None:
+    """Verify merkle root domain separation and order determinism."""
     a = seal_cso(
         "CSO-X",
         [CustodyUnit.build("B", "W", {"k": 2}), CustodyUnit.build("A", "W", {"k": 1})],
@@ -39,6 +41,7 @@ def test_merkle_root_domain_separation_and_order_determinism() -> None:
 
 
 def test_offline_forensic_verifier_exit_0_and_tamper_exit_3() -> None:
+    """Verify offline forensic verifier exit 0 and tamper exit 3."""
     cso = _make_sample_cso()
     meter = NullPowerMeter()
     pw = meter.integrate_window(10.0, 11.0).t0_epoch_s
@@ -83,6 +86,7 @@ def test_offline_forensic_verifier_exit_0_and_tamper_exit_3() -> None:
 
 
 def test_torn_tail_checkpoint_recovery(tmp_path: Path) -> None:
+    """Verify torn tail checkpoint recovery."""
     ckpt = tmp_path / "run.jsonl"
     good_line = '{"pack":"P","unit_id":"U01","model_digest":"m","arm":"B","repeat_idx":0}\n'
     ckpt.write_text(good_line + '{"pack":"P","unit_id":"U02",', encoding="utf-8")

@@ -12,6 +12,7 @@ from lex_bench.lexicon import EvalOutcome
 
 
 class InstrumentationScope(StrEnum):
+    """InstrumentationScope enumeration or data structure."""
     BOARD = "board"
     SYSTEM_SMC = "system_smc"
     GPU_ONLY = "gpu_only"
@@ -94,6 +95,7 @@ class EnergyEfficiencyCalculator:
         baseline_j_valid: float | None = None,
         community_offset_status: str = "not tracked",
     ) -> EnergySummary:
+        """Execute summarize."""
         valid_count = sum(1 for o in outcomes if o.valid_diagnosis)
         out_tokens = sum(o.eval_tokens for o in outcomes)
         total_tokens = sum(o.prompt_tokens + o.eval_tokens for o in outcomes)

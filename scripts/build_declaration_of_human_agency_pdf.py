@@ -199,6 +199,7 @@ def find_palimpsest_fonts() -> tuple[Path | None, Path | None]:
 
 
 def build_html(font_reg: Path | None, font_press: Path | None) -> str:
+    """Execute build html."""
     font_css = ""
     if font_reg and font_press:
         font_css = f"""
@@ -557,6 +558,7 @@ def build_html(font_reg: Path | None, font_press: Path | None) -> str:
 
 
 def find_chrome() -> str:
+    """Execute find chrome."""
     for candidate in ("google-chrome", "chromium", "chromium-browser", "/usr/bin/google-chrome"):
         found = shutil.which(candidate)
         if found:
@@ -565,6 +567,7 @@ def find_chrome() -> str:
 
 
 def main() -> None:
+    """CLI entry point."""
     parser = argparse.ArgumentParser(description="Build AI Guardianship Declaration PDF supplement.")
     parser.add_argument(
         "--out",

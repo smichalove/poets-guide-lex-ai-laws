@@ -26,6 +26,7 @@ class LexicalAuditor:
         num_ctx: int,
         min_headroom: float = 0.35,
     ) -> tuple[float, bool]:
+        """Execute check kv headroom."""
         if num_ctx <= 0:
             return 0.0, False
         headroom = (num_ctx - (system_tokens + attachment_tokens)) / float(num_ctx)
@@ -41,6 +42,7 @@ class LexicalAuditor:
         attachment_tokens: int = 0,
         min_headroom: float = 0.35,
     ) -> AnchorAuditReport:
+        """Execute audit prompt."""
         words = _WORD_RE.findall(system_text)
         word_count = len(words)
         token_count = estimate_tokens(system_text)
@@ -50,6 +52,7 @@ class LexicalAuditor:
         opening_joined = " ".join(opening_window)
 
         def _count_hits(terms: tuple[str, ...]) -> int:
+            """Internal helper: count hits."""
             hits = 0
             for term in terms:
                 t_low = term.lower()

@@ -25,6 +25,7 @@ PROSE_L2 = BENCH_ROOT / "prompts" / "prose_layer2_user.txt"
 
 
 def test_lexical_auditor_front_load_and_kv_headroom() -> None:
+    """Verify lexical auditor front load and kv headroom."""
     profile = LexicalPillarProfile(
         domain_register="cinematography",
         action_verbs=("choreograph", "block", "expand"),
@@ -46,6 +47,7 @@ def test_lexical_auditor_front_load_and_kv_headroom() -> None:
 
 
 def test_single_tuple_compactor_word_budget_and_delta() -> None:
+    """Verify single tuple compactor word budget and delta."""
     spec = TwoLayerComposer.load_layer1(
         VEO_L1,
         domain_register="cinematography",
@@ -60,6 +62,7 @@ def test_single_tuple_compactor_word_budget_and_delta() -> None:
 
 
 def test_two_layer_composer_rejects_global_operator_and_preserves_span() -> None:
+    """Verify two layer composer rejects global operator and preserves span."""
     with pytest.raises(ValueError, match="forbidden global operator"):
         TwoLayerComposer.load_layer1(
             PROSE_L1,
@@ -105,6 +108,7 @@ def test_two_layer_composer_rejects_global_operator_and_preserves_span() -> None
 
 
 def test_third_order_decrutcher_caps_and_medical_echoes() -> None:
+    """Verify third order decrutcher caps and medical echoes."""
     units = {
         "ch1": "amber hum amber oak amber rain clinical glass",
         "ch2": "cold cedar and sea wind",

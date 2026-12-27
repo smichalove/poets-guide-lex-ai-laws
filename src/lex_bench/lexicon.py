@@ -16,6 +16,7 @@ except ImportError:  # Python 3.10 compatibility
 
 
 class ArchitectureClass(StrEnum):
+    """ArchitectureClass enumeration or data structure."""
     DENSE_LT_5B = "dense_lt_5b"
     DENSE_MID = "dense_mid"
     DENSE_31B = "dense_31b"
@@ -25,24 +26,28 @@ class ArchitectureClass(StrEnum):
 
 
 class RenderTier(StrEnum):
+    """RenderTier enumeration or data structure."""
     V1_BASE = "V1_BASE"
     V2_STEERED = "V2_STEERED"
     V3_DENSE_ESCALATION = "V3_DENSE_ESCALATION"
 
 
 class PillarKind(StrEnum):
+    """PillarKind enumeration or data structure."""
     ACTION_VERB = "action_verb"
     TECHNICAL_ADJ = "technical_adj"
     STRUCTURAL_MOD = "structural_mod"
 
 
 class TrackMode(StrEnum):
+    """TrackMode enumeration or data structure."""
     NON_COMPACTED = "non-compacted"
     COMPACTED = "compacted"
     BOTH = "both"
 
 
 class ArmId(StrEnum):
+    """ArmId enumeration or data structure."""
     A = "A"
     B = "B"
     C_NO_COMPACT = "C_NoCompact"
@@ -50,6 +55,7 @@ class ArmId(StrEnum):
 
 
 class InvarianceVerdict(StrEnum):
+    """InvarianceVerdict enumeration or data structure."""
     INVARIANT = "INVARIANT"
     PARTIAL_DRIFT = "PARTIAL_DRIFT"
     ARCH_DEPENDENT = "ARCH_DEPENDENT"

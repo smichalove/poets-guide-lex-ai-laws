@@ -52,6 +52,7 @@ class VeoPlateEvaluator(DomainEvaluator):
         raw_output: str,
         meta: Mapping[str, Any],
     ) -> tuple[GateResult, ...]:
+        """Execute evaluate."""
         cleaned = raw_output.strip()
         placeholders = tuple(unit.payload.get("placeholders", ()))
         g1 = all(ph in cleaned for ph in placeholders)
@@ -79,6 +80,7 @@ class TelemetryHybridEvaluator(DomainEvaluator):
         raw_output: str,
         meta: Mapping[str, Any],
     ) -> tuple[GateResult, ...]:
+        """Execute evaluate."""
         text = raw_output.strip()
         lines = [ln for ln in text.splitlines() if ln.strip()]
         expected_sign = str(unit.payload.get("expected_sign", "")).lower()
@@ -121,6 +123,7 @@ class TelemetryDFTEvaluator(DomainEvaluator):
         raw_output: str,
         meta: Mapping[str, Any],
     ) -> tuple[GateResult, ...]:
+        """Execute evaluate."""
         text = raw_output.strip()
         sentences = [s for s in re.split(r"[.!?]+", text) if s.strip()]
         no_salutation = _SALUTATION_RE.search(text) is None
@@ -151,6 +154,7 @@ class LexLawScenarioEvaluator(DomainEvaluator):
         raw_output: str,
         meta: Mapping[str, Any],
     ) -> tuple[GateResult, ...]:
+        """Execute evaluate."""
         expected = unit.expected_events[0] if unit.expected_events else "allow"
         actual = str(meta.get("actual_verdict", "")).strip()
         match_ok = actual == expected

@@ -41,6 +41,7 @@ TEST_ALLOWLIST = {"tests/test_security_and_legal_hold.py"}
 
 
 def main() -> int:
+    """CLI entry point."""
     hits: list[str] = []
 
     for dirpath, dirnames, filenames in os.walk(ROOT):

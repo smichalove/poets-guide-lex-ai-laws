@@ -10,6 +10,7 @@ class TrackPlanner:
 
     @staticmethod
     def plan(mode: TrackMode) -> tuple[ArmId, ...]:
+        """Execute plan."""
         if mode is TrackMode.NON_COMPACTED:
             return (ArmId.A, ArmId.B, ArmId.C_NO_COMPACT)
         if mode is TrackMode.COMPACTED:
@@ -18,6 +19,7 @@ class TrackPlanner:
 
     @staticmethod
     def membership(arm: ArmId) -> tuple[TrackMode, ...]:
+        """Execute membership."""
         if arm is ArmId.B:
             return (TrackMode.NON_COMPACTED, TrackMode.COMPACTED)
         if arm in (ArmId.A, ArmId.C_NO_COMPACT):

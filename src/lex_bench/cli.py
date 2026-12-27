@@ -22,6 +22,7 @@ _DEFAULT_LAWS_PROMPT = _DEFAULT_BENCH_ROOT / "prompts" / "lex_laws_system_prompt
 
 
 def _load_cso_from_pack(pack_dir: Path) -> CustodySetObject:
+    """Internal helper: load cso from pack."""
     pack = json.loads((pack_dir / "pack.json").read_text(encoding="utf-8"))
     units = [
         CustodyUnit.build(
@@ -42,6 +43,7 @@ def _load_cso_from_pack(pack_dir: Path) -> CustodySetObject:
 
 
 def _cmd_seal(args: argparse.Namespace) -> int:
+    """Internal helper: cmd seal."""
     pack_dir = Path(args.pack)
     cso = _load_cso_from_pack(pack_dir)
     manifest_path = pack_dir / "cso_manifest.json"
@@ -61,6 +63,7 @@ def _cmd_seal(args: argparse.Namespace) -> int:
 
 
 def _cmd_verify(args: argparse.Namespace) -> int:
+    """Internal helper: cmd verify."""
     bundle_dir = Path(args.bundle)
     cso_raw = json.loads((bundle_dir / "cso_manifest.json").read_text(encoding="utf-8"))
     bundle_raw = json.loads((bundle_dir / "evidence_bundle.json").read_text(encoding="utf-8"))
@@ -115,6 +118,7 @@ def _cmd_verify(args: argparse.Namespace) -> int:
 
 
 def _cmd_arbitrate(args: argparse.Namespace) -> int:
+    """Internal helper: cmd arbitrate."""
     prompt_path = Path(args.prompt) if args.prompt else _DEFAULT_LAWS_PROMPT
     canon = LawCanonLoader.load_from_prompt(prompt_path)
     arbiter = LexLawArbiter(canon)
@@ -151,6 +155,7 @@ def _cmd_arbitrate(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Execute build parser."""
     parser = argparse.ArgumentParser(prog="lex-bench", description="Unified LEX benchmark & arbitration CLI.")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
@@ -172,6 +177,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """CLI entry point."""
     args = build_parser().parse_args(argv)
     return int(args.func(args))
 

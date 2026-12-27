@@ -43,6 +43,7 @@ class ModelPolicyGuard:
 
     @staticmethod
     def assert_allowed(model_tag: str, *, allow_override: bool = False) -> None:
+        """Execute assert allowed."""
         if allow_override:
             return
         lowered = model_tag.strip().lower().split("/")[-1]

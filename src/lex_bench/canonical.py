@@ -26,6 +26,7 @@ _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 
 
 def _normalize(value: Any) -> Any:
+    """Internal helper: normalize."""
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return {
             f.name: _normalize(getattr(value, f.name))
@@ -105,6 +106,7 @@ class MetadataSanitizer:
     """Rejects private network addresses, local user paths, emails, and blocked identifiers."""
 
     def __init__(self, blocked_tokens: Sequence[str] = ()) -> None:
+        """Initialize instance state."""
         self._blocked_tokens = tuple(t.lower() for t in blocked_tokens if t.strip())
 
     def scan(self, obj: Any) -> tuple[str, ...]:

@@ -22,10 +22,12 @@ _SENT_RE = re.compile(r"[.!?]+")
 
 
 def _tokenize(text: str) -> list[str]:
+    """Internal helper: tokenize."""
     return _TOKEN_RE.findall(text.lower())
 
 
 def _tfidf_cosine(doc_a: str, doc_b: str) -> float:
+    """Internal helper: tfidf cosine."""
     toks_a = _tokenize(doc_a)
     toks_b = _tokenize(doc_b)
     if not toks_a or not toks_b:
@@ -44,6 +46,7 @@ def _tfidf_cosine(doc_a: str, doc_b: str) -> float:
 
 
 def _ngram_jaccard(doc_a: str, doc_b: str, n: int = 3) -> float:
+    """Internal helper: ngram jaccard."""
     ta, tb = _tokenize(doc_a), _tokenize(doc_b)
     if len(ta) < n or len(tb) < n:
         sa, sb = set(ta), set(tb)
@@ -59,6 +62,7 @@ class SecondOrderMetrics:
 
     @staticmethod
     def inter_unit_tfidf_cosine(docs: Sequence[str]) -> float:
+        """Execute inter unit tfidf cosine."""
         if len(docs) < 2:
             return 0.0
         sims: list[float] = []
@@ -69,6 +73,7 @@ class SecondOrderMetrics:
 
     @staticmethod
     def corpus_mattr_50(docs: Sequence[str], window: int = 50) -> float:
+        """Execute corpus mattr 50."""
         toks = _tokenize(" ".join(docs))
         if not toks:
             return 0.0
@@ -82,6 +87,7 @@ class SecondOrderMetrics:
 
     @staticmethod
     def sentence_length_iqr(docs: Sequence[str]) -> float:
+        """Execute sentence length iqr."""
         lengths: list[int] = []
         for doc in docs:
             for sent in _SENT_RE.split(doc):
@@ -99,6 +105,7 @@ class SecondOrderMetrics:
         *,
         min_integrity_rate: float = 0.85,
     ) -> list[str]:
+        """Execute k param capacity floor."""
         cleared: list[str] = []
         for model, outs in sorted(outcomes_by_model.items()):
             if not outs:
@@ -114,6 +121,7 @@ class RecencyPendulumIndex:
 
     @staticmethod
     def _kernel(response: str, exemplar: str) -> float:
+        """Internal helper: kernel."""
         return 0.6 * _tfidf_cosine(response, exemplar) + 0.4 * _ngram_jaccard(response, exemplar, n=3)
 
     @classmethod
@@ -124,6 +132,7 @@ class RecencyPendulumIndex:
         exemplar_e0: str,
         exemplar_e1: str,
     ) -> RPRIResult:
+        """Execute compute."""
         attract_b = [cls._kernel(r, exemplar_e1) - cls._kernel(r, exemplar_e0) for r in outputs_b]
         attract_c = [cls._kernel(r, exemplar_e1) - cls._kernel(r, exemplar_e0) for r in outputs_c]
         mb = float(np.mean(attract_b)) if attract_b else 0.0
@@ -156,6 +165,7 @@ class InvarianceMatrix:
         rpri_values: Mapping[str, float] | None = None,
         energy_ratios: Mapping[str, float] | None = None,
     ) -> InvarianceReport:
+        """Execute evaluate."""
         models = sorted(runs_by_model.keys())
         if len(models) < 2:
             return InvarianceReport(

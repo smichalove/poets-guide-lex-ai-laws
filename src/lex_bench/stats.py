@@ -13,6 +13,7 @@ class StatisticalAudit:
 
     @staticmethod
     def exact_wilcoxon(vals_a: Sequence[float], vals_b: Sequence[float]) -> tuple[str, float]:
+        """Execute exact wilcoxon."""
         diffs = [float(b - a) for a, b in zip(vals_a, vals_b) if abs(float(b - a)) > 1e-12]
         m = len(diffs)
         if m == 0:
@@ -58,6 +59,7 @@ class StatisticalAudit:
 
     @staticmethod
     def exact_mcnemar(pass_x: Sequence[bool], pass_y: Sequence[bool]) -> float:
+        """Execute exact mcnemar."""
         b = sum(1 for x, y in zip(pass_x, pass_y) if x and not y)
         c = sum(1 for x, y in zip(pass_x, pass_y) if not x and y)
         n = b + c
@@ -75,6 +77,7 @@ class StatisticalAudit:
         seed: int = 42,
         resamples: int = 5000,
     ) -> tuple[float, float]:
+        """Execute paired bootstrap ci."""
         diffs = np.asarray(vals_b, dtype=np.float64) - np.asarray(vals_a, dtype=np.float64)
         if diffs.size == 0:
             return 0.0, 0.0
@@ -86,6 +89,7 @@ class StatisticalAudit:
 
     @staticmethod
     def holm_bonferroni(p_values: Sequence[float]) -> tuple[float, ...]:
+        """Execute holm bonferroni."""
         m = len(p_values)
         if m == 0:
             return ()

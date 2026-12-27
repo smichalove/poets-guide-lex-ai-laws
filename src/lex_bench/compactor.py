@@ -21,6 +21,7 @@ class SingleTupleCompactor:
         *,
         max_words: int = 400,
     ) -> AnchorAuditReport:
+        """Execute validate compaction."""
         text = spec.prompt_path.read_text(encoding="utf-8")
         word_count = len(text.split())
         tok_count = estimate_tokens(text)
@@ -45,6 +46,7 @@ class SingleTupleCompactor:
 
     @staticmethod
     def compute_compaction_delta(baseline_text: str, compact_text: str) -> dict[str, float]:
+        """Execute compute compaction delta."""
         base_w = max(1, len(baseline_text.split()))
         comp_w = len(compact_text.split())
         base_t = max(1, estimate_tokens(baseline_text))

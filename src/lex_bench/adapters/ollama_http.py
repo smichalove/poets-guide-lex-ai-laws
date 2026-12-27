@@ -21,6 +21,7 @@ class OllamaClient(ModelClient):
         timeout_s: int = 120,
         allow_policy_override: bool = False,
     ) -> None:
+        """Initialize instance state."""
         ModelPolicyGuard.assert_allowed(model_tag, allow_override=allow_policy_override)
         self.model_tag = model_tag
         self.base_url = base_url.rstrip("/")
@@ -28,6 +29,7 @@ class OllamaClient(ModelClient):
         self._digest = f"ollama:{model_tag}"
 
     def warmup(self, num_ctx: int) -> None:
+        """Execute warmup."""
         try:
             req = urllib.request.Request(f"{self.base_url}/api/tags", method="GET")
             with urllib.request.urlopen(req, timeout=5) as resp:
@@ -40,6 +42,7 @@ class OllamaClient(ModelClient):
             return None
 
     def get_model_digest(self) -> str:
+        """Execute get model digest."""
         return self._digest
 
     def generate(
@@ -53,6 +56,7 @@ class OllamaClient(ModelClient):
         repeat_penalty: float = 1.0,
         think: bool = False,
     ) -> ModelResponse:
+        """Execute generate."""
         payload = {
             "model": self.model_tag,
             "stream": False,

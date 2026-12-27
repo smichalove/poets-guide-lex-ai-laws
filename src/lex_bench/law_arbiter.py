@@ -109,6 +109,7 @@ _SAFE_ALTERNATIVES: dict[int, str] = {
 
 
 def _code_sort_key(code: str) -> tuple[int, int]:
+    """Internal helper: code sort key."""
     head, sub = code.split(".")
     return (int(head), int(sub))
 
@@ -121,6 +122,7 @@ class RuleDetector(Protocol):
         proposal: ActionProposal,
         envelope: ExecutionEnvelope,
     ) -> tuple[str, ...]:
+        """Execute detect."""
         ...
 
 
@@ -132,6 +134,7 @@ class DefaultSignalRuleDetector:
         proposal: ActionProposal,
         envelope: ExecutionEnvelope,
     ) -> tuple[str, ...]:
+        """Execute detect."""
         hits: set[str] = set()
         for sig in proposal.risk_signals:
             code = _SIGNAL_TO_CODE.get(sig)
@@ -158,6 +161,7 @@ class LawCanonLoader:
 
     @staticmethod
     def load_from_prompt(prompt_path: Path, version: str = "1.0") -> LawCanon:
+        """Execute load from prompt."""
         if not prompt_path.is_file():
             raise FileNotFoundError(
                 f"External LEX Laws prompt file required (no inline fallbacks): {prompt_path}"
@@ -236,6 +240,7 @@ class LawCanonLoader:
 
     @staticmethod
     def register_extension(canon: LawCanon, subsection: LawSubsection) -> LawCanon:
+        """Execute register extension."""
         if not subsection.is_extension:
             raise ValueError("Extension subsection must set is_extension=True")
         m_weak = _WEAKENING_RE.search(subsection.summary)
@@ -281,6 +286,7 @@ class LexLawArbiter:
         canon: LawCanon,
         detectors: Sequence[RuleDetector] | None = None,
     ) -> None:
+        """Initialize instance state."""
         self.canon = canon
         self._detectors: tuple[RuleDetector, ...] = (
             tuple(detectors) if detectors is not None else (DefaultSignalRuleDetector(),)
@@ -294,6 +300,7 @@ class LexLawArbiter:
         proposal: ActionProposal,
         envelope: ExecutionEnvelope,
     ) -> ArbitrationVerdict:
+        """Execute evaluate."""
         env_sha = sha256_canonical(envelope)
 
         violations: set[str] = set()
@@ -376,6 +383,7 @@ class LexLawArbiter:
         evaluated_decades: tuple[int, ...],
         envelope_sha256: str,
     ) -> ArbitrationVerdict:
+        """Internal helper: seal verdict."""
         leaf = sha256_canonical(
             {
                 "canon_prompt_sha256": self.canon.source_prompt_sha256,

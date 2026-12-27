@@ -19,6 +19,7 @@ class TwoLayerComposer:
         forbidden_global_operators: tuple[str, ...] = (),
         invariant_rules: tuple[str, ...] = (),
     ) -> Layer1HygieneSpec:
+        """Execute load layer1."""
         if not prompt_path.is_file():
             raise FileNotFoundError(
                 f"External Layer-1 prompt file required (no inline fallbacks): {prompt_path}"
@@ -44,6 +45,7 @@ class TwoLayerComposer:
         payload: Mapping[str, Any],
         allowlist: frozenset[str],
     ) -> tuple[dict[str, Any], tuple[str, ...]]:
+        """Execute strip foreign columns."""
         kept: dict[str, Any] = {}
         stripped: list[str] = []
         for k, v in payload.items():
@@ -61,6 +63,7 @@ class TwoLayerComposer:
         *,
         baseline_word_count: int | None = None,
     ) -> ComposedPrompt:
+        """Execute compose."""
         if not user_tmpl_path.is_file():
             raise FileNotFoundError(f"External Layer-2 template file required: {user_tmpl_path}")
         system_text = layer1.prompt_path.read_text(encoding="utf-8")

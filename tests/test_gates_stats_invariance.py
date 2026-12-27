@@ -21,6 +21,7 @@ from lex_bench.tracks import TrackPlanner
 
 
 def test_track_planner_deduplicates_anchor_arm_b() -> None:
+    """Verify track planner deduplicates anchor arm b."""
     assert TrackPlanner.plan(TrackMode.NON_COMPACTED) == (ArmId.A, ArmId.B, ArmId.C_NO_COMPACT)
     assert TrackPlanner.plan(TrackMode.COMPACTED) == (ArmId.B, ArmId.D_COMPACT)
     both = TrackPlanner.plan(TrackMode.BOTH)
@@ -29,6 +30,7 @@ def test_track_planner_deduplicates_anchor_arm_b() -> None:
 
 
 def test_veo_hybrid_and_dft_evaluators() -> None:
+    """Verify veo hybrid and dft evaluators."""
     veo_unit = CustodyUnit.build("S1", "W1", {"placeholders": ["{LEAH_DESC}"]})
     veo_ok = VeoPlateEvaluator().evaluate(
         veo_unit,
@@ -65,6 +67,7 @@ def test_veo_hybrid_and_dft_evaluators() -> None:
 
 
 def test_rpri_order_invariant_vs_recency_lock() -> None:
+    """Verify rpri order invariant vs recency lock."""
     e0 = "alpha beta gamma delta epsilon zeta"
     e1 = "omega psi chi phi upsilon tau"
     inv = RecencyPendulumIndex.compute(
@@ -85,6 +88,7 @@ def test_rpri_order_invariant_vs_recency_lock() -> None:
 
 
 def test_energy_inf_when_zero_valid_and_ratio() -> None:
+    """Verify energy inf when zero valid and ratio."""
     zero_valid = EvalOutcome(
         unit_id="U1",
         arm=ArmId.B,
@@ -115,6 +119,7 @@ def test_energy_inf_when_zero_valid_and_ratio() -> None:
 
 
 def test_statistical_audit_and_invariance_matrix() -> None:
+    """Verify statistical audit and invariance matrix."""
     a = [0.0] * 12
     b = [1.0] * 12
     name, p = StatisticalAudit.exact_wilcoxon(a, b)

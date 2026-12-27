@@ -16,6 +16,7 @@ class SQLiteStore(CustodyStore):
     """Stores canonical custody tables in SQLite with ?mode=ro&immutable=1 reader support."""
 
     def __init__(self, db_path: Path, *, read_only: bool = False) -> None:
+        """Initialize instance state."""
         self.db_path = db_path
         self.read_only = read_only
         if read_only:
@@ -32,13 +33,16 @@ class SQLiteStore(CustodyStore):
 
     @classmethod
     def open_readonly_immutable(cls, db_path: Path) -> SQLiteStore:
+        """Execute open readonly immutable."""
         return cls(db_path, read_only=True)
 
     def _require_writable(self) -> None:
+        """Internal helper: require writable."""
         if self.read_only:
             raise PermissionError("SQLiteStore opened in read-only immutable legal-hold mode")
 
     def record_ledger(self, row: Mapping[str, Any]) -> None:
+        """Execute record ledger."""
         self._require_writable()
         self._conn.execute(
             """
@@ -61,6 +65,7 @@ class SQLiteStore(CustodyStore):
         self._conn.commit()
 
     def record_units(self, cso_id: str, units: Sequence[Mapping[str, Any]]) -> None:
+        """Execute record units."""
         self._require_writable()
         for u in units:
             self._conn.execute(
@@ -82,6 +87,7 @@ class SQLiteStore(CustodyStore):
         self._conn.commit()
 
     def record_evaluation(self, row: Mapping[str, Any]) -> None:
+        """Execute record evaluation."""
         self._require_writable()
         self._conn.execute(
             """
@@ -108,6 +114,7 @@ class SQLiteStore(CustodyStore):
         self._conn.commit()
 
     def record_power_telemetry(self, row: Mapping[str, Any]) -> None:
+        """Execute record power telemetry."""
         self._require_writable()
         self._conn.execute(
             """
@@ -131,6 +138,7 @@ class SQLiteStore(CustodyStore):
         self._conn.commit()
 
     def list_evaluations(self, cso_id: str) -> list[dict[str, Any]]:
+        """Execute list evaluations."""
         cur = self._conn.execute(
             "SELECT * FROM cso_evaluations WHERE cso_id = ? ORDER BY trial_evidence_sha256 ASC",
             (cso_id,),
@@ -138,4 +146,5 @@ class SQLiteStore(CustodyStore):
         return [dict(r) for r in cur.fetchall()]
 
     def close(self) -> None:
+        """Execute close."""
         self._conn.close()

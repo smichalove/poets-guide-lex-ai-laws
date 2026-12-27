@@ -32,6 +32,7 @@ class CustodyUnit:
         baseline_text: str = "",
         expected_events: Sequence[str] = (),
     ) -> CustodyUnit:
+        """Execute build."""
         events = tuple(expected_events)
         digest = sha256_canonical(
             {

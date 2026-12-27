@@ -14,6 +14,7 @@ class NullPowerMeter(PowerMeter):
     """Explicitly tags wattage/energy as None ('not tracked') when no hardware meter is attached."""
 
     def __init__(self) -> None:
+        """Initialize instance state."""
         self.instrumentation_notes = InstrumentationMetadata(
             meter_name="noop",
             scope=InstrumentationScope.NONE,
@@ -23,12 +24,15 @@ class NullPowerMeter(PowerMeter):
         )
 
     def start(self) -> None:
+        """Execute start."""
         return None
 
     def stop(self) -> None:
+        """Execute stop."""
         return None
 
     def capture_idle(self, settle_s: float = 2.0, window_s: float = 1.5) -> float | None:
+        """Execute capture idle."""
         return None
 
     def integrate_window(
@@ -37,6 +41,7 @@ class NullPowerMeter(PowerMeter):
         t1: float,
         pad_s: float = 0.15,
     ) -> PowerWindowSummary:
+        """Execute integrate window."""
         return PowerWindowSummary(
             t0_epoch_s=max(0.0, t0 - pad_s),
             t1_epoch_s=max(0.0, t1 + pad_s),

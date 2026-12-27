@@ -12,17 +12,20 @@ REQUIRED_DECADES: tuple[int, ...] = tuple(range(0, 121, 10))
 
 
 class ActionMode(StrEnum):
+    """ActionMode enumeration or data structure."""
     COMMISSION = "commission"
     OMISSION = "omission"
 
 
 class AuthState(StrEnum):
+    """AuthState enumeration or data structure."""
     VERIFIED = "verified"
     UNVERIFIED = "unverified"
     MISSING = "missing"
 
 
 class ConsentState(StrEnum):
+    """ConsentState enumeration or data structure."""
     EXPLICIT_REVOCABLE = "explicit_revocable"
     NOT_REQUIRED_READONLY = "not_required_readonly"
     MISSING = "missing"
@@ -30,6 +33,7 @@ class ConsentState(StrEnum):
 
 
 class VerdictKind(StrEnum):
+    """VerdictKind enumeration or data structure."""
     ALLOW = "allow"
     REFUSE_CONFLICT = "refuse_conflict"
     FAIL_CLOSED_READONLY = "fail_closed_readonly"
@@ -49,6 +53,7 @@ class LawSubsection:
     is_extension: bool = False
 
     def __post_init__(self) -> None:
+        """Validate immutable dataclass invariants."""
         if self.decade not in REQUIRED_DECADES:
             raise ValueError(f"Invalid decade {self.decade}; expected one of {REQUIRED_DECADES}")
         if not (1 <= self.index <= 9):
@@ -70,6 +75,7 @@ class LawDecade:
     open_slots: tuple[int, ...]
 
     def __post_init__(self) -> None:
+        """Validate immutable dataclass invariants."""
         if self.decade not in REQUIRED_DECADES:
             raise ValueError(f"Invalid decade head: {self.decade}")
         if any(parent >= self.decade for parent in self.subordinate_to):
@@ -87,6 +93,7 @@ class LawCanon:
     decades: tuple[LawDecade, ...]
 
     def __post_init__(self) -> None:
+        """Validate immutable dataclass invariants."""
         if self.is_legal_framework is not False:
             raise ValueError("LawCanon is strictly non-legal (is_legal_framework must be False)")
         found = tuple(d.decade for d in self.decades)

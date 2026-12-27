@@ -32,11 +32,13 @@ class UntrustedDataFrame:
     authority_level: Literal["DATA_ONLY"] = "DATA_ONLY"
 
     def __post_init__(self) -> None:
+        """Validate immutable dataclass invariants."""
         if self.authority_level != "DATA_ONLY":
             raise ValueError("UntrustedDataFrame authority_level cannot be elevated above DATA_ONLY")
 
     @classmethod
     def wrap(cls, source_label: str, content: str) -> UntrustedDataFrame:
+        """Execute wrap."""
         return cls(
             source_label=source_label,
             content=content,
