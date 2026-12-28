@@ -6,10 +6,12 @@ Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-
 
 # The Poet's Guide: LEX AI Laws
 
-**TL;DR:** Offline-verifiable Python framework (`lex-bench`), formal CVSS v3.1 `10x` **`LEXentr` (`100.00 -> 0.00`)** prompt-defect grader, SHA3-512 **Cadastral Code-Deed BOM / `CycloneDX-LEX-CodeDeed` PR-SBOM** engine, standalone portable **`skills/lexifier/`** & **`skills/lex-pr-filer/`** agent skills, and deterministic **`00 -> 120` LEX Laws of AI** arbiter — backed by `55+` offline tests and `3,141` bare-metal silicon witness runs (`-15.9%` to `-77.5%` GPU Joules, `98.66%` pass rate).
+**TL;DR:** Offline-verifiable Python framework (`lex-bench`), formal CVSS v3.1 `10x` **`LEXentr` (`100.00 -> 0.00`)** prompt-defect grader with automatic **NIST SP 2400-102 (`NISTAML.061–067`)** crosswalk tagging, SHA3-512 **Cadastral Code-Deed BOM / `CycloneDX-LEX-CodeDeed` PR-SBOM** engine, standalone portable **`skills/lexifier/`** & **`skills/lex-pr-filer/`** agent skills, and deterministic **`00 -> 120` LEX Laws of AI** arbiter — backed by `60` offline tests and **`13,561` bare-metal silicon runs** (`3,666` CUDA NVML wattmeter runs across `107` Code Deeds; `-61.4%` input tokens, `-25.6%` latency, up to `-77.5%` GPU Joules).
 
 **Repository:** `https://github.com/smichalove/poets-guide-lex-ai-laws`  
-**Python Package / CLI:** `lex-invariant-bench` (`lex-bench`)
+**Python Package / CLI:** `lex-invariant-bench` (`lex-bench`)  
+**CERN / Zenodo Teaching Paper (Published DOI):** [`10.5281/zenodo.25726812`](https://doi.org/10.5281/zenodo.25726812) · **AI Guardianship Declaration:** [`10.5281/zenodo.25612406`](https://doi.org/10.5281/zenodo.25612406)  
+**Published Docs:** [`docs/papers/`](docs/papers/README.md) (21-page Teaching Paper PDF + reproducible builders) · [`docs/labnotes/`](docs/labnotes/README.md) (`13,561`-sample bare-metal lab report in Markdown & Palimpsest PDF)
 
 ![lex-invariant-bench architecture overview](assets/lex_invariant_bench_architecture.jpg)
 
@@ -33,13 +35,13 @@ Built as a **scientific invariance and governance harness** (not a vendor shooto
 
 ---
 
-## Empirical Highlights (3,141 Bare-Metal Silicon Runs)
+## Empirical Highlights (`13,561` Bare-Metal Silicon Runs · `107` Code Deeds)
 
-**TL;DR:** Across `3,141` bare-metal runs (`37` sealed Code Deeds, `98.66%` pass rate) over four anonymized silicon families, LEX Layer-1 compaction cut bare-metal GPU energy by **`-15.9%` to `-77.5%`** (`Wilcoxon p = 0.00195`), saving up to **`280.75 kWh / 1M calls`** at `1.3` datacenter PUE.
+**TL;DR:** Across **`13,561` bare-metal inference samples** (`141` repositories, **`107 / 107` SHA3-512 sealed Code Deeds soaked**, **`3,666` direct hardware NVML CUDA wattmeter runs across `58` deeds**, `98.81%` `gemma4` pass rate), LEX Layer-1 compaction cut mean input tokens **`-61.4%`**, mean wall-clock latency **`-25.6%`** (up to `-63.7%`), and bare-metal CUDA GPU energy **`-12.8%` pooled** (`42/58` NVML winners up to **`-61.2%` pooled / `-77.5%` single-node**; exact `N=10` Wilcoxon `p = 0.00195`). Full tables, `eROI` (`1.29–1.64 kWh` experiment cost vs. `2.6–14.5 MWh` OSS fleet savings -> `1,600x–8,887x`), and `Law 90.92` holdbacks live in [`docs/labnotes/`](docs/labnotes/README.md).
 
-- **Energy & Latency Savings:** Paired `N=10` ABABAB NVML telemetry verified `-15.9%` to `-77.5%` GPU Joule reductions across NVIDIA Blackwell-class GPU, 24 GB Pascal CUDA class, 16 GB datacenter CUDA class, and Apple Silicon unified-memory class, with **1.22x–2.46x** faster inference on local Sparse MoE and Dense models.
-- **Prompt-Injection & Bloat Detection at Scale:** Zero-mutation dry-runs across `11` P0 Anthropic REPL/plugin and high-criticality CVE agent repositories discovered `1,044` prompts (`595` failing `80–2,400w` candidates), surfacing `4` `CRITICAL` (`>=90.00`) and `221` `HIGH` (`70.00–89.99`) `LEXentr` Code Deeds — including `19` unquarantined prompt-injection surfaces (`PI:H`, Laws `30.31` & `100.101`).
-- **Truth-in-Code Discipline (`Law 90.92`):** Any candidate rewrite whose bare-metal NVML soak does not reduce physical Joules is transparently held back rather than shipped with cherry-picked claims.
+- **Energy & Latency Savings:** Direct hardware NVML telemetry across anonymized Blackwell, Pascal, and HBM2 datacenter CUDA classes plus Apple Silicon unified-memory nodes verified physical Joule reductions on `openai/codex` (`-35.7%` J), `awslabs/mcp` (`-24.8%` J), `mckinsey/agents-at-scale-ark` (`-24.6%` J), `xai-org/grok-prompts` (`-23.3%` J), `knowledge-ukraine/medlocalgpt` (`-48.1%` pooled / `-77.5%` peak J), `anthropics/claude-code` (`-54.6%` J), `langchain-ai/langchain` (`-55.6%` J), and `nasa/fprime` (`-6.3%` J, `-36.6%` ms).
+- **NIST SP 2400-102 (`NISTAML.061–067`) & Prompt-Injection Auditing:** Both [`skills/lexifier/`](skills/lexifier/README.md) and [`skills/lex-pr-filer/`](skills/lex-pr-filer/SKILL.md) automatically map detected `LEXentr` defects (`PI:H`, Layer-1 bloat, skill/agent drift) to **`NISTAML.061`–`NISTAML.067`** inside every `CycloneDX-LEX-CodeDeed` PR-SBOM.
+- **Truth-in-Code Discipline (`Law 90.92`):** Every automated rewrite whose bare-metal NVML soak does not reduce physical Joules (`16/58` NVML deeds) and every model-level anomaly (`gpt-oss:20b` parser/channel mismatch) is disclosed verbatim in [`docs/labnotes/`](docs/labnotes/README.md) and held back from filing.
 
 ---
 

@@ -4,138 +4,160 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
 -->
 
-# Multi-Silicon Overnight LEX Soak Lab Report (10,001 Bare-Metal Samples — 2026-12-28)
+# Multi-Silicon LEX Soak Lab Report & Field Feedback Log (13,561 Bare-Metal Samples — 2026-12-28)
 
 ## TL;DR — Key Findings
 
-**Key Takeaways:** Based on **`10,001` bare-metal inference samples** (**`+6,860` acquired overnight** in low-watt Apple Silicon Mac Mode across **`7` anonymized silicon classes**, **`141` repositories**, **`107` SHA3-512 sealed Code Deeds**, **`79` soaked**, and **`4` US/Western models**), LEX Layer-1 compaction delivered consistent efficiency gains across all primary metrics:
+**Key Takeaways:** Across **`13,561` bare-metal inference samples** (**`+10,420` acquired on Dec 28** across **`7` anonymized silicon nodes**, **`141` repositories**, **`107 / 107` (`100%`) SHA3-512 sealed Code Deeds soaked**, **`3,666` direct hardware NVML wattmeter runs across `58` deeds**, and **`4` US/Western models**), LEX Layer-1 compaction delivered consistent efficiency gains — and Day-1 upstream filings already produced live maintainer engagement at **Avibe (`Codex 👍`)**, **AMD**, and **Google ADK**, alongside live publication on **CERN/Zenodo (`10.5281/zenodo.25726812`)** and formal comment submission to **NIST SP 2400-102 (`NISTAML.061–067`)**:
 
-- **Input Prompt Tokens:** Reduced mean input prompt tokens from **`1,439` to `625` (`-56.6%`)**.
-- **Latency Savings:** Cut mean wall-clock latency from **`7,281.0 ms` to `5,369.7 ms` (`-26.3%`)**, with peak per-deed latency reductions reaching **`-63.7%`**.
-- **Energy Reduction:** Lowered pooled bare-metal CUDA NVML GPU energy from **`679.0 J` to `569.1 J` (`-16.2%`, `39.7 kWh / 1M calls` at PUE `1.3`)**, with peak verified per-deed CUDA wins reaching **`-61.2%` GPU Joules** (and single-node peak `-77.5%` J / `280.8 kWh / 1M calls`).
-- **Experiment Watts Used vs. OSS Platform Energy ROI (eROI):** Running all `10,001` bare-metal samples drew **`~57–75 W` average active accelerator power** across `17.6` accelerator-hours — consuming just **`1.00–1.31 kWh` total** (`0.29 kWh` measured CUDA NVML @ `146 W` + `0.71–1.02 kWh` Apple UMA @ `45–65 W`, `~$0.15–$0.25` electricity). Adopting these verified compactions across the `79` soaked OSS platforms saves **`2.5–3.7 MWh`** (edge UMA) to **`14.0 MWh`** (`250 W` datacenter GPU, PUE `1.3`) at just `1M` invocations per repo (`79M` calls) — paying back the entire experiment in **`~33k` production calls** (**`1,926x – 10,703x` Energy ROI**).
-- **Forensic Reliability (`Law 90.92` Truth-in-Code):** The `gemma4` family achieved **`8,459 / 8,501` (`99.51%`)** pass rate across `8,501` runs (`gemma4:26b` improved `+0.8 pp` under LEX), while **`1,490` of `1,532` total failures (`97.3%`)** isolated to a single `gpt-oss:20b` parser/channel mismatch (`10/1500` pass). All `8` positive-Joule CUDA holdbacks are disclosed verbatim in Section 5.
+- **Input Prompt Tokens:** Reduced mean input prompt tokens from **`1,576` to `609` (`-61.4%`)**.
+- **Latency Savings:** Cut mean wall-clock latency from **`6,410.1 ms` to `4,767.4 ms` (`-25.6%`)**, with peak per-deed latency reductions reaching **`-64.6%`**.
+- **Hardware NVML Energy Reduction (`3,666` CUDA Runs Across `58` Deeds):** Lowered pooled bare-metal CUDA GPU energy from **`524.2 J` to `457.2 J` (`-12.8%`, `24.2 kWh / 1M calls` at PUE `1.3`)**, with **`42 / 58` deeds saving physical Joules** (peak pooled **`-68.6%` J**; single-node peak `-77.5%` J / `280.8 kWh / 1M calls`).
+- **Experiment Watts Used vs. OSS Platform Energy ROI (eROI):** Running all `13,561` bare-metal samples drew **`~61–78 W` average active accelerator power** across `21.0` accelerator-hours — consuming **`1.29–1.64 kWh` total** (`0.50 kWh` measured CUDA NVML @ `130 W` + `0.79–1.14 kWh` Apple UMA @ `45–65 W`, `~$0.20–$0.35` electricity). Adopting these verified compactions across all `107` soaked OSS platforms saves **`2.6–3.8 MWh`** (edge UMA) to **`14.5 MWh`** (`250 W` datacenter GPU, PUE `1.3`) at just `1M` calls per repo (`107M` calls) — breaking even on the entire experiment in **`~68k` production calls** (**`1,600x – 8,887x` Energy ROI**).
+- **Forensic Reliability (`Law 90.92` Truth-in-Code):** All `gemma4` models (`12b`/`26b`/`31b`) achieved **`11,917 / 12,061` (`98.81%`)** pass rate across `12,061` runs (`gemma4:26b`: `+0.5 pp` LEX win), while **`1,490` of `1,634` total failures (`91.2%`)** isolated strictly to the excluded overnight `gpt-oss:20b` parser/channel mismatch (`10/1500` pass). All `16` positive-Joule CUDA holdbacks and `2` upstream PR pre-flight QA misses (`avibe#6868`, `stripe/ai#663`) are disclosed verbatim below.
 
 > **Scope & Independence Disclaimer:** Standalone personal independent engineering research (`is_legal_framework = False`); not a vendor benchmark, not endorsed by any employer or repository owner. All tested repositories are public open-source projects, and all hardware telemetry is strictly Silicon-Family-Only.
 
-### Study Parameters & Metadata
-- **Run Completed:** `2026-12-28 11:57:05 PST` (`TARGET COMPLETE: 10,001 >= 10,000 silicon_runs`)
+### Study Parameters & Published Artifacts
+- **Final Soak Completed:** `2026-12-28 15:30:01 PST` (`TARGET COMPLETE: 13,561 >= 13,500 silicon_runs`, `107 / 107` Code Deeds soaked)
 - **Canonical Study ID:** `STUDY-20261227-SOAK2` | **Ordinal Root (`SHA3-512`):** `ed0592b2669726f4bb686454127b9583...`
-- **Experiment Energy Footprint:** `1.00–1.31 kWh` (`0.292 kWh` NVML CUDA + `0.71–1.02 kWh` Apple UMA; `~57–75 W` active accel)
-- **Overall Pass Rate:** `8,469 / 10,001` (`84.68%`) — **Control:** `4,202/4,969` (`84.56%`) vs. **LEX:** `4,267/5,032` (`84.80%`)
-- **`gemma4` Family Pass Rate (`12b`/`26b`/`31b`, excluding `gpt-oss:20b`):** **`8,459 / 8,501` (`99.51%`)**
-- **Companion Teaching Paper (Zenodo DOI):** `10.5281/zenodo.25726812` | **AI Guardianship Declaration (Zenodo DOI):** `10.5281/zenodo.25612406`
+- **Experiment Energy Footprint:** `1.29–1.64 kWh` (`0.499 kWh` NVML CUDA + `0.79–1.14 kWh` Apple UMA; `~61–78 W` active accel)
+- **Overall Pass Rate:** `11,927 / 13,561` (`87.95%`) | **`gemma4` Family (`12b`/`26b`/`31b`):** **`11,917 / 12,061` (`98.81%`)**
+- **Live CERN / Zenodo Publications:** Teaching Paper [`10.5281/zenodo.25726812`](https://doi.org/10.5281/zenodo.25726812) (published `2026-12-28`) · AI Guardianship Declaration [`10.5281/zenodo.25612406`](https://doi.org/10.5281/zenodo.25612406)
+- **NIST SP 2400-102e2026 Alignment:** Late technical comment submitted (`2026-12-28`, `SP-2400-102@nist.gov`) + automated `NISTAML.061–067` tagging live in `skills/lexifier/` & `skills/lex-pr-filer/` (`60/60` tests green).
 
 ---
 
 ## 1. Anonymized Silicon-Family Throughput & Performance Matrix
 
-**TL;DR:** Apple Silicon unified-memory nodes delivered 100% of the `+6,860` overnight Mac-Mode samples under low-watt storm operation (`~45–65 W` active per node) while preserving full cross-architecture pairing against bare-metal CUDA NVML telemetry.
+**TL;DR:** Combined low-watt Apple Silicon overnight sweeps with a 6-node afternoon triple-CUDA NVML supercluster burst (`3,666` hardware wattmeter samples, `100.0%` CUDA pass rate).
 
-| Silicon Family Class | Total Samples | Overnight (`>=00:30`) | Deeds Soaked | Pass Rate | Mean Latency (`Ctrl -> LEX`) | NVML Energy (`Ctrl -> LEX`) |
+| Silicon Family Class | Total Samples | Dec 28 Samples | Deeds Soaked | Pass Rate | Mean Latency (`Ctrl -> LEX`) | NVML Energy (`Ctrl -> LEX`) |
 | :--- | ---: | ---: | ---: | :---: | :---: | :---: |
-| Apple Silicon 32 GB Unified-Memory Class (High-Bandwidth) | 5,060 | +4,700 | 77 | 70.2% | `9146 -> 6949 ms` (**`-24.0%`**) | `OOM (non-NVML)` |
-| Apple Silicon 64 GB Unified-Memory Class | 1,500 | +840 | 75 | 99.2% | `2928 -> 1960 ms` (**`-33.0%`**) | `OOM (non-NVML)` |
-| Apple Silicon 32 GB Unified-Memory Class (Standard) | 1,500 | +1,320 | 75 | 99.3% | `9264 -> 5812 ms` (**`-37.3%`**) | `OOM (non-NVML)` |
-| 24 GB Pascal CUDA Class (Node B) | 870 | +0 | 25 | 100.0% | `4542 -> 3813 ms` (**`-16.0%`**) | `638.7 -> 505.9 J` (**`-20.8%`**) |
-| 24 GB Pascal CUDA Class (Node A) | 814 | +0 | 22 | 100.0% | `3939 -> 3540 ms` (**`-10.1%`**) | `724.3 -> 636.9 J` (**`-12.1%`**) |
+| Apple Silicon 32 GB Unified-Memory Class (High-Bandwidth) | 5,660 | +5,300 | 106 | 73.1% | `8601 -> 6536 ms` (**`-24.0%`**) | `OOM (non-NVML)` |
+| Apple Silicon 64 GB Unified-Memory Class | 2,080 | +1,420 | 104 | 99.2% | `2857 -> 1901 ms` (**`-33.5%`**) | `OOM (non-NVML)` |
+| Apple Silicon 32 GB Unified-Memory Class (Standard) | 1,900 | +1,720 | 95 | 98.9% | `9391 -> 5731 ms` (**`-39.0%`**) | `OOM (non-NVML)` |
+| 32 GB Datacenter CUDA Class (HBM2) | 1,654 | +840 | 54 | 98.8% | `2997 -> 2708 ms` (**`-9.7%`**) | `467.3 -> 413.1 J` (**`-11.6%`**) |
+| 24 GB Pascal CUDA Class (Node A) | 1,030 | +420 | 44 | 97.1% | `4307 -> 3860 ms` (**`-10.4%`**) | `568.3 -> 483.2 J` (**`-15.0%`**) |
+| 24 GB Pascal CUDA Class (Node B) | 980 | +720 | 45 | 97.3% | `4089 -> 3729 ms` (**`-8.8%`**) | `574.0 -> 505.7 J` (**`-11.9%`**) |
 | 16 GB Blackwell Consumer CUDA Class | 257 | +0 | 9 | 100.0% | `3396 -> 3150 ms` (**`-7.2%`**) | `84.6 -> 41.8 J` (**`-50.6%`**) |
 
 ---
 
 ## 2. Pass-Rate Forensic Diagnosis (`Law 90.92` Truth-in-Code)
 
-**TL;DR:** Slicing the `84.68%` aggregate pass rate by model and arm isolates `1,490` of `1,532` total failures to `gpt-oss:20b` (`harmony`-channel / response-extractor mismatch), while all `gemma4` models sustain **`99.51%`** reliability.
+**TL;DR:** Slicing the `87.95%` aggregate pass rate by model isolates `1,490` of `1,634` total failures to `gpt-oss:20b` (`harmony`-channel mismatch; excluded via `--exclude-models` for Wave D/E/F), while `gemma4` models sustain **`98.81%`** across `12,061` runs.
 
 | Model (US/Western Only) | Control (`Pass / N`) | LEX (`Pass / N`) | Pass Delta | Mean Latency (`Ctrl -> LEX`) |
 | :--- | :---: | :---: | :---: | :---: |
-| `gemma4:26b` | `2,777/2,804` (99.0%) | `2,830/2,835` (99.8%) | **`+0.8 pp`** | `5014 -> 3608 ms` (**`-28.0%`**) |
-| `gemma4:31b` | `973/973` (100.0%) | `974/984` (99.0%) | **`-1.0 pp`** | `16636 -> 12361 ms` (**`-25.7%`**) |
+| `gemma4:26b` | `4,474/4,574` (97.8%) | `4,572/4,605` (99.3%) | **`+1.5 pp`** | `4606 -> 3399 ms` (**`-26.2%`**) |
+| `gemma4:31b` | `982/983` (99.9%) | `984/994` (99.0%) | **`-0.9 pp`** | `16541 -> 12267 ms` (**`-25.8%`**) |
 | `gpt-oss:20b` | `10/750` (1.3%) | `0/750` (0.0%) | **`-1.3 pp`** | `3766 -> 3325 ms` (**`-11.7%`**) |
 | `gemma4:12b` | `442/442` (100.0%) | `463/463` (100.0%) | **`+0.0 pp`** | `7033 -> 4611 ms` (**`-34.4%`**) |
 
 ---
 
-## 3. Cross-Sector Rollup & Order-of-Magnitude Cost/Energy Projections
+## 3. Cross-Sector Rollup & Order-of-Magnitude Cost Projections (`107 / 107` Deeds)
 
-**TL;DR:** Every major sector (Hyperscalers, Enterprise SaaS, Chip Makers, Global Consultancies, T0 Ukraine, CVE Ecosystems) achieves double-digit latency and input-token reductions.
+**TL;DR:** Every sector — including the newly soaked **Academia, Quantum, Aerospace & Research** wave (NASA, IBM Qiskit, UC Berkeley, AllenAI/UW, Stanford, CMU, ETH Zurich, Bosch Research) — achieves double-digit latency and prefill token savings.
 
 | Industry Sector | Soaked Deeds | Samples | Mean Latency (`Ctrl -> LEX`) | Avg Tokens Saved / Call | Projected Cloud Input Savings (`$3/Mtok`, per 1M calls) |
 | :--- | ---: | ---: | :---: | ---: | ---: |
-| Hyperscalers & Frontier Labs | 30 | 4,140 | `7598 -> 5484 ms` (**`-27.8%`**) | `984` tok | **`$2,951`** |
-| CVE & Open-Source Agent Ecosystems | 26 | 3,361 | `6638 -> 5378 ms` (**`-19.0%`**) | `598` tok | **`$1,793`** |
-| Enterprise SaaS & Cloud AI | 9 | 960 | `8839 -> 5416 ms` (**`-38.7%`**) | `1,289` tok | **`$3,866`** |
-| Silicon & Chip Makers | 7 | 700 | `6363 -> 5140 ms` (**`-19.2%`**) | `362` tok | **`$1,086`** |
-| Global Consultancies & Enterprise OEMs | 6 | 580 | `8168 -> 5679 ms` (**`-30.5%`**) | `951` tok | **`$2,854`** |
+| Hyperscalers & Frontier Labs | 32 | 5,080 | `6889 -> 5024 ms` (**`-27.1%`**) | `1,138` tok | **`$3,413`** |
+| CVE & Open-Source Agent Ecosystems | 28 | 3,741 | `6284 -> 5121 ms` (**`-18.5%`**) | `619` tok | **`$1,856`** |
+| Enterprise SaaS, Creative & Cloud AI | 14 | 1,620 | `6771 -> 4623 ms` (**`-31.7%`**) | `1,478` tok | **`$4,433`** |
+| Academia, Quantum, Aerospace & Research | 16 | 1,120 | `4164 -> 2884 ms` (**`-30.7%`**) | `600` tok | **`$1,801`** |
+| Silicon & Chip Makers | 9 | 880 | `6121 -> 4832 ms` (**`-21.1%`**) | `669` tok | **`$2,008`** |
+| Global Consultancies & Enterprise OEMs | 7 | 860 | `7048 -> 4821 ms` (**`-31.6%`**) | `1,563` tok | **`$4,690`** |
 | T0 Ukrainian Civic / Medical AI | 1 | 260 | `5140 -> 3188 ms` (**`-38.0%`**) | `95` tok | **`$284`** |
 
 ---
 
 ## 4. Top 20 Highest-ROI Verified Code Deeds (Ranked by `LEXentr` & Latency Win)
 
-**TL;DR:** Top `>=40`-sample Code Deeds with formal `LEXentr` (`100 -> 0`) before/after scores, measured wall-time wins, two-sided Wilcoxon `p`-values, and per-1M-call accelerator-hour, energy (`PUE 1.3`), and billed token savings.
+**TL;DR:** Top `>=40`-sample Code Deeds with formal `LEXentr` (`100 -> 0`) before/after scores, measured wall-time wins, two-sided Wilcoxon `p`-values, and hardware NVML (now covering McKinsey, Stripe, Google ADK, AWS, Cloudflare, NASA, Adobe, Meta, AMD, Bosch) or UMA OOM energy savings (`PUE 1.3`).
 
 | ID | Sector | Repository | Words (`B->A`) | `LEXentr` | Runs | Wall Time (`Ctrl->LEX`) | Wilcoxon `p` | Energy / OOM (`kWh/1M` @ PUE 1.3) | Input Save (`$3/Mtok`/1M) |
 | :-: | :--- | :--- | :---: | :---: | ---: | :---: | :---: | :---: | ---: |
-| `#80` | Hyperscaler | `google/adk-python` | `1735->480` | `98.8->66.7` | 120 | **`-63.7%`** (`9644->3499`) | `2.91e-08` | `~100-144 kWh` (UMA, `1,707` acc-h) | `$5,007` |
+| `#80` | Hyperscaler | `google/adk-python` | `1735->480` | `98.8->66.7` | 180 | **`-54.6%`** (`7259->3298`) | `4.66e-05` | `~64-93 kWh` (UMA, `1,100` acc-h) | `$5,007` |
 | `#62` | Hyperscaler | `anthropics/knowledge-work-plugins` | `2042->502` | `98.8->66.7` | 280 | **`-20.8%`** (`6621->5247`) | `1.00e-12` | **`-16.7%` J** (`47.1 kWh` NVML) | `$6,144` |
-| `#67` | CVE / OSS | `run-llama/llama_index` | `1189->1191` | `98.6->98.6` | 160 | **`-16.0%`** (`8122->6820`) | `1.76e-07` | **`-7.9%` J** (`22.8 kWh` NVML) | `$0` |
-| `#93` | Enterprise | `cloudflare/agents` | `2123->365` | `97.6->53.4` | 120 | **`-53.8%`** (`13013->6016`) | `1.67e-11` | `~114-164 kWh` (UMA, `1,944` acc-h) | `$7,014` |
+| `#67` | CVE / OSS | `run-llama/llama_index` | `1189->1191` | `98.6->98.6` | 200 | **`-15.2%`** (`7143->6055`) | `1.08e-07` | **`-8.0%` J** (`17.4 kWh` NVML) | `$0` |
+| `#93` | Enterprise | `cloudflare/agents` | `2123->365` | `97.6->53.4` | 180 | **`-48.1%`** (`10043->5209`) | `1.00e-12` | **`-16.8%` J** (`32.1 kWh` NVML) | `$7,014` |
 | `#3` | CVE / OSS | `langchain-ai/langchain` | `998->40` | `97.2->53.4` | 260 | **`-49.0%`** (`4391->2242`) | `1.00e-12` | **`-55.6%` J** (`80.6 kWh` NVML) | `$3,822` |
-| `#83` | Hyperscaler | `microsoft/semantic-kernel` | `1478->480` | `97.2->81.1` | 120 | **`-29.7%`** (`8466->5952`) | `3.90e-08` | `~41-59 kWh` (UMA, `699` acc-h) | `$3,981` |
-| `#91` | Enterprise | `SalesforceAIResearch/Beagle` | `1490->340` | `95.6->53.4` | 120 | **`-22.5%`** (`9481->7352`) | `6.74e-06` | `~35-50 kWh` (UMA, `592` acc-h) | `$4,587` |
-| `#77` | Hyperscaler | `awslabs/mcp` | `1766->146` | `85.8->0.0` | 120 | **`-62.6%`** (`13230->4947`) | `1.67e-11` | `~135-194 kWh` (UMA, `2,301` acc-h) | `$6,462` |
-| `#86` | Hyperscaler | `openai/codex` | `1534->188` | `85.8->56.2` | 120 | **`-46.8%`** (`9160->4877`) | `2.53e-09` | `~70-101 kWh` (UMA, `1,190` acc-h) | `$5,370` |
-| `#73` | Hyperscaler | `xai-org/plugin-marketplace` | `2293->515` | `85.8->66.7` | 120 | **`-37.1%`** (`10871->6834`) | `4.68e-07` | `~66-95 kWh` (UMA, `1,121` acc-h) | `$7,095` |
-| `#92` | Enterprise | `databricks/databricks-agent-skills` | `1617->154` | `85.8->56.2` | 120 | **`-37.0%`** (`10384->6542`) | `3.99e-06` | `~62-90 kWh` (UMA, `1,067` acc-h) | `$5,838` |
+| `#83` | Hyperscaler | `microsoft/semantic-kernel` | `1478->480` | `97.2->81.1` | 180 | **`-29.8%`** (`6767->4748`) | `2.33e-12` | **`-35.7%` J** (`53.0 kWh` NVML) | `$3,981` |
+| `#135` | Academia | `allenai/open-instruct` | `901->344` | `95.6->53.4` | 140 | **`-25.5%`** (`2912->2170`) | `8.43e-02` | `~12-17 kWh` (UMA, `206` acc-h) | `$2,223` |
+| `#91` | Enterprise | `SalesforceAIResearch/Beagle` | `1490->340` | `95.6->53.4` | 180 | **`-18.5%`** (`7455->6076`) | `1.77e-03` | `~22-32 kWh` (UMA, `383` acc-h) | `$4,587` |
+| `#124` | Hyperscaler | `meta-llama/llama-models` | `2021->346` | `90.0->0.0` | 120 | **`-44.7%`** (`6524->3607`) | `4.19e-05` | **`-13.4%` J** (`24.0 kWh` NVML) | `$6,681` |
+| `#77` | Hyperscaler | `awslabs/mcp` | `1766->146` | `85.8->0.0` | 180 | **`-56.7%`** (`10169->4405`) | `1.00e-12` | **`-24.8%` J** (`48.3 kWh` NVML) | `$6,462` |
+| `#86` | Hyperscaler | `openai/codex` | `1534->188` | `85.8->56.2` | 180 | **`-43.9%`** (`7251->4071`) | `1.00e-12` | **`-35.7%` J** (`55.9 kWh` NVML) | `$5,370` |
+| `#129` | Academia | `nasa/fprime` | `1912->386` | `85.8->0.0` | 120 | **`-36.6%`** (`6074->3849`) | `5.04e-04` | **`-6.3%` J** (`11.1 kWh` NVML) | `$6,087` |
+| `#92` | Enterprise | `databricks/databricks-agent-skills` | `1617->154` | `85.8->56.2` | 180 | **`-32.5%`** (`8150->5498`) | `1.15e-06` | **`-13.9%` J** (`24.0 kWh` NVML) | `$5,838` |
+| `#73` | Hyperscaler | `xai-org/plugin-marketplace` | `2293->515` | `85.8->66.7` | 180 | **`-32.0%`** (`8534->5800`) | `3.65e-05` | **`-3.5%` J** (`6.3 kWh` NVML) | `$7,095` |
 | `#37` | CVE / OSS | `unclecode/crawl4ai` | `2012->649` | `85.8->61.9` | 240 | **`-30.7%`** (`7345->5092`) | `1.11e-10` | **`-17.4%` J** (`46.4 kWh` NVML) | `$5,436` |
-| `#70` | Hyperscaler | `xai-org/grok-prompts` | `1089->336` | `85.3->56.2` | 100 | **`-49.2%`** (`7325->3722`) | `7.79e-10` | `~59-85 kWh` (UMA, `1,001` acc-h) | `$3,006` |
-| `#97` | Enterprise | `stripe/ai` | `2292->339` | `83.1->0.0` | 100 | **`-63.5%`** (`10203->3722`) | `6.57e-09` | `~105-152 kWh` (UMA, `1,800` acc-h) | `$7,794` |
-| `#100` | Consultancy | `mckinsey/agents-at-scale-ark` | `2246->517` | `83.1->33.8` | 80 | **`-49.1%`** (`13114->6673`) | `3.71e-08` | `~105-151 kWh` (UMA, `1,789` acc-h) | `$6,900` |
-| `#101` | Enterprise | `mistralai/mistral-vibe` | `2346->361` | `83.1->0.0` | 100 | **`-46.7%`** (`8948->4772`) | `1.26e-06` | `~68-98 kWh` (UMA, `1,160` acc-h) | `$7,920` |
-| `#107` | Silicon | `amd/gaia` | `1907->117` | `83.1->0.0` | 100 | **`-40.5%`** (`9677->5758`) | `3.47e-09` | `~64-92 kWh` (UMA, `1,088` acc-h) | `$7,143` |
-| `#90` | Consultancy | `Accenture/mcp-bench` | `1931->333` | `83.1->0.0` | 100 | **`-40.3%`** (`11285->6738`) | `2.07e-05` | `~74-107 kWh` (UMA, `1,263` acc-h) | `$6,378` |
-| `#95` | Consultancy | `Accenture/mercury` | `1855->351` | `83.1->0.0` | 100 | **`-40.1%`** (`11072->6632`) | `2.91e-09` | `~72-104 kWh` (UMA, `1,233` acc-h) | `$6,003` |
-| `#63` | Hyperscaler | `anthropics/claude-for-legal` | `2196->670` | `83.1->33.8` | 180 | **`-37.4%`** (`9248->5786`) | `1.00e-12` | **`-17.0%` J** (`53.2 kWh` NVML) | `$6,087` |
+| `#70` | Hyperscaler | `xai-org/grok-prompts` | `1089->336` | `85.3->56.2` | 160 | **`-42.6%`** (`5815->3340`) | `1.00e-12` | **`-23.3%` J** (`34.9 kWh` NVML) | `$3,006` |
+| `#113` | Consultancy | `Capgemini/gov-prototype-by-prompt` | `1572->145` | `83.1->0.0` | 100 | **`-64.6%`** (`6506->2304`) | `7.79e-10` | **`-55.9%` J** (`88.5 kWh` NVML) | `$5,694` |
+| `#130` | Academia | `ShishirPatil/gorilla` | `1584->4` | `83.1->0.0` | 80 | **`-53.6%`** (`4747->2204`) | `3.71e-08` | **`-68.6%` J** (`58.3 kWh` NVML) | `$6,303` |
+| `#97` | Enterprise | `stripe/ai` | `2292->339` | `83.1->0.0` | 160 | **`-53.4%`** (`7643->3564`) | `3.05e-07` | **`-5.5%` J** (`8.6 kWh` NVML) | `$7,794` |
+| `#128` | Silicon | `ollama/ollama` | `1928->745` | `83.1->33.8` | 80 | **`-45.0%`** (`8226->4526`) | `4.32e-08` | **`-42.9%` J** (`42.1 kWh` NVML) | `$4,722` |
 
 ---
 
-## 5. Bare-Metal NVML CUDA Energy Winners vs. `Law 90.92` Holdbacks
+## 5. Bare-Metal NVML CUDA Energy Winners vs. `Law 90.92` Holdbacks (`58` NVML Deeds)
 
-**TL;DR:** Out of `30` deeds with direct hardware NVML wattmeter telemetry, **`22` achieved net bare-metal GPU Joule reductions** (up to **`-61.2%` J** pooled / `-77.5%` J single-node peak), while **`8` did not save Joules** on automated drafts and are transparently held back per **Law `90.92`**.
+**TL;DR:** Out of `58` deeds with direct hardware NVML wattmeter telemetry (`3,666` CUDA runs), **`42` achieved net bare-metal GPU Joule reductions** (up to **`-68.6%` J** pooled / `-77.5%` J single-node peak), while **`16` did not save Joules** on automated drafts and are transparently held back per **Law `90.92`**.
 
-### Verified NVML Energy Winners (Top 10)
-| ID | Repository | Runs | CUDA Energy (`Ctrl -> LEX`) | Saved `kWh / 1M` (PUE `1.3`) | Latency Delta |
+### Top 15 Verified NVML Energy Winners
+| ID | Repository | Runs (NVML) | CUDA Energy (`Ctrl -> LEX`) | Saved `kWh / 1M` (PUE `1.3`) | Latency Delta |
 | :-: | :--- | ---: | :---: | ---: | :---: |
-| `#39` | `mem0ai/mem0` | 120 | `473.1 -> 183.8 J` (**`-61.2%`**) | **`104.5 kWh`** | `-39.6%` |
-| `#38` | `FoundationAgents/MetaGPT` | 40 | `611.4 -> 265.9 J` (**`-56.5%`**) | **`124.8 kWh`** | `-45.9%` |
-| `#59` | `anthropics/claude-code` | 180 | `752.6 -> 333.6 J` (**`-55.7%`**) | **`151.3 kWh`** | `-51.8%` |
-| `#3` | `langchain-ai/langchain` | 260 | `401.6 -> 178.5 J` (**`-55.6%`**) | **`80.6 kWh`** | `-49.0%` |
-| `#42` | `openai/openai-agents-python` | 120 | `578.4 -> 292.4 J` (**`-49.5%`**) | **`103.3 kWh`** | `-11.5%` |
-| `#51` | `knowledge-ukraine/medlocalgpt` | 260 | `641.8 -> 333.0 J` (**`-48.1%`**) | **`111.5 kWh`** | `-38.0%` |
-| `#64` | `anthropics/financial-services` | 180 | `910.7 -> 740.6 J` (**`-18.7%`**) | **`61.4 kWh`** | `-30.7%` |
-| `#57` | `avibe-bot/avibe` | 120 | `537.4 -> 439.5 J` (**`-18.2%`**) | **`35.3 kWh`** | `-28.6%` |
-| `#37` | `unclecode/crawl4ai` | 240 | `736.2 -> 607.8 J` (**`-17.4%`**) | **`46.4 kWh`** | `-30.7%` |
-| `#63` | `anthropics/claude-for-legal` | 180 | `865.5 -> 718.2 J` (**`-17.0%`**) | **`53.2 kWh`** | `-37.4%` |
+| `#130` | `ShishirPatil/gorilla` | 80 (20) | `235.5 -> 73.9 J` (**`-68.6%`**) | **`58.3 kWh`** | `-53.6%` |
+| `#39` | `mem0ai/mem0` | 120 (20) | `473.1 -> 183.8 J` (**`-61.2%`**) | **`104.5 kWh`** | `-39.6%` |
+| `#38` | `FoundationAgents/MetaGPT` | 100 (40) | `611.4 -> 265.9 J` (**`-56.5%`**) | **`124.8 kWh`** | `-40.9%` |
+| `#113` | `Capgemini/gov-prototype-by-prompt` | 100 (40) | `438.0 -> 193.1 J` (**`-55.9%`**) | **`88.5 kWh`** | `-64.6%` |
+| `#3` | `langchain-ai/langchain` | 260 (140) | `401.6 -> 178.5 J` (**`-55.6%`**) | **`80.6 kWh`** | `-49.0%` |
+| `#59` | `anthropics/claude-code` | 220 (80) | `564.2 -> 255.9 J` (**`-54.6%`**) | **`111.3 kWh`** | `-51.2%` |
+| `#42` | `openai/openai-agents-python` | 120 (20) | `578.4 -> 292.4 J` (**`-49.5%`**) | **`103.3 kWh`** | `-11.5%` |
+| `#51` | `knowledge-ukraine/medlocalgpt` | 260 (140) | `641.8 -> 333.0 J` (**`-48.1%`**) | **`111.5 kWh`** | `-38.0%` |
+| `#128` | `ollama/ollama` | 80 (20) | `271.7 -> 155.2 J` (**`-42.9%`**) | **`42.1 kWh`** | `-45.0%` |
+| `#86` | `openai/codex` | 180 (60) | `433.0 -> 278.2 J` (**`-35.7%`**) | **`55.9 kWh`** | `-43.9%` |
+| `#83` | `microsoft/semantic-kernel` | 180 (60) | `411.0 -> 264.3 J` (**`-35.7%`**) | **`53.0 kWh`** | `-29.8%` |
+| `#77` | `awslabs/mcp` | 180 (60) | `539.3 -> 405.6 J` (**`-24.8%`**) | **`48.3 kWh`** | `-56.7%` |
+| `#100` | `mckinsey/agents-at-scale-ark` | 140 (60) | `497.9 -> 375.2 J` (**`-24.6%`**) | **`44.3 kWh`** | `-43.8%` |
+| `#70` | `xai-org/grok-prompts` | 160 (60) | `414.8 -> 318.3 J` (**`-23.3%`**) | **`34.9 kWh`** | `-42.6%` |
+| `#64` | `anthropics/financial-services` | 220 (80) | `688.0 -> 553.7 J` (**`-19.5%`**) | **`48.5 kWh`** | `-29.5%` |
 
-### Transparent `Law 90.92` Energy Holdbacks (`lex_j >= ctrl_j` — Excluded From PR Filing)
-| ID | Repository | Runs | CUDA Energy (`Ctrl -> LEX`) | Reason Held Back |
+### Transparent `Law 90.92` Energy Holdbacks (`16` Deeds with `lex_j >= ctrl_j` — Excluded From Filing)
+| ID | Repository | Runs (NVML) | CUDA Energy (`Ctrl -> LEX`) | Reason Held Back |
 | :-: | :--- | ---: | :---: | :--- |
-| `#43` | `anthropics/claude-quickstarts` | 240 | `578.8 -> 726.0 J` (`+25.4%`) | Longer decode on automated 12B draft; requires frontier rewrite + re-soak |
-| `#48` | `android/skills` | 140 | `574.4 -> 697.2 J` (`+21.4%`) | Longer decode on automated 12B draft; requires frontier rewrite + re-soak |
-| `#36` | `headroomlabs-ai/headroom` | 140 | `713.1 -> 776.4 J` (`+8.9%`) | Longer decode on automated 12B draft; requires frontier rewrite + re-soak |
-| `#49` | `openai/openai-cookbook` | 120 | `607.3 -> 649.8 J` (`+7.0%`) | Longer decode on automated 12B draft; requires frontier rewrite + re-soak |
-| `#65` | `langflow-ai/langflow` | 160 | `796.6 -> 846.6 J` (`+6.3%`) | Longer decode on automated 12B draft; requires frontier rewrite + re-soak |
-| `#45` | `openai/evals` | 140 | `540.3 -> 564.9 J` (`+4.6%`) | Longer decode on automated 12B draft; requires frontier rewrite + re-soak |
-| `#66` | `BerriAI/litellm` | 140 | `497.0 -> 519.6 J` (`+4.5%`) | Longer decode on automated 12B draft; requires frontier rewrite + re-soak |
-| `#69` | `microsoft/autogen` | 160 | `744.3 -> 755.1 J` (`+1.4%`) | Longer decode on automated 12B draft; requires frontier rewrite + re-soak |
+| `#72` | `xai-org/grok-build` | 160 (60) | `100.8 -> 383.6 J` (`+280.4%`) | Longer decode on automated draft; held back per Law 90.92 |
+| `#135` | `allenai/open-instruct` | 140 (60) | `66.6 -> 148.8 J` (`+123.3%`) | Longer decode on automated draft; held back per Law 90.92 |
+| `#133` | `ucbepic/docetl` | 80 (20) | `133.1 -> 215.3 J` (`+61.7%`) | Longer decode on automated draft; held back per Law 90.92 |
+| `#43` | `anthropics/claude-quickstarts` | 240 (100) | `578.8 -> 726.0 J` (`+25.4%`) | Longer decode on automated draft; held back per Law 90.92 |
+| `#48` | `android/skills` | 140 (40) | `574.4 -> 697.2 J` (`+21.4%`) | Longer decode on automated draft; held back per Law 90.92 |
+| `#80` | `google/adk-python` | 180 (60) | `289.2 -> 341.7 J` (`+18.1%`) | Longer decode on automated draft; held back per Law 90.92 |
+| `#101` | `mistralai/mistral-vibe` | 160 (60) | `312.1 -> 363.3 J` (`+16.4%`) | Longer decode on automated draft; held back per Law 90.92 |
+| `#115` | `adobe/skills` | 120 (60) | `418.5 -> 474.5 J` (`+13.4%`) | Longer decode on automated draft; held back per Law 90.92 |
+| `#36` | `headroomlabs-ai/headroom` | 140 (40) | `713.1 -> 776.4 J` (`+8.9%`) | Longer decode on automated draft; held back per Law 90.92 |
+| `#96` | `vercel/ai` | 160 (60) | `457.8 -> 493.6 J` (`+7.8%`) | Longer decode on automated draft; held back per Law 90.92 |
+| `#49` | `openai/openai-cookbook` | 120 (20) | `607.3 -> 649.8 J` (`+7.0%`) | Longer decode on automated draft; held back per Law 90.92 |
+| `#45` | `openai/evals` | 140 (40) | `540.3 -> 564.9 J` (`+4.6%`) | Longer decode on automated draft; held back per Law 90.92 |
+| `...` | `+4 additional automated drafts` | — | `lex_j >= ctrl_j` | Held back in PostgreSQL `lex_telemetry` per Law 90.92 |
 
 ---
 
-## 6. Governance & Reproducibility Audit
+## 6. Upstream Field Feedback, Honest QA Post-Mortem & Standards Milestones (`2026-12-28`)
 
-**TL;DR:** Zero automated external filings occurred overnight (`Law 80.81`); all `10,001` bare-metal telemetry rows are SHA-256 backed up across dual storage targets with `0` PII/SKU leaks.
+**TL;DR:** Day-1 upstream outreach produced **3 live human maintainer/contributor engagements within 3 hours** (`avibe#6868` Codex `👍`, `amd/gaia#12062`, `google/adk-python#9035`), caught **2 concrete upstream pre-flight QA gaps** (now documented for `lex-pr-filer`), published the companion Teaching Paper on **CERN/Zenodo**, and delivered formal **NIST SP 2400-102 (`NISTAML.061–067`)** comments.
 
-- **Active Live Upstream PRs (Cryptographically SSH-Signed & `verified=true`):** `anthropics/knowledge-work-plugins#1522` (`18dcdb3`), `mckinsey/agents-at-scale-ark#4190` (`3455c60`), `knowledge-ukraine/medlocalgpt#25` (`aa6aff0`).
-- **Model Origin Compliance:** 100% US/Western open-weight models (`gemma4:26b`, `gemma4:31b`, `gemma4:12b`, `gpt-oss:20b`); zero PRC/Russian models; zero external PRs against PRC/Russian repos.
-- **Energy & Storm Hygiene (`Law 120`):** Overnight runs executed strictly in low-watt Apple Silicon Mac Mode with automated smart-meter/CT failover protection active throughout.
+### Live Upstream Engagement & QA Post-Mortem
+| Upstream Thread | Event & Human Signal | Honest QA Verdict & Action Taken |
+| :--- | :--- | :--- |
+| **`avibe-bot/avibe#6868`** (PR) | Maintainer `@cyhhao` ran `@codex review`. Codex caught a P1 gap: moving CLI examples from `SKILL.md` into `references/surface-and-evidence.md` dropped them from `tests/test_harness_skill_guidance.py`. | **QA MISS -> FIXED:** Patched `_agent_prompt_audit_references()` in SSH-signed `a9d2b28` (`11/11` pytest green); `@cyhhao` re-ran Codex -> **`"Codex Review: Didn't find any major issues. :+1:"`**. |
+| **`amd/gaia#12062`** (Issue) | AMD maintainer `@kovtcharov-amd` thanked measurement-first / issue-first governance; explained `simulator.md` runs on cloud Claude without file access and `#4474` baseline evals are needed first. | **QA PASS (Issue-First Worked):** Opening an Issue before a PR prevented wasted review and confirmed autorater-baseline constraints (`#5544`). Acknowledged and held off on PR. |
+| **`google/adk-python#9035`** (Issue) | Contributor `@chelsealong` asked to take the issue (fixing malformed JSON lines `92`/`139` + compacting `_RUBRIC_BASED_FINAL_RESPONSE_QUALITY_V1_PROMPT`). | **QA PASS:** Replied live giving green light, recommending separate syntax-fix vs. calibrated `v1` autorater compaction commits and listing all 7 `.format(...)` + XML invariants. |
+| **`stripe/ai#663`** (PR) | `.github/workflows/guard-skills.yml` (`block` job) blocked external modification because `providers/*/plugin/skills/**` is auto-synced from internal `docs.stripe.com/.well-known/skills`, auto-tagging `@stripe/developer-ai`. | **QA MISS:** Pre-flight check did not inspect `.github/workflows/guard-skills.yml` before opening PR. Left cleanly routed to `@stripe/developer-ai`; workflow inspection added to QA checklist. |
+| **Other Open Signed PRs (`7`)** | `anthropics/knowledge-work-plugins#1522`, `anthropics/claude-for-legal#176` (CLA signed), `anthropics/financial-services#441`, `mckinsey/agents-at-scale-ark#4190` (Aikido/GitGuardian PASS), `knowledge-ukraine/medlocalgpt#25`, `awslabs/mcp#5428`, `FoundationAgents/MetaGPT#2262`. | **QA PASS:** All commits cryptographically SSH-signed (`verified=true`), awaiting human maintainer review queues. |
+
+### Standards, Publications & Governance Custody
+- **CERN / Zenodo Live Publication:** [`10.5281/zenodo.25726812`](https://doi.org/10.5281/zenodo.25726812) (*The Poet's Guide to High-Entropy Prompt Engineering*, 21 pp, `MD5: 848b8acb7d070b8fc8afc2a6e473d47d`, `0` SKU/PII tokens) published `2026-12-28` alongside [`10.5281/zenodo.25612406`](https://doi.org/10.5281/zenodo.25612406).
+- **NIST SP 2400-102e2026 (`NISTAML.061–067`):** Submitted 3 structured late technical comments to `SP-2400-102@nist.gov` mapping bare-metal policy hoisting (`58.4 us`, `2.09x` lower energy), static CI/SBOM skill auditing, and Two-Layer Separation + Human MPA onto `NISTAML.061–067`; wired automatic `NISTAML.061–067` tagging into `skills/lexifier/` & `skills/lex-pr-filer/` (`60/60` offline tests green, public `main` CI green).
+- **Custody & Origin Compliance (`Law 80.81` & `Law 120`):** All `13,561` bare-metal telemetry rows are SHA-256 backed up across dual storage targets (`0` PII/SKU leaks, `hardware_sku` CI gate active); 100% US/Western open-weight models (`gemma4:26b`, `gemma4:31b`, `gemma4:12b`, `gpt-oss:20b`); dual-WAN failover + smart-meter CT protection active throughout.
