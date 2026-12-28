@@ -1,3 +1,9 @@
+<!--
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+-->
+
 # AI Guardianship: A Declaration of Human Agency
 
 **Subtitle:** Ranked Ethical Laws (`00–120`), Silicon-Verified Empirical Foundations, and 7-Peer Human Multi-Party Authorization (7-Human MPA)  

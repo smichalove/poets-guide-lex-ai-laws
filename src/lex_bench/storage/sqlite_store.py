@@ -1,4 +1,13 @@
-"""SQLite CustodyStore backend supporting read-only immutable legal-hold inspection."""
+"""SQLite CustodyStore backend supporting read-only immutable legal-hold inspection.
+
+Manages the four canonical custody tables in a local SQLite database file, enforcing
+legal-hold path guards on writable opens and supporting ``?mode=ro&immutable=1`` URI
+connections for tamper-safe forensic inspection.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
@@ -13,9 +22,25 @@ from lex_bench.storage.base import CANONICAL_DDL, CustodyStore
 
 
 class SQLiteStore(CustodyStore):
-    """Stores canonical custody tables in SQLite with ?mode=ro&immutable=1 reader support."""
+    """Store canonical custody tables in SQLite with read-only immutable URI support."""
 
     def __init__(self, db_path: Path, *, read_only: bool = False) -> None:
+        """Open a SQLite custody store in writable or immutable read-only mode.
+
+        When ``read_only`` is ``True``, connects via ``file:<path>?mode=ro&immutable=1``
+        without creating directories or executing DDL. When ``read_only`` is ``False``,
+        enforces legal-hold path protection, creates parent directories, initializes all
+        four ``CANONICAL_DDL`` tables, and commits the schema.
+
+        Args:
+            db_path (Path): Filesystem path to the SQLite database file.
+            read_only (bool): When ``True``, opens the database in strict read-only
+                immutable mode suitable for legal-hold archives.
+
+        Raises:
+            ValueError: If ``read_only`` is ``False`` and ``db_path`` resides under a
+                protected legal-hold root.
+        """
         self.db_path = db_path
         self.read_only = read_only
         if read_only:
@@ -32,13 +57,39 @@ class SQLiteStore(CustodyStore):
 
     @classmethod
     def open_readonly_immutable(cls, db_path: Path) -> SQLiteStore:
+        """Open an existing SQLite custody database in read-only immutable mode.
+
+        Uses SQLite's ``?mode=ro&immutable=1`` URI parameters so legal-hold evidence
+        databases can be inspected offline without creating journal or WAL sidecar files.
+
+        Args:
+            db_path (Path): Path to the existing SQLite database file.
+
+        Returns:
+            SQLiteStore: Read-only store instance that rejects all write operations.
+        """
         return cls(db_path, read_only=True)
 
     def _require_writable(self) -> None:
+        """Guard mutating methods against writes on a read-only immutable store.
+
+        Raises:
+            PermissionError: If this store instance was opened with ``read_only=True``.
+        """
         if self.read_only:
             raise PermissionError("SQLiteStore opened in read-only immutable legal-hold mode")
 
     def record_ledger(self, row: Mapping[str, Any]) -> None:
+        """Insert or replace a custody ledger row and commit the transaction.
+
+        Args:
+            row (Mapping[str, Any]): Mapping containing ``ledger_id``, ``scope_level``,
+                ``cso_id``, ``pack_merkle_root_sha256``, ``record_count``,
+                ``created_at``, and optional run/report Merkle digests.
+
+        Raises:
+            PermissionError: If the store was opened in read-only immutable mode.
+        """
         self._require_writable()
         self._conn.execute(
             """
@@ -61,6 +112,20 @@ class SQLiteStore(CustodyStore):
         self._conn.commit()
 
     def record_units(self, cso_id: str, units: Sequence[Mapping[str, Any]]) -> None:
+        """Insert or replace CSO unit rows in a single committed transaction.
+
+        Serializes ``payload`` and ``expected_events`` to deterministic JSON strings
+        whenever pre-encoded ``payload_json`` or ``expected_events_json`` keys are not
+        supplied.
+
+        Args:
+            cso_id (str): Parent ``CustodySetObject`` identifier for all unit rows.
+            units (Sequence[Mapping[str, Any]]): Sequence of unit records containing
+                ``unit_id``, ``window_id``, ``unit_sha256``, and payload metadata.
+
+        Raises:
+            PermissionError: If the store was opened in read-only immutable mode.
+        """
         self._require_writable()
         for u in units:
             self._conn.execute(
@@ -82,6 +147,15 @@ class SQLiteStore(CustodyStore):
         self._conn.commit()
 
     def record_evaluation(self, row: Mapping[str, Any]) -> None:
+        """Insert or replace one trial evaluation row in ``cso_evaluations``.
+
+        Args:
+            row (Mapping[str, Any]): Trial evaluation mapping keyed by
+                ``trial_evidence_sha256`` with gate, power, diagnosis, and latency fields.
+
+        Raises:
+            PermissionError: If the store was opened in read-only immutable mode.
+        """
         self._require_writable()
         self._conn.execute(
             """
@@ -108,6 +182,16 @@ class SQLiteStore(CustodyStore):
         self._conn.commit()
 
     def record_power_telemetry(self, row: Mapping[str, Any]) -> None:
+        """Insert or replace one hardware power window row in ``cso_power_telemetry``.
+
+        Args:
+            row (Mapping[str, Any]): Power telemetry mapping keyed by ``sample_id``
+                with trial leaf foreign key, scope, smoothing flag, timestamps, wattage,
+                energy, and sample count fields.
+
+        Raises:
+            PermissionError: If the store was opened in read-only immutable mode.
+        """
         self._require_writable()
         self._conn.execute(
             """
@@ -131,6 +215,15 @@ class SQLiteStore(CustodyStore):
         self._conn.commit()
 
     def list_evaluations(self, cso_id: str) -> list[dict[str, Any]]:
+        """Query all stored trial evaluations for a CSO ordered by leaf digest.
+
+        Args:
+            cso_id (str): Custody set identifier used to filter ``cso_evaluations``.
+
+        Returns:
+            list[dict[str, Any]]: Evaluation rows converted to plain dictionaries and
+            ordered ascending by ``trial_evidence_sha256``.
+        """
         cur = self._conn.execute(
             "SELECT * FROM cso_evaluations WHERE cso_id = ? ORDER BY trial_evidence_sha256 ASC",
             (cso_id,),
@@ -138,4 +231,5 @@ class SQLiteStore(CustodyStore):
         return [dict(r) for r in cur.fetchall()]
 
     def close(self) -> None:
+        """Close the underlying SQLite database connection."""
         self._conn.close()

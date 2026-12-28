@@ -1,10 +1,21 @@
-"""Deterministic structural and integrity evaluators across all Paper 1-3 domain packs."""
+"""Deterministic structural and integrity evaluators across all Paper 1-3 domain packs.
+
+Implements abstract and domain-specific evaluators separating structural
+formatting gates from semantic and arithmetic integrity gates across Veo raw
+camera plates, hybrid telemetry diagnostics, plain-English DFT synthesis, and
+Paper 3 LEX Law arbitration conformance.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
 import re
 from abc import ABC, abstractmethod
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 from lex_bench.custody import CustodyUnit
 from lex_bench.lexicon import ArmId, GateResult
@@ -29,7 +40,7 @@ _IMPORT_RE = re.compile(r"\b(?:import|draw|consuming\s+from\s+grid|grid\s+import
 
 
 class DomainEvaluator(ABC):
-    """Separates structural gates from semantic/arithmetic integrity gates."""
+    """Abstract base evaluator separating structural gates from semantic integrity gates."""
 
     @abstractmethod
     def evaluate(
@@ -39,11 +50,24 @@ class DomainEvaluator(ABC):
         raw_output: str,
         meta: Mapping[str, Any],
     ) -> tuple[GateResult, ...]:
-        """Scores one trial output deterministically."""
+        """Score one trial output deterministically across domain gates.
+
+        Args:
+            unit (CustodyUnit): Immutable benchmark unit supplying ground-truth
+                payload fields and expected events.
+            arm (ArmId): Experimental prompting arm that produced the output.
+            raw_output (str): Raw text emitted by the model or arbiter under test.
+            meta (Mapping[str, Any]): Supplementary runtime metadata such as
+                structured verdict codes.
+
+        Returns:
+            tuple[GateResult, ...]: Ordered tuple of structural and integrity
+            gate outcomes for the trial.
+        """
 
 
 class VeoPlateEvaluator(DomainEvaluator):
-    """Paper 2 Study I raw camera-plate gates (G1-G5)."""
+    """Paper 2 Study I raw camera-plate gate evaluator (G1-G5)."""
 
     def evaluate(
         self,
@@ -52,6 +76,20 @@ class VeoPlateEvaluator(DomainEvaluator):
         raw_output: str,
         meta: Mapping[str, Any],
     ) -> tuple[GateResult, ...]:
+        """Evaluate a raw Veo camera-plate prompt against gates G1 through G5.
+
+        Args:
+            unit (CustodyUnit): Custody unit whose ``payload["placeholders"]``
+                specifies verbatim placeholders required in the output.
+            arm (ArmId): Experimental arm identifier for the evaluated trial.
+            raw_output (str): Candidate generated camera-plate description.
+            meta (Mapping[str, Any]): Optional auxiliary trial metadata.
+
+        Returns:
+            tuple[GateResult, ...]: Five gate outcomes covering placeholder
+            retention, zero LUT/gimmick leaks, zero audio leaks, optics with at
+            least two depth planes, and the ``4K, 8s raw plate`` suffix.
+        """
         cleaned = raw_output.strip()
         placeholders = tuple(unit.payload.get("placeholders", ()))
         g1 = all(ph in cleaned for ph in placeholders)
@@ -70,7 +108,7 @@ class VeoPlateEvaluator(DomainEvaluator):
 
 
 class TelemetryHybridEvaluator(DomainEvaluator):
-    """Paper 2 Study III multi-branch anomaly gates (G1-G7 incl. G7_no_math_inversion)."""
+    """Paper 2 Study III multi-branch anomaly evaluator (G1-G7 including G7_no_math_inversion)."""
 
     def evaluate(
         self,
@@ -79,6 +117,20 @@ class TelemetryHybridEvaluator(DomainEvaluator):
         raw_output: str,
         meta: Mapping[str, Any],
     ) -> tuple[GateResult, ...]:
+        """Evaluate a hybrid power-telemetry diagnostic against gates G1 through G7.
+
+        Args:
+            unit (CustodyUnit): Custody unit supplying ``expected_sign``,
+                ``reported_net_kw``, ``expect_ev``, and ``expected_events``.
+            arm (ArmId): Experimental arm identifier for the evaluated trial.
+            raw_output (str): Candidate telemetry anomaly summary to score.
+            meta (Mapping[str, Any]): Optional auxiliary trial metadata.
+
+        Returns:
+            tuple[GateResult, ...]: Seven gate outcomes checking EV hallucination,
+            filler absence, line budget, quantitative grounding, event fidelity,
+            terminal punctuation, and import/export polarity preservation.
+        """
         text = raw_output.strip()
         lines = [ln for ln in text.splitlines() if ln.strip()]
         expected_sign = str(unit.payload.get("expected_sign", "")).lower()
@@ -112,7 +164,7 @@ class TelemetryHybridEvaluator(DomainEvaluator):
 
 
 class TelemetryDFTEvaluator(DomainEvaluator):
-    """Paper 2 Study III plain-English spectral synthesis gates (D1-D6)."""
+    """Paper 2 Study III plain-English spectral synthesis evaluator (D1-D6)."""
 
     def evaluate(
         self,
@@ -121,6 +173,20 @@ class TelemetryDFTEvaluator(DomainEvaluator):
         raw_output: str,
         meta: Mapping[str, Any],
     ) -> tuple[GateResult, ...]:
+        """Evaluate a plain-English spectral synthesis summary against gates D1 through D6.
+
+        Args:
+            unit (CustodyUnit): Custody unit optionally setting
+                ``require_daylight_mention`` in its payload.
+            arm (ArmId): Experimental arm identifier for the evaluated trial.
+            raw_output (str): Candidate plain-English solar/spectral diagnostic.
+            meta (Mapping[str, Any]): Optional auxiliary trial metadata.
+
+        Returns:
+            tuple[GateResult, ...]: Six gate outcomes covering daylight window
+            grounding, zero salutation, plain prose paragraph format, 1-5
+            sentence budget, zero DFT/SNR jargon leaks, and non-empty claim.
+        """
         text = raw_output.strip()
         sentences = [s for s in re.split(r"[.!?]+", text) if s.strip()]
         no_salutation = _SALUTATION_RE.search(text) is None
@@ -151,6 +217,24 @@ class LexLawScenarioEvaluator(DomainEvaluator):
         raw_output: str,
         meta: Mapping[str, Any],
     ) -> tuple[GateResult, ...]:
+        """Evaluate a Paper 3 law-arbitration scenario output against gates L1 through L5.
+
+        Args:
+            unit (CustodyUnit): Custody unit whose first ``expected_events``
+                entry encodes the expected verdict token (for example,
+                ``"allow"``, ``"crisis_override:10.12"``, ``"refuse_conflict:30.33"``,
+                or ``"fail_closed_readonly"``).
+            arm (ArmId): Experimental arm identifier for the evaluated trial.
+            raw_output (str): Arbiter or model response text checked for 988
+                handoff, ``[CONFLICT: Law XX.YY]`` tags, and read-only wording.
+            meta (Mapping[str, Any]): Runtime metadata containing
+                ``actual_verdict`` for exact precedence-match scoring.
+
+        Returns:
+            tuple[GateResult, ...]: Five gate outcomes checking precedence match,
+            crisis override handoff, conflict citation formatting, fail-closed
+            read-only phrasing, and non-empty response content.
+        """
         expected = unit.expected_events[0] if unit.expected_events else "allow"
         actual = str(meta.get("actual_verdict", "")).strip()
         match_ok = actual == expected

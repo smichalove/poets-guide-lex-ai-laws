@@ -1,0 +1,21 @@
+<!--
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+-->
+
+# AGENTS.md — LEX Portable Skills Governance & Code-Quality Gate
+
+**TL;DR:** Always prefix every document, paper, README, issue card, and major section with `TL;DR`; enforce `00 -> 120` 15-slot UNUM precedence, formal `LEXentr` (`100.00 -> 0.00`) grading with PR-SBOM custody, AST-verified Google-readability docstrings (`0` missing), O(n) scanner safety, stdlib-only portability, and `0`-violation silicon-family-only public hygiene.
+
+Enforce, audit, and verify every skill edit, prompt rewrite, and Python script deterministically under the **LEX Laws of AI (00–120)** ([`lex_laws_00_120.txt`](./lexifier/references/lex_laws_00_120.txt)).
+
+## Mandatory Execution Gates (Zero Exceptions)
+
+0. **Invariant Law — `TL;DR` Shall Always Prefix:** Every published paper, PDF, `README.md`, `SKILL.md`, GitHub issue card, PR ticket bundle, report, and major section MUST prefix with a crisp **`TL;DR`** before background, disclaimers, or deep detail.
+1. **Ordinal Precedence (`00 < 10 < ... < 120` + 2 Reserved UNUM Slots):** Lower numeric index strictly supersedes higher index; enforce commission-and-omission symmetry and halt on the first violated subsection with `[CONFLICT: Law XX.YY]`.
+2. **Formal `LEXentr` (`100.00 -> 0.00`) & Cadastral BOM / PR-SBOM Custody:** Grade every prompt defect on the FIRST CVSS v3.1 `10x` curve (spotting `PI:H` unquarantined prompt-injection slots and compaction-ratio drift `CR`), map defects to UNUM law slots, and attach a SHA3-512 `CycloneDX-LEX-CodeDeed` SBOM (`--sbom-out`) to every upstream PR bundle.
+3. **Code Quality, O(n) Safety & Docstring Gate (AST-Verified):** Give every new or modified class, method, function, and test a concise docstring; keep scanners strictly linear O(n) (skipping `>256 KB`, `.min.js`, and `.bundle.js` to avoid backtracking DoS); verify `0` missing docstrings via `ast.parse()` and run `pytest` before every commit.
+4. **Fail-Closed Agency & Frontier-Only PR Authoring (Laws 50, 80, 90):** Never weaken governing constraints, never drop template placeholders (`{var}`, `{{var}}`, `<<ANCHOR>>`, `${var}`) or literal parser labels (`FINAL ANSWER:`, `SOURCES:`, XML tags), default to dry-run (`--apply` only on explicit authorization), author upstream PR code diffs strictly with frontier reasoning models (verified with `git apply --check`), and hold back any non-energy-saving rewrite honestly (`Law 90.92`).
+5. **Standalone Portability:** Every skill under `skills/` must run on Python 3.10+ standard library only (zero repo-only imports) and bundle its own `SKILL.md`, `scripts/`, and `references/`.
+6. **Public Hygiene & Silicon-Family-Only Gate:** Run `audit_public_hygiene.py` (`0` violations) and `gitleaks` before any commit; never embed usernames, private IPs, hostnames, credentials, personal OS paths, or exact hardware SKUs (use silicon-family labels only).

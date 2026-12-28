@@ -1,8 +1,18 @@
-"""Paper 2 & Law 90.92 offline 4-stage forensic evidence bundle builder and verifier."""
+"""Paper 2 & Law 90.92 offline 4-stage forensic evidence bundle builder and verifier.
+
+Computes deterministic per-trial SHA-256 leaf digests, folds sorted trial leaves
+into a run-level Merkle tree anchored to the input CSO root, and runs a 4-stage
+offline tamper audit returning exit code 0 (verified) or 3 (tampered).
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
-from typing import Any, Mapping, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 from lex_bench.canonical import canonical_json, sha256_canonical
 from lex_bench.custody import CustodySetObject, ForensicEvidenceBundle, IntegrityReport, merkle_root
@@ -10,7 +20,16 @@ from lex_bench.telemetry.base import InstrumentationMetadata
 
 
 def compute_trial_leaf(trial: Mapping[str, Any]) -> str:
-    """Computes deterministic SHA-256 leaf digest for a single completed trial record."""
+    """Compute the deterministic SHA-256 leaf digest for a single completed trial record.
+
+    Args:
+        trial (Mapping[str, Any]): Completed trial mapping containing input CSO
+            root, unit digest, track membership, arm, repeat index, prompt
+            digest, model digest, raw output, power window, and gate results.
+
+    Returns:
+        str: Lowercase hexadecimal SHA-256 digest of the canonical trial envelope.
+    """
     envelope = {
         "input_cso_merkle_root": trial["input_cso_merkle_root"],
         "unit_sha256": trial["unit_sha256"],
@@ -35,7 +54,26 @@ def build_evidence_bundle(
     instrumentation: InstrumentationMetadata,
     disclaimer_present: bool,
 ) -> ForensicEvidenceBundle:
-    """Folds sorted trial leaves into run_evidence_merkle_root anchored to input CSO root."""
+    """Fold sorted trial leaves into an evidence bundle anchored to the input CSO root.
+
+    Args:
+        cso (CustodySetObject): Sealed input Custody Set Object anchoring the
+            benchmark run.
+        trials (Sequence[Mapping[str, Any]]): Completed trial records to hash
+            into the run-level Merkle tree.
+        report_obj (Mapping[str, Any]): Final aggregate report object whose
+            canonical SHA-256 digest is sealed in the bundle.
+        model_digests (Mapping[str, str]): Mapping from model identifiers to
+            their cryptographic content digests.
+        instrumentation (InstrumentationMetadata): Power-meter scope, sampling
+            interval, and smoothing disclosure for the run.
+        disclaimer_present (bool): Whether the required personal-work / non-legal
+            disclaimer was verified present in the run artifacts.
+
+    Returns:
+        ForensicEvidenceBundle: Immutable run-level custody bundle linking input
+        CSO root, trial leaves, run Merkle root, and report digest.
+    """
     leaves = tuple(sorted(compute_trial_leaf(t) for t in trials))
     run_root = merkle_root([leaf.encode("ascii") for leaf in leaves])
     report_digest = sha256_canonical(report_obj)
@@ -57,7 +95,26 @@ def verify_bundle_offline(
     trials: Sequence[Mapping[str, Any]],
     report_obj: Mapping[str, Any],
 ) -> IntegrityReport:
-    """Runs 4-stage offline forensic audit; returns exit_code 0 (clean) or 3 (tampered)."""
+    """Run the 4-stage offline forensic custody audit against a sealed evidence bundle.
+
+    Verifies (1) input CSO Merkle root and parent hash binding, (2) per-trial
+    leaf digests and leaf set membership, (3) run-level evidence Merkle root,
+    and (4) canonical report digest.
+
+    Args:
+        cso (CustodySetObject): Input Custody Set Object manifest to re-hash.
+        bundle (ForensicEvidenceBundle): Recorded run-level forensic bundle
+            manifest under audit.
+        trials (Sequence[Mapping[str, Any]]): Trial records with recorded
+            ``trial_evidence_sha256`` digests to verify against recomputed leaves.
+        report_obj (Mapping[str, Any]): Aggregate report JSON payload to check
+            against ``bundle.report_digest_sha256``.
+
+    Returns:
+        IntegrityReport: Forensic audit verdict with ``verified=True`` and
+        ``exit_code=0`` when all 4 stages pass, or ``verified=False`` and
+        ``exit_code=3`` pinpointing the first failing stage or unit.
+    """
     stages: dict[str, bool] = {}
 
     # Stage 1: Re-verify input CSO Merkle root.

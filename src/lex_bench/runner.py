@@ -1,4 +1,12 @@
-"""Crash-safe fsync JSONL checkpointing, torn-tail recovery, and benchmark runner."""
+"""Crash-safe fsync JSONL checkpointing, torn-tail recovery, and benchmark runner.
+
+Provides durable append-only JSONL checkpoint recovery and two-track benchmark DAG
+execution producing cryptographically sealed ``ForensicEvidenceBundle`` outputs.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
@@ -20,7 +28,19 @@ CheckpointKey = tuple[str, str, str, str, int]
 
 
 def truncate_torn_tail(checkpoint_path: Path) -> bool:
-    """Truncates an incomplete trailing JSON line after crash/power loss; returns True if trimmed."""
+    """Truncate an incomplete trailing JSONL record after a crash or power loss.
+
+    Scans the checkpoint file line by line, retains every contiguous blank or valid
+    UTF-8 JSON line from the start of the file, and truncates plus ``fsync``s the file
+    at the byte offset preceding the first undecodable or malformed trailing line.
+
+    Args:
+        checkpoint_path (Path): Filesystem path to the append-only JSONL checkpoint file.
+
+    Returns:
+        bool: ``True`` if an incomplete or corrupted trailing fragment was removed and
+        synced to disk; ``False`` if the file is missing, empty, or already intact.
+    """
     if not checkpoint_path.is_file():
         return False
     raw = checkpoint_path.read_bytes()
@@ -49,7 +69,19 @@ def truncate_torn_tail(checkpoint_path: Path) -> bool:
 
 
 def load_checkpoint_keys(checkpoint_path: Path) -> set[CheckpointKey]:
-    """Reads completed (pack, unit_id, model_digest, arm, repeat_idx) keys from JSONL checkpoint."""
+    """Load completed trial deduplication keys from a JSONL checkpoint file.
+
+    Reads every non-empty JSON record in ``checkpoint_path`` and extracts its
+    five-element composite resume key ``(pack, unit_id, model_digest, arm, repeat_idx)``.
+    Callers should invoke :func:`truncate_torn_tail` first when recovering from crashes.
+
+    Args:
+        checkpoint_path (Path): Filesystem path to the JSONL checkpoint file.
+
+    Returns:
+        set[CheckpointKey]: Set of completed ``(pack, unit_id, model_digest, arm,
+        repeat_idx)`` tuples, or an empty set if the checkpoint file does not exist.
+    """
     keys: set[CheckpointKey] = set()
     if not checkpoint_path.is_file():
         return keys
@@ -72,7 +104,12 @@ def load_checkpoint_keys(checkpoint_path: Path) -> set[CheckpointKey]:
 
 
 class BenchmarkRunner:
-    """Runs deduplicated two-track benchmark DAGs with crash-safe fsync JSONL resume."""
+    """Orchestrate deduplicated two-track benchmark DAGs with crash-safe JSONL resume.
+
+    Coordinates model warmup, hardware power telemetry window integration, deterministic
+    domain gate scoring, canonical fsync checkpointing, and Merkle evidence bundle
+    sealing across repeats, custody units, and planned experimental arms.
+    """
 
     def __init__(
         self,
@@ -80,6 +117,16 @@ class BenchmarkRunner:
         evaluator: DomainEvaluator,
         meter: PowerMeter,
     ) -> None:
+        """Initialize the benchmark runner with inference, scoring, and power backends.
+
+        Args:
+            client (ModelClient): Pluggable inference adapter (live backend or offline
+                mock replay client) used to generate trial outputs.
+            evaluator (DomainEvaluator): Deterministic domain evaluator separating
+                structural gates from semantic or arithmetic integrity gates.
+            meter (PowerMeter): Hardware wattmeter or no-op telemetry meter integrated
+                over each inference attempt's ``[t0_epoch_s, t1_epoch_s]`` bounds.
+        """
         self.client = client
         self.evaluator = evaluator
         self.meter = meter
@@ -96,6 +143,39 @@ class BenchmarkRunner:
         checkpoint_path: Path | None = None,
         disclaimer_present: bool = True,
     ) -> tuple[list[dict[str, Any]], ForensicEvidenceBundle]:
+        """Run a two-track benchmark DAG and seal its forensic evidence bundle.
+
+        Recovers any intact trials from ``checkpoint_path`` after trimming torn tails,
+        warms up the model client outside the power window, executes every uncompleted
+        ``(repeat_idx, unit, arm)`` trial deterministically (``temperature=0.0``,
+        ``repeat_penalty=1.0``, ``think=False``), appends fsync-durable canonical JSONL
+        records, and folds all trial leaf hashes into a sealed evidence bundle.
+
+        Args:
+            cso (CustodySetObject): Sealed input corpus manifest providing ordered
+                custody units and the parent Merkle root anchor.
+            system_prompts (Mapping[ArmId, str]): Mapping from each scheduled
+                ``ArmId`` to its system prompt text.
+            track (TrackMode): Execution track selection (``NON_COMPACTED``,
+                ``COMPACTED``, or ``BOTH`` with shared Arm B deduplication).
+            repeats (int): Number of full passes to execute over ``cso.units`` and the
+                planned arms.
+            num_ctx (int): Context window size in tokens passed to warmup and generation.
+            max_tokens (int): Maximum completion tokens generated per trial.
+            checkpoint_path (Path | None): Optional path to an append-only JSONL file
+                for crash-safe resume; ``None`` disables disk checkpointing.
+            disclaimer_present (bool): Whether the required research disclaimer flag is
+                recorded in the report digest and evidence bundle.
+
+        Returns:
+            tuple[list[dict[str, Any]], ForensicEvidenceBundle]: Pair of all completed
+            trial evidence dictionaries (including resumed records) and the sealed
+            run-level ``ForensicEvidenceBundle``.
+
+        Raises:
+            KeyError: If ``system_prompts`` does not contain an entry for an ``ArmId``
+                scheduled by ``track``.
+        """
         if checkpoint_path is not None:
             checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
             truncate_torn_tail(checkpoint_path)

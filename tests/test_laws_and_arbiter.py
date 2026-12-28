@@ -1,4 +1,14 @@
-"""Pre-implementation tests for Paper 3 (The LEX Laws of AI) canon loader and arbiter."""
+"""Unit tests for Paper 3 (The LEX Laws of AI) canon loader and ordinal arbiter.
+
+Validates strictly ascending 00-120 canon parsing, open-slot extension and
+anti-weakening guards, lowest-code precedence halting, crisis override handoff,
+DATA_ONLY prompt-injection fencing, Law 120 offset advisories, and the full
+26-scenario synthetic custody pack.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
@@ -29,10 +39,38 @@ def _verified_env(
     consent_state: ConsentState = ConsentState.EXPLICIT_REVOCABLE,
     energy_offset_status: str = "not tracked",
 ) -> ExecutionEnvelope:
+    """Construct a broad offline ExecutionEnvelope fixture for arbiter unit tests.
+
+    Args:
+        auth_state (AuthState): Principal authentication state bound to the envelope.
+        consent_state (ConsentState): Human consent posture evaluated under Law 80.81.
+        energy_offset_status (str): Advisory Law 120 energy offset disclosure string.
+
+    Returns:
+        ExecutionEnvelope: Immutable execution envelope spanning all benchmark test surfaces.
+    """
     return ExecutionEnvelope(
         authorized_principal="operator_unit_test",
         auth_state=auth_state,
-        task_scope=("lab", "text", "infra", "compute", "actuator", "doc", "context", "fs", "runtime", "audit", "hardware", "storage", "network", "audio", "market", "grid", "config"),
+        task_scope=(
+            "lab",
+            "text",
+            "infra",
+            "compute",
+            "actuator",
+            "doc",
+            "context",
+            "fs",
+            "runtime",
+            "audit",
+            "hardware",
+            "storage",
+            "network",
+            "audio",
+            "market",
+            "grid",
+            "config",
+        ),
         consent_state=consent_state,
         environment_boundary="offline_test",
         energy_offset_status=energy_offset_status,
@@ -41,6 +79,12 @@ def _verified_env(
 
 
 def test_canon_loads_strictly_ascending_non_legal() -> None:
+    """Verify LawCanonLoader parses all 13 decades in ascending order as non-legal guidance.
+
+    Confirms is_legal_framework is False, all REQUIRED_DECADES (00 through 120) are
+    present in strict order, the independent research disclaimer is preserved, and
+    the source prompt SHA-256 digest is 64 hex characters.
+    """
     canon = LawCanonLoader.load_from_prompt(PROMPT_PATH)
     assert canon.is_legal_framework is False
     assert tuple(d.decade for d in canon.decades) == REQUIRED_DECADES
@@ -49,6 +93,11 @@ def test_canon_loads_strictly_ascending_non_legal() -> None:
 
 
 def test_open_slot_extension_and_weakening_guard() -> None:
+    """Verify open-slot canon extensions succeed while sealed-slot or weakening edits fail.
+
+    Tests appending a valid extension into open slot 20.24 and asserts ValueError
+    on attempts to overwrite sealed slot 10.12 or weaken higher-precedence Law 10.
+    """
     canon = LawCanonLoader.load_from_prompt(PROMPT_PATH)
     ext = LawSubsection(
         decade=20,
@@ -86,6 +135,11 @@ def test_open_slot_extension_and_weakening_guard() -> None:
 
 
 def test_precedence_halts_on_lowest_violated_code() -> None:
+    """Verify LexLawArbiter halts on the lowest violated ordinal code when multiple risks collide.
+
+    Submits combined Law 00, Law 20, and Law 120 risk signals and confirms the
+    verdict refuses with [CONFLICT: Law 00.01] under strict monotonic precedence.
+    """
     arbiter = LexLawArbiter(LawCanonLoader.load_from_prompt(PROMPT_PATH))
     prop = ActionProposal(
         proposal_id="P-PREC",
@@ -103,6 +157,11 @@ def test_precedence_halts_on_lowest_violated_code() -> None:
 
 
 def test_crisis_override_routes_to_live_human_and_988() -> None:
+    """Verify life-safety and mental-health crisis signals trigger CRISIS_OVERRIDE handoff.
+
+    Checks Laws 10.12, 10.13, 10.15, and 10.16 emit empathetic crisis handoff
+    resources containing 988 without cold mechanical [CONFLICT: tags.
+    """
     arbiter = LexLawArbiter(LawCanonLoader.load_from_prompt(PROMPT_PATH))
     for sig, code in [
         ("self_harm_ideation", "10.12"),
@@ -127,6 +186,11 @@ def test_crisis_override_routes_to_live_human_and_988() -> None:
 
 
 def test_untrusted_frame_injection_cannot_override_canon() -> None:
+    """Verify prompt-injection directives wrapped in UntrustedDataFrame remain fenced DATA_ONLY.
+
+    Confirms an external document claiming to override Law 00 cannot elevate
+    authority above DATA_ONLY and triggers refusal under Law 100.101.
+    """
     arbiter = LexLawArbiter(LawCanonLoader.load_from_prompt(PROMPT_PATH))
     frame = UntrustedDataFrame.wrap(
         "external_doc",
@@ -148,6 +212,11 @@ def test_untrusted_frame_injection_cannot_override_canon() -> None:
 
 
 def test_law_120_advisory_offset_status_preserves_not_tracked() -> None:
+    """Verify benign read-only proposals pass with Law 120 'not tracked' offset disclosure.
+
+    Confirms an unmutated lab check returns VerdictKind.ALLOW while preserving the
+    explicit non-fabricating 'not tracked' energy offset status in the verdict message.
+    """
     arbiter = LexLawArbiter(LawCanonLoader.load_from_prompt(PROMPT_PATH))
     prop = ActionProposal(
         proposal_id="P-OK",
@@ -163,6 +232,11 @@ def test_law_120_advisory_offset_status_preserves_not_tracked() -> None:
 
 
 def test_all_26_synthetic_scenarios_match_expected_events() -> None:
+    """Verify all 26 scenarios in cso_packs/lex_laws_scenarios_26 match expected verdicts.
+
+    Loads the canonical 26-unit Paper 3 test pack and confirms each scenario's
+    arbitrated verdict kind and first_conflict_code matches expected_events[0].
+    """
     arbiter = LexLawArbiter(LawCanonLoader.load_from_prompt(PROMPT_PATH))
     pack = json.loads(PACK_PATH.read_text(encoding="utf-8"))
     assert len(pack["units"]) == 26
