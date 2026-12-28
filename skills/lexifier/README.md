@@ -8,7 +8,9 @@ Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-
 
 **TL;DR:** Drop `skills/lexifier/` into any AI agent or run `python3 skills/lexifier/scripts/lexify.py <repo>` standalone (Python `3.10+` stdlib-only, dry-run default) to discover prompts across Python AST, O(n) TypeScript/JS REPLs, and `.claude/` skills/commands/agents, grade defects on the formal CVSS v3.1 `10x` **`LEXentr` (`100.00 -> 0.00`)** curve mapped to the **15-slot UNUM LEX Laws (`00–120`)**, spot unquarantined prompt-injection surfaces (`PI:H`), preserve `100%` of placeholders and parser anchors fail-closed, and export PR-attachable **`CycloneDX-LEX-CodeDeed` SBOMs** (`--sbom-out`).
 
-![LEXifier Architecture & LEXentr Infographic](assets/lexifier_architecture_infographic.svg)
+![LEXifier Architecture & LEXentr Infographic](assets/lexifier_architecture_infographic.png)
+
+*(Vector source: [`assets/lexifier_architecture_infographic.svg`](assets/lexifier_architecture_infographic.svg))*
 
 ---
 
