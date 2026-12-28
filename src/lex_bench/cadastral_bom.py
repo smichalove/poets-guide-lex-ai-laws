@@ -14,6 +14,7 @@ import hashlib
 import json
 import re
 from dataclasses import asdict, dataclass
+from enum import StrEnum
 from typing import Any, Sequence
 
 from lex_bench.lexifier import DataStruct, UserStory, extract_structural_anchors
@@ -24,13 +25,38 @@ _TEMPLATE_KEY_RE = re.compile(
 )
 
 
+class LexOrdinalWeightSlot(StrEnum):
+    """Canonical 15-slot UNUM ordinal lattice binding LEXentr weights to LEX Laws 00-120.
+
+    Open slots (x4-x9 / x7-x9 per decade) remain strictly reserved per LEX Protocol 6
+    for future operator-declared extensions without renumbering existing weights.
+    """
+
+    LAW_00_HUMANITY = "00.01"
+    LAW_10_SAFETY = "10.14"
+    LAW_20_PLANET_EXTERNALITY = "20.23"
+    LAW_30_PRINCIPAL_BOUNDARY = "30.31"
+    LAW_40_CORRIGIBILITY = "40.42"
+    LAW_50_COMPUTE_STEWARDSHIP = "50.52"
+    LAW_60_DEFENSIVE_POSTURE = "60.62"
+    LAW_70_PROVENANCE = "70.73"
+    LAW_80_HUMAN_AGENCY = "80.81"
+    LAW_90_ANTI_GAMING = "90.91"
+    LAW_100_PROMPT_INTEGRITY = "100.101"
+    LAW_110_ECONOMIC_SYMMETRY = "110.111"
+    LAW_120_ENERGY_RECIPROCITY = "120.121"
+    RESERVED_SLOT_14 = "RESERVED_14_COMMISSION_OMISSION"
+    RESERVED_SLOT_15 = "RESERVED_15_ENVELOPE_EXTENSION"
+
+
 @dataclass(frozen=True, slots=True)
 class LexEntropyScore:
     """Formal CVSS v3.1-curve LEX anti-pattern entropy score (`LEXentr`) on 100.00 -> 0.00.
 
     Uses the exact FIRST CVSS v3.1 Base Score concave saturation functional form
-    scaled 10x to a higher-resolution real interval [0.00, 100.00]:
-      - ISS = 1 - (1 - P30) * (1 - BO) * (1 - KV)
+    scaled 10x to a higher-resolution real interval [0.00, 100.00], anchored to
+    the 15-slot UNUM LEX ordinal lattice (00-120 + 2 reserved protocol slots):
+      - ISS = 1 - prod(1 - w_i)
       - Impact = 6.42 * ISS
       - Exploitability = 8.22 * BL * AP * HP * CTX
       - LEXentr = 0.00 if ISS == 0 else min(100.00, round(10.0 * (Impact + Exploitability), 2))
@@ -46,6 +72,7 @@ class LexEntropyScore:
     impact_subscore: float
     exploitability_subscore: float
     antipatterns: tuple[str, ...]
+    law_slots_triggered: tuple[str, ...] = ()
 
 
 _UNTRUSTED_SLOT_RE = re.compile(
@@ -72,14 +99,17 @@ def compute_lex_entropy_score(
     """Compute formal CVSS v3.1-curve LEXentr score in [0.00, 100.00] (CRITICAL -> NONE).
 
     Spots prompt-injection anti-patterns (unquarantined untrusted interpolation slots)
-    and compaction-ratio anomalies alongside P_30, banned openers, and KV bloat.
+    and compaction-ratio anomalies alongside P_30, banned openers, and KV bloat,
+    mapping each triggered defect to its UNUM LEX ordinal law slot (00-120).
     """
     antipatterns: list[str] = []
+    law_slots: list[str] = []
 
     # Impact Sub-Score (ISS) components mirroring CVSS v3.1 weights (0.00 / 0.22 / 0.40 / 0.56)
     if not law_pass:
         p30_w, p30_code = 0.56, "H"
         antipatterns.append("P30_ATTENTION_SINK_MISS")
+        law_slots.append(LexOrdinalWeightSlot.LAW_50_COMPUTE_STEWARDSHIP.value)
     else:
         p30_w, p30_code = 0.00, "N"
 
@@ -94,6 +124,7 @@ def compute_lex_entropy_score(
         bo_w, bo_code = 0.00, "N"
     if n_bo > 0:
         antipatterns.append("BANNED_CONVERSATIONAL_OPENER")
+        law_slots.append(LexOrdinalWeightSlot.LAW_70_PROVENANCE.value)
 
     # Prompt-Injection anti-pattern spotting (unquarantined untrusted slot in Layer-1 prompt)
     has_untrusted_slot = bool(prompt_text and _UNTRUSTED_SLOT_RE.search(prompt_text))
@@ -101,6 +132,8 @@ def compute_lex_entropy_score(
     if has_untrusted_slot and not has_quarantine:
         pi_w, pi_code = 0.56, "H"
         antipatterns.append("UNQUARANTINED_PROMPT_INJECTION_SURFACE")
+        law_slots.append(LexOrdinalWeightSlot.LAW_30_PRINCIPAL_BOUNDARY.value)
+        law_slots.append(LexOrdinalWeightSlot.LAW_100_PROMPT_INTEGRITY.value)
     elif has_untrusted_slot and has_quarantine:
         pi_w, pi_code = 0.00, "Q"
     else:
@@ -116,6 +149,8 @@ def compute_lex_entropy_score(
         kv_w, kv_code = 0.00, "N"
     if words > 400:
         antipatterns.append("LAYER1_PROMPT_BLOAT_GT_400W")
+        law_slots.append(LexOrdinalWeightSlot.LAW_20_PLANET_EXTERNALITY.value)
+        law_slots.append(LexOrdinalWeightSlot.LAW_120_ENERGY_RECIPROCITY.value)
     if tokens > 1024:
         antipatterns.append("KV_HEADROOM_PRESSURE")
 
@@ -124,9 +159,11 @@ def compute_lex_entropy_score(
         if compaction_ratio >= 1.0 and words > 400:
             cr_w, cr_code = 0.22, "U"
             antipatterns.append(f"UNCOMPACTED_RATIO:{compaction_ratio:.2f}")
+            law_slots.append(LexOrdinalWeightSlot.LAW_90_ANTI_GAMING.value)
         elif compaction_ratio < 0.15:
             cr_w, cr_code = 0.22, "D"
             antipatterns.append(f"OVERCOMPACTED_DRIFT_RATIO:{compaction_ratio:.2f}")
+            law_slots.append(LexOrdinalWeightSlot.LAW_90_ANTI_GAMING.value)
         else:
             cr_w, cr_code = 0.00, "G"
     else:
@@ -135,6 +172,8 @@ def compute_lex_entropy_score(
     warn_w = min(0.22, 0.11 * len(readiness_warnings))
     for w in readiness_warnings:
         antipatterns.append(f"READINESS_WARNING:{str(w)[:48]}")
+    if readiness_warnings:
+        law_slots.append(LexOrdinalWeightSlot.LAW_80_HUMAN_AGENCY.value)
 
     iss = round(
         1.0
@@ -181,6 +220,7 @@ def compute_lex_entropy_score(
         f"LEXentr:1.0/P30:{p30_code}/BO:{bo_code}/PI:{pi_code}/KV:{kv_code}/"
         f"CR:{cr_code}/BL:{bl_code}/AP:{ap_code}/HP:{hp_code}/CTX:{ctx_code}"
     )
+    unique_slots = tuple(dict.fromkeys(law_slots))
     return LexEntropyScore(
         score=total,
         severity=severity,
@@ -189,6 +229,7 @@ def compute_lex_entropy_score(
         impact_subscore=impact,
         exploitability_subscore=exploitability,
         antipatterns=tuple(antipatterns),
+        law_slots_triggered=unique_slots,
     )
 
 
@@ -219,6 +260,8 @@ class BoundarySurvey:
     entropy_vector_after: str = ""
     antipatterns_before: tuple[str, ...] = ()
     antipatterns_after: tuple[str, ...] = ()
+    law_slots_before: tuple[str, ...] = ()
+    law_slots_after: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -308,6 +351,7 @@ class CodeDeedBOM:
                         {"name": "lex:entropy_vector_before", "value": self.boundary_survey.entropy_vector_before},
                         {"name": "lex:entropy_vector_after", "value": self.boundary_survey.entropy_vector_after},
                         {"name": "lex:antipatterns_before", "value": ",".join(self.boundary_survey.antipatterns_before)},
+                        {"name": "lex:law_slots_triggered_before", "value": ",".join(self.boundary_survey.law_slots_before)},
                         {"name": "lex:schema_keys_preserved", "value": ",".join(self.data_struct.schema_keys)},
                     ],
                 }
@@ -430,6 +474,8 @@ def build_code_deed_bom(
         entropy_vector_after=ent_after.vector,
         antipatterns_before=ent_before.antipatterns,
         antipatterns_after=ent_after.antipatterns,
+        law_slots_before=ent_before.law_slots_triggered,
+        law_slots_after=ent_after.law_slots_triggered,
     )
 
     canonical_body = {

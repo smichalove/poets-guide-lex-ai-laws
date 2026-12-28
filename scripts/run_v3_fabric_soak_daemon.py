@@ -51,7 +51,18 @@ from lex_bench.router import CapacityRouter
 
 _IPV4_RE = re.compile(r"\b(\d{1,3}(?:\.\d{1,3}){3})\b")
 _PREFERRED_MODEL_ORDER = ("gemma4:26b", "gemma4:31b", "gpt-oss:20b", "gemma4:12b")
-_UKRAINIAN_HINTS = ("ukraine", "-ua", "_ua", "kyiv", "medlocalgpt", "llm-master-ua")
+_P0_HINTS = ("anthropics/", "ukraine", "-ua", "_ua", "kyiv", "medlocalgpt", "llm-master-ua")
+_CVE_P1_HINTS = ("langflow", "litellm", "langchain", "llama_index", "crewai", "autogen", "open-webui")
+
+
+def classify_repo_priority(repo_full_name: str) -> int:
+    """Assign execution priority tier: 0 = Anthropic P0 / Ukrainian T0, 1 = High-Crit CVE REPL, 2 = Standard."""
+    repo_l = repo_full_name.lower()
+    if any(h in repo_l for h in _P0_HINTS):
+        return 0
+    if any(h in repo_l for h in _CVE_P1_HINTS):
+        return 1
+    return 2
 
 
 @dataclass(frozen=True, slots=True)
@@ -297,8 +308,7 @@ def load_code_deeds(pg_dsn: str) -> list[CodeDeedTask]:
             )
             deeds: list[CodeDeedTask] = []
             for did, repo, status, wb, wa, ctrl, lex, ent_before in cur.fetchall():
-                repo_l = str(repo).lower()
-                prio = 0 if any(h in repo_l for h in _UKRAINIAN_HINTS) else 1
+                prio = classify_repo_priority(str(repo))
                 deeds.append(
                     CodeDeedTask(
                         defect_id=int(did),

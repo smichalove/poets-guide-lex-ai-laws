@@ -432,12 +432,93 @@ def _extract_python_candidates(path: Path) -> list[PromptCandidate]:
     return candidates
 
 
+_TS_IDENT_ASSIGN_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*(?::[^=\n]{1,60})?=\s*$")
+
+
+def _extract_typescript_candidates(path: Path) -> list[PromptCandidate]:
+    """Extract prompt template literals in O(n) time from TypeScript/JS REPL source files."""
+    if path.name.lower().endswith((".min.js", ".bundle.js")):
+        return []
+    try:
+        if path.stat().st_size > 262_144:
+            return []
+    except OSError:
+        return []
+    src = path.read_text(encoding="utf-8", errors="ignore")
+    n = len(src)
+    candidates: list[PromptCandidate] = []
+    i = 0
+
+    while i < n:
+        pos = src.find("`", i)
+        if pos == -1:
+            break
+        # Linear scan to matching unescaped closing backtick (zero regex backtracking)
+        j = pos + 1
+        while j < n:
+            ch = src[j]
+            if ch == "\\":
+                j += 2
+                continue
+            if ch == "`":
+                break
+            j += 1
+        if j >= n:
+            break
+        body = src[pos + 1 : j]
+        i = j + 1
+        if len(body) < 60 or len(body) > 32_000:
+            continue
+        prefix = src[max(0, pos - 96) : pos]
+        m_id = _TS_IDENT_ASSIGN_RE.search(prefix)
+        sym = m_id.group(1) if m_id else "<ts_template>"
+        hinted = _name_matches_hint(sym) if m_id else False
+        if not hinted and len(body) < 120:
+            continue
+        if not _is_prompt_string(body, hinted=hinted):
+            continue
+        if not hinted and not _PROMPT_CONTENT_RX.search(body):
+            continue
+        line_start = src.count("\n", 0, pos) + 1
+        line_end = line_start + body.count("\n")
+        candidates.append(
+            PromptCandidate(
+                path=path,
+                kind="ts_template",
+                symbol=sym,
+                line_start=line_start,
+                line_end=line_end,
+                col_offset=0,
+                end_col_offset=0,
+                text=body,
+            )
+        )
+
+    candidates.sort(key=lambda c: c.line_start)
+    return candidates
+
+
+def _is_agent_markdown_prompt(path: Path) -> bool:
+    """Return True for prompt/skill/command/agent Markdown instruction files."""
+    fn_lower = path.name.lower()
+    if fn_lower == "readme.md":
+        return False
+    if "prompt" in str(path).lower():
+        return True
+    if fn_lower == "skill.md":
+        return True
+    parent_lower = path.parent.name.lower()
+    if parent_lower in ("commands", "agents", "prompts"):
+        return True
+    return False
+
+
 def discover_prompts(
     target: Path,
     *,
     include_tests: bool = False,
 ) -> list[PromptCandidate]:
-    """Discover prompt string literals in Python code or prompt text files."""
+    """Discover prompt literals in Python, TypeScript/JS REPLs, and skill/command/agent Markdown."""
     if target.is_file():
         files: Iterable[Path] = [target]
     else:
@@ -446,27 +527,37 @@ def discover_prompts(
             dirnames[:] = [
                 d
                 for d in sorted(dirnames)
-                if not d.startswith(".")
+                if (d == ".claude" or not d.startswith("."))
                 and d not in _SKIP_DIRS
-                and (include_tests or d not in ("tests", "test"))
+                and (include_tests or d not in ("tests", "test", "__tests__"))
             ]
             for fn in sorted(filenames):
                 if fn.startswith("._"):
                     continue
                 p = Path(dirpath) / fn
-                if p.suffix.lower() == ".py":
+                suf = p.suffix.lower()
+                if suf == ".py":
                     if not include_tests and (fn.startswith("test_") or fn.endswith("_test.py")):
                         continue
                     found.append(p)
-                elif p.suffix.lower() in (".txt", ".md") and "prompt" in str(p).lower():
+                elif suf in (".ts", ".tsx", ".js", ".mjs"):
+                    if not include_tests and (
+                        ".test." in fn.lower() or ".spec." in fn.lower() or fn.lower().endswith(".d.ts")
+                    ):
+                        continue
+                    found.append(p)
+                elif suf in (".txt", ".md") and _is_agent_markdown_prompt(p):
                     found.append(p)
         files = found
 
     results: list[PromptCandidate] = []
     for f in files:
-        if f.suffix.lower() == ".py":
+        suf = f.suffix.lower()
+        if suf == ".py":
             results.extend(_extract_python_candidates(f))
-        elif f.suffix.lower() in (".txt", ".md"):
+        elif suf in (".ts", ".tsx", ".js", ".mjs"):
+            results.extend(_extract_typescript_candidates(f))
+        elif suf in (".txt", ".md"):
             txt = f.read_text(encoding="utf-8", errors="ignore")
             if txt.strip():
                 results.append(

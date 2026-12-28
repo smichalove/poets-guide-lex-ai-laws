@@ -145,3 +145,30 @@ def test_probe_ollama_models_enforces_model_policy_guard(monkeypatch) -> None:
     monkeypatch.setattr(v3_daemon.urllib.request, "urlopen", lambda req, timeout=3.0: _FakeResp())
     models = v3_daemon.probe_ollama_models("http://127.0.0.1:11434")
     assert models == ("gemma4:26b", "gpt-oss:20b")
+
+
+def test_discover_prompts_ts_repl_and_claude_skills_commands_agents(tmp_path: Path) -> None:
+    from lex_bench.lexifier import discover_prompts
+
+    ts_file = tmp_path / "src" / "repl.ts"
+    ts_file.parent.mkdir(parents=True)
+    ts_file.write_text(
+        'export const SYSTEM_PROMPT = `You are a helpful coding assistant. '
+        'Analyze {user_input} carefully and return structured JSON output.`;\n',
+        encoding="utf-8",
+    )
+    cmd_file = tmp_path / ".claude" / "commands" / "triage.md"
+    cmd_file.parent.mkdir(parents=True)
+    cmd_file.write_text("You are a helpful triage agent. Classify {issue_body}.", encoding="utf-8")
+    skill_file = tmp_path / "plugins" / "legal" / "SKILL.md"
+    skill_file.parent.mkdir(parents=True)
+    skill_file.write_text("Review legal contract {clause} deterministically.", encoding="utf-8")
+
+    found = discover_prompts(tmp_path)
+    rels = {str(c.path.relative_to(tmp_path)) for c in found}
+    assert "src/repl.ts" in rels
+    assert ".claude/commands/triage.md" in rels
+    assert "plugins/legal/SKILL.md" in rels
+    assert v3_daemon.classify_repo_priority("anthropics/claude-code") == 0
+    assert v3_daemon.classify_repo_priority("langflow-ai/langflow") == 1
+    assert v3_daemon.classify_repo_priority("org/misc-repo") == 2
