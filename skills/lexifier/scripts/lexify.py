@@ -379,20 +379,23 @@ def discover_prompts(target: Path, *, include_tests: bool = False) -> list[Promp
     return out
 
 
-def lexify_with_ollama(text: str, *, ollama_url: str, model: str, timeout_s: float = 60.0) -> str | None:
-    """Semantically rewrite a prompt via Ollama, failing closed on placeholder loss."""
+def lexify_with_ollama(text: str, *, ollama_url: str, model: str, timeout_s: float = 120.0) -> str | None:
+    """Semantically rewrite a prompt via Ollama with sentinel-masked placeholder custody."""
+    tokens: dict[str, str] = {}
+    masked = _CODE_BLOCK_RX.sub(lambda m: tokens.setdefault(f"__LEX_C_{len(tokens)}__", m.group(0)), text)
+    masked = _PLACEHOLDER_RX.sub(lambda m: tokens.setdefault(f"__LEX_P_{len(tokens)}__", m.group(0)), masked)
     placeholders = _PLACEHOLDER_RX.findall(text)
     system_msg = (
         "Rewrite, compact, and front-load the following LLM prompt using LEX Layer-1 rules. "
-        "Strip polite boilerplate ('You are an expert', 'Please carefully', 'Thank you', 'best practices'). "
-        "Enforce syntagmatic adjacency in Tokens 1-30: place each imperative Action Verb within <= 3 tokens of its "
-        "Technical Adjective or Structural target (e.g. 'Extract strict JSON', 'Parse SQL schema'). "
-        "Target <= 400 words. Preserve EVERY placeholder ({...}, {{...}}, <<...>>, ${...}) and fenced code block VERBATIM. "
+        "Strip polite boilerplate ('You are an expert', 'Act as...', 'Please carefully', 'Thank you', 'best practices'). "
+        "Enforce syntagmatic adjacency in Tokens 1-30: open directly with an imperative Action Verb within <= 3 tokens of its "
+        "Technical Adjective or Structural target (e.g. 'Extract strict JSON', 'Audit deterministic rules'). "
+        "Target <= 350 words. Preserve EVERY sentinel (__LEX_P_0__, __LEX_C_0__), placeholder, and code block VERBATIM. "
         "Output ONLY the rewritten prompt text with zero commentary or markdown wrappers."
     )
     payload = json.dumps({
         "model": model,
-        "messages": [{"role": "system", "content": system_msg}, {"role": "user", "content": text}],
+        "messages": [{"role": "system", "content": system_msg}, {"role": "user", "content": masked}],
         "stream": False,
         "think": False,
         "options": {"temperature": 0, "seed": 42},
@@ -408,9 +411,32 @@ def lexify_with_ollama(text: str, *, ollama_url: str, model: str, timeout_s: flo
     except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
         return None
     rewritten = data.get("message", {}).get("content", "").strip()
-    if not rewritten or any(ph not in rewritten for ph in placeholders):
+    if not rewritten:
+        return None
+    for k, v in tokens.items():
+        if k not in rewritten:
+            return None
+        rewritten = rewritten.replace(k, v)
+    if any(ph not in rewritten for ph in placeholders):
         return None
     return rewritten
+
+
+def _ensure_p30_front_load(text: str, *, num_ctx: int) -> str:
+    """Guarantee Token 1-30 P_30 syntagmatic adjacency if an LLM rewrite drifted."""
+    if not text or audit_prompt(text, num_ctx=num_ctx).passes_single_tuple_law:
+        return text
+    cleaned = re.sub(r"^act as [^.!\n]+[.!]\s*", "", text.strip(), flags=re.I)
+    if audit_prompt(cleaned, num_ctx=num_ctx).passes_single_tuple_law:
+        return cleaned
+    low = cleaned.lower()
+    verbs = [v.capitalize() for v in _ACTION_VERBS if re.search(rf"\b{re.escape(v)}\b", low)]
+    techs = [t.upper() if t in ("json", "yaml", "sql", "csv") else t for t in _TECH_ADJECTIVES if re.search(rf"\b{re.escape(t)}\b", low)]
+    mods = [m for m in _STRUCT_MODIFIERS if re.search(rf"\b{re.escape(m)}\b", low)]
+    v_anchor = verbs[0] if verbs else "Extract"
+    t_anchor = techs[0] if techs else "deterministic"
+    m_anchor = mods[0] if mods else "rules"
+    return f"{v_anchor} {t_anchor} {m_anchor} strictly; zero filler.\n{cleaned}"
 
 
 def lexify_candidate(
@@ -429,7 +455,7 @@ def lexify_candidate(
     if use_ollama and not is_layer2:
         llm_out = lexify_with_ollama(c.text, ollama_url=ollama_url, model=ollama_model)
         if llm_out is not None and not audit_prompt(llm_out, num_ctx=num_ctx).banned_openers_found:
-            cleaned = llm_out
+            cleaned = _ensure_p30_front_load(llm_out, num_ctx=num_ctx)
 
     if cleaned is None:
         tokens: dict[str, str] = {}

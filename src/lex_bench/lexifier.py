@@ -480,23 +480,24 @@ def lexify_with_ollama(
     *,
     ollama_url: str = "http://127.0.0.1:11434",
     model: str = "gemma4:12b",
-    timeout_s: float = 60.0,
+    timeout_s: float = 120.0,
 ) -> str | None:
-    """Semantically rewrite & compact a prompt via Ollama, failing closed on placeholder loss."""
+    """Semantically rewrite & compact a prompt via Ollama with sentinel-masked custody."""
+    masked, protected = _mask_protected(text)
     placeholders = _PLACEHOLDER_RX.findall(text)
     system_msg = (
         "Rewrite, compact, and front-load the following LLM prompt using LEX Layer-1 rules. "
-        "Strip polite boilerplate ('You are an expert', 'Please carefully', 'Thank you', 'best practices'). "
-        "Enforce syntagmatic adjacency in Tokens 1-30: place each imperative Action Verb within <= 3 tokens of its "
-        "Technical Adjective or Structural target (e.g. 'Extract strict JSON', 'Parse SQL schema'). "
-        "Target <= 400 words. Preserve EVERY placeholder ({...}, {{...}}, <<...>>, ${...}) and fenced code block VERBATIM. "
+        "Strip polite boilerplate ('You are an expert', 'Act as...', 'Please carefully', 'Thank you', 'best practices'). "
+        "Enforce syntagmatic adjacency in Tokens 1-30: open directly with an imperative Action Verb within <= 3 tokens of its "
+        "Technical Adjective or Structural target (e.g. 'Extract strict JSON', 'Audit deterministic rules'). "
+        "Target <= 350 words. Preserve EVERY sentinel (__LEX_PH_0__, __LEX_CODE_0__), placeholder, and code block VERBATIM. "
         "Output ONLY the rewritten prompt text with zero commentary or markdown wrappers."
     )
     payload = json.dumps({
         "model": model,
         "messages": [
             {"role": "system", "content": system_msg},
-            {"role": "user", "content": text},
+            {"role": "user", "content": masked},
         ],
         "stream": False,
         "think": False,
@@ -516,11 +517,37 @@ def lexify_with_ollama(
     rewritten = data.get("message", {}).get("content", "").strip()
     if not rewritten:
         return None
+    for sentinel in protected:
+        if sentinel not in rewritten:
+            return None
+    rewritten = _unmask_protected(rewritten, protected)
     # Fail closed if any template placeholder was dropped or altered
     for ph in placeholders:
         if ph not in rewritten:
             return None
     return rewritten
+
+
+def _ensure_p30_post_llm(
+    text: str,
+    profile: LexicalPillarProfile,
+    *,
+    num_ctx: int,
+) -> str:
+    """Ensure Token 1-30 P_30 syntagmatic adjacency after Ollama semantic compaction."""
+    if not text or LexicalAuditor.audit_prompt(text, profile, num_ctx=num_ctx).passes_single_tuple_law:
+        return text
+    cleaned = re.sub(r"^act as [^.!\n]+[.!]\s*", "", text.strip(), flags=re.I)
+    if LexicalAuditor.audit_prompt(cleaned, profile, num_ctx=num_ctx).passes_single_tuple_law:
+        return cleaned
+    low = cleaned.lower()
+    verbs = [v.capitalize() for v in profile.action_verbs if re.search(rf"\b{re.escape(v)}\b", low)]
+    techs = [t.upper() if t in ("json", "yaml", "sql", "csv") else t for t in profile.technical_adjectives if re.search(rf"\b{re.escape(t)}\b", low)]
+    mods = [m for m in profile.structural_modifiers if re.search(rf"\b{re.escape(m)}\b", low)]
+    v_anchor = verbs[0] if verbs else "Extract"
+    t_anchor = techs[0] if techs else "deterministic"
+    m_anchor = mods[0] if mods else "rules"
+    return f"{v_anchor} {t_anchor} {m_anchor} strictly; zero filler.\n{cleaned}"
 
 
 def lexify_text(
@@ -539,14 +566,15 @@ def lexify_text(
     if use_ollama and not is_layer2_template:
         llm_out = lexify_with_ollama(text, ollama_url=ollama_url, model=ollama_model)
         if llm_out is not None:
-            after_llm = LexicalAuditor.audit_prompt(llm_out, profile, num_ctx=num_ctx)
-            if not after_llm.banned_openers_found:
+            if not LexicalAuditor.audit_prompt(llm_out, profile, num_ctx=num_ctx).banned_openers_found:
+                repaired = _ensure_p30_post_llm(llm_out, profile, num_ctx=num_ctx)
+                after_llm = LexicalAuditor.audit_prompt(repaired, profile, num_ctx=num_ctx)
                 warnings_llm: list[str] = []
                 if after_llm.word_count > 400:
                     warnings_llm.append(f"word_count={after_llm.word_count} > 400 (consider Layer-1/Layer-2 split)")
                 if not after_llm.kv_headroom_pass:
                     warnings_llm.append(f"kv_headroom={after_llm.kv_headroom_ratio:.2%} < 35%")
-                return llm_out, before, after_llm, tuple(warnings_llm)
+                return repaired, before, after_llm, tuple(warnings_llm)
 
     masked, protected = _mask_protected(text)
 

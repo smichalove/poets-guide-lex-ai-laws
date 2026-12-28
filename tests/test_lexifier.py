@@ -127,3 +127,15 @@ def test_asset_decomposition_translation_object() -> None:
     assert "{deed_id}" in res_compact.lexified_text
     assert "{deed_id}" in res_nondense.lexified_text
     assert res_compact.after_audit.passes_single_tuple_law is True
+
+
+def test_post_llm_p30_repair_strips_act_as_and_enforces_adjacency() -> None:
+    """Verify post-Ollama P_30 repair removes 'Act as...' drift and passes Single-Tuple Law."""
+    from lex_bench.lexifier import DEFAULT_LEX_PROFILE, _ensure_p30_post_llm
+    from lex_bench.lexical_auditor import LexicalAuditor
+
+    drifted = "Act as insurance FNOL agent. Speak briefly and collect claimant vehicle facts."
+    repaired = _ensure_p30_post_llm(drifted, DEFAULT_LEX_PROFILE, num_ctx=8192)
+    audit = LexicalAuditor.audit_prompt(repaired, DEFAULT_LEX_PROFILE, num_ctx=8192)
+    assert not repaired.lower().startswith("act as")
+    assert audit.passes_single_tuple_law is True

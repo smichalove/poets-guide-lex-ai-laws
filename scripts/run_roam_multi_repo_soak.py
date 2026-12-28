@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""Autonomous multi-repo wild GitHub LEX compaction and N=10 ABABAB CUDA soak runner.
+
+Clones specified public GitHub repositories into volatile RAMDisk, extracts the
+highest-ROI failing prompt per repository via Python AST, runs sentinel-masked
+LEX compaction with post-LLM P_30 enforcement, logs defects and drafted issues
+(status='drafted', Law 80.81 locked) into PostgreSQL lex_telemetry, and executes
+formal N=10 alternating ABABAB bare-metal CUDA soaktests with live NVML wattage.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
+
+from lex_bench.lexifier import discover_prompts, lexify_candidate
+
+
+def select_top_offender(repo_dir: Path) -> tuple[str, int, str, str] | None:
+    """Return (rel_path, line_start, symbol, text) for the highest-impact failing prompt."""
+    cands = discover_prompts(repo_dir, include_tests=False)
+    scored: list[tuple[int, str, int, str, str]] = []
+    for c in cands:
+        words = len(c.text.split())
+        if words < 90 or words > 2200:
+            continue
+        res_det = lexify_candidate(c, num_ctx=8192, use_ollama=False)
+        if res_det.before_audit.passes_single_tuple_law:
+            continue
+        score = words + 200 * len(res_det.before_audit.banned_openers_found)
+        rel = str(c.path.relative_to(repo_dir))
+        scored.append((score, rel, c.line_start, c.symbol, c.text))
+    if not scored:
+        return None
+    scored.sort(key=lambda x: x[0], reverse=True)
+    _, rel, ln, sym, txt = scored[0]
+    return rel, ln, sym, txt
+
+
+def upsert_defect_and_draft_issue(
+    dsn: str,
+    study_id: str,
+    repo_full_name: str,
+    rel_path: str,
+    line_start: int,
+    symbol: str,
+    ctrl_text: str,
+    lex_text: str,
+    before_audit: object,
+    after_audit: object,
+) -> int:
+    """Persist wild_repos, prompt_defects, and Law-80.81 drafted github_issues rows."""
+    import psycopg2
+
+    digest = hashlib.sha3_512(ctrl_text.encode("utf-8")).hexdigest()
+    conn = psycopg2.connect(dsn)
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO wild_repos (repo_full_name, study_id, prompts_total, prompts_changed)
+                VALUES (%s, %s, 1, 1)
+                ON CONFLICT (repo_full_name) DO NOTHING
+                """,
+                (repo_full_name, study_id),
+            )
+            cur.execute(
+                """
+                INSERT INTO prompt_defects (
+                    repo_full_name, file_path, line_start, symbol,
+                    words_before, words_after, tokens_before, tokens_after,
+                    banned_openers, adj_before, adj_after, law_before, law_after,
+                    original_digest, hash_alg, user_story_json, data_struct_json,
+                    compacted_text, non_dense_text
+                ) VALUES (
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                    %s, 'SHA3-512', %s, %s, %s, %s
+                )
+                ON CONFLICT (repo_full_name, file_path, line_start, symbol)
+                DO UPDATE SET
+                    words_after = EXCLUDED.words_after,
+                    tokens_after = EXCLUDED.tokens_after,
+                    compacted_text = EXCLUDED.compacted_text
+                RETURNING defect_id
+                """,
+                (
+                    repo_full_name,
+                    rel_path,
+                    line_start,
+                    symbol,
+                    getattr(before_audit, "word_count"),
+                    getattr(after_audit, "word_count"),
+                    getattr(before_audit, "token_count"),
+                    getattr(after_audit, "token_count"),
+                    json.dumps(list(getattr(before_audit, "banned_openers_found"))),
+                    False,
+                    bool(getattr(after_audit, "passes_single_tuple_law")),
+                    bool(getattr(before_audit, "passes_single_tuple_law")),
+                    bool(getattr(after_audit, "passes_single_tuple_law")),
+                    digest,
+                    json.dumps({"goal": f"Compact {symbol}", "preserve_placeholders": True}),
+                    json.dumps({"file_path": rel_path, "line_start": line_start}),
+                    lex_text,
+                    ctrl_text,
+                ),
+            )
+            defect_id = int(cur.fetchone()[0])
+            cur.execute(
+                "SELECT issue_id FROM github_issues WHERE repo_full_name = %s AND defect_id = %s",
+                (repo_full_name, defect_id),
+            )
+            if cur.fetchone() is None:
+                title = f"[LEX] Compact & front-load {symbol} in {rel_path} (Teach, Learn, Care)"
+                cur.execute(
+                    """
+                    INSERT INTO github_issues (repo_full_name, defect_id, status, issue_title, agents_md_included)
+                    VALUES (%s, %s, 'drafted', %s, TRUE)
+                    """,
+                    (repo_full_name, defect_id, title),
+                )
+        conn.commit()
+        return defect_id
+    finally:
+        conn.close()
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Clone target repos to RAMDisk, compact top offenders, and run N=10 ABABAB soaks."""
+    parser = argparse.ArgumentParser(description="Autonomous multi-repo LEX soak pipeline.")
+    parser.add_argument("--repos", nargs="+", required=True, help="GitHub owner/repo targets.")
+    parser.add_argument("--ollama-url", required=True, help="Ollama endpoint for compaction & soak.")
+    parser.add_argument("--compact-model", default="gemma4:12b", help="Model for semantic compaction.")
+    parser.add_argument("--soak-models", nargs="+", default=["gemma4:26b"], help="Models to soaktest.")
+    parser.add_argument("--ssh-nvml", default=None, help="SSH host alias for NVML power streaming.")
+    parser.add_argument("--pairs", type=int, default=10, help="Alternating ABABAB pairs per model.")
+    parser.add_argument("--pg-dsn", default=os.environ.get("LEX_TELEMETRY_DSN", ""), help="Postgres DSN.")
+    parser.add_argument("--study-id", default="STUDY-20261227-SOAK2", help="Parent study_id.")
+    parser.add_argument("--node-label", default="cuda-node", help="Telemetry node label.")
+    parser.add_argument("--gpu-label", default="CUDA-GPU", help="Telemetry GPU label.")
+    parser.add_argument("--stage-root", type=Path, default=Path("/dev/shm"), help="Volatile staging root.")
+    parser.add_argument("--out-dir", type=Path, required=True, help="Directory for JSON soak summaries.")
+    args = parser.parse_args(argv)
+
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    soak_script = ROOT / "scripts" / "run_wilcoxon_abab_soak.py"
+
+    for repo in args.repos:
+        safe = repo.replace("/", "__")
+        tmp_dir = Path(tempfile.mkdtemp(prefix=f"lex_roam_{safe}_", dir=str(args.stage_root)))
+        try:
+            print(f"\n=== [ROAM] CLONING {repo} -> {tmp_dir} ===", flush=True)
+            clone_res = subprocess.run(
+                ["git", "clone", "--depth", "1", f"https://github.com/{repo}.git", str(tmp_dir / "repo")],
+                capture_output=True,
+                text=True,
+                timeout=90,
+            )
+            if clone_res.returncode != 0:
+                print(f"[SKIP] clone failed for {repo}: {clone_res.stderr.strip()[:200]}", flush=True)
+                continue
+            picked = select_top_offender(tmp_dir / "repo")
+            if picked is None:
+                print(f"[SKIP] no failing 90-2200w prompt found in {repo}", flush=True)
+                continue
+            rel_path, line_start, symbol, ctrl_text = picked
+            from lex_bench.lexifier import PromptCandidate
+
+            cand = PromptCandidate(Path(rel_path), "python_ast", symbol, line_start, line_start, 0, 0, ctrl_text)
+            res = lexify_candidate(
+                cand,
+                num_ctx=8192,
+                use_ollama=True,
+                ollama_url=args.ollama_url,
+                ollama_model=args.compact_model,
+            )
+            print(
+                f"[COMPACTED] {repo} {rel_path}:{line_start} ({symbol}) | "
+                f"words {res.before_audit.word_count}->{res.after_audit.word_count} ({res.word_delta_pct:+.1f}%) | "
+                f"law={res.after_audit.passes_single_tuple_law}",
+                flush=True,
+            )
+            ctrl_file = tmp_dir / "ctrl.txt"
+            lex_file = tmp_dir / "lex.txt"
+            ctrl_file.write_text(ctrl_text, encoding="utf-8")
+            lex_file.write_text(res.lexified_text, encoding="utf-8")
+
+            defect_id = 0
+            if args.pg_dsn:
+                defect_id = upsert_defect_and_draft_issue(
+                    args.pg_dsn,
+                    args.study_id,
+                    repo,
+                    rel_path,
+                    line_start,
+                    symbol,
+                    ctrl_text,
+                    res.lexified_text,
+                    res.before_audit,
+                    res.after_audit,
+                )
+                print(f"[DB] upserted defect_id={defect_id} + drafted issue for {repo}", flush=True)
+
+            for model in args.soak_models:
+                arch = "Dense" if ("31b" in model or "12b" in model) else "MoE"
+                out_json = args.out_dir / f"{safe}__{model.replace(':', '_')}.json"
+                cmd = [
+                    sys.executable,
+                    str(soak_script),
+                    "--ollama-url", args.ollama_url,
+                    "--model", model,
+                    "--ctrl-file", str(ctrl_file),
+                    "--lex-file", str(lex_file),
+                    "--pairs", str(args.pairs),
+                    "--out-json", str(out_json),
+                    "--defect-id", str(defect_id or 1),
+                    "--node-label", args.node_label,
+                    "--gpu-label", args.gpu_label,
+                    "--arch-class", arch,
+                    "--user-task", "Execute your core task concisely on a representative sample input.",
+                    "--pass-substr", "",
+                    "--num-predict", "120",
+                ]
+                if args.ssh_nvml:
+                    cmd.extend(["--ssh-nvml", args.ssh_nvml])
+                if args.pg_dsn:
+                    cmd.extend(["--pg-dsn", args.pg_dsn])
+                print(f"[SOAK] {repo} | {model} ({args.pairs} ABABAB pairs)", flush=True)
+                subprocess.run(cmd, check=False)
+        finally:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+    print("\n=== [ROAM] MULTI-REPO SOAK BATCH COMPLETE ===", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

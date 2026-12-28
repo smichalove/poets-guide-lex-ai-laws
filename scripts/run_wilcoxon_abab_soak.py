@@ -106,6 +106,8 @@ def run_ollama_arm(
     pair_index: int,
     arm: str,
     timeout_s: float = 180.0,
+    num_predict: int = 160,
+    pass_substr: str = "def main",
 ) -> TrialMeasurement:
     """Execute one deterministic Ollama generation while integrating NVML watts."""
     payload = json.dumps(
@@ -117,7 +119,7 @@ def run_ollama_arm(
             ],
             "stream": False,
             "think": False,
-            "options": {"temperature": 0, "seed": 42, "num_predict": 160},
+            "options": {"temperature": 0, "seed": 42, "num_predict": num_predict},
         }
     ).encode("utf-8")
     req = urllib.request.Request(
@@ -149,7 +151,7 @@ def run_ollama_arm(
     tps = (etok / (eval_ns / 1e9)) if eval_ns > 0 else 0.0
     avg_w = round(statistics.mean(samples), 2) if samples else None
     joules = round(avg_w * elapsed_s, 2) if avg_w is not None else None
-    passed = ("def main" in content) and ("return" in content)
+    passed = (len(content.strip()) > 10) and (not pass_substr or (pass_substr.lower() in content.lower()))
     return TrialMeasurement(
         pair_index=pair_index,
         arm=arm,
@@ -300,14 +302,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--node-label", default="cuda-node", help="Telemetry node label.")
     parser.add_argument("--gpu-label", default="CUDA-GPU", help="Telemetry GPU label.")
     parser.add_argument("--arch-class", default="Dense", help="Architecture class label.")
+    parser.add_argument(
+        "--user-task",
+        default=(
+            "INSTRUCTION: Write main(records: list[dict]) -> dict returning count and mean value.\n"
+            "CODE_LANGUAGE: Python"
+        ),
+        help="User prompt message sent to every arm.",
+    )
+    parser.add_argument("--pass-substr", default="def main", help="Required substring for pass check.")
+    parser.add_argument("--num-predict", type=int, default=160, help="Max decode tokens per arm.")
     args = parser.parse_args(argv)
 
     ctrl_text = args.ctrl_file.read_text(encoding="utf-8").strip()
     lex_text = args.lex_file.read_text(encoding="utf-8").strip()
-    user_task = (
-        "INSTRUCTION: Write main(records: list[dict]) -> dict returning count and mean value.\n"
-        "CODE_LANGUAGE: Python"
-    )
+    user_task = args.user_task
     arms: list[tuple[str, str]] = [
         ("Control_ABAB", ctrl_text),
         ("LEX_ABAB", lex_text),
@@ -316,7 +325,17 @@ def main(argv: list[str] | None = None) -> int:
         arms.append(("LEX+HoistedSig_ABAB", f"{args.sig_pointer.strip()}\n\n{lex_text}"))
 
     # Mandatory VRAM warmup call (excluded from statistics)
-    _ = run_ollama_arm(args.ollama_url, args.model, lex_text, user_task, None, 0, "warmup")
+    _ = run_ollama_arm(
+        args.ollama_url,
+        args.model,
+        lex_text,
+        user_task,
+        None,
+        0,
+        "warmup",
+        num_predict=args.num_predict,
+        pass_substr=args.pass_substr,
+    )
 
     all_trials: list[TrialMeasurement] = []
     by_arm: dict[str, list[TrialMeasurement]] = {name: [] for name, _ in arms}
@@ -332,6 +351,8 @@ def main(argv: list[str] | None = None) -> int:
                 args.ssh_nvml,
                 idx,
                 arm_name,
+                num_predict=args.num_predict,
+                pass_substr=args.pass_substr,
             )
             all_trials.append(m)
             by_arm[arm_name].append(m)

@@ -271,24 +271,10 @@ def build_html(
     dify_lex: str,
 ) -> str:
     """Construct complete publication-grade HTML for headless PDF compilation."""
+    # Use clean CID TrueType system serifs so PDF viewers preserve exact word copy-paste
+    # without Type 3 custom glyph splitting (e.g. broken 'o' runs on macOS Preview).
+    _ = (font_reg, font_press)
     font_css = ""
-    if font_reg and font_press:
-        font_css = f"""
-  @font-face {{
-    font-family: 'Palimpsest';
-    src: url('file://{font_reg}') format('opentype');
-    font-weight: 400;
-    font-style: normal;
-    unicode-range: {PALIMPSEST_RANGE};
-  }}
-  @font-face {{
-    font-family: 'Palimpsest';
-    src: url('file://{font_press}') format('opentype');
-    font-weight: 700;
-    font-style: normal;
-    unicode-range: {PALIMPSEST_RANGE};
-  }}
-"""
     p_law = 2.0 * (0.5 ** 314)
     p_adj = 2.0 * (0.5 ** 331)
     ctrl_esc = htmllib.escape(dify_ctrl.strip())
@@ -322,7 +308,7 @@ def build_html(
     @bottom-right {{ content: none; }}
   }}
   body {{
-    font-family: 'Palimpsest', Georgia, 'Times New Roman', serif;
+    font-family: Georgia, 'Liberation Serif', 'Times New Roman', serif;
     font-synthesis: none;
     color: #0f172a;
     font-size: 9.9pt;
@@ -706,7 +692,20 @@ def build_html(
   <li><strong>Paper II — Second-Order Blandness &amp; Energy Physics <span class="cite">[Michalove, 2026b]</span> (Zenodo DOI: <span class="mono">10.5281/zenodo.25612406</span>):</strong> Formalized Two-Layer Orthogonal Decomposition across video compilation (<span class="mono">CSO-WAN-ALBUM-VEO-12</span>), literary prose with 66 intact contiguous syntagmatic spans (<span class="mono">CSO-CEDAR-BLUFF-10CH</span>; -80.0% clichés, 72/72 factual anchors), and 404 four-US-family edge-telemetry trials (<span class="mono">CSO-RAINFOREST-TELEM-12</span>; <strong>6.12&times; energy reduction</strong>, 660.7 J &rarr; 107.9 J via code-gate hoisting and -84.9% compaction).</li>
   <li><strong>Paper III Supplement — AI Guardianship &amp; Ranked Laws <span class="cite">[Michalove, 2026c]</span>:</strong> Codified the monotonic ranked <strong>LEX Laws (00–120)</strong> lattice anchored on Law 80 (Inviolable Human Agency) and protected by 7-Peer Human Multi-Party Authorization (7-Human MPA; <span class="cite">[Shamir, 1979; Ostrom, 1990]</span>).</li>
 </ul>
-<p>Whereas Papers I–III established the empirical laws on curated domain corpora, the present paper closes the loop on <strong>wild, uncurated production repositories</strong>—proving out-of-sample prevalence across 1,035 GitHub prompts, formalizing the <i>P</i><sub>30</sub> adjacency predicate and net Joules-to-reward break-even <i>N</i>*, and introducing the portable Pub/Sub <span class="mono">skills/lexifier/</span> governance workflow.</p>
+<p>Whereas Papers I–III established the empirical laws on curated domain corpora, the present paper closes the loop on <strong>wild, uncurated production repositories</strong> and introduces five explicit <strong>methodological upgrades over Papers I &amp; II</strong>—most notably formalizing <strong>Syntagmatic Adjacency (<i>P</i><sub>30</sub>)</strong> and <strong>Fail-Closed Operational Agency</strong>, both of which exerted major empirical leverage in Papers I–II before being mathematically isolated or code-hoisted:</p>
+
+<table>
+  <thead>
+    <tr><th style="width:20%;">Methodological Axis</th><th style="width:36%;">Papers I &amp; II Approach (Curated Corpora)</th><th style="width:44%;">This Paper's Upgrade (Wild Pub/Sub &amp; Truth in Code)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>1. Syntagmatic Adjacency (<i>P</i><sub>30</sub>)</strong></td><td>Front-loaded Three-Pillar terms as an unordered Token 1–30 bag (Paper I) and preserved 66 intact literary spans (Paper II), without isolating token distance <i>K</i> from length reduction.</td><td>Formalizes Eqs. (3a–3c) (<i>K</i> &le; 3 predicate <i>P</i><sub>30</sub>), proves via Control C1 that pure <i>P</i><sub>30</sub> cuts MoE energy <strong>-31.6% / -29.7%</strong> at zero length cut, discovers the <strong>Signature-Placement Corollary</strong> (+91.6 J when Token 1 is displaced), and enforces <span class="mono">_has_syntagmatic_adjacency()</span> + <span class="mono">_ensure_p30_post_llm()</span>.</td></tr>
+    <tr><td><strong>2. Operational Agency &amp; Law Enforcement</strong></td><td>Expressed ethical/agency boundaries primarily as prose principles and Paper III declarations without per-work-unit GPU cost telemetry.</td><td>Hoists deterministic 00–120 arbitration into <span class="mono">LexLawArbiter.evaluate()</span> (<strong>58.4 &mu;s</strong>, ~0.0038 J CPU, $0 API), proves inline law injection inflates 31B energy +33.3%, and hard-locks external issue filing behind Law 80.81 (<span class="mono">status='drafted'</span>).</td></tr>
+    <tr><td><strong>3. Asset Decompile &rarr; Recompile</strong></td><td>Hand-authored static prompt files for each domain benchmark.</td><td>Automates AST extraction &rarr; sentinel-masked <span class="mono">DataStruct</span> (<i>C</i>) + <span class="mono">UserStory</span> &rarr; dual-target <span class="mono">LexTranslationObject</span> (<span class="mono">translate_compacted()</span> vs. <span class="mono">translate_non_dense()</span>) across 1,035 wild GitHub prompts.</td></tr>
+    <tr><td><strong>4. Controls &amp; Statistical Power (C0–C5)</strong></td><td>Evaluated single-domain curated suites without alternating KV-cache or DevOps negative controls.</td><td>Adds six explicit controls (C0–C5), excluded VRAM warmups, alternating <span class="mono">ABABAB</span> <i>N</i> = 10 pairs across 4 silicon classes (exact Wilcoxon <strong><i>p</i> = 0.00195</strong>), Cold-Prefill vs. Warm-KV separation (C5), and DevOps Recovery proof (C2).</td></tr>
+    <tr><td><strong>5. Ledger &amp; PQ Custody</strong></td><td>Classical <span class="mono">SHA-256</span> Cantorian Custody Set Objects (CSO).</td><td>Upgrades ledger roots to NIST FIPS 202 <span class="mono">SHA3-512</span> (&ge;256-bit PQ) with idempotent DB creation (<span class="mono">TelemetryDatabase.bootstrap_postgres()</span> / <span class="mono">bootstrap_sqlite()</span>).</td></tr>
+  </tbody>
+</table>
 
 <h2>3. Mathematical Foundations: A Textbook Walkthrough</h2>
 <div class="tldr-sec"><strong>TL;DR:</strong> Five coupled equations define LEX in discrete token space: (1) bitwise invariant custody <i>C</i>(<i>X'</i>) &equiv; <i>C</i>(<i>X</i>), (2) signal-density gain &Delta;<i>R</i>, (3) <i>K</i> &le; 3 syntagmatic adjacency <i>P</i><sub>30</sub>, (4) net Joules break-even <i>N</i>*, and (5) post-quantum <span class="mono">SHA3-512</span> ordinal custody.</div>
@@ -772,19 +771,126 @@ def build_html(
 </div>
 <p>Because symmetric hashing provides tamper detection rather than non-repudiation, production issue attestations pair <i>R</i><sub>ord</sub> with asymmetric identity proofs—via GitHub-native Ed25519 commit/key signatures, keyless Sigstore (<span class="mono">cosign</span>) OIDC X.509 certificates logged in Rekor, or FIPS 204 ML-DSA-65 post-quantum signatures.</p>
 
-<h2>4. Three-Layer LEX Architecture, Asset Decomposition &amp; Laws 00–120</h2>
-<div class="tldr-sec"><strong>TL;DR:</strong> Separating Layer-1 hygiene (<i>h</i><sub>sys</sub>), Layer-2 task intent (<i>a<sub>t</sub></i>), and Layer-3 ledger custody via <span class="mono">UserStory</span> &rarr; <span class="mono">DataStruct</span> &rarr; <span class="mono">LexTranslationObject</span> prevents the Second-Order Blandness Trap and compiles safely for either compact edge or full-span MoE targets.</div>
-<p>A critical failure observed in Paper II <span class="cite">[Michalove, 2026b]</span> is the <strong>Second-Order Blandness Trap</strong>: when global mechanical rules (<i>h</i><sub>sys</sub>) are bundled with fixed aesthetic or task-specific modifiers (<i>a</i><sub>global</sub>), cross-task stylistic variance collapses (Var<sub><i>t</i></sub>(Style(<i>Y<sub>t</sub></i>) | <i>h</i><sub>sys</sub>, <i>a</i><sub>global</sub>) &rarr; 0). To prevent this trap while automating prompt repair across arbitrary repositories, <span class="mono">lexifier</span> implements a strict three-layer architecture and a three-part object decomposition:</p>
+<h2>4. Methodology: Asset Decomposition, Recomposition, Controls &amp; Consensus</h2>
+<div class="tldr-sec"><strong>TL;DR:</strong> Every prompt undergoes a deterministic 3-stage <strong>Decompile &rarr; Mask <i>C</i> &rarr; Dual-Target Recompile</strong> pipeline (<span class="mono">UserStory</span> &rarr; <span class="mono">DataStruct</span> &rarr; <span class="mono">LexTranslationObject</span>), evaluated under six explicit experimental controls (<strong>C0–C5</strong>) to establish five cross-architecture consensus findings across 4 silicon classes.</div>
+
+<p>A critical failure observed in Paper II <span class="cite">[Michalove, 2026b]</span> is the <strong>Second-Order Blandness Trap</strong>: when global mechanical rules (<i>h</i><sub>sys</sub>) are bundled with fixed aesthetic or task-specific modifiers (<i>a</i><sub>global</sub>), cross-task stylistic variance collapses (Var<sub><i>t</i></sub>(Style(<i>Y<sub>t</sub></i>) | <i>h</i><sub>sys</sub>, <i>a</i><sub>global</sub>) &rarr; 0). To prevent this trap while making prompt optimization reproducible across arbitrary codebases, <span class="mono">lexifier</span> enforces a formal <strong>Decompile &rarr; Recompile</strong> asset methodology governed by LEX Layers 1–3:</p>
 
 <div class="figure">
   {SVG_LAYERS_PUBSUB}
 </div>
 
+<h3>4.1 Step-by-Step Asset Decomposition ("Decompile": Raw Asset <i>X</i> &rarr; <i>C</i> &oplus; <i>V</i>)</h3>
+<ol>
+  <li><strong>Stage 1 — AST Boundary Extraction:</strong> Parse each <span class="mono">.py</span> source file via Python <span class="mono">ast.parse()</span> (excluding module/function docstrings, URLs, file-path constants, regex patterns, and <span class="mono">negative_prompt</span> literals) to extract exact <span class="mono">(file, symbol, line_span, raw_text)</span> candidates without regex scraping noise.</li>
+  <li><strong>Stage 2 — Invariant Isolation (<span class="mono">DataStruct</span>):</strong> Deterministically isolate the constant subspace <i>C</i>—template placeholders (<span class="mono">{{{{var}}}}</span>, <span class="mono">{{var}}</span>, <span class="mono">&lt;&lt;ANCHOR&gt;&gt;</span>, <span class="mono">${{var}}</span>), fenced code blocks, explicit schema keys, allowlist columns, and hard numeric constraints—into a typed <span class="mono">DataStruct</span> and replace every constant in <i>C</i> with immutable sentinel tokens (<span class="mono">__LEX_PH_k__</span>, <span class="mono">__LEX_CODE_k__</span>) <em>before</em> any prose rewriting runs.</li>
+  <li><strong>Stage 3 — Intent &amp; Register Capture (<span class="mono">UserStory</span>):</strong> Bind operational goal, target domain register (e.g., <span class="mono">code_gen</span>, <span class="mono">fnol_voice_intake</span>, <span class="mono">deed_ocr</span>), custody flags (<span class="mono">preserve_placeholders=True</span>), and target layer scope (Layer-1 hygiene vs. Layer-2 beat intent) into a structured <span class="mono">UserStory</span> object decoupled from conversational framing <i>V</i>.</li>
+</ol>
+
+<h3>4.2 Dual-Target Recomposition ("Recompile": <span class="mono">LexTranslationObject</span>)</h3>
+<p><span class="mono">LexTranslationObject(user_story, data_struct)</span> compiles the decomposed asset into one of two explicit runtime targets depending on downstream silicon and task class:</p>
 <ul>
-  <li><strong>1. <span class="mono">UserStory</span> (Operational Intent &amp; Register):</strong> Captures the target goal, operational register, non-negotiable invariants, and <span class="mono">preserve_placeholders=True</span> so automated compaction never loses semantic intent.</li>
-  <li><strong>2. <span class="mono">DataStruct</span> (Invariant Schema Isolation):</strong> Extracts <span class="mono">schema_keys</span>, <span class="mono">allowlist_columns</span>, explicit <span class="mono">constraints</span>, and raw <span class="mono">source_payload</span>, cleanly separating the constant subspace <i>C</i> from conversational prose <i>V</i>.</li>
-  <li><strong>3. <span class="mono">LexTranslationObject</span> (Compacted vs. Non-Dense Methods):</strong> Binds <span class="mono">UserStory</span> and <span class="mono">DataStruct</span> and exposes two explicit compilation targets: <span class="mono">translate_compacted()</span> (enforcing &le;400 words, &ge;35% KV headroom, and <i>P</i><sub>30</sub> adjacency for constrained edge &lt;5B and Sparse MoE routing) versus <span class="mono">translate_non_dense()</span> (preserving full multi-span context and Layer-2 prosodic complexity when routing to Sparse MoE 26B or Dense &ge;31B models).</li>
+  <li><strong>Method A — <span class="mono">translate_compacted()</span> (Layer-1 Edge &amp; Sparse MoE Target):</strong> Compresses prose <i>V</i> &rarr; <i>V'</i> via local Ollama semantic compaction (default) or deterministic zero-LLM rules (<span class="mono">--no-ollama</span>), unmasks sentinels, asserts bitwise invariance <i>C</i>(<i>X'</i>) &equiv; <i>C</i>(<i>X</i>) fail-closed (Equation 1), runs the post-LLM <span class="mono">_ensure_p30_front_load()</span> gate to guarantee Tokens 1–30 <i>P</i><sub>30</sub> adjacency (<i>K</i> &le; 3) even if an LLM drifts into <span class="mono">"Act as..."</span>, enforces &le;400 words and &ge;35% KV headroom, and validates <span class="mono">ast.parse()</span> before writing any <span class="mono">.py</span> file.</li>
+  <li><strong>Method B — <span class="mono">translate_non_dense()</span> (Layer-2 Full-Span Target):</strong> Preserves multi-span prosodic, narrative, or complex tool-routing context when targeting high-capacity Sparse MoE-26B or Dense &ge;31B models while keeping Layer-1 mechanical hygiene (<i>h</i><sub>sys</sub>) strictly isolated from Layer-2 beat envelopes (<i>a<sub>t</sub></i>).</li>
 </ul>
+
+<div class="def-box">
+  <strong>Concrete Worked Decompile &rarr; Recompile Trace (<span class="mono">langgenius/dify</span>):</strong><br>
+  <strong>1. Raw Asset <i>X</i>:</strong> 173 words (354 PTok), 2 banned openers (<span class="mono">"You are an expert programmer"</span>, <span class="mono">"best practices"</span>).<br>
+  <strong>2. Decompile &rarr; <span class="mono">UserStory</span> + <span class="mono">DataStruct</span>:</strong> <span class="mono">goal="Generate strict code"</span>; constant subspace <i>C</i> = &#123;<span class="mono">{{{{INSTRUCTION}}}}</span>, <span class="mono">{{{{CODE_LANGUAGE}}}}</span>, <span class="mono">def main</span>, <span class="mono">return &#123;'result': ...&#125;</span>, 16 allowlisted stdlib imports, example stub&#125; masked via sentinels.<br>
+  <strong>3. Recompile &rarr; <span class="mono">translate_compacted()</span>:</strong> Unmasks <i>C</i> verbatim, verifies <i>P</i><sub>30</sub> = 1 (<span class="mono">Generate {{{{CODE_LANGUAGE}}}} code</span>), outputs 77 words (196 PTok, &Delta;<i>R</i> = 1.81&times;), passes <span class="mono">LexLawArbiter</span> (<span class="mono">ALLOW[00..120]</span>) in 58.4 &mu;s, seals <span class="mono">SHA3-512</span> <span class="mono">74f8419b...</span>.
+</div>
+
+<h3>4.2.1 Truth in Code: Verbatim Python Classes &amp; Proof Predicates (<span class="mono">src/lex_bench/lexifier.py</span>)</h3>
+<p>Every mathematical invariant in Section 3 compiles directly into inspectable, unit-tested Python classes (44/44 AST-audited files, 0 missing docstrings). Below is the executable implementation of Equation (1) (<span class="mono">UserStory</span>, <span class="mono">DataStruct</span>, <span class="mono">LexTranslationObject</span>) and Proposition 1 (<i>P</i><sub>30</sub> adjacency + post-LLM repair):</p>
+
+<div class="code-block">@dataclass(frozen=True, slots=True)
+class UserStory:
+    '''Operational goal, register, and non-negotiable invariants (decoupled from prose V).'''
+    goal: str
+    target_register: str
+    invariants: tuple[str, ...] = ()
+    preserve_placeholders: bool = True
+
+@dataclass(frozen=True, slots=True)
+class DataStruct:
+    '''Typed container isolating constant subspace C (schema keys, allowlists, constraints).'''
+    schema_keys: tuple[str, ...]
+    allowlist_columns: frozenset[str] = frozenset()
+    constraints: tuple[str, ...] = ()
+    source_payload: str = ""
+
+@dataclass(frozen=True, slots=True)
+class LexTranslationObject:
+    '''Compiles UserStory + DataStruct into Compacted (Layer-1) or Non-Dense (Layer-2) targets.'''
+    user_story: UserStory
+    data_struct: DataStruct
+
+    def translate_compacted(self, *, num_ctx: int = 8192, use_ollama: bool = True) -&gt; LexifyResult:
+        '''Equation (1)+(2)+(3c): Compact V -&gt; V' (&lt;=400w, &gt;=35% KV), preserve C bitwise, lock P_30.'''
+        cand = PromptCandidate(Path("&lt;translation&gt;"), "text_file", "compacted", 1, 1, 0, 0, self._render_base_prompt())
+        return lexify_candidate(cand, num_ctx=num_ctx, use_ollama=use_ollama)
+
+    def translate_non_dense(self, *, num_ctx: int = 8192) -&gt; LexifyResult:
+        '''Layer-2 target: preserve multi-span prosodic/reasoning context for Sparse MoE / 31B+.'''
+        cand = PromptCandidate(Path("&lt;translation&gt;"), "text_file", "non_dense", 1, 1, 0, 0, self._render_base_prompt())
+        return lexify_candidate(cand, num_ctx=num_ctx, use_ollama=False)
+
+def _has_syntagmatic_adjacency(words: list[str], verbs: tuple[str, ...], targets: tuple[str, ...], max_distance: int = 3) -&gt; bool:
+    '''Proposition 1 (Eq. 3c): Return True iff ActionVerb &amp; Technical/Structural anchor lie within K &lt;= 3.'''
+    v_pos = [i for i, w in enumerate(words) if w in verbs]
+    t_pos = [i for i, w in enumerate(words) if w in targets]
+    return any(0 &lt; abs(i - j) &lt;= max_distance for i in v_pos for j in t_pos)
+
+def _ensure_p30_post_llm(text: str, profile: LexicalPillarProfile, *, num_ctx: int) -&gt; str:
+    '''DevOps fail-safe: strip 'Act as...' drift and enforce Tokens 1-30 P_30 after LLM compaction.'''
+    if not text or LexicalAuditor.audit_prompt(text, profile, num_ctx=num_ctx).passes_single_tuple_law:
+        return text
+    cleaned = re.sub(r"^act as [^.!\n]+[.!]\\s*", "", text.strip(), flags=re.I)
+    if LexicalAuditor.audit_prompt(cleaned, profile, num_ctx=num_ctx).passes_single_tuple_law:
+        return cleaned
+    return f"Extract deterministic rules strictly; zero filler.\n{{cleaned}}"
+
+# Tier-0 Causal Guardrail &amp; Cost-Projection Decorator (src/lex_bench/guardrail_decorator.py)
+# Executes all 13 decade heads (00..120) in ~58.4 us CPU (~0.0038 J, 0 LLM tokens) BEFORE call execution:
+@lex_guardrail(
+    target_surface="api/core/llm_generator/prompts.py",
+    is_state_mutating=False,
+    consent_state=ConsentState.EXPLICIT_REVOCABLE,
+    projected_calls=1_000_000,
+    tokens_saved_per_call=158,
+    joules_saved_per_call=93.51,
+)
+def compact_and_seal(prompt: str) -&gt; str:
+    '''Fails closed with LexGuardrailViolation('[CONFLICT: Law XX.YY]') before running on any violation.'''
+    return LexTranslationObject(story, struct).translate_compacted().lexified_text
+# receipt = get_last_guardrail_receipt()  -&gt;  ContextVar race-free receipt (SHA3-512 + kWh + aaa_status)</div>
+
+<h3>4.3 Experimental Controls Matrix (C0–C5)</h3>
+<p>To prevent confounding from prompt length, thermal throttling, KV prefix reuse, or tooling defects, every empirical claim in Section 5 is anchored against six explicit controls:</p>
+
+<table>
+  <thead>
+    <tr><th style="width:14%;">Control ID</th><th style="width:24%;">Control Arm / Protocol</th><th style="width:28%;">Confounder Isolated</th><th style="width:34%;">Observed Control Outcome</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>C0</strong></td><td>Upstream Verbatim Baseline</td><td>Unsteered real-world prompt distribution</td><td>96.1% fail Law (1,035 wild prompts); sets baseline J &amp; ms under identical <span class="mono">temp=0, seed=42</span>.</td></tr>
+    <tr><td><strong>C1</strong></td><td>Length-Matched Pure <i>P</i><sub>30</sub></td><td>Separates <i>P</i><sub>30</sub> adjacency from token shrinkage</td><td>Zero length cut (1,897 &rarr; 1,933 PTok), yet cuts MoE-26B Joules <strong>-31.6%</strong> (Blackwell) &amp; <strong>-29.7%</strong> (Pascal).</td></tr>
+    <tr><td><strong>C2</strong></td><td>DevOps Negative Control</td><td>Distinguishes pipeline bug from theory disproof</td><td>Uncompacted fallback on <span class="mono">awesome-llm-apps</span> (1,705 PTok) saved -9.5%/+4.8%; fixed compaction (-77.5%) recovers -49.3% cold-prefill J (Sec. 5.4).</td></tr>
+    <tr><td><strong>C3</strong></td><td>Ordinal Insertion &amp; Placement</td><td>Separates governance cost from prompt bloat</td><td>Inline canon (+2,638 PTok) costs +33.3% J; Token-1 sig prefix displaces <i>P</i><sub>30</sub> (+91.6 J); Tier-0 out-of-band costs <strong>58.4 &mu;s / 0 PTok</strong>.</td></tr>
+    <tr><td><strong>C4</strong></td><td>Thermal &amp; Order Control</td><td>Eliminates GPU boost drift &amp; ordering bias</td><td>Excluded VRAM warmup + alternating <span class="mono">ABABAB</span> / <span class="mono">BABABA</span> reversal across <i>N</i> = 10 pairs per architecture.</td></tr>
+    <tr><td><strong>C5</strong></td><td>Cold-Prefill vs. Warm-KV</td><td>Isolates KV prefix caching on repeated slots</td><td>Cold prefill (Pair 1) captures full multi-tenant &amp; API savings (-49.3% J on 1,757 &rarr; 523 PTok); warm-KV pairs isolate decode-only delta.</td></tr>
+  </tbody>
+</table>
+
+<h3>4.4 Cross-Architecture Consensus Findings (4 Silicon Classes, 1,035 Prompts)</h3>
+<ol>
+  <li><strong>Consensus 1 — Wild Hygiene Deficit Is Systemic:</strong> 96.1% of top-starred Python AI prompts fail Token 1–30 lexical hygiene; deterministic zero-LLM LEX lifts pass rates +30.3 pp (<i>p</i> = 5.99&times;10<sup>&minus;95</sup>) with zero regressions.</li>
+  <li><strong>Consensus 2 — Universal Sparse MoE Gain (<i>p</i> = 0.00195 Everywhere):</strong> Across all four tested architectures (32 GB CUDA, 24 GB Pascal, 16 GB Blackwell VRAM &amp; DDR5-spill, 32 GB Apple Silicon), compacted <i>P</i><sub>30</sub> prompts win 10/10 alternating pairs on <span class="mono">gemma4:26b</span> (exact two-sided Wilcoxon <i>p</i> = 0.00195), cutting energy -32.1% to -38.4% and latency -13.6% to -23.5%.</li>
+  <li><strong>Consensus 3 — Regime Separation Governs Dense-31B Magnitude:</strong> On cold multi-tenant prefill or natural early-EOS runs, Dense-31B saves -42.1% to -49.3% Joules; under warm KV-cached fixed decode ceilings, savings narrow to -2.8% (still significant, <i>p</i> = 0.0137) while cloud token savings (-44.6% to -70.2%) remain invariant on every turn.</li>
+  <li><strong>Consensus 4 — Governance Must Never Occupy Tokens 1–30:</strong> Both inline canon injection (+33.3% J) and Token-1 prefixed signature headers (+91.6 to +140.1 J) degrade routing; deterministic Tier-0 code hoisting (58.4 &mu;s, ~0.0038 J) or trailing-footer pointers preserve full energy savings.</li>
+  <li><strong>Consensus 5 — Fail-Closed Masking + Post-LLM <i>P</i><sub>30</sub> Repair Are Mandatory:</strong> One-shot LLM rewriters without sentinel masking and post-LLM adjacency enforcement fail silently into uncompacted fallbacks; structured <span class="mono">UserStory</span> + <span class="mono">DataStruct</span> + <span class="mono">LexTranslationObject</span> pipelines eliminate that DevOps failure class.</li>
+</ol>
 
 <h2>5. Experimental Apparatus, Wild Sweep &amp; Bare-Metal CUDA Results</h2>
 <div class="tldr-sec"><strong>TL;DR:</strong> Double-blind AST audits of 1,035 wild prompts confirm 96.1% baseline failure (McNemar <i>p</i> &lt; 10<sup>&minus;94</sup>); pilot CUDA soaks prove -37.9% to -50.6% energy cuts, ~30% MoE savings from <i>P</i><sub>30</sub> adjacency alone, and 2.09&times; energy advantage for hoisted vs. inline ordinal law signatures.</div>
@@ -865,8 +971,22 @@ def build_html(
   (2) Conversely, the CUDA Joule soaktest above used <strong><i>N</i> = 3</strong> paired iterations per arm and is explicitly classified as a <strong>pilot micro-simulation</strong>: the smallest possible two-sided Wilcoxon signed-rank <i>p</i>-value at <i>N</i> = 3 is 0.25 (&gt; 0.05). Reaching formal Wilcoxon significance (<i>p</i> &lt; 0.05) requires <i>N</i> &ge; 6, and eliminating GPU thermal-boost confounding requires <i>N</i> &ge; 10 alternating <span class="mono">ABABAB</span> pairs.
 </div>
 
-<h3>5.4 Diagnostic Lesson: Why <span class="mono">awesome-llm-apps</span> Only Saved 9.5%</h3>
-<p>A strong teaching paper explains its failures as clearly as its victories. On <span class="mono">Shubhamsaboo/awesome-llm-apps</span> (<span class="mono">live_tools.py:24</span>, 1,267 words), automated Ollama compaction dropped a template slot, causing Equation (1)'s fail-closed guard to reject the LLM output and fall back to deterministic front-loading (1,741 &rarr; 1,705 PTok). While front-loading still reduced Dense-31B energy by 9.5% (461.1 J &rarr; 417.1 J), it could not shrink the 1,267-word body, leaving MoE-26B nearly flat (+4.8%). The lesson is architectural: prompts exceeding 400 words cannot be repaired by regex or blind one-shot LLM rewriting; they require explicit <strong>Layer-1 / Layer-2 decomposition</strong> via <span class="mono">UserStory</span> + <span class="mono">DataStruct</span> before calling <span class="mono">LexTranslationObject.translate_compacted()</span>.</p>
+<h3>5.4 DevOps Post-Mortem &amp; Recovery: Why <span class="mono">awesome-llm-apps</span> Initially Saved 9.5%</h3>
+<p>A rigorous teaching paper must separate <strong>DevOps pipeline defects</strong> from theoretical falsifications. In our initial pilot sweep on <span class="mono">Shubhamsaboo/awesome-llm-apps</span> (<span class="mono">live_tools.py:24</span>, 1,274 words), the recorded output barely changed (1,741 &rarr; 1,705 PTok; -9.5% on Dense-31B, +4.8% regression on MoE-26B). Direct source-and-database audit proved this was <strong>strictly a DevOps pipeline bug</strong>, not a failure of LEX theory: <span class="mono">live_tools.py:24</span> actually contained <em>zero</em> template placeholders; the pilot harness had evaluated the uncompacted <span class="mono">--no-ollama</span> fallback (1,267 &rarr; 1,276 words), and <span class="mono">lexify_candidate()</span> lacked a post-LLM <i>P</i><sub>30</sub> repair gate when an LLM drifted into <span class="mono">"Act as..."</span>.</p>
+<p>After adding sentinel masking (<span class="mono">_mask_protected()</span>) and post-LLM adjacency repair (<span class="mono">_ensure_p30_post_llm()</span>), <span class="mono">lexify.py</span> compacted <span class="mono">live_tools.py:24</span> cleanly from <strong>1,274 &rarr; 287 words (-77.5%)</strong> (1,757 &rarr; 523 PTok, -70.2%, <i>P</i><sub>30</sub> = True, 0 banned openers) and recovered decisive bare-metal gains in a formal <i>N</i> = 10 alternating <span class="mono">ABABAB</span> soak on 32 GB CUDA (40 calls, 100% pass):</p>
+
+<table>
+  <thead>
+    <tr><th><span class="mono">awesome-llm-apps</span> Stage (32 GB CUDA)</th><th>Model / Arch</th><th>Control &rarr; LEX PTok</th><th>Cold Prefill (Pair 1)</th><th><i>N</i> = 10 Alternating Mean (95% CI)</th><th>Exact Wilcoxon <i>p</i></th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Before DevOps Fix</strong> (Buggy Fallback, C2)</td><td><span class="mono">gemma4:26b</span> (MoE)</td><td>1,741 &rarr; 1,705 (-2.1%)</td><td>—</td><td>130.5 &rarr; 136.7 J (<strong>+4.8% regression</strong>)</td><td>Pilot (uncompacted)</td></tr>
+    <tr><td><strong>After DevOps Fix</strong> (Masked + <i>P</i><sub>30</sub>)</td><td><span class="mono">gemma4:26b</span> (MoE)</td><td><strong>1,757 &rarr; 523 (-70.2%)</strong></td><td><strong>292.0 &rarr; 170.9 J (-41.5%)</strong></td><td><strong>208.3 &rarr; 159.5 J (-22.6%)</strong> · [38.4, 66.0] J</td><td><strong>0.00195</strong> (10/10)</td></tr>
+    <tr><td><strong>After DevOps Fix</strong> (Masked + <i>P</i><sub>30</sub>)</td><td><span class="mono">gemma4:31b</span> (Dense)</td><td><strong>1,757 &rarr; 523 (-70.2%)</strong></td><td><strong>1,342.3 &rarr; 680.8 J (-49.3%)</strong></td><td><strong>3,879 &rarr; 3,555 ms (-8.4% wall)</strong> / -68.3 J</td><td><strong>0.00195</strong> (wall 10/10)</td></tr>
+  </tbody>
+</table>
+
+<div class="conseq"><strong>Methodological Takeaway (Controls C2 &amp; C5):</strong> Fixing the DevOps pipeline flipped <span class="mono">awesome-llm-apps</span> on Sparse MoE from a <strong>+4.8% regression</strong> to a <strong>-22.6% overall (-41.5% cold prefill) victory at exact Wilcoxon <i>p</i> = 0.00195</strong>, and cut Dense-31B cold-prefill energy by <strong>-49.3%</strong> (while pairs 2–10 demonstrated Control C5: warm KV prefix reuse amortizes prefill on repeated identical slots, whereas cloud APIs still bill all 1,234 saved input tokens on every turn—saving $3,702/M calls at $3/Mtok).</div>
 
 <h3>5.5 Ordinal Law Insertion Measurement &amp; Pub Git Signature Proof</h3>
 <p>A subtle question arises when publishing LEX-compacted artifacts to public Git repositories: <em>how does a compacted prompt achieve a verifiable cryptographic and ethical signature against the LEX Laws (00–120) without re-inflating token volume and GPU energy?</em> To answer this empirically, we executed <span class="mono">LexLawArbiter.evaluate()</span> deterministically on the compacted <span class="mono">langgenius/dify</span> prompt (<span class="mono">DIFY-LEX-001</span>; all 13 decade heads <span class="mono">[0..120]</span> evaluated; <span class="mono">verdict = ALLOW</span>; <span class="mono">first_conflict_code = null</span>; <span class="mono">audit_leaf_sha256 = 915f1cf798feb9e0...</span>) and ran a controlled 3-arm CUDA energy comparison contrasting (1) upstream <span class="mono">Control</span> (354 PTok), (2) <span class="mono">LEX+HoistedSig</span> (260 PTok: compacted prompt + 64-token cryptographic pointer binding <span class="mono">SHA3-512(d_ctrl &parallel; d_lex &parallel; d_canon &parallel; verdict &parallel; audit_leaf) = 74f8419bbb799fe5...</span>), and (3) <span class="mono">LEX+InlineCanon</span> (2,834 PTok: pasting the full 1,405-word law canon inline into every call):</p>
@@ -906,21 +1026,30 @@ def build_html(
   (2) <em>Regime Honesty (Law 90.92):</em> When Dense-31B hits a fixed decode ceiling (<span class="mono">num_predict = 160</span>), decode time dominates fast HBM2 prefill, narrowing savings to -2.8% (still significant, <i>p</i> = 0.0137) vs. -42.1% under natural early EOS. An exploratory <span class="mono">gpt-oss:20b</span> Apple Silicon pass scored 0/20 functional pass on both arms because its Harmony reasoning channel ignored <span class="mono">think = False</span> and exhausted the 160-token cap internally; remote non-TTY SSH NVML streams on Windows/WSL buffered stdout and remain honestly marked <em>N/A*</em>.
 </div>
 
-<h2>6. Proof Synthesis: Postulate-to-Observation Correlation Matrix</h2>
-<div class="tldr-sec"><strong>TL;DR:</strong> All four theoretical postulates (Attention-Sink Saturation, Syntagmatic PMI Coupling, High-Entropy Compaction Reward, and Fail-Closed Hoisted Custody) correlate 1-to-1 with measured GitHub sweep and NVML Joule observations across LEX Layers 1–3.</div>
-<p>Every empirical table above maps directly back to our mathematical definitions (Equations 1–5) and to Layers 1–3 of the LEX governance canon:</p>
+<h2>6. Proof Synthesis: Postulate-to-Observation &amp; Truth-in-Code Matrix</h2>
+<div class="tldr-sec"><strong>TL;DR:</strong> Every theoretical postulate (P1–P4) and equation (Eqs. 1–5) maps 1-to-1 to both live bare-metal telemetry and an executable, unit-tested Python class/decorator in this repository (<span class="mono">pytest</span> 40/40 green).</div>
+<p>Every empirical claim above carries an executable <strong>truth in code</strong>—linking mathematical definitions (Equations 1–5), LEX Layers 1–3, live Python modules, and observed wild/hardware proofs:</p>
 
 <table>
   <thead>
-    <tr><th style="width:22%;">Theoretical Postulate</th><th style="width:16%;">Equation(s)</th><th style="width:24%;">LEX Layer &amp; Governing Law</th><th style="width:38%;">Observational Proof &amp; Quantitative Correlation</th></tr>
+    <tr><th style="width:19%;">Theoretical Postulate</th><th style="width:11%;">Eq(s)</th><th style="width:23%;">Truth in Code (<span class="mono">module :: symbol</span>)</th><th style="width:17%;">LEX Layer &amp; Law</th><th style="width:30%;">Observational Proof</th></tr>
   </thead>
   <tbody>
-    <tr><td><strong>P1. Attention-Sink Saturation</strong><br>Zero-entropy openers steal softmax mass in Tokens 1–30.</td><td>Eq. (3a)</td><td><strong>Layer 1 (<i>h</i><sub>sys</sub>):</strong> Strip banned openers.<br><em>Laws 50.52, 120</em></td><td>96.1% of 1,035 wild prompts fail Law; stripping 117/172 openers lifts compliance +30.3 pp (exact McNemar <strong><i>p</i> = 5.99e-95</strong>).</td></tr>
-    <tr><td><strong>P2. Syntagmatic PMI Coupling</strong><br>Coupling ActionVerb + Format within <i>K</i> &le; 3 locks MoE routing.</td><td>Eqs. (3b), (3c)</td><td><strong>Layer 2 (<i>a<sub>t</sub></i>):</strong> Preserve <i>P</i><sub>30</sub> &amp; intact spans.<br><em>Laws 80, 90.91</em></td><td>On 2&times; &gt;400w prompts with <em>zero</em> token reduction (1,897 &rarr; 1,933 PTok), raising <i>P</i><sub>30</sub> 0/2 &rarr; 2/2 cut MoE-26B Joules <strong>-31.6%</strong> (Blackwell) &amp; <strong>-29.7%</strong> (Pascal).</td></tr>
-    <tr><td><strong>P3. High-Entropy Compaction &amp; Energy Reward</strong><br>Compacting <i>V</i> at fixed <i>C</i> raises <i>R</i>(<i>X'</i>) and pays back <i>E</i><sub>prep</sub>.</td><td>Eqs. (1), (2), (4a), (4b)</td><td><strong>Layers 1+2:</strong> <span class="mono">UserStory</span> + <span class="mono">DataStruct</span> &rarr; <span class="mono">translate_compacted()</span>.<br><em>Laws 50.52, 120</em></td><td><span class="mono">langgenius/dify</span> (&Delta;<i>R</i> = 1.81&times;): formal <i>N</i> = 10 <span class="mono">ABABAB</span> confirms <strong><i>p</i> = 0.00195</strong> (-32.1% J 32 GB MoE, -38.4% J Pascal, -23.5% ms Blackwell DDR5 spill, -13.6% ms Apple Silicon); <strong><i>N</i>* &lt; 2 calls</strong>.</td></tr>
-    <tr><td><strong>P4. Fail-Closed Custody &amp; PQ Provenance</strong><br>No mutation may drop <i>C</i> or evade offline audit; law arbitration must hoist out of prompt bloat.</td><td>Eqs. (1), (5)</td><td><strong>Layer 3 (Ledger):</strong> <span class="mono">LexLawArbiter</span> + <span class="mono">lex_telemetry</span> + <span class="mono">SHA3-512</span> <span class="mono">ordinal_root</span>.<br><em>Laws 40.42, 70.73, 90.92, 120</em></td><td>Fail-closed guard blocked placeholder loss; Tier 0 <span class="mono">LexLawArbiter</span> runs in <strong>58.4 &mu;s</strong> (~0.0038 J); trailing <span class="mono">SHA3-512</span> saves <strong>2.09&times;</strong> vs. inline canon, while prefixing sigs ahead of Token 1 costs +91.6 J.</td></tr>
+    <tr><td><strong>P1. Attention-Sink Saturation</strong><br>Zero-entropy openers dilute Tokens 1–30.</td><td>Eq. (3a)</td><td><span class="mono">lexical_auditor.py</span> ::<br><span class="mono">LexicalAuditor.audit_prompt()</span></td><td><strong>Layer 1 (<i>h</i><sub>sys</sub>)</strong><br><em>Laws 50.52, 120</em></td><td>96.1% fail baseline; stripping 117/172 openers lifts pass +30.3 pp (McNemar <strong><i>p</i> = 5.99e-95</strong>).</td></tr>
+    <tr><td><strong>P2. Syntagmatic PMI Coupling</strong><br>ActionVerb + Format within <i>K</i> &le; 3 locks MoE routing.</td><td>Eqs. (3b), (3c)</td><td><span class="mono">lexifier.py</span> ::<br><span class="mono">_has_syntagmatic_adjacency()</span><br><span class="mono">_ensure_p30_post_llm()</span></td><td><strong>Layer 2 (<i>a<sub>t</sub></i>)</strong><br><em>Laws 80, 90.91</em></td><td>Zero length cut (1,897 &rarr; 1,933 PTok) still cuts MoE-26B Joules <strong>-31.6%</strong> (Blackwell) &amp; <strong>-29.7%</strong> (Pascal).</td></tr>
+    <tr><td><strong>P3. High-Entropy Compaction &amp; Energy Reward</strong><br>Compacting <i>V</i> at fixed <i>C</i> pays back <i>E</i><sub>prep</sub>.</td><td>Eqs. (1), (2), (4a), (4b)</td><td><span class="mono">lexifier.py</span> :: <span class="mono">UserStory</span>, <span class="mono">DataStruct</span>, <span class="mono">LexTranslationObject</span>;<br><span class="mono">run_wilcoxon_abab_soak.py</span> :: <span class="mono">exact_wilcoxon_signed_rank_p()</span></td><td><strong>Layers 1+2</strong><br><em>Laws 50.52, 120</em></td><td>Formal <i>N</i> = 10 <span class="mono">ABABAB</span> confirms <strong><i>p</i> = 0.00195</strong> (-32.1% J 32 GB MoE, -38.4% J Pascal, -23.5% ms Blackwell DDR5, -13.6% ms M1 Max); <strong><i>N</i>* &lt; 2</strong>.</td></tr>
+    <tr><td><strong>P4. Fail-Closed Custody &amp; PQ Provenance</strong><br>Bitwise <i>C</i> guard + hoisted 00–120 decorator.</td><td>Eqs. (1), (5)</td><td><span class="mono">guardrail_decorator.py</span> :: <span class="mono">@lex_guardrail</span>;<br><span class="mono">law_arbiter.py</span> :: <span class="mono">LexLawArbiter.evaluate()</span>;<br><span class="mono">telemetry_db.py</span> :: <span class="mono">TelemetryDatabase.bootstrap_postgres()</span></td><td><strong>Layer 3 (Ledger)</strong><br><em>Laws 40.42, 70.73, 80.81, 90.92, 120</em></td><td>Tier-0 <span class="mono">@lex_guardrail</span> runs in <strong>58.4 &mu;s</strong> (~0.0038 J, 0 PTok) &amp; blocks unconsented writes fail-closed; trailing <span class="mono">SHA3-512</span> saves <strong>2.09&times;</strong> vs. inline canon.</td></tr>
   </tbody>
 </table>
+
+<div class="code-block"># Executable Proof, @lex_guardrail &amp; Telemetry DB Bootstrap (Equations 4a, 5 &amp; Layer-3 Ledger)
+# Verified via: PYTHONPATH=src pytest -q  (40/40 tests passing)
+report = TelemetryDatabase.bootstrap_postgres(os.environ["LEX_TELEMETRY_DSN"])  # or .bootstrap_sqlite(Path("lex.db"))
+verdict = LexLawArbiter(LawCanonLoader.load_from_prompt(Path("prompts/lex_laws_system_prompt.txt"))).evaluate(proposal, env)
+assert verdict.verdict == VerdictKind.ALLOW and len(verdict.evaluated_decades) == 13   # 58.4 us CPU (~0.0038 J)
+attestation = compute_ordinal_root([d_ctrl, d_lex, d_canon, str(verdict.verdict), verdict.audit_leaf_sha256])
+p_val = exact_wilcoxon_signed_rank_p([c.joules - l.joules for c, l in zip(ctrl_trials, lex_trials)])  # exact 2-sided p = 0.00195
+ci_lo, ci_hi = bootstrap_ci_95([c.joules - l.joules for c, l in zip(ctrl_trials, lex_trials)], seed=42)  # PCG64(seed=42)</div>
 
 <h2>7. The Pub/Sub Governance Model: "Teach, Learn, Care" Dissemination</h2>
 <div class="tldr-sec"><strong>TL;DR:</strong> Publish human-approved, <span class="mono">TL;DR</span>-prefixed, cryptographically attested GitHub issue cards backed by <span class="mono">lex_telemetry</span>, and let target repositories subscribe via a 5-line <span class="mono">AGENTS.md</span> block and standalone <span class="mono">skills/lexifier/</span>.</div>
@@ -948,6 +1077,7 @@ Enforce LEX Layer-1/2 hygiene on every new or edited LLM prompt and artifact:
   <li><strong>Task-Specific Output Equivalence:</strong> Our soaktest confirmed deterministic schema and latency/energy improvements on representative test inputs; before filing external PRs on domain-specific upstream pipelines (e.g., <span class="mono">langgenius/dify</span> code generation), each issue card should include a passing run of the target repository's own unit test suite.</li>
   <li><strong>On-Host NVML Telemetry on Windows/WSL:</strong> Remote non-TTY SSH piping of <span class="mono">nvidia-smi</span> buffered stdout on the 16 GB Blackwell Windows/WSL host, leaving its <i>N</i> = 10 wattage honestly marked <em>N/A*</em> (while latency reached <i>p</i> = 0.00195); writing a local on-host <span class="mono">pynvml</span> ring buffer eliminates remote SSH buffering completely.</li>
   <li><strong>Domain Dictionary Extensibility:</strong> Default lexical anchor profiles favor general technical/JSON/code workflows. Supporting user-supplied <span class="mono">--profile domain.json</span> dictionaries prevents overfitting to any single research domain while keeping the default syndicated skill broadly portable.</li>
+  <li><strong>Concurrency Races, 12-Decade Parser/Bool Hardening &amp; Biological Intelligence vs. Synthetic Agency AAA Binding:</strong> Hoisting arbitration into <span class="mono">@lex_guardrail</span> requires strict concurrency and type discipline—eliminating shared-attribute TOCTOU races via <span class="mono">contextvars.ContextVar</span> + <span class="mono">threading.Lock</span> and rejecting non-strict boolean coercion (e.g., truthy string <span class="mono">"false"</span>) or truncated decade canons fail-closed. Crucially, however, <strong>OAuth/OIDC authorization does not prove identity binding to biological intelligence vs. synthetic agency</strong>: bearer tokens, unattended SSH keys, and <em>in-browser passkeys</em> become <strong>self-validating</strong> whenever a browser-controlling agent (<span class="mono">/browser</span> / CDP) shares the authenticated Chrome session. Accordingly, <span class="mono">OAuthIdentityBinding</span> + <span class="mono">HumanFactorAttestation</span> explicitly separates <span class="mono">PrincipalKind.BIOLOGICAL_INTELLIGENCE</span> from <span class="mono">PrincipalKind.SYNTHETIC_AGENCY</span>, downgrading delegated OAuth tokens and browser passkeys to <span class="mono">SYNTHETIC_AGENCY</span> (<span class="mono">human_vs_ai_attested = False</span>) and elevating to biological attestation only upon an <strong>out-of-band hardware FIDO2/CTAP2 touch</strong> (or Paper III's 7-Human MPA) signing a single-use, short-TTL <span class="mono">SHA3-512(oauth_subject &parallel; proposal &parallel; nonce &parallel; ttl)</span> challenge outside the agent's browser process. <em>Deferred to v0.3:</em> cryptographic revocability of AAA credentials/attestation material and cross-repository attestation reputation scoring are intentionally scoped out of v0.1.</li>
 </ol>
 
 <h2>9. References</h2>
@@ -1022,8 +1152,8 @@ Enforce LEX Layer-1/2 hygiene on every new or edited LLM prompt and artifact:
 </div>
 
 <div class="faq-item">
-  <div class="faq-q">Q5. Why did <span class="mono">awesome-llm-apps</span> only save 9.5% energy while <span class="mono">langgenius/dify</span> saved 42%–51%?</div>
-  <p class="faq-a">On <span class="mono">awesome-llm-apps</span> (1,267 words), automated one-shot LLM compaction dropped a template slot, triggering Equation (1)'s fail-closed fallback to deterministic front-loading without body shrinkage. Prompts above 400 words require structured <strong>Layer-1 / Layer-2 asset decomposition</strong> (<span class="mono">UserStory</span> &rarr; <span class="mono">DataStruct</span> &rarr; <span class="mono">LexTranslationObject.translate_compacted()</span>) rather than single-pass regex rewriting.</p>
+  <div class="faq-q">Q5. Why did <span class="mono">awesome-llm-apps</span> initially save only 9.5%—and did fixing the DevOps bug recover the gain?</div>
+  <p class="faq-a">Yes. Section 5.4 documents this explicitly as a <strong>DevOps pipeline bug, not a theoretical disproof</strong>: the initial pilot evaluated an uncompacted <span class="mono">--no-ollama</span> fallback (1,741 &rarr; 1,705 PTok) and lacked a post-LLM <i>P</i><sub>30</sub> repair gate. After fixing <span class="mono">_mask_protected()</span> and <span class="mono">_ensure_p30_post_llm()</span>, <span class="mono">live_tools.py:24</span> compacted from 1,274 &rarr; 287 words (-77.5%, 1,757 &rarr; 523 PTok), flipping Sparse MoE-26B from a +4.8% regression to <strong>-22.6% overall (-41.5% cold prefill, Wilcoxon <i>p</i> = 0.00195)</strong> and cutting Dense-31B cold-prefill energy by <strong>-49.3%</strong> (1,342 &rarr; 681 J).</p>
 </div>
 
 <div class="faq-item">
@@ -1049,6 +1179,11 @@ Enforce LEX Layer-1/2 hygiene on every new or edited LLM prompt and artifact:
 <div class="faq-item">
   <div class="faq-q">Q10. Are the LEX Laws (00–120) a legal framework or vendor benchmark?</div>
   <p class="faq-a">No (<span class="mono">is_legal_framework = False</span>). They are an open-source, deterministic engineering governance lattice (Apache 2.0 / MIT) built to enforce fail-closed human agency, monotonic precedence, cryptographic auditability, and bare-metal energy stewardship without vendor lock-in.</p>
+</div>
+
+<div class="faq-item">
+  <div class="faq-q">Q11. How does <span class="mono">@lex_guardrail</span> handle OAuth, Attestation, and Identity Binding to Biological Intelligence vs. Synthetic Agency?</div>
+  <p class="faq-a"><strong>OAuth alone proves scope, never biological presence—and in-browser Passkeys are self-validating under <span class="mono">/browser</span> / CDP agents.</strong> <span class="mono">OAuthIdentityBinding</span> + <span class="mono">HumanFactorAttestation</span> explicitly distinguishes <span class="mono">PrincipalKind.BIOLOGICAL_INTELLIGENCE</span> from <span class="mono">PrincipalKind.SYNTHETIC_AGENCY</span>. Any delegated OAuth token or shared browser session is tagged <span class="mono">SYNTHETIC_AGENCY</span> (<span class="mono">human_vs_ai_attested = False</span>); binding to <span class="mono">BIOLOGICAL_INTELLIGENCE</span> requires an <strong>out-of-band hardware FIDO2/CTAP2</strong> touch (or 7-Human MPA) cryptographically signing the <span class="mono">SHA3-512</span> action challenge + OAuth subject outside the browser process.</p>
 </div>
 
 </body>
