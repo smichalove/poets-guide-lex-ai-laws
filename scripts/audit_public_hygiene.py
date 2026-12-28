@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 FORBIDDEN_DIRS = {"research"}
 FORBIDDEN_EXTENSIONS = {".pdf", ".db", ".sqlite", ".pem", ".key", ".enc", ".pickle"}
+ALLOWED_PDF_PREFIXES = ("docs/labnotes/", "docs/papers/")
 
 # Keep regexes generic and self-safe (no personal identifiers embedded in this public script)
 CHECKS: list[tuple[str, re.Pattern[str]]] = [
@@ -40,6 +41,14 @@ CHECKS: list[tuple[str, re.Pattern[str]]] = [
         re.compile(
             r"(?:/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/|/srv/nas/|"
             r"[A-Za-z]:\\Users\\)",
+            re.I,
+        ),
+    ),
+    (
+        "hardware_sku",
+        re.compile(
+            r"\b(?:RTX\s*[345]\d{3}|Tesla\s*[PVT]\d{2,3}|Mac-M[1-4](?:Pro|Max|Ultra)|"
+            r"M[1-4]\s+(?:Pro|Max|Ultra))\b",
             re.I,
         ),
     ),
@@ -79,6 +88,8 @@ def main() -> int:
             p = Path(dirpath) / fn
             rel = str(p.relative_to(ROOT))
             if p.suffix.lower() in FORBIDDEN_EXTENSIONS:
+                if p.suffix.lower() == ".pdf" and rel.startswith(ALLOWED_PDF_PREFIXES):
+                    continue
                 hits.append(f"FORBIDDEN_EXT: {rel}")
                 continue
             if p.suffix.lower() in BINARY_EXTS or rel in (SELF_REL,) or rel in TEST_ALLOWLIST:
