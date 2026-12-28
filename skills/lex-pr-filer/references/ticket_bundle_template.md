@@ -21,6 +21,9 @@ Type: __PR_TYPE__
 - **Custody & Patch Gate:** `readiness = __READINESS__` | `warnings = __WARNINGS__` | `git apply --check`: `__GIT_APPLY_STATUS__`
 __COMPANION_BULLET__
 
+### Step 0: Upstream Repository Policy Gate
+__REPO_POLICY_SECTION__
+
 ---
 
 ## 2. Formal `LEXentr` (`100.00 -> 0.00`) Grading & 15-Slot UNUM Law Mapping

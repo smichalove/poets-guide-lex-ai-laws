@@ -343,3 +343,162 @@ def test_nist_sp_2400_102_aml_taxonomy_tagging(tmp_path: Path) -> None:
     assert props["lex:nist_sp_2400_102_after"] == ""
     assert "NIST SP 2400-102" in assessment.ticket_markdown
     assert "| Mitigated |" in assessment.ticket_markdown
+
+
+def test_repo_policy_gate_blocks_and_native_templates(tmp_path: Path) -> None:
+    """Verify Step 0 Repo Policy Gate verdicts, ISSUE_PROPOSAL, and PR_BODY_NATIVE rendering.
+
+    Args:
+        tmp_path (Path): Pytest temporary workspace directory.
+    """
+    mod = _load_pr_filer_module()
+    original, proposed = _sample_prompts()
+
+    # 1. External PRs prohibited -> BLOCK_NO_EXTERNAL_PRS + ISSUE_PROPOSAL + gh issue create
+    no_pr_req = mod.BundleRequest(
+        repo="example-org/closed-prs",
+        file_path="prompts/agent.md",
+        original_text=original,
+        proposed_text=proposed,
+        out_dir=tmp_path / "no_pr_out",
+        title="Compact agent prompt",
+        repo_policy_docs={
+            "CONTRIBUTING.md": "We do not accept pull requests from the community. Open an issue instead.",
+        },
+        repo_issue_templates=("bug_report.yml",),
+    )
+    no_pr_res = mod.assess_pr_bundle(no_pr_req)
+    assert no_pr_res.readiness == "BLOCK_NO_EXTERNAL_PRS"
+    assert no_pr_res.repo_policy.no_external_prs is True
+    assert "external pull requests are restricted" in no_pr_res.issue_proposal_markdown
+    assert "gh issue create" in mod.format_gh_pr_command(no_pr_req, repo_policy=no_pr_res.repo_policy)
+
+    # 2. Issue-first repo with anti-AI wall warning & PR template -> HOLD without --issue-ref, READY with --issue-ref
+    issue_docs = {
+        "CONTRIBUTING.md": (
+            "Always open an issue first before opening a pull request.\n"
+            "Commits must include Signed-off-by (git commit -s) and follow Conventional Commits.\n"
+            "Sign the Contributor License Agreement via @CLAassistant.\n"
+        ),
+        ".github/PULL_REQUEST_TEMPLATE.md": (
+            "If you paste a large clearly AI generated description here your PR may be IGNORED or CLOSED!\n"
+            "- [ ] Linked to an accepted issue\n"
+            "- [ ] No AI assistance\n"
+        ),
+    }
+    held_req = mod.BundleRequest(
+        repo="example-org/issue-first",
+        file_path="prompts/agent.md",
+        original_text=original,
+        proposed_text=proposed,
+        out_dir=tmp_path / "held_out",
+        title="docs: compact agent prompt",
+        repo_policy_docs=issue_docs,
+        repo_issue_templates=("feature_request.yml",),
+    )
+    held_res = mod.assess_pr_bundle(held_req)
+    assert held_res.readiness == "HOLD_ISSUE_FIRST_REQUIRED"
+    assert held_res.repo_policy.dco_signoff_required is True
+    assert held_res.repo_policy.cla_required is True
+    assert held_res.repo_policy.anti_ai_wall_of_text_warning is True
+    assert held_res.repo_policy.ai_disclosure_required is True
+    assert held_res.issue_proposal_markdown
+    written = mod.write_bundle_files(held_req, held_res)
+    written_names = {p.name for p in written}
+    assert {"PR_BODY_NATIVE.md", "ISSUE_PROPOSAL.md"}.issubset(written_names)
+    # Anti-AI wall mode omits heavy <details> tables and preserves upstream PR template + AI disclosure
+    assert "<details>" not in held_res.native_pr_body
+    assert "AI Assistance Disclosure" in held_res.native_pr_body
+    assert "- [ ] Linked to an accepted issue" in held_res.native_pr_body
+
+    # Providing --issue-ref clears HOLD_ISSUE_FIRST_REQUIRED and emits Closes #42
+    cleared_req = mod.BundleRequest(
+        repo="example-org/issue-first",
+        file_path="prompts/agent.md",
+        original_text=original,
+        proposed_text=proposed,
+        out_dir=tmp_path / "cleared_out",
+        title="docs: compact agent prompt",
+        min_retention=0.05,
+        repo_policy_docs=issue_docs,
+        issue_ref="#42",
+    )
+    cleared_res = mod.assess_pr_bundle(cleared_req)
+    assert cleared_res.readiness == "READY_TO_FILE"
+    assert cleared_res.native_pr_body.startswith("Closes #42\n")
+    assert "PR_BODY_NATIVE.md" in mod.format_gh_pr_command(cleared_req, repo_policy=cleared_res.repo_policy)
+
+    # 3. Private SECURITY.md hold when prompt injection surface is mitigated
+    sec_req = mod.BundleRequest(
+        repo="example-org/secure-repo",
+        file_path="prompts/agent.md",
+        original_text=original,
+        proposed_text=proposed,
+        out_dir=tmp_path / "sec_out",
+        title="fix: quarantine untrusted input",
+        repo_policy_docs={
+            "SECURITY.md": "Please report security vulnerabilities privately via GitHub Security Advisories.",
+        },
+    )
+    sec_res = mod.assess_pr_bundle(sec_req)
+    assert sec_res.readiness == "HOLD_SECURITY_ADVISORY"
+    assert "repo_policy_private_security_disclosure_required" in sec_res.warnings
+
+    # 4. --policy-only CLI works against a local repo checkout with zero network
+    checkout_dir = tmp_path / "local_checkout"
+    (checkout_dir / ".github").mkdir(parents=True)
+    (checkout_dir / "CONTRIBUTING.md").write_text(
+        "Start with an issue. Except for small docs fixes, open an issue first.\n",
+        encoding="utf-8",
+    )
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(CLI_PATH),
+            "--policy-only",
+            "--repo",
+            "example-org/docs-exempt",
+            "--repo-checkout",
+            str(checkout_dir),
+            "--docs-only",
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    pol_json = json.loads(proc.stdout)
+    assert pol_json["route_verdict"] == "READY_WITH_REPO_GATES"
+    assert pol_json["issue_first_docs_exempt"] is True
+
+    # 5. Non-root docs/contributing.md and README.md ## Contributing external-PR bans are caught
+    codex_pol = mod.inspect_repo_policy_docs(
+        {"docs/contributing.md": "**We do not accept external code contributions or pull requests.**"},
+        source="inline_docs",
+    )
+    assert codex_pol.route_verdict == "BLOCK_NO_EXTERNAL_PRS"
+    cf_pol = mod.inspect_repo_policy_docs(
+        {
+            "README.md": (
+                "# Agents SDK\n\nSome product text mentioning pytest.\n\n"
+                "## Contributing\n\nWe are not accepting external pull requests at this time.\n\n"
+                "## License\n\nMIT\n"
+            )
+        },
+        source="inline_docs",
+    )
+    assert cf_pol.route_verdict == "BLOCK_NO_EXTERNAL_PRS"
+    assert "pytest" not in cf_pol.required_checks
+
+    # 6. Collaborator-restricted PR template (Databricks pattern) blocks external PRs
+    db_pol = mod.inspect_repo_policy_docs(
+        {
+            ".github/pull_request_template.md": (
+                "Pull request creation is restricted to repository collaborators. "
+                "Please open an issue to propose changes."
+            )
+        },
+        source="inline_docs",
+    )
+    assert db_pol.route_verdict == "BLOCK_NO_EXTERNAL_PRS"

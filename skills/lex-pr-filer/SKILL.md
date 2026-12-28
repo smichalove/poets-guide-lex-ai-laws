@@ -34,6 +34,11 @@ Assemble repeatable, maintainer-friendly **"Teach, Learn, Care"** PR review pack
 4. **Companion Reference Extraction (Zero Lost Docs):** When compacting long skill files (`> 1,000` words), pass `--companion-file` and `--companion-rel-path` to bundle a verbatim companion reference document into `proposed.patch` so Layer-1 stays `<= 400` words with zero lost reference material.
 5. **Fail-Closed Public Hygiene & Silicon-Family Anonymization:** Every rendered artifact is scanned before emission to block private IPv4/CGNAT addresses, credentialed database DSNs, personal OS user paths, and corporate emails; witness node identifiers are strictly mapped to generic silicon-family labels.
 6. **Optional Local `git apply --check` Verification:** Pass `--repo-checkout /path/to/clean/clone` to execute `git apply --check` against the exact target repository checkout before human review.
+7. **Step 0 Upstream Repository Policy Gate (Fail-Closed Compliance):** Automatically audits `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/*`, `AGENTS.md`, `CLAUDE.md`, and `SECURITY.md` from `--repo-checkout` (or read-only via `--fetch-repo-policy` / `--policy-only`). Enforces four deterministic routing verdicts before filing:
+   - `BLOCK_NO_EXTERNAL_PRS` (e.g., collaborator/maintainer-only repos) -> blocks PR creation and emits `ISSUE_PROPOSAL.md` instead.
+   - `HOLD_ISSUE_FIRST_REQUIRED` (repos requiring an accepted/assigned issue before PR) -> holds PR unless `--issue-ref #N` (or `--docs-only` when docs-exempt) is supplied, and emits `ISSUE_PROPOSAL.md`.
+   - `HOLD_SECURITY_ADVISORY` (prompt-injection mitigation on a repo with private `SECURITY.md` disclosure) -> holds public PR pending private advisory review.
+   - `READY_WITH_REPO_GATES` -> emits `PR_BODY_NATIVE.md` preserving the upstream PR template verbatim, honoring concise human-native descriptions (respecting anti-AI-wall-of-text warnings and `Law 71` AI-assistance disclosures), and listing required DCO/CLA/SSH/lint checks.
 
 ## Quick Execution
 
@@ -72,6 +77,13 @@ python3 skills/lex-pr-filer/scripts/lex_pr_filer.py \
   --companion-rel-path skills/legal/references/template-guide.md \
   --out-dir ./pr_bundle_s0 \
   --write-bundle
+
+# 4. Step 0 policy-only preflight audit against an upstream repo (read-only via gh api)
+python3 skills/lex-pr-filer/scripts/lex_pr_filer.py \
+  --policy-only \
+  --repo owner/example-ai-repo \
+  --fetch-repo-policy \
+  --json
 ```
 
 ## Witness Telemetry JSON Schema (`--witness-json`)
@@ -96,7 +108,9 @@ python3 skills/lex-pr-filer/scripts/lex_pr_filer.py \
 
 ## Generated Bundle Artifacts (`--write-bundle`)
 
-- `TICKET_BUNDLE.md` — `TL;DR`-prefixed inspection report with `LEXentr` table, 15-slot UNUM mapping, anonymized witness table, copy-paste PR body with mandatory `## AGENTS.md` Law 120 block, and unified diff.
+- `TICKET_BUNDLE.md` — `TL;DR`-prefixed internal inspection report with Step 0 Repo Policy Gate, `LEXentr` table, 15-slot UNUM mapping, anonymized witness table, and unified diff.
+- `PR_BODY_NATIVE.md` — Concise, maintainer-native PR description preserving the target repo's `.github/PULL_REQUEST_TEMPLATE.md` verbatim (default target of `--print-gh-command`).
+- `ISSUE_PROPOSAL.md` — Emitted automatically whenever Step 0 detects `HOLD_ISSUE_FIRST_REQUIRED` or `BLOCK_NO_EXTERNAL_PRS` (with `--print-gh-command` routing to `gh issue create`).
 - `PR_SBOM_CycloneDX_LEX.json` — Machine-verifiable `CycloneDX-LEX-CodeDeed` PR-SBOM sealed with `SHA3-512` original, compacted, patch, and composite BOM digests.
 - `proposed.patch` — Clean unified diff (`a/<file>` -> `b/<file>`, plus optional companion file creation diff).
 - `proposed_patch_content.txt` — Complete drop-in proposed file text.
