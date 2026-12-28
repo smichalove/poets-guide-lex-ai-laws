@@ -1,6 +1,6 @@
 # Double-Blind Wild GitHub Sweep: 1,035 Prompts Across 18 High-Star AI Repositories
 
-**TL;DR:** Out-of-sample, zero-cherry-picking dry-run sweep of `skills/lexifier/scripts/lexify.py` across **25 top-starred Python AI/agent repositories** (`21` cloned OK, `18` containing **`1,035` embedded/file prompts**). Without touching a single line of upstream code, deterministic LEX rules lifted **Single-Tuple Law compliance from `3.5%` -> `31.8%` (`+28.3 pp`)**, **`P_30` syntagmatic adjacency from `3.7%` -> `33.7%` (`+30.0 pp`)**, and cut **banned conversational openers from `172` -> `60` (`-65.1%`)**.
+**TL;DR:** Out-of-sample, zero-cherry-picking dry-run sweep of `skills/lexifier/scripts/lexify.py` across **25 top-starred Python AI/agent repositories** (`21` cloned OK, `18` containing **`1,035` embedded/file prompts**). Without touching a single line of upstream code, deterministic LEX rules lifted **Single-Tuple Law compliance from `3.9%` -> `34.2%` (`+30.3 pp`)**, **`P_30` syntagmatic adjacency from `4.1%` -> `36.0%` (`+32.0 pp`)**, and cut **banned conversational openers from `172` -> `55` (`-68.0%`)**.
 
 ---
 
