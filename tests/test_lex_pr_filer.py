@@ -241,7 +241,30 @@ def test_pr_filer_custody_law_90_92_holdback_and_hygiene_block(tmp_path: Path) -
     with pytest.raises(ValueError, match="public-hygiene violations"):
         mod.write_bundle_files(leaky_req, leaky_assessment)
 
-    # 4. Strict template sentinel enforcement fails closed
+    # 4. Non-NVML Apple Silicon witness computes Order-of-Magnitude accel-hrs and bounded OOM kWh
+    uma_row = mod.WitnessRow(
+        silicon_class="Apple Silicon Unified-Memory Class (64 GB UMA)",
+        model="gemma4:26b",
+        arch="Sparse MoE",
+        runs=10,
+        ctrl_ms=7790.5,
+        lex_ms=3361.5,
+    )
+    uma_req = mod.BundleRequest(
+        repo="example-org/example-ai",
+        file_path="prompts/triage.md",
+        original_text=original,
+        proposed_text=proposed,
+        out_dir=tmp_path / "uma_out",
+        title="Apple Silicon OOM test",
+        witness_rows=(uma_row,),
+    )
+    uma_assessment = mod.assess_pr_bundle(uma_req)
+    assert "Mtok" in uma_assessment.ticket_markdown
+    assert "1,230 h" in uma_assessment.ticket_markdown
+    assert "OOM est., UMA ~45-65W" in uma_assessment.ticket_markdown
+
+    # 5. Strict template sentinel enforcement fails closed
     with pytest.raises(KeyError):
         mod.render_template_strict("hello", {"__MISSING__": "value"})
 

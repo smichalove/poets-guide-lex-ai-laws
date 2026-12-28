@@ -401,7 +401,13 @@
 +4. **Fix, Verify & Report:** Fix straightforward issues directly (timeouts, dependency bumps, retries, generated code). Combine interrelated root causes (base-image CVE, CRD schema change, API contract change) into a **single consolidated draft PR**, run matching local checks and inspect `cluster-logs-<job>-<backend>-<sha>` artifacts in parallel, update `./docs` and relevant `CLAUDE.md` files when build/deploy/config behavior changes, never mask broken tests, and emit a structured summary table (Main Branch, Open PRs, Dependabot, Recommended Actions).
 --- /dev/null
 +++ b/.claude/agents/references/ark-build-manager-playbook.md
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,146 @@
++<!--
++Copyright (c) 2026 Steven Michalove
++SPDX-License-Identifier: MIT OR Apache-2.0
++Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
++-->
++
 +# Ark Build Manager — On-Demand Command & Diagnostics Playbook
 +
 +Companion reference extracted from `.claude/agents/ark-build-manager.md` to keep the always-loaded agent prompt compact (`<= 400` words) while preserving all operational commands and templates verbatim.

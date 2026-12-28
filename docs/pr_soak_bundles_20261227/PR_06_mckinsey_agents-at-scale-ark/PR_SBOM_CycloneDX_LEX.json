@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX-LEX-CodeDeed",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:lex-codedeed-36ec91cccaff4d57f74a3787443ee854",
+  "serialNumber": "urn:uuid:lex-codedeed-9d4b5c42145a2c17398107c35d68707c",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-28T08:55:39Z",
+    "timestamp": "2026-12-28T09:23:17Z",
     "tools": [
       {
         "vendor": "LEX Laws of AI",
@@ -51,7 +51,7 @@
       },
       {
         "name": "lex:warnings",
-        "value": "single_tuple_law_failed;dropped_structural_anchors=['<image>', '<lockfile>', '<nil>', '<package>', '<service>', '<specific-test>']"
+        "value": "single_tuple_law_failed;dropped_structural_anchors=['<nil>']"
       },
       {
         "name": "lex:witness_runs_total",
@@ -59,11 +59,11 @@
       },
       {
         "name": "lex:bom_sha3_512",
-        "value": "36ec91cccaff4d57f74a3787443ee854b7c43604427f04e37bfbbe1ab69a5ceeed67e125083f3d6ceaf48c3b2e1fd65e8636366f8f46fe3561a78825d1058df3"
+        "value": "9d4b5c42145a2c17398107c35d68707cd502610e339758b79c9c05e8459c2f28e7ffc3b275ffdd4c5b7e576e759bbbd8de17dd8767358c0770d9b1ca318d14ba"
       },
       {
         "name": "lex:patch_sha3_512",
-        "value": "50d476b1b5ffb08e673085ffd795e3b24b496e2a062d9ed732c8c3cd94beba4ca7d05bc496239acb36b27340fe8e8d46343afc048a5463769a9d7632d0a0bf42"
+        "value": "8491f400b2e510971bc32172a744776e39906ba8ce1fff76e51254d3a1ebd707dab2a1eec00ff0eb6bcd500bc2fb9f3d38e6655f247925fd9285eca8bd76f27f"
       }
     ]
   },

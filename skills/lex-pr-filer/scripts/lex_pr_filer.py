@@ -548,6 +548,7 @@ def verify_custody(
     after_audit: PromptAudit,
     *,
     min_retention: float = 0.14,
+    companion_text: str | None = None,
 ) -> tuple[str, tuple[str, ...]]:
     """Verify placeholder, YAML frontmatter, structural anchor, and compaction custody.
 
@@ -556,6 +557,9 @@ def verify_custody(
         proposed (str): Frontier-authored compacted prompt text.
         after_audit (PromptAudit): Layer-1 audit computed on ``proposed``.
         min_retention (float): Minimum allowed word-retention floor for prompts >= 120w.
+        companion_text (str | None): Optional verbatim companion reference file text
+            counted toward preserved structural XML/CLI anchors when splitting long
+            skill documents across Layer-1 and companion references.
 
     Returns:
         tuple[str, tuple[str, ...]]: Pair of ``(readiness, warnings)`` where
@@ -582,8 +586,9 @@ def verify_custody(
     if missing_yaml:
         issues.append(f"dropped_yaml_keys={missing_yaml}")
 
+    combined_for_anchors = proposed if companion_text is None else f"{proposed}\n{companion_text}"
     missing_anchors = sorted(
-        set(extract_structural_anchors(original)) - set(extract_structural_anchors(proposed))
+        set(extract_structural_anchors(original)) - set(extract_structural_anchors(combined_for_anchors))
     )
     if missing_anchors:
         issues.append(f"dropped_structural_anchors={missing_anchors}")
@@ -768,45 +773,87 @@ def verify_public_hygiene(texts: Mapping[str, str]) -> tuple[str, ...]:
     return tuple(violations)
 
 
-def format_witness_section(witness_rows: Sequence[WitnessRow], *, pue: float = 1.3) -> str:
-    """Render an anonymized Markdown table of bare-metal witness telemetry rows.
+def _oom_watt_envelope(silicon_class: str) -> tuple[float, float, str]:
+    """Return a conservative order-of-magnitude Watt envelope for non-NVML hardware.
+
+    Args:
+        silicon_class (str): Anonymized silicon-family descriptor string.
+
+    Returns:
+        tuple[float, float, str]: ``(low_watts, high_watts, envelope_label)``
+            used only for transparent order-of-magnitude latency-scaled estimates
+            when direct NVML Joules are not tracked.
+    """
+    low = silicon_class.lower()
+    if "apple" in low or "uma" in low or "unified" in low or "metal" in low:
+        return 45.0, 65.0, "UMA ~45-65W"
+    return 250.0, 350.0, "DC GPU ~250-350W"
+
+
+def format_witness_section(
+    witness_rows: Sequence[WitnessRow],
+    *,
+    pue: float = 1.3,
+    tokens_before: int = 0,
+    tokens_after: int = 0,
+) -> str:
+    """Render an anonymized Markdown table of bare-metal witness and OOM impact.
 
     Args:
         witness_rows (Sequence[WitnessRow]): Witness rows to format.
         pue (float): Datacenter Power Usage Effectiveness factor for kWh savings.
+        tokens_before (int): Estimated upstream prompt tokens for Mtok/1M scaling.
+        tokens_after (int): Estimated compacted prompt tokens for Mtok/1M scaling.
 
     Returns:
-        str: Markdown table or pending-telemetry notice string.
+        str: Markdown order-of-magnitude summary and witness telemetry table.
     """
-    if not witness_rows:
-        return (
-            "*No bare-metal witness telemetry JSON was supplied for this bundle. "
-            "Pass `--witness-json` with silicon-family-anonymized ABABAB runs before "
-            "claiming specific hardware Joule savings (Law `90.92`).*"
+    tok_saved = max(0, tokens_before - tokens_after)
+    header_notes: list[str] = []
+    if tok_saved > 0:
+        mtok_per_1m = tok_saved  # 1,000,000 calls * tok_saved / 1,000,000 = tok_saved Mtok
+        header_notes.append(
+            f"- **Prefill Input-Token Reduction (Order of Magnitude):** **`~{mtok_per_1m:,} Mtok` saved per `1M` invocations** "
+            f"(`{tokens_before:,} -> {tokens_after:,}` est. tokens/call)."
         )
-    lines = [
-        f"| Silicon Family Class | Model (`Arch`) | Runs | Wall Time (`Ctrl -> LEX`) | Energy (`Ctrl -> LEX`) | Saved `kWh / 1M` (`PUE {pue:.1f}`) |",
-        "| :--- | :--- | ---: | :---: | :---: | ---: |",
+
+    if not witness_rows:
+        header_notes.append(
+            "- **Hardware Witness Status:** No witness JSON supplied; pass `--witness-json` with anonymized silicon-family ABABAB runs for wall-clock/energy confirmation."
+        )
+        return "\n".join(header_notes)
+
+    lines = header_notes + [
+        "",
+        f"| Silicon Family Class | Model (`Arch`) | Runs | Wall Time (`Ctrl -> LEX`) | Accel-Hrs Saved / `1M` | Energy / `1M` (`PUE {pue:.1f}`) |",
+        "| :--- | :--- | ---: | :---: | ---: | :---: |",
     ]
     for row in witness_rows:
+        accel_hrs_saved: float | None = None
         if row.ctrl_ms is not None and row.lex_ms is not None and row.ctrl_ms > 0.0:
             ms_pct = ((row.lex_ms - row.ctrl_ms) / row.ctrl_ms) * 100.0
             p_tag = f", `p={row.wilcoxon_p:.5f}`" if row.wilcoxon_p is not None else ""
             ms_col = f"`{row.ctrl_ms:.1f} -> {row.lex_ms:.1f} ms` (**`{ms_pct:+.1f}%`**{p_tag})"
+            accel_hrs_saved = ((row.ctrl_ms - row.lex_ms) / 1000.0) * (1_000_000.0 / 3600.0)
+            hrs_col = f"**`{accel_hrs_saved:,.0f} h`**" if accel_hrs_saved > 0.0 else f"`{accel_hrs_saved:+,.0f} h`"
         else:
             ms_col = "not_tracked"
+            hrs_col = "not_tracked"
 
         if row.ctrl_j is not None and row.lex_j is not None and row.ctrl_j > 0.0:
             j_pct = ((row.lex_j - row.ctrl_j) / row.ctrl_j) * 100.0
             saved_kwh = ((row.ctrl_j - row.lex_j) * 1_000_000.0 * pue) / 3_600_000.0
-            j_col = f"`{row.ctrl_j:.2f} -> {row.lex_j:.2f} J` (**`{j_pct:+.1f}%`**)"
-            kwh_col = f"**`{saved_kwh:.2f} kWh`**"
+            energy_col = f"`{row.ctrl_j:.1f} -> {row.lex_j:.1f} J` (**`{j_pct:+.1f}%`**, **`{saved_kwh:.2f} kWh`** NVML)"
+        elif accel_hrs_saved is not None and accel_hrs_saved > 0.0:
+            w_lo, w_hi, env_label = _oom_watt_envelope(row.silicon_class)
+            kwh_lo = (accel_hrs_saved * w_lo * pue) / 1000.0
+            kwh_hi = (accel_hrs_saved * w_hi * pue) / 1000.0
+            energy_col = f"**`~{kwh_lo:.0f}-{kwh_hi:.0f} kWh`** *(OOM est., {env_label})*"
         else:
-            j_col = "not_tracked"
-            kwh_col = "not_tracked"
+            energy_col = "not_tracked"
 
         lines.append(
-            f"| {row.silicon_class} | `{row.model}` ({row.arch}) | {row.runs} | {ms_col} | {j_col} | {kwh_col} |"
+            f"| {row.silicon_class} | `{row.model}` ({row.arch}) | {row.runs} | {ms_col} | {hrs_col} | {energy_col} |"
         )
     return "\n".join(lines)
 
@@ -935,6 +982,7 @@ def assess_pr_bundle(request: BundleRequest, *, template_path: Path = _TEMPLATE_
         request.proposed_text,
         after_audit,
         min_retention=request.min_retention,
+        companion_text=request.companion_text,
     )
 
     warnings_list = list(custody_warnings)
@@ -1059,7 +1107,12 @@ def assess_pr_bundle(request: BundleRequest, *, template_path: Path = _TEMPLATE_
         "__COMP_SHA_SHORT__": comp_sha[:16],
         "__PATCH_SHA_SHORT__": patch_sha[:16],
         "__PUE__": f"{request.pue:.1f}",
-        "__WITNESS_SECTION__": format_witness_section(request.witness_rows, pue=request.pue),
+        "__WITNESS_SECTION__": format_witness_section(
+            request.witness_rows,
+            pue=request.pue,
+            tokens_before=before_audit.token_count,
+            tokens_after=after_audit.token_count,
+        ),
         "__SBOM_SERIAL__": str(sbom["serialNumber"]),
         "__UNIFIED_DIFF__": patch_text.rstrip("\n") or "(no diff)",
     }
