@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
+from lex_bench.cadastral_bom import build_code_deed_bom
 from lex_bench.lexifier import discover_prompts, lexify_candidate
 
 
@@ -66,6 +67,25 @@ def upsert_defect_and_draft_issue(
     import psycopg2
 
     digest = hashlib.sha3_512(ctrl_text.encode("utf-8")).hexdigest()
+    bom = build_code_deed_bom(
+        study_id=study_id,
+        repo_full_name=repo_full_name,
+        file_path=rel_path,
+        line_start=line_start,
+        symbol=symbol,
+        ctrl_text=ctrl_text,
+        lex_text=lex_text,
+        words_before=int(getattr(before_audit, "word_count")),
+        words_after=int(getattr(after_audit, "word_count")),
+        tokens_before=int(getattr(before_audit, "token_count")),
+        tokens_after=int(getattr(after_audit, "token_count")),
+        banned_openers=list(getattr(before_audit, "banned_openers_found")),
+        law_before=bool(getattr(before_audit, "passes_single_tuple_law")),
+        law_after=bool(getattr(after_audit, "passes_single_tuple_law")),
+        readiness_status=readiness_status,
+        readiness_warnings=readiness_warnings,
+    )
+    us_payload, ds_payload = bom.to_storage_payloads()
     conn = psycopg2.connect(dsn)
     try:
         with conn.cursor() as cur:
@@ -92,7 +112,8 @@ def upsert_defect_and_draft_issue(
                     """
                     UPDATE prompt_defects
                     SET words_after = %s, tokens_after = %s, compacted_text = %s,
-                        adj_after = %s, law_after = %s
+                        adj_after = %s, law_after = %s,
+                        user_story_json = %s, data_struct_json = %s
                     WHERE defect_id = %s
                     """,
                     (
@@ -101,6 +122,8 @@ def upsert_defect_and_draft_issue(
                         lex_text,
                         bool(getattr(after_audit, "passes_single_tuple_law")),
                         bool(getattr(after_audit, "passes_single_tuple_law")),
+                        json.dumps(us_payload),
+                        json.dumps(ds_payload),
                         defect_id,
                     ),
                 )
@@ -134,15 +157,8 @@ def upsert_defect_and_draft_issue(
                         bool(getattr(before_audit, "passes_single_tuple_law")),
                         bool(getattr(after_audit, "passes_single_tuple_law")),
                         digest,
-                        json.dumps(
-                            {
-                                "goal": f"Compact {symbol}",
-                                "preserve_placeholders": True,
-                                "readiness_status": readiness_status,
-                                "warnings": list(readiness_warnings),
-                            }
-                        ),
-                        json.dumps({"file_path": rel_path, "line_start": line_start}),
+                        json.dumps(us_payload),
+                        json.dumps(ds_payload),
                         lex_text,
                         ctrl_text,
                     ),

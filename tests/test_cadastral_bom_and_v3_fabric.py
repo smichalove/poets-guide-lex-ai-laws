@@ -1,0 +1,100 @@
+"""Unit tests for Cadastral BOM Code Deeds and restartable V3 dynamic fabric daemon."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+
+from lex_bench.cadastral_bom import build_code_deed_bom, seal_cadastral_bom_ledger
+import run_v3_fabric_soak_daemon as v3_daemon
+
+
+def test_code_deed_bom_binds_user_story_data_struct_and_pr_sbom() -> None:
+    ctrl = "You are a helpful assistant. Process {{user_input}} and emit FINAL ANSWER: with {score}."
+    lex = "Process {{user_input}} deterministically and emit FINAL ANSWER: with {score}."
+    bom = build_code_deed_bom(
+        study_id="STUDY-TEST-1",
+        repo_full_name="org/sample-agent",
+        file_path="src/prompts.py",
+        line_start=42,
+        symbol="MAIN_PROMPT",
+        ctrl_text=ctrl,
+        lex_text=lex,
+        words_before=15,
+        words_after=10,
+        tokens_before=20,
+        tokens_after=14,
+        banned_openers=["you are a helpful"],
+        law_before=False,
+        law_after=True,
+        parent_ordinal_root="a" * 128,
+    )
+    us_json, ds_json = bom.to_storage_payloads()
+    assert us_json["preserve_placeholders"] is True
+    assert "LAW_120_PHYSICAL_ENERGY_IMPERATIVE" in us_json["invariants"]
+    assert "user_input" in ds_json["schema_keys"]
+    assert "score" in ds_json["schema_keys"]
+    assert "FINAL ANSWER:" in ds_json["schema_keys"]
+    assert ds_json["cadastral_bom"]["bom_sha3_512"] == bom.bom_sha3_512
+    assert len(bom.bom_sha3_512) == 128
+
+    sbom = bom.to_pr_sbom(witness_runs=20)
+    assert sbom["bomFormat"] == "CycloneDX-LEX-CodeDeed"
+    assert sbom["components"][0]["hashes"][0]["alg"] == "SHA3-512"
+    props = {p["name"]: p["value"] for p in sbom["components"][0]["properties"]}
+    assert props["lex:entropy_scale"] == "100.00->0.00"
+    assert float(props["lex:entropy_score_before"]) == 40.0
+    assert float(props["lex:entropy_score_after"]) == 0.0
+    assert props["lex:entropy_severity"] == "MEDIUM->NONE"
+    assert "P30_ATTENTION_SINK_MISS" in props["lex:antipatterns_before"]
+    assert "BANNED_CONVERSATIONAL_OPENER" in props["lex:antipatterns_before"]
+
+    root_a = seal_cadastral_bom_ledger([bom.bom_sha3_512, "b" * 128], parent_ordinal_root="a" * 128)
+    root_b = seal_cadastral_bom_ledger(["b" * 128, bom.bom_sha3_512], parent_ordinal_root="a" * 128)
+    assert root_a == root_b
+
+
+def test_parse_compute_nodes_deduplicates_endpoints_and_assigns_nvml() -> None:
+    rows = [
+        ("node-a", "gpu_server", [{"name": "ollama", "port": 11434}], "CUDA 32GB @ 10.0.0.10"),
+        ("node-a-alias", "gpu_server", [{"name": "ollama", "port": 11434}], "Duplicate @ 10.0.0.10"),
+        ("node-b", "gpu_server", [{"name": "ollama", "port": 11434}], "CUDA 24GB @ 10.0.0.11"),
+        ("apple-m3", "mac_client", [{"name": "ollama", "port": 11434}], "Apple Silicon 64GB @ 10.0.0.12"),
+        ("skip-me", "workstation", [{"name": "ollama", "port": 11434}], "Skip @ 10.0.0.13"),
+    ]
+    fake_models = {
+        "http://10.0.0.10:11434": ("gemma4:31b", "gemma4:26b"),
+        "http://10.0.0.11:11434": ("gemma4:26b",),
+        "http://10.0.0.12:11434": ("gemma4:26b", "gpt-oss:20b"),
+    }
+    nodes = v3_daemon.parse_compute_node_rows(
+        rows,
+        exclude_hosts={"skip-me"},
+        gpu_index_map={"node-b": 1},
+        probe_fn=lambda url: fake_models.get(url, ()),
+    )
+    assert [n.hostname for n in nodes] == ["node-a", "node-b", "apple-m3"]
+    assert nodes[0].nvml_mode == "ssh" and nodes[0].gpu_index == 0
+    assert nodes[1].nvml_mode == "ssh" and nodes[1].gpu_index == 1
+    assert nodes[2].nvml_mode == "none" and nodes[2].ssh_nvml is None
+
+
+def test_v3_router_selects_dense_only_on_30gb_plus_nodes() -> None:
+    deed = v3_daemon.CodeDeedTask(1, "org/repo", "drafted", 2100, 400, "ctrl", "lex", 1)
+    node_32 = v3_daemon.FabricNode("n32", "gpu_server", "http://10.0.0.10:11434", "CUDA", 32.0, ("gemma4:26b", "gemma4:31b"), "ssh", "n32", 0)
+    node_24 = v3_daemon.FabricNode("n24", "gpu_server", "http://10.0.0.11:11434", "CUDA", 24.0, ("gemma4:26b", "gemma4:31b"), "ssh", "n24", 0)
+    assert v3_daemon.select_models_for_node(node_32, deed)[0] == "gemma4:31b"
+    assert "gemma4:31b" not in v3_daemon.select_models_for_node(node_24, deed)
+
+
+def test_grid_failover_pause_guard(tmp_path: Path) -> None:
+    state_file = tmp_path / "failover.json"
+    state_file.write_text(json.dumps({"state": "NORMAL"}), encoding="utf-8")
+    assert v3_daemon.is_grid_in_failover(state_file) is False
+    state_file.write_text(json.dumps({"state": "FAILOVER"}), encoding="utf-8")
+    assert v3_daemon.is_grid_in_failover(state_file) is True

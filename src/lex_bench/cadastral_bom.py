@@ -1,0 +1,453 @@
+"""Cadastral Bill of Materials (BOM) & PR-attachable SBOM for adjudicated LEX Code Deeds.
+
+Treats every audited and compacted prompt defect as a cryptographically sealed
+Code Deed setting immutable lexical and physical-energy boundaries (analogous
+to cadastral land deeds and metes-and-bounds survey ledgers). Binds typed
+UserStory and DataStruct objects to SHA3-512 content digests, structural-anchor
+custody, ordinal chain-of-custody roots, and PR-attachable CycloneDX-style SBOM
+export.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from dataclasses import asdict, dataclass
+from typing import Any, Sequence
+
+from lex_bench.lexifier import DataStruct, UserStory, extract_structural_anchors
+
+_CANONICAL_JSON_SEPARATORS = (",", ":")
+_TEMPLATE_KEY_RE = re.compile(
+    r"\{\{\s*([A-Za-z_][A-Za-z0-9_.\-]*)\s*\}\}|\{([A-Za-z_][A-Za-z0-9_.\-]*)\}"
+)
+
+
+@dataclass(frozen=True, slots=True)
+class LexEntropyScore:
+    """CVSS-style real-valued LEX anti-pattern entropy score on a 100.00 -> 0.00 scale.
+
+    Higher values indicate severe Blandness-Trap / prefill-energy anti-patterns
+    (100.00 = critical defect); 0.00 indicates a clean, law-compliant boundary.
+    """
+
+    score: float
+    severity: str
+    vector: str
+    antipatterns: tuple[str, ...]
+
+
+def compute_lex_entropy_score(
+    *,
+    words: int,
+    tokens: int,
+    law_pass: bool,
+    banned_openers: Sequence[str],
+    readiness_warnings: Sequence[str] = (),
+) -> LexEntropyScore:
+    """Compute deterministic CVSS-style LEX anti-pattern entropy score in [0.00, 100.00]."""
+    antipatterns: list[str] = []
+
+    p30_pts = 0.0 if law_pass else 30.0
+    if not law_pass:
+        antipatterns.append("P30_ATTENTION_SINK_MISS")
+
+    bo_pts = min(25.0, 10.0 * len(banned_openers))
+    if banned_openers:
+        antipatterns.append("BANNED_CONVERSATIONAL_OPENER")
+
+    bloat_pts = 0.0 if words <= 400 else min(25.0, round(25.0 * (words - 400) / 1600.0, 2))
+    if words > 400:
+        antipatterns.append("LAYER1_PROMPT_BLOAT_GT_400W")
+
+    kv_pts = 0.0 if tokens <= 1024 else min(10.0, round(10.0 * (tokens - 1024) / 4096.0, 2))
+    if tokens > 1024:
+        antipatterns.append("KV_HEADROOM_PRESSURE")
+
+    ap_pts = min(10.0, 5.0 * len(readiness_warnings))
+    for w in readiness_warnings:
+        antipatterns.append(f"READINESS_WARNING:{str(w)[:48]}")
+
+    total = round(min(100.0, max(0.0, p30_pts + bo_pts + bloat_pts + kv_pts + ap_pts)), 2)
+    if total >= 80.0:
+        severity = "CRITICAL"
+    elif total >= 60.0:
+        severity = "HIGH"
+    elif total >= 30.0:
+        severity = "MEDIUM"
+    elif total > 0.0:
+        severity = "LOW"
+    else:
+        severity = "NONE"
+
+    vector = f"LEX:1.0/P30:{p30_pts:.2f}/BO:{bo_pts:.2f}/BL:{bloat_pts:.2f}/KV:{kv_pts:.2f}/AP:{ap_pts:.2f}"
+    return LexEntropyScore(
+        score=total,
+        severity=severity,
+        vector=vector,
+        antipatterns=tuple(antipatterns),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class BoundarySurvey:
+    """Metes-and-bounds lexical boundary survey for a single Code Deed."""
+
+    file_path: str
+    line_start: int
+    symbol: str
+    words_before: int
+    words_after: int
+    tokens_before: int
+    tokens_after: int
+    word_delta_pct: float
+    retention_ratio: float
+    law_before: bool
+    law_after: bool
+    banned_openers: tuple[str, ...]
+    readiness_status: str
+    readiness_warnings: tuple[str, ...]
+    entropy_before: float = 0.0
+    entropy_after: float = 0.0
+    entropy_delta: float = 0.0
+    entropy_severity_before: str = "NONE"
+    entropy_severity_after: str = "NONE"
+    entropy_vector_before: str = ""
+    entropy_vector_after: str = ""
+    antipatterns_before: tuple[str, ...] = ()
+    antipatterns_after: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class CodeDeedBOM:
+    """Cryptographically sealed Cadastral BOM substantiating an adjudicated Code Deed."""
+
+    bom_version: str
+    study_id: str
+    repo_full_name: str
+    original_sha3_512: str
+    compacted_sha3_512: str
+    user_story: UserStory
+    data_struct: DataStruct
+    boundary_survey: BoundarySurvey
+    ordinal_laws_enforced: str
+    parent_ordinal_root: str
+    bom_sha3_512: str
+
+    def to_storage_payloads(self) -> tuple[dict[str, Any], dict[str, Any]]:
+        """Return (user_story_json, data_struct_json) dicts for PostgreSQL JSONB persistence."""
+        user_story_dict = {
+            "goal": self.user_story.goal,
+            "target_register": self.user_story.target_register,
+            "invariants": list(self.user_story.invariants),
+            "preserve_placeholders": self.user_story.preserve_placeholders,
+            "readiness_status": self.boundary_survey.readiness_status,
+            "warnings": list(self.boundary_survey.readiness_warnings),
+        }
+        data_struct_dict = {
+            "bom_version": self.bom_version,
+            "study_id": self.study_id,
+            "file_path": self.boundary_survey.file_path,
+            "line_start": self.boundary_survey.line_start,
+            "symbol": self.boundary_survey.symbol,
+            "schema_keys": list(self.data_struct.schema_keys),
+            "allowlist_columns": sorted(self.data_struct.allowlist_columns),
+            "constraints": list(self.data_struct.constraints),
+            "cadastral_bom": {
+                "original_sha3_512": self.original_sha3_512,
+                "compacted_sha3_512": self.compacted_sha3_512,
+                "parent_ordinal_root": self.parent_ordinal_root,
+                "bom_sha3_512": self.bom_sha3_512,
+                "ordinal_laws_enforced": self.ordinal_laws_enforced,
+                "boundary_survey": asdict(self.boundary_survey),
+            },
+        }
+        return user_story_dict, data_struct_dict
+
+    def to_pr_sbom(self, *, witness_runs: int = 0) -> dict[str, Any]:
+        """Export a silicon-family-only, PR-attachable Code-Deed SBOM document."""
+        return {
+            "bomFormat": "CycloneDX-LEX-CodeDeed",
+            "specVersion": "1.6-lex-v1",
+            "serialNumber": f"urn:lex-deed:sha3-512:{self.bom_sha3_512[:32]}",
+            "version": 1,
+            "metadata": {
+                "component": {
+                    "type": "data",
+                    "name": f"{self.repo_full_name}::{self.boundary_survey.file_path}:{self.boundary_survey.line_start}",
+                    "version": self.original_sha3_512[:16],
+                    "hashes": [{"alg": "SHA3-512", "content": self.original_sha3_512}],
+                },
+                "properties": [
+                    {"name": "lex:study_id", "value": self.study_id},
+                    {"name": "lex:ordinal_laws", "value": self.ordinal_laws_enforced},
+                    {"name": "lex:parent_ordinal_root", "value": self.parent_ordinal_root},
+                    {"name": "lex:bom_sha3_512", "value": self.bom_sha3_512},
+                    {"name": "lex:witness_silicon_runs", "value": str(witness_runs)},
+                ],
+            },
+            "components": [
+                {
+                    "type": "data",
+                    "name": f"compacted::{self.boundary_survey.symbol}",
+                    "version": self.compacted_sha3_512[:16],
+                    "hashes": [{"alg": "SHA3-512", "content": self.compacted_sha3_512}],
+                    "properties": [
+                        {"name": "lex:words_boundary", "value": f"{self.boundary_survey.words_before}->{self.boundary_survey.words_after}"},
+                        {"name": "lex:tokens_boundary", "value": f"{self.boundary_survey.tokens_before}->{self.boundary_survey.tokens_after}"},
+                        {"name": "lex:law_after", "value": str(self.boundary_survey.law_after).lower()},
+                        {"name": "lex:readiness_status", "value": self.boundary_survey.readiness_status},
+                        {"name": "lex:entropy_scale", "value": "100.00->0.00"},
+                        {"name": "lex:entropy_score_before", "value": f"{self.boundary_survey.entropy_before:.2f}"},
+                        {"name": "lex:entropy_score_after", "value": f"{self.boundary_survey.entropy_after:.2f}"},
+                        {"name": "lex:entropy_delta", "value": f"{self.boundary_survey.entropy_delta:+.2f}"},
+                        {"name": "lex:entropy_severity", "value": f"{self.boundary_survey.entropy_severity_before}->{self.boundary_survey.entropy_severity_after}"},
+                        {"name": "lex:entropy_vector_before", "value": self.boundary_survey.entropy_vector_before},
+                        {"name": "lex:entropy_vector_after", "value": self.boundary_survey.entropy_vector_after},
+                        {"name": "lex:antipatterns_before", "value": ",".join(self.boundary_survey.antipatterns_before)},
+                        {"name": "lex:schema_keys_preserved", "value": ",".join(self.data_struct.schema_keys)},
+                    ],
+                }
+            ],
+        }
+
+
+def _extract_schema_keys(ctrl_text: str) -> tuple[tuple[str, ...], frozenset[str]]:
+    """Extract ordered placeholder keys and structural anchors as DataStruct boundaries."""
+    ordered: list[str] = []
+    seen: set[str] = set()
+    for match in _TEMPLATE_KEY_RE.finditer(ctrl_text):
+        key = match.group(1) or match.group(2)
+        if key and key not in seen:
+            seen.add(key)
+            ordered.append(key)
+    for anchor in extract_structural_anchors(ctrl_text):
+        if anchor not in seen:
+            seen.add(anchor)
+            ordered.append(anchor)
+    return tuple(ordered), frozenset(ordered)
+
+
+def build_code_deed_bom(
+    *,
+    study_id: str,
+    repo_full_name: str,
+    file_path: str,
+    line_start: int,
+    symbol: str,
+    ctrl_text: str,
+    lex_text: str,
+    words_before: int,
+    words_after: int,
+    tokens_before: int,
+    tokens_after: int,
+    banned_openers: Sequence[str],
+    law_before: bool,
+    law_after: bool,
+    readiness_status: str = "READY_TO_FILE",
+    readiness_warnings: Sequence[str] = (),
+    parent_ordinal_root: str = "",
+) -> CodeDeedBOM:
+    """Construct and SHA3-512-seal a Cadastral BOM binding UserStory, DataStruct, and survey."""
+    orig_digest = hashlib.sha3_512(ctrl_text.encode("utf-8")).hexdigest()
+    comp_digest = hashlib.sha3_512(lex_text.encode("utf-8")).hexdigest()
+    schema_keys, allowlist_cols = _extract_schema_keys(ctrl_text or lex_text)
+
+    retention = round((words_after / words_before), 4) if words_before > 0 else 1.0
+    delta_pct = round(((words_after - words_before) / words_before) * 100.0, 2) if words_before > 0 else 0.0
+
+    user_story = UserStory(
+        goal=f"Compact and front-load {symbol} in {file_path} within Tokens 1-30 attention sink",
+        target_register="production_agent_layer1",
+        invariants=(
+            "LAW_00_TO_120_MONOTONIC_PRECEDENCE",
+            "P30_SYNTAGMATIC_ADJACENCY_LE_3_TOKENS",
+            "KV_HEADROOM_GE_35_PCT",
+            "ZERO_PLACEHOLDER_OR_PARSER_ANCHOR_LOSS",
+            "LAW_80_81_DRAFT_ONLY_UNTIL_HUMAN_SIGNOFF",
+            "LAW_120_PHYSICAL_ENERGY_IMPERATIVE",
+        ),
+        preserve_placeholders=True,
+    )
+
+    constraints = (
+        f"words_boundary:{words_before}->{words_after}",
+        f"tokens_boundary:{tokens_before}->{tokens_after}",
+        f"retention_ratio:{retention:.4f}",
+        f"law_transition:{law_before}->{law_after}",
+        f"readiness:{readiness_status}",
+    )
+    data_struct = DataStruct(
+        schema_keys=schema_keys,
+        allowlist_columns=allowlist_cols,
+        constraints=constraints,
+        source_payload="",
+    )
+
+    ent_before = compute_lex_entropy_score(
+        words=words_before,
+        tokens=tokens_before,
+        law_pass=law_before,
+        banned_openers=banned_openers,
+    )
+    ent_after = compute_lex_entropy_score(
+        words=words_after,
+        tokens=tokens_after,
+        law_pass=law_after,
+        banned_openers=(),
+        readiness_warnings=readiness_warnings,
+    )
+    ent_delta = round(ent_after.score - ent_before.score, 2)
+
+    survey = BoundarySurvey(
+        file_path=file_path,
+        line_start=line_start,
+        symbol=symbol,
+        words_before=words_before,
+        words_after=words_after,
+        tokens_before=tokens_before,
+        tokens_after=tokens_after,
+        word_delta_pct=delta_pct,
+        retention_ratio=retention,
+        law_before=law_before,
+        law_after=law_after,
+        banned_openers=tuple(banned_openers),
+        readiness_status=readiness_status,
+        readiness_warnings=tuple(readiness_warnings),
+        entropy_before=ent_before.score,
+        entropy_after=ent_after.score,
+        entropy_delta=ent_delta,
+        entropy_severity_before=ent_before.severity,
+        entropy_severity_after=ent_after.severity,
+        entropy_vector_before=ent_before.vector,
+        entropy_vector_after=ent_after.vector,
+        antipatterns_before=ent_before.antipatterns,
+        antipatterns_after=ent_after.antipatterns,
+    )
+
+    canonical_body = {
+        "bom_version": "cadastral-bom-v1",
+        "study_id": study_id,
+        "repo_full_name": repo_full_name,
+        "original_sha3_512": orig_digest,
+        "compacted_sha3_512": comp_digest,
+        "parent_ordinal_root": parent_ordinal_root,
+        "schema_keys": list(schema_keys),
+        "constraints": list(constraints),
+        "boundary_survey": asdict(survey),
+    }
+    bom_digest = hashlib.sha3_512(
+        json.dumps(canonical_body, sort_keys=True, separators=_CANONICAL_JSON_SEPARATORS).encode("utf-8")
+    ).hexdigest()
+
+    return CodeDeedBOM(
+        bom_version="cadastral-bom-v1",
+        study_id=study_id,
+        repo_full_name=repo_full_name,
+        original_sha3_512=orig_digest,
+        compacted_sha3_512=comp_digest,
+        user_story=user_story,
+        data_struct=data_struct,
+        boundary_survey=survey,
+        ordinal_laws_enforced="00-120",
+        parent_ordinal_root=parent_ordinal_root,
+        bom_sha3_512=bom_digest,
+    )
+
+
+def seal_cadastral_bom_ledger(bom_digests: Sequence[str], parent_ordinal_root: str = "") -> str:
+    """Compute a deterministic SHA3-512 Merkle-ordered root over a batch of Code Deed BOMs."""
+    h = hashlib.sha3_512()
+    if parent_ordinal_root:
+        h.update(parent_ordinal_root.encode("utf-8"))
+        h.update(b"\n")
+    for digest in sorted(bom_digests):
+        h.update(digest.encode("utf-8"))
+        h.update(b"\n")
+    return h.hexdigest()
+
+
+def backfill_cadastral_bom_postgres(dsn: str, *, study_id: str = "STUDY-20261227-SOAK2") -> tuple[int, str]:
+    """Idempotently populate full typed UserStory, DataStruct, and Cadastral BOM on prompt_defects."""
+    import psycopg2
+
+    conn = psycopg2.connect(dsn)
+    updated = 0
+    digests: list[str] = []
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT ordinal_root FROM canonical_studies WHERE study_id = %s LIMIT 1",
+                (study_id,),
+            )
+            row_root = cur.fetchone()
+            parent_root = str(row_root[0]) if row_root and row_root[0] else ""
+
+            cur.execute(
+                """
+                SELECT defect_id, repo_full_name, file_path, line_start, symbol,
+                       words_before, words_after, tokens_before, tokens_after,
+                       banned_openers, law_before, law_after,
+                       user_story_json, compacted_text, non_dense_text
+                FROM prompt_defects
+                ORDER BY defect_id ASC
+                """
+            )
+            rows = cur.fetchall()
+            for r in rows:
+                (
+                    defect_id,
+                    repo_name,
+                    file_path,
+                    line_start,
+                    symbol,
+                    w_before,
+                    w_after,
+                    t_before,
+                    t_after,
+                    banned,
+                    law_b,
+                    law_a,
+                    existing_us,
+                    comp_txt,
+                    ctrl_txt,
+                ) = r
+                us_obj = existing_us if isinstance(existing_us, dict) else {}
+                readiness = str(us_obj.get("readiness_status") or "READY_TO_FILE")
+                warnings = tuple(str(w) for w in (us_obj.get("warnings") or ()))
+                banned_list = list(banned) if isinstance(banned, list) else []
+                bom = build_code_deed_bom(
+                    study_id=study_id,
+                    repo_full_name=str(repo_name),
+                    file_path=str(file_path),
+                    line_start=int(line_start),
+                    symbol=str(symbol),
+                    ctrl_text=str(ctrl_txt or ""),
+                    lex_text=str(comp_txt or ""),
+                    words_before=int(w_before),
+                    words_after=int(w_after),
+                    tokens_before=int(t_before),
+                    tokens_after=int(t_after),
+                    banned_openers=banned_list,
+                    law_before=bool(law_b),
+                    law_after=bool(law_a),
+                    readiness_status=readiness,
+                    readiness_warnings=warnings,
+                    parent_ordinal_root=parent_root,
+                )
+                us_payload, ds_payload = bom.to_storage_payloads()
+                cur.execute(
+                    """
+                    UPDATE prompt_defects
+                    SET user_story_json = %s, data_struct_json = %s
+                    WHERE defect_id = %s
+                    """,
+                    (json.dumps(us_payload), json.dumps(ds_payload), int(defect_id)),
+                )
+                digests.append(bom.bom_sha3_512)
+                updated += 1
+        conn.commit()
+    finally:
+        conn.close()
+    return updated, seal_cadastral_bom_ledger(digests, parent_ordinal_root=parent_root)
