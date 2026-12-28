@@ -120,3 +120,28 @@ def test_grid_failover_pause_guard(tmp_path: Path) -> None:
     assert v3_daemon.is_grid_in_failover(state_file) is False
     state_file.write_text(json.dumps({"state": "FAILOVER"}), encoding="utf-8")
     assert v3_daemon.is_grid_in_failover(state_file) is True
+
+
+def test_probe_ollama_models_enforces_model_policy_guard(monkeypatch) -> None:
+    class _FakeResp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self) -> bytes:
+            return json.dumps(
+                {
+                    "models": [
+                        {"name": "gemma4:26b"},
+                        {"name": "qwen2.5:14b"},
+                        {"name": "deepseek-r1:14b"},
+                        {"name": "gpt-oss:20b"},
+                    ]
+                }
+            ).encode("utf-8")
+
+    monkeypatch.setattr(v3_daemon.urllib.request, "urlopen", lambda req, timeout=3.0: _FakeResp())
+    models = v3_daemon.probe_ollama_models("http://127.0.0.1:11434")
+    assert models == ("gemma4:26b", "gpt-oss:20b")

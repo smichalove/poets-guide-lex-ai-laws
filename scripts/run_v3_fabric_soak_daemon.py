@@ -81,6 +81,7 @@ class CodeDeedTask:
     ctrl_text: str
     lex_text: str
     priority_tier: int  # 0 = Ukrainian T0, 1 = other non-excluded
+    lexentr_before: float = 0.0
 
 
 def parse_vram_gb(description: str) -> float:
@@ -114,7 +115,7 @@ def probe_ollama_models(ollama_url: str, timeout_s: float = 3.0) -> tuple[str, .
         if not name:
             continue
         try:
-            ModelPolicyGuard.assert_allowed_model(name)
+            ModelPolicyGuard.assert_allowed(name)
         except ValueError:
             continue
         approved.append(name)
@@ -284,7 +285,8 @@ def load_code_deeds(pg_dsn: str) -> list[CodeDeedTask]:
                 """
                 SELECT pd.defect_id, pd.repo_full_name, coalesce(gi.status, 'drafted'),
                        pd.words_before, pd.words_after,
-                       coalesce(pd.non_dense_text, ''), coalesce(pd.compacted_text, '')
+                       coalesce(pd.non_dense_text, ''), coalesce(pd.compacted_text, ''),
+                       coalesce((pd.data_struct_json->'cadastral_bom'->'boundary_survey'->>'entropy_before')::double precision, 0.0)
                 FROM prompt_defects pd
                 LEFT JOIN github_issues gi ON gi.defect_id = pd.defect_id
                 WHERE coalesce(gi.status, 'drafted') NOT IN ('excluded_prc', 'excluded_ru')
@@ -294,7 +296,7 @@ def load_code_deeds(pg_dsn: str) -> list[CodeDeedTask]:
                 """
             )
             deeds: list[CodeDeedTask] = []
-            for did, repo, status, wb, wa, ctrl, lex in cur.fetchall():
+            for did, repo, status, wb, wa, ctrl, lex, ent_before in cur.fetchall():
                 repo_l = str(repo).lower()
                 prio = 0 if any(h in repo_l for h in _UKRAINIAN_HINTS) else 1
                 deeds.append(
@@ -307,9 +309,11 @@ def load_code_deeds(pg_dsn: str) -> list[CodeDeedTask]:
                         ctrl_text=str(ctrl),
                         lex_text=str(lex),
                         priority_tier=prio,
+                        lexentr_before=float(ent_before or 0.0),
                     )
                 )
-            deeds.sort(key=lambda d: (d.priority_tier, d.defect_id))
+            # Highest CRITICAL LEXentr score first within each tier (T0 Ukrainian prioritized)
+            deeds.sort(key=lambda d: (d.priority_tier, -d.lexentr_before, d.defect_id))
             return deeds
     finally:
         conn.close()
