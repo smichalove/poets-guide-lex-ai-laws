@@ -162,6 +162,55 @@ _GLOBAL_BLANDNESS_OPERATORS = (
 
 _CODE_BLOCK_RX = re.compile(r"```[\s\S]*?```", re.M)
 _PLACEHOLDER_RX = re.compile(r"(\{\{[^}]+\}\}|<<[^>]+>>|\$\{[^}]+\}|\{[A-Za-z_][A-Za-z0-9_]*\})")
+_STRUCTURAL_HEADER_RX = re.compile(
+    r"(?:^|\n)[ \t]*(FINAL ANSWER|SOURCES|QUESTION|THOUGHT|ACTION|OBSERVATION|ANSWER|SUMMARY)\s*:",
+    re.M,
+)
+_XML_TAG_RX = re.compile(r"</?([a-z][a-z0-9_-]{1,31})>")
+
+
+def extract_structural_anchors(text: str) -> tuple[str, ...]:
+    """Extract literal parser headers (e.g. FINAL ANSWER:, SOURCES:) and XML block tags."""
+    anchors: set[str] = set()
+    for m in _STRUCTURAL_HEADER_RX.finditer(text):
+        anchors.add(f"{m.group(1)}:")
+    for m in _XML_TAG_RX.finditer(text):
+        anchors.add(f"<{m.group(1)}>")
+    return tuple(sorted(anchors))
+
+
+def evaluate_readiness(
+    original: str,
+    compacted: str,
+    after_audit: AnchorAuditReport,
+    *,
+    min_retention_ratio: float = 0.15,
+) -> tuple[str, tuple[str, ...]]:
+    """Classify candidate readiness ('READY_TO_FILE' vs 'NEEDS_POLISH') with custody checks."""
+    issues: list[str] = []
+    words_before = len(original.split())
+    words_after = len(compacted.split())
+
+    if "TASK: " in compacted and " | MODE: " in compacted:
+        issues.append("synthetic_fallback_header")
+    if words_before > 30 and words_after >= words_before:
+        issues.append(f"word_count_not_reduced ({words_before}->{words_after})")
+    if not after_audit.passes_single_tuple_law:
+        issues.append("single_tuple_law_failed")
+
+    orig_anchors = set(extract_structural_anchors(original))
+    comp_anchors = set(extract_structural_anchors(compacted))
+    dropped_anchors = sorted(orig_anchors - comp_anchors)
+    if dropped_anchors:
+        issues.append(f"dropped_structural_anchors={dropped_anchors}")
+
+    if words_before >= 120 and min_retention_ratio > 0.0:
+        ratio = words_after / float(words_before)
+        if ratio < min_retention_ratio:
+            issues.append(f"retention_below_floor ({ratio:.3f} < {min_retention_ratio:.2f})")
+
+    status = "NEEDS_POLISH" if issues else "READY_TO_FILE"
+    return status, tuple(issues)
 
 _SKIP_DIRS = {
     ".git",
@@ -203,6 +252,7 @@ class LexifyResult:
     token_delta_pct: float
     warnings: tuple[str, ...]
     changed: bool
+    readiness_status: str = "READY_TO_FILE"
 
     def unified_diff(self) -> str:
         """Return a unified diff comparing original and LEXified prompt text."""
@@ -463,16 +513,20 @@ def _unmask_protected(text: str, tokens: dict[str, str]) -> str:
 
 
 def _build_front_load_header(text: str, profile: LexicalPillarProfile) -> str:
-    """Build a compact Token 1-30 Three-Pillar anchor header from terms in text."""
+    """Build a natural, compact Token 1-30 Three-Pillar anchor sentence from terms in text."""
     low = text.lower()
     verbs = [v.capitalize() for v in profile.action_verbs if re.search(rf"\b{re.escape(v)}\b", low)]
     techs = [t.upper() if t in ("json", "yaml", "sql", "csv") else t for t in profile.technical_adjectives if re.search(rf"\b{re.escape(t)}\b", low)]
     mods = [m for m in profile.structural_modifiers if re.search(rf"\b{re.escape(m)}\b", low)]
 
-    verb_str = ", ".join(verbs[:3]) if verbs else "Execute"
-    tech_str = ", ".join(techs[:3]) if techs else "deterministic, strict"
-    mod_str = ", ".join(mods[:2]) if mods else "constraints, output"
-    return f"TASK: {verb_str} | MODE: {tech_str} | {mod_str.upper()}: no filler."
+    v_anchor = verbs[0] if verbs else (profile.action_verbs[0].capitalize() if profile.action_verbs else "Extract")
+    t_anchor = techs[0] if techs else ("deterministic" if "deterministic" in profile.technical_adjectives else (profile.technical_adjectives[0] if profile.technical_adjectives else "deterministic"))
+    m_anchor = mods[0] if mods else ("output" if "output" in profile.structural_modifiers else (profile.structural_modifiers[0] if profile.structural_modifiers else "output"))
+    if t_anchor.lower() == "json":
+        return f"{v_anchor} strict JSON output."
+    if m_anchor.lower() == "only":
+        return f"{v_anchor} {t_anchor} output only."
+    return f"{v_anchor} {t_anchor} {m_anchor}."
 
 
 def lexify_with_ollama(
@@ -490,7 +544,9 @@ def lexify_with_ollama(
         "Strip polite boilerplate ('You are an expert', 'Act as...', 'Please carefully', 'Thank you', 'best practices'). "
         "Enforce syntagmatic adjacency in Tokens 1-30: open directly with an imperative Action Verb within <= 3 tokens of its "
         "Technical Adjective or Structural target (e.g. 'Extract strict JSON', 'Audit deterministic rules'). "
-        "Target <= 350 words. Preserve EVERY sentinel (__LEX_PH_0__, __LEX_CODE_0__), placeholder, and code block VERBATIM. "
+        "Target <= 350 words while keeping at least one concise formatting example when parser labels exist. "
+        "Preserve EVERY sentinel (__LEX_PH_0__, __LEX_CODE_0__), placeholder, code block, XML tag, and literal parser label "
+        "(e.g. FINAL ANSWER:, SOURCES:, Thought:, Action:, Observation:) VERBATIM. "
         "Output ONLY the rewritten prompt text with zero commentary or markdown wrappers."
     )
     payload = json.dumps({
@@ -540,14 +596,8 @@ def _ensure_p30_post_llm(
     cleaned = re.sub(r"^act as [^.!\n]+[.!]\s*", "", text.strip(), flags=re.I)
     if LexicalAuditor.audit_prompt(cleaned, profile, num_ctx=num_ctx).passes_single_tuple_law:
         return cleaned
-    low = cleaned.lower()
-    verbs = [v.capitalize() for v in profile.action_verbs if re.search(rf"\b{re.escape(v)}\b", low)]
-    techs = [t.upper() if t in ("json", "yaml", "sql", "csv") else t for t in profile.technical_adjectives if re.search(rf"\b{re.escape(t)}\b", low)]
-    mods = [m for m in profile.structural_modifiers if re.search(rf"\b{re.escape(m)}\b", low)]
-    v_anchor = verbs[0] if verbs else "Extract"
-    t_anchor = techs[0] if techs else "deterministic"
-    m_anchor = mods[0] if mods else "rules"
-    return f"{v_anchor} {t_anchor} {m_anchor} strictly; zero filler.\n{cleaned}"
+    lead = _build_front_load_header(cleaned, profile)
+    return f"{lead}\n{cleaned}"
 
 
 def lexify_text(
@@ -629,6 +679,7 @@ def lexify_candidate(
     use_ollama: bool = True,
     ollama_url: str = "http://127.0.0.1:11434",
     ollama_model: str = "gemma4:12b",
+    min_retention_ratio: float = 0.15,
 ) -> LexifyResult:
     """Run LEX auditing and rewriting on a discovered PromptCandidate."""
     lexified, before, after, warnings = lexify_text(
@@ -642,6 +693,13 @@ def lexify_candidate(
     if candidate.kind == "text_file" and candidate.text.endswith("\n") and not lexified.endswith("\n"):
         lexified = lexified + "\n"
     delta = SingleTupleCompactor.compute_compaction_delta(candidate.text, lexified)
+    readiness_status, readiness_warnings = evaluate_readiness(
+        candidate.text,
+        lexified,
+        after,
+        min_retention_ratio=min_retention_ratio,
+    )
+    all_warnings = tuple(dict.fromkeys((*warnings, *readiness_warnings)))
     return LexifyResult(
         candidate=candidate,
         lexified_text=lexified,
@@ -649,8 +707,9 @@ def lexify_candidate(
         after_audit=after,
         word_delta_pct=delta["word_delta_pct"],
         token_delta_pct=delta["token_delta_pct"],
-        warnings=warnings,
+        warnings=all_warnings,
         changed=(lexified != candidate.text),
+        readiness_status=readiness_status,
     )
 
 

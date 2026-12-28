@@ -30,5 +30,6 @@ Issues = "https://github.com/smichalove/poets-guide-lex-ai-laws/issues"
 where = ["src"]
 
 [tool.pytest.ini_options]
+pythonpath = ["src"]
 testpaths = ["tests"]
 addopts = "-ra -q"

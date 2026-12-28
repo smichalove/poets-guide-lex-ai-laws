@@ -59,6 +59,8 @@ def upsert_defect_and_draft_issue(
     lex_text: str,
     before_audit: object,
     after_audit: object,
+    readiness_status: str = "READY_TO_FILE",
+    readiness_warnings: tuple[str, ...] = (),
 ) -> int:
     """Persist wild_repos, prompt_defects, and Law-80.81 drafted github_issues rows."""
     import psycopg2
@@ -132,7 +134,14 @@ def upsert_defect_and_draft_issue(
                         bool(getattr(before_audit, "passes_single_tuple_law")),
                         bool(getattr(after_audit, "passes_single_tuple_law")),
                         digest,
-                        json.dumps({"goal": f"Compact {symbol}", "preserve_placeholders": True}),
+                        json.dumps(
+                            {
+                                "goal": f"Compact {symbol}",
+                                "preserve_placeholders": True,
+                                "readiness_status": readiness_status,
+                                "warnings": list(readiness_warnings),
+                            }
+                        ),
                         json.dumps({"file_path": rel_path, "line_start": line_start}),
                         lex_text,
                         ctrl_text,
@@ -166,6 +175,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--compact-model", default="gemma4:12b", help="Model for semantic compaction.")
     parser.add_argument("--soak-models", nargs="+", default=["gemma4:26b"], help="Models to soaktest.")
     parser.add_argument("--ssh-nvml", default=None, help="SSH host alias for NVML power streaming.")
+    parser.add_argument("--gpu-index", type=int, default=0, help="CUDA GPU index for nvidia-smi -i (default: 0).")
+    parser.add_argument(
+        "--nvml-mode",
+        choices=("auto", "none", "local", "ssh"),
+        default="auto",
+        help="NVML power polling mode forwarded to run_wilcoxon_abab_soak.py.",
+    )
+    parser.add_argument(
+        "--min-retention-ratio",
+        type=float,
+        default=0.15,
+        help="Minimum words_after/words_before floor before flagging NEEDS_POLISH.",
+    )
     parser.add_argument("--pairs", type=int, default=10, help="Alternating ABABAB pairs per model.")
     parser.add_argument("--pg-dsn", default=os.environ.get("LEX_TELEMETRY_DSN", ""), help="Postgres DSN.")
     parser.add_argument("--study-id", default="STUDY-20261227-SOAK2", help="Parent study_id.")
@@ -206,11 +228,12 @@ def main(argv: list[str] | None = None) -> int:
                 use_ollama=True,
                 ollama_url=args.ollama_url,
                 ollama_model=args.compact_model,
+                min_retention_ratio=args.min_retention_ratio,
             )
             print(
                 f"[COMPACTED] {repo} {rel_path}:{line_start} ({symbol}) | "
                 f"words {res.before_audit.word_count}->{res.after_audit.word_count} ({res.word_delta_pct:+.1f}%) | "
-                f"law={res.after_audit.passes_single_tuple_law}",
+                f"law={res.after_audit.passes_single_tuple_law} | readiness={res.readiness_status} | warnings={list(res.warnings)}",
                 flush=True,
             )
             ctrl_file = tmp_dir / "ctrl.txt"
@@ -231,6 +254,8 @@ def main(argv: list[str] | None = None) -> int:
                     res.lexified_text,
                     res.before_audit,
                     res.after_audit,
+                    readiness_status=res.readiness_status,
+                    readiness_warnings=res.warnings,
                 )
                 print(f"[DB] upserted defect_id={defect_id} + drafted issue for {repo}", flush=True)
 
@@ -256,6 +281,7 @@ def main(argv: list[str] | None = None) -> int:
                 ]
                 if args.ssh_nvml:
                     cmd.extend(["--ssh-nvml", args.ssh_nvml])
+                cmd.extend(["--gpu-index", str(args.gpu_index), "--nvml-mode", args.nvml_mode])
                 if args.pg_dsn:
                     cmd.extend(["--pg-dsn", args.pg_dsn])
                 print(f"[SOAK] {repo} | {model} ({args.pairs} ABABAB pairs)", flush=True)

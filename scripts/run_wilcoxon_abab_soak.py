@@ -47,28 +47,54 @@ class TrialMeasurement:
     passed: bool
 
 
+def build_nvml_command(
+    ssh_target: str | None,
+    *,
+    gpu_index: int = 0,
+    interval_ms: int = 200,
+    nvml_mode: str = "auto",
+) -> list[str] | None:
+    """Build nvidia-smi polling command or return None when NVML telemetry is disabled."""
+    mode = nvml_mode.lower()
+    if mode == "auto":
+        mode = "ssh" if ssh_target else "none"
+    if mode == "none":
+        return None
+    query_cmd = [
+        "nvidia-smi",
+        "-i",
+        str(gpu_index),
+        "--query-gpu=power.draw",
+        "--format=csv,noheader,nounits",
+        "-lms",
+        str(max(100, interval_ms)),
+    ]
+    if mode == "ssh":
+        if not ssh_target:
+            return None
+        return ["ssh", "-o", "ConnectTimeout=4", "-o", "BatchMode=yes", ssh_target, " ".join(query_cmd)]
+    if mode == "local":
+        return query_cmd
+    raise ValueError(f"Unsupported nvml_mode: {nvml_mode!r}")
+
+
 def sample_nvml_watts(
     ssh_target: str | None,
     stop_event: threading.Event,
     samples: list[float],
     interval_s: float = 0.2,
+    gpu_index: int = 0,
+    nvml_mode: str = "auto",
 ) -> None:
     """Stream GPU power draw in watts via a single persistent nvidia-smi -lms process."""
-    interval_ms = max(100, int(interval_s * 1000))
-    query_cmd = [
-        "nvidia-smi",
-        "-i",
-        "0",
-        "--query-gpu=power.draw",
-        "--format=csv,noheader,nounits",
-        "-lms",
-        str(interval_ms),
-    ]
-    cmd = (
-        ["ssh", "-o", "ConnectTimeout=4", "-o", "BatchMode=yes", ssh_target, " ".join(query_cmd)]
-        if ssh_target
-        else query_cmd
+    cmd = build_nvml_command(
+        ssh_target,
+        gpu_index=gpu_index,
+        interval_ms=max(100, int(interval_s * 1000)),
+        nvml_mode=nvml_mode,
     )
+    if cmd is None:
+        return
     proc = subprocess.Popen(
         cmd,
         stdout=subprocess.PIPE,
@@ -108,6 +134,8 @@ def run_ollama_arm(
     timeout_s: float = 180.0,
     num_predict: int = 160,
     pass_substr: str = "def main",
+    gpu_index: int = 0,
+    nvml_mode: str = "auto",
 ) -> TrialMeasurement:
     """Execute one deterministic Ollama generation while integrating NVML watts."""
     payload = json.dumps(
@@ -129,12 +157,15 @@ def run_ollama_arm(
     )
     samples: list[float] = []
     stop_evt = threading.Event()
-    poller = threading.Thread(
-        target=sample_nvml_watts,
-        args=(ssh_target, stop_evt, samples, 0.2),
-        daemon=True,
-    )
-    poller.start()
+    use_nvml = build_nvml_command(ssh_target, gpu_index=gpu_index, nvml_mode=nvml_mode) is not None
+    poller: threading.Thread | None = None
+    if use_nvml:
+        poller = threading.Thread(
+            target=sample_nvml_watts,
+            args=(ssh_target, stop_evt, samples, 0.2, gpu_index, nvml_mode),
+            daemon=True,
+        )
+        poller.start()
     t0 = time.perf_counter()
     try:
         with urllib.request.urlopen(req, timeout=timeout_s) as resp:
@@ -142,7 +173,8 @@ def run_ollama_arm(
     finally:
         elapsed_s = time.perf_counter() - t0
         stop_evt.set()
-        poller.join(timeout=2.0)
+        if poller is not None:
+            poller.join(timeout=2.0)
 
     content = data.get("message", {}).get("content", "")
     ptok = int(data.get("prompt_eval_count", 0))
@@ -296,6 +328,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sig-pointer", default="", help="Optional hoisted SHA3-512 pointer block.")
     parser.add_argument("--pairs", type=int, default=10, help="Number of alternating pairs (default: 10).")
     parser.add_argument("--ssh-nvml", default=None, help="Optional SSH host alias for remote NVML polling.")
+    parser.add_argument("--gpu-index", type=int, default=0, help="CUDA GPU index for nvidia-smi -i (default: 0).")
+    parser.add_argument(
+        "--nvml-mode",
+        choices=("auto", "none", "local", "ssh"),
+        default="auto",
+        help="NVML power polling mode (auto uses ssh when --ssh-nvml is set, else none).",
+    )
     parser.add_argument("--out-json", type=Path, required=True, help="Output JSON summary path.")
     parser.add_argument("--pg-dsn", default=os.environ.get("LEX_TELEMETRY_DSN", ""), help="Optional Postgres DSN.")
     parser.add_argument("--defect-id", type=int, default=2, help="Defect ID in telemetry DB.")
@@ -335,10 +374,13 @@ def main(argv: list[str] | None = None) -> int:
         "warmup",
         num_predict=args.num_predict,
         pass_substr=args.pass_substr,
+        gpu_index=args.gpu_index,
+        nvml_mode="none",
     )
 
     all_trials: list[TrialMeasurement] = []
     by_arm: dict[str, list[TrialMeasurement]] = {name: [] for name, _ in arms}
+    nvml_warned = False
 
     for idx in range(1, args.pairs + 1):
         ordered = arms if (idx % 2 == 1) else list(reversed(arms))
@@ -353,7 +395,19 @@ def main(argv: list[str] | None = None) -> int:
                 arm_name,
                 num_predict=args.num_predict,
                 pass_substr=args.pass_substr,
+                gpu_index=args.gpu_index,
+                nvml_mode=args.nvml_mode,
             )
+            if (
+                not nvml_warned
+                and build_nvml_command(args.ssh_nvml, gpu_index=args.gpu_index, nvml_mode=args.nvml_mode) is not None
+                and m.nvml_samples == 0
+            ):
+                print(
+                    f"[WARN] NVML polling enabled (mode={args.nvml_mode}, gpu={args.gpu_index}) but 0 power samples captured.",
+                    flush=True,
+                )
+                nvml_warned = True
             all_trials.append(m)
             by_arm[arm_name].append(m)
             print(

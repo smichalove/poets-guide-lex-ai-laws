@@ -138,4 +138,47 @@ def test_post_llm_p30_repair_strips_act_as_and_enforces_adjacency() -> None:
     repaired = _ensure_p30_post_llm(drifted, DEFAULT_LEX_PROFILE, num_ctx=8192)
     audit = LexicalAuditor.audit_prompt(repaired, DEFAULT_LEX_PROFILE, num_ctx=8192)
     assert not repaired.lower().startswith("act as")
+    assert "only strictly" not in repaired.lower()
+    assert "TASK:" not in repaired
     assert audit.passes_single_tuple_law is True
+
+
+def test_readiness_flags_word_inflation_and_dropped_structural_anchors() -> None:
+    """Verify evaluate_readiness catches word inflation, dropped parser anchors, and low retention."""
+    from lex_bench.lexifier import (
+        DEFAULT_LEX_PROFILE,
+        evaluate_readiness,
+        extract_structural_anchors,
+    )
+    from lex_bench.lexical_auditor import LexicalAuditor
+
+    original = (
+        "Answer the question using provided summaries.\n"
+        "<role>analyst</role>\n"
+        + ("Detailed domain context sentence for testing retention. " * 25)
+        + "\nFINAL ANSWER: concise output\nSOURCES: doc1, doc2\n"
+    )
+    anchors = extract_structural_anchors(original)
+    assert "FINAL ANSWER:" in anchors
+    assert "SOURCES:" in anchors
+    assert "<role>" in anchors
+
+    # Over-compressed output missing structural markers -> NEEDS_POLISH
+    stripped = "Extract deterministic rules from summaries and answer cleanly."
+    audit_stripped = LexicalAuditor.audit_prompt(stripped, DEFAULT_LEX_PROFILE, num_ctx=8192)
+    status_bad, reasons_bad = evaluate_readiness(original, stripped, audit_stripped, min_retention_ratio=0.15)
+    assert status_bad == "NEEDS_POLISH"
+    assert any("dropped_structural_anchors" in r for r in reasons_bad)
+    assert any("retention_below_floor" in r for r in reasons_bad)
+
+    # Clean compaction keeping all anchors and >=15% retention -> READY_TO_FILE
+    clean = (
+        "Extract deterministic answers from summaries.\n"
+        "<role>analyst</role>\n"
+        + ("Concise preserved requirement line for testing retention. " * 6)
+        + "\nFINAL ANSWER: concise output\nSOURCES: doc1\n"
+    )
+    audit_clean = LexicalAuditor.audit_prompt(clean, DEFAULT_LEX_PROFILE, num_ctx=8192)
+    status_ok, reasons_ok = evaluate_readiness(original, clean, audit_clean, min_retention_ratio=0.15)
+    assert status_ok == "READY_TO_FILE"
+    assert reasons_ok == ()

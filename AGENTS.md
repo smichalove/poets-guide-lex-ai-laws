@@ -21,14 +21,18 @@ Arbitrate, verify, sanitize, seal, and audit every repository edit, prompt, test
    - Load all system and user prompts dynamically from external `.txt` files under `prompts/` with zero hardcoded fallback strings in `src/`.
    - Seal every benchmark pack with a domain-separated SHA-256 Cantorian Custody Set Object (`0x00` leaf / `0x01` node) verifiable offline via `lex-bench seal --verify-only` and `lex-bench verify`.
    - Report exact non-parametric statistics (Wilcoxon / McNemar `p`-values + `PCG64(seed=42)` bootstrap CIs) and label unmeasured telemetry strictly as `"not tracked"`.
+4. **Mandatory `AGENTS.md` Subscription Block in Every Filed Issue (Self & External):**
+   - Every GitHub issue opened by agents—both external Teach, Learn, Care reports AND internal self-revision issues—MUST include an `## AGENTS.md` guardrail section documenting the deterministic rule that prevents regression.
 
 ---
 
 ## 2. Layer 2 — Lexical Steering & Task-Scoped Execution
 
-1. **Single-Tuple Compaction (Tokens `1–30`):** Front-load operative verbs, precision technical adjectives, and structural modifiers in the opening 30 tokens; preserve `>= 35%` KV-cache headroom (`<= 400` words per edge system prompt).
-2. **Two-Layer Separation:** Keep global mechanical invariants in Layer 1 (`system`) and beat- or task-scoped intent in Layer 2 (`user`); never leak framing or cadence operators into Layer 1.
-3. **Zero-Chinese-Origin Model Default:** Restrict default benchmark adapters and examples strictly to US and Western model families.
+1. **Single-Tuple Compaction (Tokens `1–30`):** Front-load natural domain-native operative verbs, precision technical adjectives, and structural modifiers in the opening 30 tokens (never emit robotic `"TASK: ... | MODE:"` prefixes or redundant `"only strictly"` phrasing); preserve `>= 35%` KV-cache headroom (`<= 400` words per edge system prompt).
+2. **Readiness & Structural Anchor Custody (`evaluate_readiness`):** Preserve all template placeholders (`{{var}}`, `{var}`) AND literal output-parser markers (`FINAL ANSWER:`, `SOURCES:`, `Thought:`, `Action:`, `Observation:`, XML tags). Flag any candidate with `words_after >= words_before`, dropped parser anchors, or retention `< 15%` as `NEEDS_POLISH` before external filing.
+3. **Two-Layer Separation:** Keep global mechanical invariants in Layer 1 (`system`) and beat- or task-scoped intent in Layer 2 (`user`); never leak framing or cadence operators into Layer 1.
+4. **Multi-GPU & Non-CUDA Telemetry Hygiene:** Always pass explicit `--gpu-index` on multi-GPU CUDA systems and `--nvml-mode none` (or `auto` without `--ssh-nvml`) on Apple Silicon / non-CUDA endpoints so NVML never polls the wrong GPU or spawns unnecessary local subprocesses.
+5. **Zero-Chinese-Origin Model Default:** Restrict default benchmark adapters and examples strictly to US and Western model families.
 
 ---
 
