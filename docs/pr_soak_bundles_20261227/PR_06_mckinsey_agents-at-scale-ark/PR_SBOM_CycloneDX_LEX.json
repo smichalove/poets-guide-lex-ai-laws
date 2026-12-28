@@ -1,0 +1,136 @@
+{
+  "bomFormat": "CycloneDX-LEX-CodeDeed",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:lex-codedeed-36ec91cccaff4d57f74a3787443ee854",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-28T08:55:39Z",
+    "tools": [
+      {
+        "vendor": "LEX Laws of AI",
+        "name": "skills/lex-pr-filer",
+        "version": "1.0.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "lex:slot",
+        "value": "S1"
+      },
+      {
+        "name": "lex:severity",
+        "value": "P1"
+      },
+      {
+        "name": "lex:pr_type",
+        "value": "LEX Prompt Hygiene & Energy Compaction"
+      },
+      {
+        "name": "repo:full_name",
+        "value": "mckinsey/agents-at-scale-ark"
+      },
+      {
+        "name": "repo:file_path",
+        "value": ".claude/agents/ark-build-manager.md"
+      },
+      {
+        "name": "repo:default_branch",
+        "value": "main"
+      },
+      {
+        "name": "repo:head_sha",
+        "value": "HEAD"
+      },
+      {
+        "name": "repo:license",
+        "value": "UNSPECIFIED"
+      },
+      {
+        "name": "lex:readiness",
+        "value": "NEEDS_POLISH"
+      },
+      {
+        "name": "lex:warnings",
+        "value": "single_tuple_law_failed;dropped_structural_anchors=['<image>', '<lockfile>', '<nil>', '<package>', '<service>', '<specific-test>']"
+      },
+      {
+        "name": "lex:witness_runs_total",
+        "value": "10"
+      },
+      {
+        "name": "lex:bom_sha3_512",
+        "value": "36ec91cccaff4d57f74a3787443ee854b7c43604427f04e37bfbbe1ab69a5ceeed67e125083f3d6ceaf48c3b2e1fd65e8636366f8f46fe3561a78825d1058df3"
+      },
+      {
+        "name": "lex:patch_sha3_512",
+        "value": "50d476b1b5ffb08e673085ffd795e3b24b496e2a062d9ed732c8c3cd94beba4ca7d05bc496239acb36b27340fe8e8d46343afc048a5463769a9d7632d0a0bf42"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "name": ".claude/agents/ark-build-manager.md",
+      "hashes": [
+        {
+          "alg": "SHA3-512",
+          "content": "a992d377887a7f310c8af584da34ea7bdf1c7bd036060b08656c8c3c39c08c460defde3a851c84ba0d951701fe4c79c9b52775f24218effba60eb8ce04a3082a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lex:original_sha3_512",
+          "value": "f2a3186a1a3a534d189a6b9e44d958dd36b0430080cbdd7e030c2743713f1cfc491024776f4cabc9a9f5d86f4e54e69d0a4db8190022173a9ec1c2b189d0f669"
+        },
+        {
+          "name": "lex:compacted_sha3_512",
+          "value": "a992d377887a7f310c8af584da34ea7bdf1c7bd036060b08656c8c3c39c08c460defde3a851c84ba0d951701fe4c79c9b52775f24218effba60eb8ce04a3082a"
+        },
+        {
+          "name": "lex:words_before",
+          "value": "2246"
+        },
+        {
+          "name": "lex:words_after",
+          "value": "459"
+        },
+        {
+          "name": "lex:tokens_before",
+          "value": "2988"
+        },
+        {
+          "name": "lex:tokens_after",
+          "value": "611"
+        },
+        {
+          "name": "lex:lexentr_before",
+          "value": "83.07"
+        },
+        {
+          "name": "lex:lexentr_after",
+          "value": "71.49"
+        },
+        {
+          "name": "lex:lexentr_vector_before",
+          "value": "LEXentr:1.0/P30:H/BO:N/PI:N/KV:H/CR:N/BL:H/AP:N/HP:S/CTX:H"
+        },
+        {
+          "name": "lex:lexentr_vector_after",
+          "value": "LEXentr:1.0/P30:H/BO:N/PI:N/KV:L/CR:G/BL:M/AP:W/HP:S/CTX:L"
+        },
+        {
+          "name": "lex:law_slots_before",
+          "value": "50.52,20.23,120.121"
+        },
+        {
+          "name": "lex:law_slots_after",
+          "value": "50.52,20.23,120.121,80.81"
+        },
+        {
+          "name": "lex:placeholders_preserved",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}
