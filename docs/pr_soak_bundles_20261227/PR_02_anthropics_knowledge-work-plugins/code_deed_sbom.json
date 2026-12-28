@@ -1,0 +1,132 @@
+{
+  "bomFormat": "CycloneDX-LEX-CodeDeed",
+  "specVersion": "1.6-lex-v1",
+  "serialNumber": "urn:lex-deed:sha3-512:1091ad1c8407134b46368516080a8bcb",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "data",
+      "name": "anthropics/knowledge-work-plugins::legal/skills/legal-response/SKILL.md:1",
+      "version": "1617533e7a6bd4d3",
+      "hashes": [
+        {
+          "alg": "SHA3-512",
+          "content": "1617533e7a6bd4d35c02fdd318bd3487da6057fd6a4deb7b9e9399581a33c02410ccde3f79cef7df5e1f10d2f29b61ff2e6d8da1b01bce148fd97df6e66231ce"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "lex:study_id",
+        "value": "STUDY-20261227-SOAK2"
+      },
+      {
+        "name": "lex:ordinal_laws",
+        "value": "00-120"
+      },
+      {
+        "name": "lex:parent_ordinal_root",
+        "value": "ed0592b2669726f4bb686454127b9583499bf9008f1b4ef9c8db0056131b1ee203934a6acf44897a1a5c7609593ed7216e0401c7f0853bf1a9c946e6b1b0f1a3"
+      },
+      {
+        "name": "lex:bom_sha3_512",
+        "value": "1091ad1c8407134b46368516080a8bcbec0e93c56e96c581685914b38d300da42ff37d2a265266609809c1383a3ee6fa294bd8e6daf1ca33afbe2c855ffbd9fb"
+      },
+      {
+        "name": "lex:witness_silicon_runs",
+        "value": "220"
+      },
+      {
+        "name": "lex:upstream_head_sha",
+        "value": "cda82fc"
+      },
+      {
+        "name": "lex:pr_author_tier",
+        "value": "frontier_reasoning_model"
+      },
+      {
+        "name": "lex:silicon_classes_tested",
+        "value": "7"
+      },
+      {
+        "name": "lex:best_cuda_kwh_saved_per_1m_pue13",
+        "value": "82.1"
+      },
+      {
+        "name": "lex:git_apply_check",
+        "value": "PASS"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "data",
+      "name": "compacted::SKILL.md",
+      "version": "ed266b0b0ca73fc0",
+      "hashes": [
+        {
+          "alg": "SHA3-512",
+          "content": "ed266b0b0ca73fc0114858b103bca3f755deff2bdefd291acdd7127deeb5defefc638073045ba7515426ca9264d5ecf2eac640db625fe4c0350d5aa16f38d4ea"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lex:words_boundary",
+          "value": "2042->361"
+        },
+        {
+          "name": "lex:tokens_boundary",
+          "value": "2716->481"
+        },
+        {
+          "name": "lex:law_after",
+          "value": "false"
+        },
+        {
+          "name": "lex:readiness_status",
+          "value": "NEEDS_POLISH"
+        },
+        {
+          "name": "lex:entropy_scale",
+          "value": "100.00->0.00"
+        },
+        {
+          "name": "lex:entropy_score_before",
+          "value": "98.80"
+        },
+        {
+          "name": "lex:entropy_score_after",
+          "value": "56.54"
+        },
+        {
+          "name": "lex:entropy_delta",
+          "value": "-42.26"
+        },
+        {
+          "name": "lex:entropy_severity",
+          "value": "CRITICAL->MEDIUM"
+        },
+        {
+          "name": "lex:entropy_vector_before",
+          "value": "LEXentr:1.0/P30:H/BO:L/PI:H/KV:H/CR:N/BL:H/AP:W/HP:S/CTX:H"
+        },
+        {
+          "name": "lex:entropy_vector_after",
+          "value": "LEXentr:1.0/P30:H/BO:N/PI:Q/KV:N/CR:G/BL:L/AP:W/HP:S/CTX:L"
+        },
+        {
+          "name": "lex:antipatterns_before",
+          "value": "P30_ATTENTION_SINK_MISS,BANNED_CONVERSATIONAL_OPENER,UNQUARANTINED_PROMPT_INJECTION_SURFACE,LAYER1_PROMPT_BLOAT_GT_400W,KV_HEADROOM_PRESSURE"
+        },
+        {
+          "name": "lex:law_slots_triggered_before",
+          "value": "50.52,70.73,30.31,100.101,20.23,120.121"
+        },
+        {
+          "name": "lex:schema_keys_preserved",
+          "value": "request_id,requester_name,request_date,response_deadline,matter_name,custodian_name,hold_scope,start_date,document_types,acknowledgment_deadline,legal_contact,matter_reference,template_name,category,version,date,approver,var1,var2,variables"
+        }
+      ]
+    }
+  ]
+}

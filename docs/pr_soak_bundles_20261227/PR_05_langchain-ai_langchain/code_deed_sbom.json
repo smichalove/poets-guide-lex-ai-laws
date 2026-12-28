@@ -1,0 +1,132 @@
+{
+  "bomFormat": "CycloneDX-LEX-CodeDeed",
+  "specVersion": "1.6-lex-v1",
+  "serialNumber": "urn:lex-deed:sha3-512:8422a03966d5852e67d7d8d47e0f62df",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "data",
+      "name": "langchain-ai/langchain::libs/langchain/langchain_classic/chains/qa_with_sources/map_reduce_prompt.py:12",
+      "version": "d999b3729bb7b18f",
+      "hashes": [
+        {
+          "alg": "SHA3-512",
+          "content": "d999b3729bb7b18f56d597b6820b2edd0943d1252e1b90bcaf133bdc630f73d38f58724b5527e92bd8f7787b16bbca6083e5f53cd4b530030629e21afe9445c7"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "lex:study_id",
+        "value": "STUDY-20261227-SOAK2"
+      },
+      {
+        "name": "lex:ordinal_laws",
+        "value": "00-120"
+      },
+      {
+        "name": "lex:parent_ordinal_root",
+        "value": "ed0592b2669726f4bb686454127b9583499bf9008f1b4ef9c8db0056131b1ee203934a6acf44897a1a5c7609593ed7216e0401c7f0853bf1a9c946e6b1b0f1a3"
+      },
+      {
+        "name": "lex:bom_sha3_512",
+        "value": "8422a03966d5852e67d7d8d47e0f62dfe4efbb702e60dbc7564642814d07aefaae76cd804b225c17891e28df68544bdb86428d956153d0e4fec80f5137f4301d"
+      },
+      {
+        "name": "lex:witness_silicon_runs",
+        "value": "180"
+      },
+      {
+        "name": "lex:upstream_head_sha",
+        "value": "fa7da1c"
+      },
+      {
+        "name": "lex:pr_author_tier",
+        "value": "frontier_reasoning_model"
+      },
+      {
+        "name": "lex:silicon_classes_tested",
+        "value": "5"
+      },
+      {
+        "name": "lex:best_cuda_kwh_saved_per_1m_pue13",
+        "value": "240.29"
+      },
+      {
+        "name": "lex:git_apply_check",
+        "value": "PASS"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "data",
+      "name": "compacted::combine_prompt_template",
+      "version": "9cf67d20cb8354d5",
+      "hashes": [
+        {
+          "alg": "SHA3-512",
+          "content": "9cf67d20cb8354d5ba6a9f4873e22ce8c6037a6f1f5d6e4f351796014de1c89ff104c600e2a24cef78a389615b5a4d3fe6851ce216b2bf4fe40110cf5c58b094"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lex:words_boundary",
+          "value": "998->147"
+        },
+        {
+          "name": "lex:tokens_boundary",
+          "value": "1328->196"
+        },
+        {
+          "name": "lex:law_after",
+          "value": "false"
+        },
+        {
+          "name": "lex:readiness_status",
+          "value": "NEEDS_POLISH"
+        },
+        {
+          "name": "lex:entropy_scale",
+          "value": "100.00->0.00"
+        },
+        {
+          "name": "lex:entropy_score_before",
+          "value": "97.25"
+        },
+        {
+          "name": "lex:entropy_score_after",
+          "value": "62.07"
+        },
+        {
+          "name": "lex:entropy_delta",
+          "value": "-35.18"
+        },
+        {
+          "name": "lex:entropy_severity",
+          "value": "CRITICAL->MEDIUM"
+        },
+        {
+          "name": "lex:entropy_vector_before",
+          "value": "LEXentr:1.0/P30:H/BO:L/PI:H/KV:M/CR:N/BL:H/AP:W/HP:S/CTX:H"
+        },
+        {
+          "name": "lex:entropy_vector_after",
+          "value": "LEXentr:1.0/P30:H/BO:N/PI:Q/KV:N/CR:D/BL:L/AP:W/HP:S/CTX:L"
+        },
+        {
+          "name": "lex:antipatterns_before",
+          "value": "P30_ATTENTION_SINK_MISS,BANNED_CONVERSATIONAL_OPENER,UNQUARANTINED_PROMPT_INJECTION_SURFACE,LAYER1_PROMPT_BLOAT_GT_400W,KV_HEADROOM_PRESSURE"
+        },
+        {
+          "name": "lex:law_slots_triggered_before",
+          "value": "50.52,70.73,30.31,100.101,20.23,120.121"
+        },
+        {
+          "name": "lex:schema_keys_preserved",
+          "value": "question,summaries,FINAL ANSWER:,QUESTION:,SOURCES:"
+        }
+      ]
+    }
+  ]
+}

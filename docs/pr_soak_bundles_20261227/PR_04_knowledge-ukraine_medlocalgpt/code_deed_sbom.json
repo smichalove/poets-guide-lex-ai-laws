@@ -1,0 +1,132 @@
+{
+  "bomFormat": "CycloneDX-LEX-CodeDeed",
+  "specVersion": "1.6-lex-v1",
+  "serialNumber": "urn:lex-deed:sha3-512:8c9c4a874a3538e6e9118214ee94771e",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "data",
+      "name": "knowledge-ukraine/medlocalgpt::run_server.py:329",
+      "version": "54048bc53a3342ae",
+      "hashes": [
+        {
+          "alg": "SHA3-512",
+          "content": "54048bc53a3342aee8d88cbe77a64561ab52badb5cd4a27ca5851295acbffa70f80fa23c98d562aed2ed443e5336ffc8345bdc7af134138c90f4f3f02183f689"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "lex:study_id",
+        "value": "STUDY-20261227-SOAK2"
+      },
+      {
+        "name": "lex:ordinal_laws",
+        "value": "00-120"
+      },
+      {
+        "name": "lex:parent_ordinal_root",
+        "value": "ed0592b2669726f4bb686454127b9583499bf9008f1b4ef9c8db0056131b1ee203934a6acf44897a1a5c7609593ed7216e0401c7f0853bf1a9c946e6b1b0f1a3"
+      },
+      {
+        "name": "lex:bom_sha3_512",
+        "value": "8c9c4a874a3538e6e9118214ee94771e1a1ed088556a47dc1a85027c244efd3afbf898b983c794f7455b39233fb7c355bfb835d91894201547948e50aea07b78"
+      },
+      {
+        "name": "lex:witness_silicon_runs",
+        "value": "180"
+      },
+      {
+        "name": "lex:upstream_head_sha",
+        "value": "14efc95"
+      },
+      {
+        "name": "lex:pr_author_tier",
+        "value": "frontier_reasoning_model"
+      },
+      {
+        "name": "lex:silicon_classes_tested",
+        "value": "5"
+      },
+      {
+        "name": "lex:best_cuda_kwh_saved_per_1m_pue13",
+        "value": "280.75"
+      },
+      {
+        "name": "lex:git_apply_check",
+        "value": "PASS"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "data",
+      "name": "compacted::ask_template",
+      "version": "c1d8dee5ae1aab05",
+      "hashes": [
+        {
+          "alg": "SHA3-512",
+          "content": "c1d8dee5ae1aab0583de343cbd9e3f4ab68f1680784641e3c8e9d2e810c29b740daf78e9ea9672ff81b7a75d032709b326440ed8cc83b69ab0e3de44c454dfb8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lex:words_boundary",
+          "value": "184->83"
+        },
+        {
+          "name": "lex:tokens_boundary",
+          "value": "245->111"
+        },
+        {
+          "name": "lex:law_after",
+          "value": "true"
+        },
+        {
+          "name": "lex:readiness_status",
+          "value": "READY_TO_FILE"
+        },
+        {
+          "name": "lex:entropy_scale",
+          "value": "100.00->0.00"
+        },
+        {
+          "name": "lex:entropy_score_before",
+          "value": "61.33"
+        },
+        {
+          "name": "lex:entropy_score_after",
+          "value": "0.00"
+        },
+        {
+          "name": "lex:entropy_delta",
+          "value": "-61.33"
+        },
+        {
+          "name": "lex:entropy_severity",
+          "value": "MEDIUM->NONE"
+        },
+        {
+          "name": "lex:entropy_vector_before",
+          "value": "LEXentr:1.0/P30:H/BO:M/PI:N/KV:N/CR:N/BL:L/AP:N/HP:S/CTX:L"
+        },
+        {
+          "name": "lex:entropy_vector_after",
+          "value": "LEXentr:1.0/P30:N/BO:N/PI:N/KV:N/CR:G/BL:L/AP:N/HP:S/CTX:L"
+        },
+        {
+          "name": "lex:antipatterns_before",
+          "value": "P30_ATTENTION_SINK_MISS,BANNED_CONVERSATIONAL_OPENER"
+        },
+        {
+          "name": "lex:law_slots_triggered_before",
+          "value": "50.52,70.73"
+        },
+        {
+          "name": "lex:schema_keys_preserved",
+          "value": "translated_question"
+        }
+      ]
+    }
+  ]
+}
