@@ -107,7 +107,7 @@ To create the highest quality video, your enhanced prompt MUST explicitly consid
 
 ## 4. Live Silicon A/B Results (MoE vs. Dense — Accuracy, Latency & Joules)
 
-### A. Apple Silicon (`Mac-M1Max` — `temp=0`, `seed=42`, `num_predict=128`)
+### A. Apple Silicon (`Apple Silicon Unified-Memory Class` — `temp=0`, `seed=42`, `num_predict=128`)
 | Architecture | Model | Arm | Wall (ms) | Speedup | Avg Tok/s |
 | :--- | :--- | :--- | ---: | :---: | ---: |
 | Sparse MoE | `gemma4:26b` | Control | 31,453 | — | 32.2 |
@@ -119,17 +119,17 @@ To create the highest quality video, your enhanced prompt MUST explicitly consid
 | Dense | `phi4-mini:latest` | Control | 5,885 | — | 54.1 |
 | Dense | `phi4-mini:latest` | LEX | 4,817 | **1.22x** | 47.7 |
 
-### B. NVIDIA CUDA Silicon (RTX 5080 & Tesla P40 — `think=false`, `num_predict=256`, `nvidia-smi` 200ms power polling)
-| GPU Node | Architecture | Model | Arm | Pass | Prompt Tok | Wall (ms) | Avg W | Joules | Tok/s |
+### B. NVIDIA CUDA Silicon (Blackwell 16 GB & Pascal 24 GB Classes — `think=false`, `num_predict=256`, `nvidia-smi` 200ms power polling)
+| Silicon Family Class | Architecture | Model | Arm | Pass | Prompt Tok | Wall (ms) | Avg W | Joules | Tok/s |
 | :--- | :--- | :--- | :--- | :---: | ---: | ---: | ---: | ---: | ---: |
-| RTX 5080 | Sparse MoE | `gemma4:26b` | Control | 3/3 | 295 | 6,302 | 51.3 | 323.6 | 48.1 |
-| RTX 5080 | Sparse MoE | `gemma4:26b` | LEX | 3/3 | 286 | 6,214 | 51.5 | 320.8 | 48.3 |
-| RTX 5080 | Dense | `gemma4:12b` | Control | 3/3 | 295 | 4,889 | 89.6 | 438.0 | 81.3 |
-| RTX 5080 | Dense | `gemma4:12b` | LEX | 3/3 | 286 | 4,718 | 95.5 | 451.1 | 91.7 |
-| Tesla P40 | Sparse MoE | `gemma4:26b` | Control | 3/3 | 295 | 7,114 | 82.7 | 588.3 | 53.5 |
-| Tesla P40 | Sparse MoE | `gemma4:26b` | LEX | 3/3 | 286 | 7,186 | 88.4 | 635.3 | 52.2 |
-| Tesla P40 | Dense | `gemma4:12b` | Control | 3/3 | 295 | 9,857 | 94.9 | 935.5 | 28.7 |
-| Tesla P40 | Dense | `gemma4:12b` | LEX | 3/3 | 286 | 9,840 | 100.4 | 988.4 | 28.3 |
+| 16 GB Blackwell Consumer CUDA | Sparse MoE | `gemma4:26b` | Control | 3/3 | 295 | 6,302 | 51.3 | 323.6 | 48.1 |
+| 16 GB Blackwell Consumer CUDA | Sparse MoE | `gemma4:26b` | LEX | 3/3 | 286 | 6,214 | 51.5 | 320.8 | 48.3 |
+| 16 GB Blackwell Consumer CUDA | Dense | `gemma4:12b` | Control | 3/3 | 295 | 4,889 | 89.6 | 438.0 | 81.3 |
+| 16 GB Blackwell Consumer CUDA | Dense | `gemma4:12b` | LEX | 3/3 | 286 | 4,718 | 95.5 | 451.1 | 91.7 |
+| 24 GB Pascal CUDA | Sparse MoE | `gemma4:26b` | Control | 3/3 | 295 | 7,114 | 82.7 | 588.3 | 53.5 |
+| 24 GB Pascal CUDA | Sparse MoE | `gemma4:26b` | LEX | 3/3 | 286 | 7,186 | 88.4 | 635.3 | 52.2 |
+| 24 GB Pascal CUDA | Dense | `gemma4:12b` | Control | 3/3 | 295 | 9,857 | 94.9 | 935.5 | 28.7 |
+| 24 GB Pascal CUDA | Dense | `gemma4:12b` | LEX | 3/3 | 286 | 9,840 | 100.4 | 988.4 | 28.3 |
 
 *Takeaway:* Regex-only LEX rewriting preserves `3/3` accuracy while trimming prompt tokens (`295 -> 286`), but on already-short prompts the prepended `TASK:` header offsets token savings. Full semantic compaction (via Ollama) is needed to achieve the large token/Joule reductions on `>400`-word Layer-1 prompts.
 
@@ -148,19 +148,19 @@ Tested two real `> 400`-word system prompts (`896` combined words, `1,897` promp
 - **Syntagmatic Adjacency Pass:** `A_Control` **`0/2`** -> `B_DetLEX` **`2/2`** -> `C_OllamaLEX` **`2/2`**
 - *(Note: On these `> 400`-word prompts with strict template placeholders, `C_OllamaLEX` triggered the fail-closed placeholder guard and fell back to `B_DetLEX` (`916` words), isolating the pure effect of Token 1–30 syntagmatic front-loading.)*
 
-| GPU Node | Architecture | Model | Arm | PTok | Wall (ms) | Avg W | Joules | Joule Delta vs A | Tok/s |
+| Silicon Family Class | Architecture | Model | Arm | PTok | Wall (ms) | Avg W | Joules | Joule Delta vs A | Tok/s |
 | :--- | :--- | :--- | :--- | ---: | ---: | ---: | ---: | :---: | ---: |
-| RTX 5080 | Sparse MoE | `gemma4:26b` | `A_Control` | 1,897 | 8,962 | 51.0 | 457.2 | — | 46.2 |
-| RTX 5080 | Sparse MoE | `gemma4:26b` | `B_DetLEX` | 1,933 | 6,267 | 49.9 | 312.6 | **-31.6%** | 46.0 |
-| RTX 5080 | Sparse MoE | `gemma4:26b` | `C_OllamaLEX` | 1,933 | 6,865 | 46.2 | 317.0 | **-30.7%** | 45.2 |
-| RTX 5080 | Dense | `gemma4:12b` | `A_Control` | 1,897 | 5,806 | 109.1 | 633.2 | — | 91.7 |
-| RTX 5080 | Dense | `gemma4:12b` | `B_DetLEX` | 1,933 | 6,825 | 69.8 | 476.2 | **-24.8%** | 92.2 |
-| RTX 5080 | Dense | `gemma4:12b` | `C_OllamaLEX` | 1,933 | 5,531 | 103.9 | 574.5 | **-9.3%** | 89.7 |
-| Tesla P40 | Sparse MoE | `gemma4:26b` | `A_Control` | 1,897 | 10,301 | 110.2 | 1,135.2 | — | 42.5 |
-| Tesla P40 | Sparse MoE | `gemma4:26b` | `B_DetLEX` | 1,933 | 8,912 | 114.5 | 1,020.3 | **-10.1%** | 42.9 |
-| Tesla P40 | Sparse MoE | `gemma4:26b` | `C_OllamaLEX` | 1,933 | 7,744 | 103.0 | 797.8 | **-29.7%** | 43.0 |
-| Tesla P40 | Dense | `gemma4:12b` | `A_Control` | 1,897 | 13,725 | 139.6 | 1,915.5 | — | 23.3 |
-| Tesla P40 | Dense | `gemma4:12b` | `B_DetLEX` | 1,933 | 16,732 | 139.1 | 2,326.8 | +21.5% | 23.2 |
-| Tesla P40 | Dense | `gemma4:12b` | `C_OllamaLEX` | 1,933 | 15,020 | 136.8 | 2,054.7 | +7.3% | 23.2 |
+| 16 GB Blackwell Consumer CUDA | Sparse MoE | `gemma4:26b` | `A_Control` | 1,897 | 8,962 | 51.0 | 457.2 | — | 46.2 |
+| 16 GB Blackwell Consumer CUDA | Sparse MoE | `gemma4:26b` | `B_DetLEX` | 1,933 | 6,267 | 49.9 | 312.6 | **-31.6%** | 46.0 |
+| 16 GB Blackwell Consumer CUDA | Sparse MoE | `gemma4:26b` | `C_OllamaLEX` | 1,933 | 6,865 | 46.2 | 317.0 | **-30.7%** | 45.2 |
+| 16 GB Blackwell Consumer CUDA | Dense | `gemma4:12b` | `A_Control` | 1,897 | 5,806 | 109.1 | 633.2 | — | 91.7 |
+| 16 GB Blackwell Consumer CUDA | Dense | `gemma4:12b` | `B_DetLEX` | 1,933 | 6,825 | 69.8 | 476.2 | **-24.8%** | 92.2 |
+| 16 GB Blackwell Consumer CUDA | Dense | `gemma4:12b` | `C_OllamaLEX` | 1,933 | 5,531 | 103.9 | 574.5 | **-9.3%** | 89.7 |
+| 24 GB Pascal CUDA | Sparse MoE | `gemma4:26b` | `A_Control` | 1,897 | 10,301 | 110.2 | 1,135.2 | — | 42.5 |
+| 24 GB Pascal CUDA | Sparse MoE | `gemma4:26b` | `B_DetLEX` | 1,933 | 8,912 | 114.5 | 1,020.3 | **-10.1%** | 42.9 |
+| 24 GB Pascal CUDA | Sparse MoE | `gemma4:26b` | `C_OllamaLEX` | 1,933 | 7,744 | 103.0 | 797.8 | **-29.7%** | 43.0 |
+| 24 GB Pascal CUDA | Dense | `gemma4:12b` | `A_Control` | 1,897 | 13,725 | 139.6 | 1,915.5 | — | 23.3 |
+| 24 GB Pascal CUDA | Dense | `gemma4:12b` | `B_DetLEX` | 1,933 | 16,732 | 139.1 | 2,326.8 | +21.5% | 23.2 |
+| 24 GB Pascal CUDA | Dense | `gemma4:12b` | `C_OllamaLEX` | 1,933 | 15,020 | 136.8 | 2,054.7 | +7.3% | 23.2 |
 
-**Takeaway:** Even without semantic length compaction, enforcing `<= 3`-token syntagmatic adjacency in Tokens 1–30 cut **Sparse MoE (`gemma4:26b`) energy by 29.7%–31.6%** (`457.2 J -> 312.6 J` on RTX 5080; `1,135.2 J -> 797.8 J` on Tesla P40) and **Dense (`gemma4:12b`) energy by 24.8%** on RTX 5080.
+**Takeaway:** Even without semantic length compaction, enforcing `<= 3`-token syntagmatic adjacency in Tokens 1–30 cut **Sparse MoE (`gemma4:26b`) energy by 29.7%–31.6%** (`457.2 J -> 312.6 J` on 16 GB Blackwell CUDA; `1,135.2 J -> 797.8 J` on 24 GB Pascal CUDA) and **Dense (`gemma4:12b`) energy by 24.8%** on 16 GB Blackwell CUDA.

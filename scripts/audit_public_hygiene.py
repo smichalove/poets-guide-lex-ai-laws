@@ -43,6 +43,14 @@ CHECKS: list[tuple[str, re.Pattern[str]]] = [
             re.I,
         ),
     ),
+    (
+        "hardware_sku",
+        re.compile(
+            r"\b(?:RTX\s*[345]\d{3}|Tesla\s*[PVT]\d{2,3}|Mac-M[1-4](?:Pro|Max|Ultra)|"
+            r"M[1-4]\s+(?:Pro|Max|Ultra))\b",
+            re.I,
+        ),
+    ),
 ]
 
 BINARY_EXTS = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".otf", ".ttf", ".woff2", ".mp4", ".pyc"}
