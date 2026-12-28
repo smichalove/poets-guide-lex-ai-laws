@@ -158,6 +158,9 @@ class LexEntropyScore:
         antipatterns (tuple[str, ...]): Diagnostic codes for detected defects.
         law_slots_triggered (tuple[str, ...]): Deduplicated UNUM LEX law subsections
             violated by the prompt.
+        nist_aml_tags (tuple[str, ...]): Deduplicated NIST SP 2400-102e2026
+            Agentic AI attack identifiers (``NISTAML.061``-``NISTAML.067``)
+            mapped to the detected prompt defects.
     """
 
     score: float
@@ -168,6 +171,57 @@ class LexEntropyScore:
     exploitability_subscore: float
     antipatterns: tuple[str, ...]
     law_slots_triggered: tuple[str, ...] = ()
+    nist_aml_tags: tuple[str, ...] = ()
+
+
+def map_nist_aml_tags(
+    antipatterns: Sequence[str],
+    law_slots: Sequence[str],
+    *,
+    prompt_text: str = "",
+    file_path: str = "",
+) -> tuple[str, ...]:
+    """Map LEXentr antipatterns and law slots to NIST SP 2400-102e2026 tags.
+
+    Maps deterministic prompt-hygiene, injection-quarantine, and resource-bloat
+    signals onto the NIST SP 2400-102 Agentic AI Attack Taxonomy identifiers
+    (``NISTAML.061`` through ``NISTAML.067``).
+
+    Args:
+        antipatterns (Sequence[str]): Detected LEXentr defect codes.
+        law_slots (Sequence[str]): Triggered UNUM LEX law subsections.
+        prompt_text (str): Optional prompt text used for memory/tool/agent cues.
+        file_path (str): Optional repo-relative path used for skill/agent cues.
+
+    Returns:
+        tuple[str, ...]: Sorted, deduplicated ``NISTAML.06x`` identifier tags.
+    """
+    tags: list[str] = []
+    ap_set = set(antipatterns)
+    slot_set = set(law_slots)
+    low_txt = prompt_text.lower()
+    low_path = file_path.lower()
+
+    if "UNQUARANTINED_PROMPT_INJECTION_SURFACE" in ap_set or "30.31" in slot_set or "100.101" in slot_set:
+        tags.append("NISTAML.061:Agent-Hijacking")
+        if any(k in low_txt for k in ("memory", "vector", "rag", "retriev", "history", "context")):
+            tags.append("NISTAML.062:Memory-Poisoning")
+        if any(k in low_txt for k in ("tool", "mcp", "function_call", "bash", "exec", "shell")):
+            tags.append("NISTAML.063:Malicious-Tools")
+    if "P30_ATTENTION_SINK_MISS" in ap_set or "BANNED_CONVERSATIONAL_OPENER" in ap_set:
+        tags.append("NISTAML.061:Agent-Hijacking")
+    if ("skill.md" in low_path or ".claude/" in low_path) and (ap_set or slot_set):
+        tags.append("NISTAML.064:Malicious-Skills")
+    if ("agents/" in low_path or "subagent" in low_txt or "multi-agent" in low_txt) and (ap_set or slot_set):
+        tags.append("NISTAML.065:Malicious-Agents")
+    if "LAYER1_PROMPT_BLOAT_GT_400W" in ap_set or "KV_HEADROOM_PRESSURE" in ap_set or "120.121" in slot_set:
+        tags.append("NISTAML.066:Resource-Exhaustion")
+    if any(a.startswith(("UNCOMPACTED_RATIO:", "OVERCOMPACTED_DRIFT_RATIO:")) for a in ap_set) or (
+        "LAYER1_PROMPT_BLOAT_GT_400W" in ap_set and "P30_ATTENTION_SINK_MISS" in ap_set
+    ):
+        tags.append("NISTAML.067:Decomposition-Attacks")
+
+    return tuple(sorted(dict.fromkeys(tags)))
 
 
 @dataclass(frozen=True)
@@ -557,6 +611,8 @@ def compute_lex_entropy_score(
         f"LEXentr:1.0/P30:{p30_code}/BO:{bo_code}/PI:{pi_code}/KV:{kv_code}/"
         f"CR:{cr_code}/BL:{bl_code}/AP:{ap_code}/HP:{hp_code}/CTX:{ctx_code}"
     )
+    dedup_slots = tuple(dict.fromkeys(law_slots))
+    nist_tags = map_nist_aml_tags(antipatterns, dedup_slots, prompt_text=prompt_text)
     return LexEntropyScore(
         score=total,
         severity=severity,
@@ -565,7 +621,8 @@ def compute_lex_entropy_score(
         impact_subscore=impact,
         exploitability_subscore=exploitability,
         antipatterns=tuple(antipatterns),
-        law_slots_triggered=tuple(dict.fromkeys(law_slots)),
+        law_slots_triggered=dedup_slots,
+        nist_aml_tags=nist_tags,
     )
 
 
@@ -633,6 +690,8 @@ def build_pr_sbom_document(target: Path, results: Sequence[LexifyResult]) -> dic
                 {"name": "lex:entropy_vector_before", "value": eb.vector},
                 {"name": "lex:entropy_vector_after", "value": ea.vector},
                 {"name": "lex:law_slots_triggered_before", "value": ",".join(eb.law_slots_triggered)},
+                {"name": "lex:nist_sp_2400_102_before", "value": ",".join(map_nist_aml_tags(eb.antipatterns, eb.law_slots_triggered, prompt_text=r.candidate.text, file_path=rel_path))},
+                {"name": "lex:nist_sp_2400_102_after", "value": ",".join(map_nist_aml_tags(ea.antipatterns, ea.law_slots_triggered, prompt_text=r.lexified_text, file_path=rel_path))},
                 {"name": "lex:schema_keys_preserved", "value": ",".join(keys)},
             ],
         })

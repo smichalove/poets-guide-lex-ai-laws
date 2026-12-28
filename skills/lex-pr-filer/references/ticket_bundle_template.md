@@ -33,6 +33,7 @@ __COMPANION_BULLET__
 | **CVSS-Curve Vector** | `__VECTOR_BEFORE__` | `__VECTOR_AFTER__` | — |
 | **UNUM LEX Law Slots Triggered** | `__SLOTS_BEFORE__` | `__SLOTS_AFTER__` | __SLOTS_DELTA__ |
 | **Anti-Patterns Detected** | `__ANTIPATTERNS_BEFORE__` | `__ANTIPATTERNS_AFTER__` | — |
+| **NIST SP 2400-102 (`NISTAML.061-067`)** | `__NIST_AML_BEFORE__` | `__NIST_AML_AFTER__` | __NIST_AML_DELTA__ |
 | **Cadastral BOM `SHA3-512`** | `orig=__ORIG_SHA_SHORT__...` | `comp=__COMP_SHA_SHORT__...` | `bom=__BOM_SHORT__...` |
 
 ---
