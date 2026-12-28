@@ -360,6 +360,33 @@ def write_daemon_state(state_file: Path, payload: dict[str, Any]) -> None:
     tmp.replace(state_file)
 
 
+def plan_model_grouped_jobs(
+    node: FabricNode,
+    deeds: list[CodeDeedTask],
+    *,
+    allowed_models: tuple[str, ...] = _PREFERRED_MODEL_ORDER,
+) -> list[tuple[str, CodeDeedTask]]:
+    """Order (model, deed) jobs grouped by model to eliminate VRAM reload thrashing."""
+    live_set = set(node.live_models)
+    candidate_models: list[str] = []
+    # Prefer 31B Dense first on >=30 GB nodes when any deed triggers V3 escalation, else 26B MoE first
+    any_v3_dense = node.vram_gb >= 30.0 and "gemma4:31b" in live_set and any(d.words_before > 1800 for d in deeds)
+    if any_v3_dense:
+        candidate_models.append("gemma4:31b")
+    for m in allowed_models:
+        if m in live_set and m not in candidate_models:
+            if "31b" in m and node.vram_gb < 30.0:
+                continue
+            candidate_models.append(m)
+
+    jobs: list[tuple[str, CodeDeedTask]] = []
+    for model in candidate_models:
+        for deed in deeds:
+            if model in select_models_for_node(node, deed, allowed_models=allowed_models):
+                jobs.append((model, deed))
+    return jobs
+
+
 def run_node_worker(
     node: FabricNode,
     deeds: list[CodeDeedTask],
@@ -375,97 +402,93 @@ def run_node_worker(
     completed_map: dict[tuple[int, str, str], int],
     soak_script: Path,
 ) -> int:
-    """Worker loop bound to one live V3 fabric node with crash-resumable DB skip checks."""
+    """Worker loop bound to one live V3 fabric node with model-grouped VRAM pinning."""
     executed_batches = 0
     consecutive_errors = 0
     required_rows = 2 * pairs
 
-    for deed in deeds:
+    for model, deed in plan_model_grouped_jobs(node, deeds):
         if stop_event.is_set():
             break
-        models = select_models_for_node(node, deed)
-        for model in models:
-            if stop_event.is_set():
-                break
 
-            while is_grid_in_failover(failover_state_file) and not stop_event.is_set():
-                print(f"[{node.hostname}] PAUSED: grid failover active; sleeping 15s", flush=True)
-                time.sleep(15)
+        while is_grid_in_failover(failover_state_file) and not stop_event.is_set():
+            print(f"[{node.hostname}] PAUSED: grid failover active; sleeping 15s", flush=True)
+            time.sleep(15)
 
-            total_now, fresh_completed = fetch_progress_snapshot(pg_dsn)
-            with completed_lock:
-                completed_map.update(fresh_completed)
-                already = completed_map.get((deed.defect_id, node.hostname, model), 0)
-            if total_now >= target_runs:
-                print(f"[{node.hostname}] TARGET REACHED ({total_now} >= {target_runs}); stopping cleanly", flush=True)
-                stop_event.set()
-                return executed_batches
-            if already >= required_rows:
-                continue
+        total_now, fresh_completed = fetch_progress_snapshot(pg_dsn)
+        with completed_lock:
+            completed_map.update(fresh_completed)
+            already = completed_map.get((deed.defect_id, node.hostname, model), 0)
+        if total_now >= target_runs:
+            print(f"[{node.hostname}] TARGET REACHED ({total_now} >= {target_runs}); stopping cleanly", flush=True)
+            stop_event.set()
+            return executed_batches
+        if already >= required_rows:
+            continue
 
-            arch = "Dense" if ("31b" in model or "12b" in model) else "MoE"
-            safe_repo = deed.repo_full_name.replace("/", "__")
-            out_json = out_dir / node.hostname / f"d{deed.defect_id}_{safe_repo}__{model.replace(':', '_')}.json"
-            tmp_dir = Path(tempfile.mkdtemp(prefix=f"lex_v3_{node.hostname}_d{deed.defect_id}_", dir=str(stage_root)))
-            try:
-                ctrl_file = tmp_dir / "ctrl.txt"
-                lex_file = tmp_dir / "lex.txt"
-                ctrl_file.write_text(deed.ctrl_text, encoding="utf-8")
-                lex_file.write_text(deed.lex_text, encoding="utf-8")
-                cmd = [
-                    sys.executable,
-                    str(soak_script),
-                    "--ollama-url", node.ollama_url,
-                    "--model", model,
-                    "--ctrl-file", str(ctrl_file),
-                    "--lex-file", str(lex_file),
-                    "--pairs", str(pairs),
-                    "--out-json", str(out_json),
-                    "--pg-dsn", pg_dsn,
-                    "--defect-id", str(deed.defect_id),
-                    "--node-label", node.hostname,
-                    "--gpu-label", node.gpu_label,
-                    "--arch-class", arch,
-                    "--gpu-index", str(node.gpu_index),
-                    "--nvml-mode", node.nvml_mode,
-                    "--user-task", "Execute your core task concisely on a representative sample input.",
-                    "--pass-substr", "",
-                    "--num-predict", "120",
-                ]
-                if node.ssh_nvml:
-                    cmd.extend(["--ssh-nvml", node.ssh_nvml])
+        arch = "Dense" if ("31b" in model or "12b" in model) else "MoE"
+        safe_repo = deed.repo_full_name.replace("/", "__")
+        out_json = out_dir / node.hostname / f"d{deed.defect_id}_{safe_repo}__{model.replace(':', '_')}.json"
+        tmp_dir = Path(tempfile.mkdtemp(prefix=f"lex_v3_{node.hostname}_d{deed.defect_id}_", dir=str(stage_root)))
+        try:
+            ctrl_file = tmp_dir / "ctrl.txt"
+            lex_file = tmp_dir / "lex.txt"
+            ctrl_file.write_text(deed.ctrl_text, encoding="utf-8")
+            lex_file.write_text(deed.lex_text, encoding="utf-8")
+            cmd = [
+                sys.executable,
+                str(soak_script),
+                "--ollama-url", node.ollama_url,
+                "--model", model,
+                "--ctrl-file", str(ctrl_file),
+                "--lex-file", str(lex_file),
+                "--pairs", str(pairs),
+                "--out-json", str(out_json),
+                "--pg-dsn", pg_dsn,
+                "--defect-id", str(deed.defect_id),
+                "--node-label", node.hostname,
+                "--gpu-label", node.gpu_label,
+                "--arch-class", arch,
+                "--gpu-index", str(node.gpu_index),
+                "--nvml-mode", node.nvml_mode,
+                "--user-task", "Execute your core task concisely on a representative sample input.",
+                "--pass-substr", "",
+                "--num-predict", "120",
+            ]
+            if node.ssh_nvml:
+                cmd.extend(["--ssh-nvml", node.ssh_nvml])
+            print(
+                f"[{node.hostname}] START defect={deed.defect_id} ({deed.repo_full_name}) | "
+                f"model={model} ({arch}) | total={total_now}/{target_runs}",
+                flush=True,
+            )
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+            if res.returncode == 0:
+                executed_batches += 1
+                consecutive_errors = 0
+                with completed_lock:
+                    completed_map[(deed.defect_id, node.hostname, model)] = required_rows
                 print(
-                    f"[{node.hostname}] START defect={deed.defect_id} ({deed.repo_full_name}) | "
-                    f"model={model} ({arch}) | total={total_now}/{target_runs}",
+                    f"[{node.hostname}] DONE defect={deed.defect_id} ({deed.repo_full_name}) | model={model}",
                     flush=True,
                 )
-                res = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
-                if res.returncode == 0:
-                    executed_batches += 1
-                    consecutive_errors = 0
-                    with completed_lock:
-                        completed_map[(deed.defect_id, node.hostname, model)] = required_rows
-                    print(
-                        f"[{node.hostname}] DONE defect={deed.defect_id} ({deed.repo_full_name}) | model={model}",
-                        flush=True,
-                    )
-                else:
-                    consecutive_errors += 1
-                    err_tail = (res.stderr or res.stdout or "").strip().splitlines()[-1:] or ["unknown error"]
-                    print(
-                        f"[{node.hostname}] WARN defect={deed.defect_id} model={model} rc={res.returncode}: {err_tail[0][:180]}",
-                        flush=True,
-                    )
-                    if consecutive_errors >= 3:
-                        print(f"[{node.hostname}] BACKOFF: 3 consecutive failures; yielding node for next fabric scan", flush=True)
-                        return executed_batches
-            except Exception as exc:
+            else:
                 consecutive_errors += 1
-                print(f"[{node.hostname}] EXC defect={deed.defect_id} model={model}: {exc}", flush=True)
+                err_tail = (res.stderr or res.stdout or "").strip().splitlines()[-1:] or ["unknown error"]
+                print(
+                    f"[{node.hostname}] WARN defect={deed.defect_id} model={model} rc={res.returncode}: {err_tail[0][:180]}",
+                    flush=True,
+                )
                 if consecutive_errors >= 3:
+                    print(f"[{node.hostname}] BACKOFF: 3 consecutive failures; yielding node for next fabric scan", flush=True)
                     return executed_batches
-            finally:
-                shutil.rmtree(tmp_dir, ignore_errors=True)
+        except Exception as exc:
+            consecutive_errors += 1
+            print(f"[{node.hostname}] EXC defect={deed.defect_id} model={model}: {exc}", flush=True)
+            if consecutive_errors >= 3:
+                return executed_batches
+        finally:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
     return executed_batches
 
 

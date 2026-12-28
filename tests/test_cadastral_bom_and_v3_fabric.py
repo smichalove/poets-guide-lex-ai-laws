@@ -172,3 +172,12 @@ def test_discover_prompts_ts_repl_and_claude_skills_commands_agents(tmp_path: Pa
     assert v3_daemon.classify_repo_priority("anthropics/claude-code") == 0
     assert v3_daemon.classify_repo_priority("langflow-ai/langflow") == 1
     assert v3_daemon.classify_repo_priority("org/misc-repo") == 2
+
+    # Verify model-grouped job planning pins one model across all deeds (eliminates VRAM swap thrashing)
+    node_32 = v3_daemon.FabricNode("n32", "gpu_server", "http://10.0.0.10:11434", "CUDA", 32.0, ("gemma4:26b", "gemma4:31b"), "ssh", "n32", 0)
+    deeds = [
+        v3_daemon.CodeDeedTask(1, "anthropics/a", "drafted", 2000, 350, "c", "l", 0, 95.0),
+        v3_daemon.CodeDeedTask(2, "anthropics/b", "drafted", 800, 250, "c", "l", 0, 80.0),
+    ]
+    jobs = v3_daemon.plan_model_grouped_jobs(node_32, deeds)
+    assert [m for m, _ in jobs] == ["gemma4:31b", "gemma4:31b", "gemma4:26b", "gemma4:26b"]
