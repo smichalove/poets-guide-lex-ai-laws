@@ -712,6 +712,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--target-runs", type=int, default=2050, help="Target total silicon_runs count.")
     parser.add_argument("--pairs", type=int, default=10, help="Alternating ABABAB pairs per soak.")
     parser.add_argument("--exclude-hosts", nargs="*", default=[], help="Hostnames to skip (case-insensitive).")
+    parser.add_argument("--exclude-models", nargs="*", default=[], help="Model tags to skip (case-insensitive).")
     parser.add_argument("--gpu-index-map", default="{}", help="JSON map of hostname->CUDA GPU index.")
     parser.add_argument("--out-dir", type=Path, required=True, help="Directory for JSON soak outputs.")
     parser.add_argument("--stage-root", type=Path, default=Path("/dev/shm"), help="Volatile RAMDisk root.")
@@ -726,6 +727,7 @@ def main(argv: list[str] | None = None) -> int:
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     exclude_hosts = {h.lower() for h in args.exclude_hosts}
+    exclude_models = {m.lower() for m in args.exclude_models}
     gpu_index_map = {str(k): int(v) for k, v in json.loads(args.gpu_index_map).items()}
     soak_script = ROOT / "scripts" / "run_wilcoxon_abab_soak.py"
 
@@ -771,6 +773,25 @@ def main(argv: list[str] | None = None) -> int:
             exclude_hosts=exclude_hosts,
             gpu_index_map=gpu_index_map,
         )
+        if exclude_models:
+            filtered_nodes: list[FabricNode] = []
+            for n in nodes:
+                kept = tuple(m for m in n.live_models if m.lower() not in exclude_models)
+                if kept:
+                    filtered_nodes.append(
+                        FabricNode(
+                            hostname=n.hostname,
+                            node_type=n.node_type,
+                            ollama_url=n.ollama_url,
+                            gpu_label=n.gpu_label,
+                            vram_gb=n.vram_gb,
+                            live_models=kept,
+                            nvml_mode=n.nvml_mode,
+                            ssh_nvml=n.ssh_nvml,
+                            gpu_index=n.gpu_index,
+                        )
+                    )
+            nodes = filtered_nodes
         deeds = load_code_deeds(args.pg_dsn)
         print(
             f"\n=== [V3-FABRIC] Cycle {cycle} | runs={total_now}/{args.target_runs} | "
