@@ -121,16 +121,42 @@ def probe_ollama_models(ollama_url: str, timeout_s: float = 3.0) -> tuple[str, .
     return tuple(approved)
 
 
+def _load_ssh_hostname_map(ssh_config_path: Path | None = None) -> dict[str, str]:
+    """Parse optional ~/.ssh/config Host -> HostName entries for local LAN hostname resolution."""
+    cfg = ssh_config_path or (Path.home() / ".ssh" / "config")
+    mapping: dict[str, str] = {}
+    if not cfg.exists():
+        return mapping
+    current_aliases: list[str] = []
+    for raw in cfg.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        if len(parts) < 2:
+            continue
+        key = parts[0].lower()
+        if key == "host":
+            current_aliases = [a.lower() for a in parts[1:] if "*" not in a]
+        elif key == "hostname" and current_aliases:
+            target = parts[1].strip()
+            for alias in current_aliases:
+                mapping[alias] = target
+    return mapping
+
+
 def parse_compute_node_rows(
     rows: list[tuple[str, str, Any, str]],
     *,
     exclude_hosts: set[str],
     gpu_index_map: dict[str, int],
     probe_fn: Any = probe_ollama_models,
+    ssh_hostname_map: dict[str, str] | None = None,
 ) -> list[FabricNode]:
     """Deduplicate active compute_nodes rows by endpoint and probe live models."""
     nodes: list[FabricNode] = []
     seen_endpoints: set[str] = set()
+    ssh_map = ssh_hostname_map if ssh_hostname_map is not None else _load_ssh_hostname_map()
 
     for hostname, node_type, services, desc in rows:
         host_key = str(hostname).strip()
@@ -147,7 +173,7 @@ def parse_compute_node_rows(
                 if m:
                     endpoint_host = m.group(1)
             if not endpoint_host:
-                endpoint_host = host_key
+                endpoint_host = ssh_map.get(host_key.lower(), host_key)
             url = f"http://{endpoint_host}:{port}"
             if url in seen_endpoints:
                 continue
@@ -212,10 +238,13 @@ def select_models_for_node(
 ) -> list[str]:
     """Use V3 CapacityRouter to order valid soak models supported by this node."""
     req = RoutingRequest(
-        context_tokens=max(1024, deed.words_before * 2),
+        task_id=f"deed-{deed.defect_id}",
         word_count=deed.words_before,
-        vram_gb_budget=node.vram_gb,
+        ocr_char_count=None,
         requires_zero_slip_orthography=(deed.words_before > 1800),
+        requires_open_world_recall=False,
+        context_tokens=max(1024, deed.words_before * 2),
+        vram_gb_budget=node.vram_gb,
     )
     decision = CapacityRouter.route(req)
     live_set = set(node.live_models)

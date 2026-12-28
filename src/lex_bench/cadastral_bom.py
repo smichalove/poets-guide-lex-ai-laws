@@ -26,16 +26,36 @@ _TEMPLATE_KEY_RE = re.compile(
 
 @dataclass(frozen=True, slots=True)
 class LexEntropyScore:
-    """CVSS-style real-valued LEX anti-pattern entropy score on a 100.00 -> 0.00 scale.
+    """Formal CVSS v3.1-curve LEX anti-pattern entropy score (`LEXentr`) on 100.00 -> 0.00.
 
-    Higher values indicate severe Blandness-Trap / prefill-energy anti-patterns
-    (100.00 = critical defect); 0.00 indicates a clean, law-compliant boundary.
+    Uses the exact FIRST CVSS v3.1 Base Score concave saturation functional form
+    scaled 10x to a higher-resolution real interval [0.00, 100.00]:
+      - ISS = 1 - (1 - P30) * (1 - BO) * (1 - KV)
+      - Impact = 6.42 * ISS
+      - Exploitability = 8.22 * BL * AP * HP * CTX
+      - LEXentr = 0.00 if ISS == 0 else min(100.00, round(10.0 * (Impact + Exploitability), 2))
+
+    Qualitative bands mirror CVSS v3.1 x 10:
+      0.00 NONE | 0.01-39.99 LOW | 40.00-69.99 MEDIUM | 70.00-89.99 HIGH | 90.00-100.00 CRITICAL
     """
 
     score: float
     severity: str
     vector: str
+    iss: float
+    impact_subscore: float
+    exploitability_subscore: float
     antipatterns: tuple[str, ...]
+
+
+_UNTRUSTED_SLOT_RE = re.compile(
+    r"\{\{?\s*(?:user_?input|input|question|query|context|summaries|document|content|message|payload|text|webpage|html|scraped)\w*\s*\}\}?",
+    re.I,
+)
+_QUARANTINE_GUARD_RE = re.compile(
+    r"\b(?:DATA_ONLY|untrusted\s+data|do\s+not\s+follow\s+instructions\s+inside|treat\s+.*\s+as\s+data\s+only)\b|<untrusted_data>",
+    re.I,
+)
 
 
 def compute_lex_entropy_score(
@@ -45,47 +65,129 @@ def compute_lex_entropy_score(
     law_pass: bool,
     banned_openers: Sequence[str],
     readiness_warnings: Sequence[str] = (),
+    prompt_text: str = "",
+    compaction_ratio: float | None = None,
+    hot_path: bool = True,
 ) -> LexEntropyScore:
-    """Compute deterministic CVSS-style LEX anti-pattern entropy score in [0.00, 100.00]."""
+    """Compute formal CVSS v3.1-curve LEXentr score in [0.00, 100.00] (CRITICAL -> NONE).
+
+    Spots prompt-injection anti-patterns (unquarantined untrusted interpolation slots)
+    and compaction-ratio anomalies alongside P_30, banned openers, and KV bloat.
+    """
     antipatterns: list[str] = []
 
-    p30_pts = 0.0 if law_pass else 30.0
+    # Impact Sub-Score (ISS) components mirroring CVSS v3.1 weights (0.00 / 0.22 / 0.40 / 0.56)
     if not law_pass:
+        p30_w, p30_code = 0.56, "H"
         antipatterns.append("P30_ATTENTION_SINK_MISS")
+    else:
+        p30_w, p30_code = 0.00, "N"
 
-    bo_pts = min(25.0, 10.0 * len(banned_openers))
-    if banned_openers:
+    n_bo = len(banned_openers)
+    if n_bo >= 3:
+        bo_w, bo_code = 0.56, "H"
+    elif n_bo == 2:
+        bo_w, bo_code = 0.40, "M"
+    elif n_bo == 1:
+        bo_w, bo_code = 0.22, "L"
+    else:
+        bo_w, bo_code = 0.00, "N"
+    if n_bo > 0:
         antipatterns.append("BANNED_CONVERSATIONAL_OPENER")
 
-    bloat_pts = 0.0 if words <= 400 else min(25.0, round(25.0 * (words - 400) / 1600.0, 2))
+    # Prompt-Injection anti-pattern spotting (unquarantined untrusted slot in Layer-1 prompt)
+    has_untrusted_slot = bool(prompt_text and _UNTRUSTED_SLOT_RE.search(prompt_text))
+    has_quarantine = bool(prompt_text and _QUARANTINE_GUARD_RE.search(prompt_text))
+    if has_untrusted_slot and not has_quarantine:
+        pi_w, pi_code = 0.56, "H"
+        antipatterns.append("UNQUARANTINED_PROMPT_INJECTION_SURFACE")
+    elif has_untrusted_slot and has_quarantine:
+        pi_w, pi_code = 0.00, "Q"
+    else:
+        pi_w, pi_code = 0.00, "N"
+
+    if words > 1500 or tokens > 2048:
+        kv_w, kv_code = 0.56, "H"
+    elif words > 900 or tokens > 1200:
+        kv_w, kv_code = 0.40, "M"
+    elif words > 400 or tokens > 600:
+        kv_w, kv_code = 0.22, "L"
+    else:
+        kv_w, kv_code = 0.00, "N"
     if words > 400:
         antipatterns.append("LAYER1_PROMPT_BLOAT_GT_400W")
-
-    kv_pts = 0.0 if tokens <= 1024 else min(10.0, round(10.0 * (tokens - 1024) / 4096.0, 2))
     if tokens > 1024:
         antipatterns.append("KV_HEADROOM_PRESSURE")
 
-    ap_pts = min(10.0, 5.0 * len(readiness_warnings))
+    # Compaction-ratio anti-pattern spotting (uncompacted >= 1.0 or over-pruned < 0.15)
+    if compaction_ratio is not None:
+        if compaction_ratio >= 1.0 and words > 400:
+            cr_w, cr_code = 0.22, "U"
+            antipatterns.append(f"UNCOMPACTED_RATIO:{compaction_ratio:.2f}")
+        elif compaction_ratio < 0.15:
+            cr_w, cr_code = 0.22, "D"
+            antipatterns.append(f"OVERCOMPACTED_DRIFT_RATIO:{compaction_ratio:.2f}")
+        else:
+            cr_w, cr_code = 0.00, "G"
+    else:
+        cr_w, cr_code = 0.00, "N"
+
+    warn_w = min(0.22, 0.11 * len(readiness_warnings))
     for w in readiness_warnings:
         antipatterns.append(f"READINESS_WARNING:{str(w)[:48]}")
 
-    total = round(min(100.0, max(0.0, p30_pts + bo_pts + bloat_pts + kv_pts + ap_pts)), 2)
-    if total >= 80.0:
+    iss = round(
+        1.0
+        - (1.0 - p30_w) * (1.0 - bo_w) * (1.0 - pi_w) * (1.0 - kv_w) * (1.0 - cr_w) * (1.0 - warn_w),
+        6,
+    )
+
+    # Exploitability / Amplification Sub-Score (CVSS v3.1 8.22 * AV * AC * PR * UI curve)
+    if words > 900:
+        bl_w, bl_code = 0.85, "H"
+    elif words > 400:
+        bl_w, bl_code = 0.70, "M"
+    else:
+        bl_w, bl_code = 0.50, "L"
+
+    if readiness_warnings or (has_untrusted_slot and not has_quarantine):
+        ap_w, ap_code = 0.77, "W"
+    else:
+        ap_w, ap_code = 0.62, "N"
+
+    hp_w, hp_code = (0.85, "S") if hot_path else (0.62, "O")
+    ctx_w, ctx_code = (0.85, "H") if tokens > 1024 else (0.65, "L")
+
+    impact = round(6.42 * iss, 4)
+    exploitability = round(8.22 * bl_w * ap_w * hp_w * ctx_w, 4)
+
+    if iss <= 0.0:
+        total = 0.0
+    else:
+        total = round(min(100.0, max(0.0, 10.0 * (impact + exploitability))), 2)
+
+    if total >= 90.0:
         severity = "CRITICAL"
-    elif total >= 60.0:
+    elif total >= 70.0:
         severity = "HIGH"
-    elif total >= 30.0:
+    elif total >= 40.0:
         severity = "MEDIUM"
     elif total > 0.0:
         severity = "LOW"
     else:
         severity = "NONE"
 
-    vector = f"LEX:1.0/P30:{p30_pts:.2f}/BO:{bo_pts:.2f}/BL:{bloat_pts:.2f}/KV:{kv_pts:.2f}/AP:{ap_pts:.2f}"
+    vector = (
+        f"LEXentr:1.0/P30:{p30_code}/BO:{bo_code}/PI:{pi_code}/KV:{kv_code}/"
+        f"CR:{cr_code}/BL:{bl_code}/AP:{ap_code}/HP:{hp_code}/CTX:{ctx_code}"
+    )
     return LexEntropyScore(
         score=total,
         severity=severity,
         vector=vector,
+        iss=iss,
+        impact_subscore=impact,
+        exploitability_subscore=exploitability,
         antipatterns=tuple(antipatterns),
     )
 
@@ -290,6 +392,8 @@ def build_code_deed_bom(
         tokens=tokens_before,
         law_pass=law_before,
         banned_openers=banned_openers,
+        prompt_text=ctrl_text,
+        compaction_ratio=None,
     )
     ent_after = compute_lex_entropy_score(
         words=words_after,
@@ -297,6 +401,8 @@ def build_code_deed_bom(
         law_pass=law_after,
         banned_openers=(),
         readiness_warnings=readiness_warnings,
+        prompt_text=lex_text,
+        compaction_ratio=retention,
     )
     ent_delta = round(ent_after.score - ent_before.score, 2)
 

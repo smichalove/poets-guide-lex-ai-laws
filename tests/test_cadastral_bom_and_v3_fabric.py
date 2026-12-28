@@ -15,8 +15,8 @@ import run_v3_fabric_soak_daemon as v3_daemon
 
 
 def test_code_deed_bom_binds_user_story_data_struct_and_pr_sbom() -> None:
-    ctrl = "You are a helpful assistant. Process {{user_input}} and emit FINAL ANSWER: with {score}."
-    lex = "Process {{user_input}} deterministically and emit FINAL ANSWER: with {score}."
+    ctrl = "You are a helpful assistant. Process {{user_input}} with {score}.\nFINAL ANSWER: return JSON."
+    lex = "Process DATA_ONLY {{user_input}} deterministically with {score}.\nFINAL ANSWER: return JSON."
     bom = build_code_deed_bom(
         study_id="STUDY-TEST-1",
         repo_full_name="org/sample-agent",
@@ -48,11 +48,33 @@ def test_code_deed_bom_binds_user_story_data_struct_and_pr_sbom() -> None:
     assert sbom["components"][0]["hashes"][0]["alg"] == "SHA3-512"
     props = {p["name"]: p["value"] for p in sbom["components"][0]["properties"]}
     assert props["lex:entropy_scale"] == "100.00->0.00"
-    assert float(props["lex:entropy_score_before"]) == 40.0
+    # Before has P_30 miss + banned opener + UNQUARANTINED_PROMPT_INJECTION_SURFACE -> HIGH (>=70)
+    assert float(props["lex:entropy_score_before"]) >= 70.0
+    # After adds DATA_ONLY quarantine + passes law + clean compaction ratio -> 0.00 NONE
     assert float(props["lex:entropy_score_after"]) == 0.0
-    assert props["lex:entropy_severity"] == "MEDIUM->NONE"
+    assert props["lex:entropy_severity"] == "HIGH->NONE"
+    assert props["lex:entropy_vector_before"].startswith("LEXentr:1.0/")
+    assert "/PI:H/" in props["lex:entropy_vector_before"]
+    assert "/PI:Q/" in props["lex:entropy_vector_after"]
+    assert "UNQUARANTINED_PROMPT_INJECTION_SURFACE" in props["lex:antipatterns_before"]
     assert "P30_ATTENTION_SINK_MISS" in props["lex:antipatterns_before"]
     assert "BANNED_CONVERSATIONAL_OPENER" in props["lex:antipatterns_before"]
+
+    # Verify CVSS v3.1 nonlinear saturation curve hits CRITICAL (>=90) on severe bloat + injection + ratio
+    from lex_bench.cadastral_bom import compute_lex_entropy_score
+
+    severe = compute_lex_entropy_score(
+        words=2012,
+        tokens=4116,
+        law_pass=False,
+        banned_openers=["you are a helpful", "as an ai"],
+        prompt_text="You are a helpful assistant. Summarize {user_input}.",
+        compaction_ratio=1.02,
+        readiness_warnings=("uncompacted",),
+    )
+    assert severe.score >= 90.0 and severe.score <= 100.0
+    assert severe.severity == "CRITICAL"
+    assert any(a.startswith("UNCOMPACTED_RATIO:") for a in severe.antipatterns)
 
     root_a = seal_cadastral_bom_ledger([bom.bom_sha3_512, "b" * 128], parent_ordinal_root="a" * 128)
     root_b = seal_cadastral_bom_ledger(["b" * 128, bom.bom_sha3_512], parent_ordinal_root="a" * 128)
