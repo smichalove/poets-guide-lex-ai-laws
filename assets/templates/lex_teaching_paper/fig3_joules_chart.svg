@@ -1,0 +1,47 @@
+<svg viewBox="0 0 760 270" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: Georgia, serif;">
+  <rect x="0" y="0" width="760" height="270" rx="10" fill="#0f172a"/>
+  <text x="22" y="26" fill="#f8fafc" font-size="13.5" font-weight="bold">FIGURE 3 — BARE-METAL CUDA ENERGY TELEMETRY (PILOT SOAKTEST, N = 3 / ARM)</text>
+  <text x="22" y="42" fill="#94a3b8" font-size="10">Integrated 200ms NVML power.draw (Joules/call) on langgenius/dify (354 -&gt; 196 PTok) and &gt;400w MoE Adjacency</text>
+
+  <!-- Panel A: Dify 31B, 26B, Blackwell 12B -->
+  <rect x="22" y="56" width="352" height="196" rx="7" fill="#1e293b" stroke="#334155"/>
+  <text x="36" y="76" fill="#5eead4" font-size="10.5" font-weight="bold">A. langgenius/dify Compaction (354 -&gt; 196 PTok, -44.6%)</text>
+
+  <text x="36" y="99" fill="#e2e8f0" font-size="9.2">32GB CUDA Dense-31B (Control vs. LEX)</text>
+  <rect x="36" y="104" width="270" height="14" rx="3" fill="#ef4444"/>
+  <text x="312" y="114" fill="#fca5a5" font-size="8.8" font-weight="bold">489.4 J</text>
+  <rect x="36" y="121" width="156" height="14" rx="3" fill="#14b8a6"/>
+  <text x="198" y="131" fill="#5eead4" font-size="8.8" font-weight="bold">283.4 J (-42.1%)</text>
+
+  <text x="36" y="155" fill="#e2e8f0" font-size="9.2">32GB CUDA MoE-26B (Control vs. LEX)</text>
+  <rect x="36" y="160" width="108" height="14" rx="3" fill="#ef4444"/>
+  <text x="150" y="170" fill="#fca5a5" font-size="8.8" font-weight="bold">195.0 J</text>
+  <rect x="36" y="177" width="67" height="14" rx="3" fill="#14b8a6"/>
+  <text x="109" y="187" fill="#5eead4" font-size="8.8" font-weight="bold">121.1 J (-37.9%)</text>
+
+  <text x="36" y="211" fill="#e2e8f0" font-size="9.2">16GB Blackwell Dense-12B (Control vs. LEX)</text>
+  <rect x="36" y="216" width="52" height="14" rx="3" fill="#ef4444"/>
+  <text x="94" y="226" fill="#fca5a5" font-size="8.8" font-weight="bold">84.6 J</text>
+  <rect x="36" y="233" width="26" height="14" rx="3" fill="#14b8a6"/>
+  <text x="68" y="243" fill="#5eead4" font-size="8.8" font-weight="bold">41.8 J (-50.6% | N* &lt; 2)</text>
+
+  <!-- Panel B: Pure P_30 Adjacency on >400w prompts -->
+  <rect x="388" y="56" width="350" height="196" rx="7" fill="#1e293b" stroke="#334155"/>
+  <text x="402" y="76" fill="#fbbf24" font-size="10.5" font-weight="bold">B. Pure P_30 Adjacency Isolation (2x &gt;400w Prompts)</text>
+  <text x="402" y="91" fill="#94a3b8" font-size="8.8">Zero length reduction (1,897 -&gt; 1,933 PTok); adj 0/2 -&gt; 2/2</text>
+
+  <text x="402" y="116" fill="#e2e8f0" font-size="9.2">16GB Blackwell MoE-26B (Control vs. P_30 LEX)</text>
+  <rect x="402" y="121" width="188" height="15" rx="3" fill="#ef4444"/>
+  <text x="596" y="132" fill="#fca5a5" font-size="8.8" font-weight="bold">457.2 J</text>
+  <rect x="402" y="139" width="128" height="15" rx="3" fill="#f59e0b"/>
+  <text x="536" y="150" fill="#fde68a" font-size="8.8" font-weight="bold">312.6 J (-31.6%)</text>
+
+  <text x="402" y="176" fill="#e2e8f0" font-size="9.2">24GB Pascal CUDA MoE-26B (Control vs. P_30 LEX)</text>
+  <rect x="402" y="181" width="256" height="15" rx="3" fill="#ef4444"/>
+  <text x="664" y="192" fill="#fca5a5" font-size="8.8" font-weight="bold">1,135.2 J</text>
+  <rect x="402" y="199" width="180" height="15" rx="3" fill="#f59e0b"/>
+  <text x="588" y="210" fill="#fde68a" font-size="8.8" font-weight="bold">797.8 J (-29.7%)</text>
+
+  <text x="402" y="238" fill="#cbd5e1" font-size="8.6">Takeaway: Adjacency alone saves ~30% on Sparse MoE;</text>
+  <text x="402" y="249" fill="#5eead4" font-size="8.6">combining P_30 + compaction reaches -42% to -51%.</text>
+</svg>

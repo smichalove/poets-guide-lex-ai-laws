@@ -1,11 +1,21 @@
-"""Paper 2 stylometry, Recency-Pendulum Resistance Index (RPRI), and InvarianceMatrix."""
+"""Paper 2 stylometry, Recency-Pendulum Resistance Index (RPRI), and InvarianceMatrix.
+
+Computes second-order lexical diversity and capacity-floor metrics, formal RPRI
+recency-bias attraction indices across exemplar orderings, and pairwise
+cross-silicon / cross-family invariance agreement reports.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
 import math
 import re
 from collections import Counter
-from typing import Literal, Mapping, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Literal
 
 import numpy as np
 
@@ -22,10 +32,28 @@ _SENT_RE = re.compile(r"[.!?]+")
 
 
 def _tokenize(text: str) -> list[str]:
+    """Extract lowercase alphanumeric tokens from input text.
+
+    Args:
+        text (str): Raw text string to tokenize.
+
+    Returns:
+        list[str]: Ordered list of lowercase alphanumeric tokens.
+    """
     return _TOKEN_RE.findall(text.lower())
 
 
 def _tfidf_cosine(doc_a: str, doc_b: str) -> float:
+    """Compute smoothed two-document TF-IDF cosine similarity.
+
+    Args:
+        doc_a (str): First document text.
+        doc_b (str): Second document text.
+
+    Returns:
+        float: Cosine similarity in ``[0.0, 1.0]`` (``0.0`` when either
+        document has no alphanumeric tokens).
+    """
     toks_a = _tokenize(doc_a)
     toks_b = _tokenize(doc_b)
     if not toks_a or not toks_b:
@@ -44,14 +72,30 @@ def _tfidf_cosine(doc_a: str, doc_b: str) -> float:
 
 
 def _ngram_jaccard(doc_a: str, doc_b: str, n: int = 3) -> float:
+    """Compute token n-gram Jaccard overlap between two documents.
+
+    Falls back to unigram token tuples when either document contains fewer than
+    ``n`` tokens.
+
+    Args:
+        doc_a (str): First document text.
+        doc_b (str): Second document text.
+        n (int): Contiguous token n-gram order (defaults to trigrams).
+
+    Returns:
+        float: Jaccard similarity coefficient in ``[0.0, 1.0]``.
+    """
     ta, tb = _tokenize(doc_a), _tokenize(doc_b)
+    a_ngrams: set[tuple[str, ...]]
+    b_ngrams: set[tuple[str, ...]]
     if len(ta) < n or len(tb) < n:
-        sa, sb = set(ta), set(tb)
+        a_ngrams = {(tok,) for tok in ta}
+        b_ngrams = {(tok,) for tok in tb}
     else:
-        sa = {tuple(ta[i : i + n]) for i in range(len(ta) - n + 1)}
-        sb = {tuple(tb[i : i + n]) for i in range(len(tb) - n + 1)}
-    union = sa | sb
-    return (len(sa & sb) / float(len(union))) if union else 0.0
+        a_ngrams = {tuple(ta[i : i + n]) for i in range(len(ta) - n + 1)}
+        b_ngrams = {tuple(tb[i : i + n]) for i in range(len(tb) - n + 1)}
+    union = a_ngrams | b_ngrams
+    return (len(a_ngrams & b_ngrams) / float(len(union))) if union else 0.0
 
 
 class SecondOrderMetrics:
@@ -59,6 +103,15 @@ class SecondOrderMetrics:
 
     @staticmethod
     def inter_unit_tfidf_cosine(docs: Sequence[str]) -> float:
+        """Compute mean pairwise TF-IDF cosine similarity across corpus units.
+
+        Args:
+            docs (Sequence[str]): Ordered sequence of generated unit texts.
+
+        Returns:
+            float: Mean off-diagonal pairwise TF-IDF cosine similarity rounded
+            to six decimal places (``0.0`` when fewer than two units exist).
+        """
         if len(docs) < 2:
             return 0.0
         sims: list[float] = []
@@ -69,6 +122,16 @@ class SecondOrderMetrics:
 
     @staticmethod
     def corpus_mattr_50(docs: Sequence[str], window: int = 50) -> float:
+        """Compute Moving-Average Type-Token Ratio (MATTR) over concatenated corpus tokens.
+
+        Args:
+            docs (Sequence[str]): Sequence of corpus documents to concatenate.
+            window (int): Sliding token window length (defaults to ``50``).
+
+        Returns:
+            float: Mean window type-token ratio in ``[0.0, 1.0]`` rounded to six
+            decimal places.
+        """
         toks = _tokenize(" ".join(docs))
         if not toks:
             return 0.0
@@ -82,6 +145,17 @@ class SecondOrderMetrics:
 
     @staticmethod
     def sentence_length_iqr(docs: Sequence[str]) -> float:
+        """Compute the interquartile range (Q75 - Q25) of sentence word lengths.
+
+        Args:
+            docs (Sequence[str]): Sequence of corpus texts segmented on sentence
+                punctuation.
+
+        Returns:
+            float: Interquartile range of non-empty sentence token lengths
+            rounded to six decimal places (``0.0`` when fewer than two sentences
+            are present).
+        """
         lengths: list[int] = []
         for doc in docs:
             for sent in _SENT_RE.split(doc):
@@ -99,6 +173,18 @@ class SecondOrderMetrics:
         *,
         min_integrity_rate: float = 0.85,
     ) -> list[str]:
+        """Identify models clearing the minimum semantic integrity capacity floor.
+
+        Args:
+            outcomes_by_model (Mapping[str, Sequence[EvalOutcome]]): Mapping
+                from model identifier to its evaluated trial outcomes.
+            min_integrity_rate (float): Minimum fraction of trials passing
+                ``integrity_pass`` required to clear the capacity floor.
+
+        Returns:
+            list[str]: Sorted list of model identifiers whose integrity pass
+            rate meets or exceeds ``min_integrity_rate``.
+        """
         cleared: list[str] = []
         for model, outs in sorted(outcomes_by_model.items()):
             if not outs:
@@ -110,10 +196,19 @@ class SecondOrderMetrics:
 
 
 class RecencyPendulumIndex:
-    """Computes formal RPRI = 0.5 * (mean(A_B) - mean(A_C)) in [-1.0, +1.0]."""
+    """Calculator for formal RPRI = 0.5 * (mean(A_B) - mean(A_C)) in [-1.0, +1.0]."""
 
     @staticmethod
     def _kernel(response: str, exemplar: str) -> float:
+        """Compute hybrid TF-IDF cosine and trigram Jaccard similarity kernel.
+
+        Args:
+            response (str): Model output text under evaluation.
+            exemplar (str): Reference exemplar prompt text (E0 or E1).
+
+        Returns:
+            float: Weighted similarity score ``0.6 * cosine + 0.4 * jaccard3``.
+        """
         return 0.6 * _tfidf_cosine(response, exemplar) + 0.4 * _ngram_jaccard(response, exemplar, n=3)
 
     @classmethod
@@ -124,13 +219,27 @@ class RecencyPendulumIndex:
         exemplar_e0: str,
         exemplar_e1: str,
     ) -> RPRIResult:
+        """Compute the Recency-Pendulum Resistance Index across swapped exemplar arms.
+
+        Args:
+            outputs_b (Sequence[str]): Outputs generated under Arm B ordering
+                (exemplar ``E0`` followed by ``E1``).
+            outputs_c (Sequence[str]): Outputs generated under Arm C ordering
+                (exemplar ``E1`` followed by ``E0``).
+            exemplar_e0 (str): Text of the first contrasting exemplar.
+            exemplar_e1 (str): Text of the second contrasting exemplar.
+
+        Returns:
+            RPRIResult: Bounded RPRI score, per-arm mean attraction scores,
+            paired mode-lock flip rate, and passthrough swing magnitude.
+        """
         attract_b = [cls._kernel(r, exemplar_e1) - cls._kernel(r, exemplar_e0) for r in outputs_b]
         attract_c = [cls._kernel(r, exemplar_e1) - cls._kernel(r, exemplar_e0) for r in outputs_c]
         mb = float(np.mean(attract_b)) if attract_b else 0.0
         mc = float(np.mean(attract_c)) if attract_c else 0.0
         rpri = max(-1.0, min(1.0, 0.5 * (mb - mc)))
         flips = sum(
-            1 for ab, ac in zip(attract_b, attract_c) if (ab > 0.0) != (ac > 0.0)
+            1 for ab, ac in zip(attract_b, attract_c, strict=False) if (ab > 0.0) != (ac > 0.0)
         )
         n = max(1, min(len(attract_b), len(attract_c)))
         pb = sum(1 for ab in attract_b if ab > 0.0) / float(max(1, len(attract_b)))
@@ -145,7 +254,7 @@ class RecencyPendulumIndex:
 
 
 class InvarianceMatrix:
-    """Computes pairwise cross-silicon / cross-family agreement and verdict."""
+    """Evaluator computing pairwise cross-silicon / cross-family agreement and verdicts."""
 
     @staticmethod
     def evaluate(
@@ -156,6 +265,23 @@ class InvarianceMatrix:
         rpri_values: Mapping[str, float] | None = None,
         energy_ratios: Mapping[str, float] | None = None,
     ) -> InvarianceReport:
+        """Compute pairwise agreement, Cohen's kappa, integrity conflicts, and invariance verdict.
+
+        Args:
+            track (TrackMode): Benchmark track scope being audited.
+            runs_by_model (Mapping[str, Sequence[EvalOutcome]]): Mapping from
+                model or hardware run key to its evaluated unit outcomes.
+            partition (Literal["cross_silicon", "cross_family"]): Comparison
+                partition axis reported in the resulting audit.
+            rpri_values (Mapping[str, float] | None): Optional per-model RPRI
+                values used to compute cross-run RPRI spread.
+            energy_ratios (Mapping[str, float] | None): Optional per-model
+                compaction energy ratios used to compute energy-ratio spread.
+
+        Returns:
+            InvarianceReport: Track-partitioned invariance audit classifying the
+            run set as ``INVARIANT``, ``PARTIAL_DRIFT``, or ``ARCH_DEPENDENT``.
+        """
         models = sorted(runs_by_model.keys())
         if len(models) < 2:
             return InvarianceReport(

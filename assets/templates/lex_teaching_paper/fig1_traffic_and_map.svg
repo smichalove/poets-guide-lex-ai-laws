@@ -1,0 +1,94 @@
+<svg viewBox="0 0 760 355" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: Georgia, serif;">
+  <defs>
+    <linearGradient id="darkBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="760" height="355" rx="10" fill="url(#darkBg)"/>
+  <text x="22" y="28" fill="#f8fafc" font-size="13.5" font-weight="bold">FIGURE 1 — TRAFFIC-LIGHT WILD AUDIT &amp; PUB/SUB DRY-RUN PIPELINE MAP</text>
+  <text x="22" y="44" fill="#94a3b8" font-size="10">Out-of-sample sweep of 1,035 production prompts (18 high-star Python AI repos) + pilot bare-metal CUDA soaktests</text>
+
+  <!-- RED CARD -->
+  <rect x="22" y="58" width="230" height="162" rx="8" fill="#1e293b" stroke="#ef4444" stroke-width="1.8"/>
+  <rect x="22" y="58" width="230" height="30" rx="8" fill="#7f1d1d"/>
+  <circle cx="39" cy="73" r="6.5" fill="#ef4444"/>
+  <text x="53" y="77" fill="#fef2f2" font-size="11" font-weight="bold">RED: UPSTREAM BASELINE</text>
+  <text x="34" y="114" fill="#fca5a5" font-size="20" font-weight="bold">3.9% Pass</text>
+  <text x="34" y="132" fill="#e2e8f0" font-size="9.5">• 40 / 1,035 pass Single-Tuple Law</text>
+  <text x="34" y="148" fill="#e2e8f0" font-size="9.5">• 4.1% (42/1,035) pass P_30 adj.</text>
+  <text x="34" y="164" fill="#e2e8f0" font-size="9.5">• 172 banned conversational openers</text>
+  <text x="34" y="180" fill="#e2e8f0" font-size="9.5">• 41 bloated &gt;400w prompts wasting</text>
+  <text x="42" y="193" fill="#cbd5e1" font-size="9.5">Tokens 1–30, KV cache &amp; GPU Watts</text>
+  <text x="34" y="211" fill="#f87171" font-size="8.8" font-weight="bold">STATUS: ATTENTION-SINK DILUTED</text>
+
+  <!-- AMBER CARD -->
+  <rect x="265" y="58" width="230" height="162" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8"/>
+  <rect x="265" y="58" width="230" height="30" rx="8" fill="#78350f"/>
+  <circle cx="282" cy="73" r="6.5" fill="#fbbf24"/>
+  <text x="296" y="77" fill="#fffbeb" font-size="11" font-weight="bold">AMBER: ZERO-LLM LEX</text>
+  <text x="277" y="114" fill="#fcd34d" font-size="20" font-weight="bold">34.2% Pass</text>
+  <text x="277" y="132" fill="#e2e8f0" font-size="9.5">• 354 / 1,035 pass (+30.3 pp)</text>
+  <text x="277" y="148" fill="#e2e8f0" font-size="9.5">• 36.0% pass P_30 adj. (+32.0 pp)</text>
+  <text x="277" y="164" fill="#e2e8f0" font-size="9.5">• -68.0% banned openers (172-&gt;55)</text>
+  <text x="277" y="180" fill="#e2e8f0" font-size="9.5">• Exact McNemar p &lt; 10^-94</text>
+  <text x="277" y="196" fill="#fde68a" font-size="9.5">• -31.6% MoE Joules (P_30 alone)</text>
+  <text x="277" y="211" fill="#fbbf24" font-size="8.8" font-weight="bold">STATUS: ZERO-LLM DETERMINISTIC</text>
+
+  <!-- GREEN CARD -->
+  <rect x="508" y="58" width="230" height="162" rx="8" fill="#042f2e" stroke="#14b8a6" stroke-width="2"/>
+  <rect x="508" y="58" width="230" height="30" rx="8" fill="#0f766e"/>
+  <circle cx="525" cy="73" r="6.5" fill="#2dd4bf"/>
+  <text x="539" y="77" fill="#f0fdfa" font-size="11" font-weight="bold">GREEN: FULL LEX PUB/SUB</text>
+  <text x="520" y="114" fill="#5eead4" font-size="20" font-weight="bold">-50.6% Joules</text>
+  <text x="520" y="132" fill="#f0fdfa" font-size="9.5">• -44.6% PTok (dify: 354 -&gt; 196)</text>
+  <text x="520" y="148" fill="#f0fdfa" font-size="9.5">• -42.1% J (32GB CUDA 31B Dense)</text>
+  <text x="520" y="164" fill="#f0fdfa" font-size="9.5">• -50.6% J (16GB Blackwell 12B)</text>
+  <text x="520" y="180" fill="#f0fdfa" font-size="9.5">• Break-even N* &lt; 2 invocations</text>
+  <text x="520" y="196" fill="#99f6e4" font-size="9.5">• SHA3-512 root + AGENTS.md lock</text>
+  <text x="520" y="211" fill="#2dd4bf" font-size="8.8" font-weight="bold">STATUS: PRODUCTION CUSTODY</text>
+
+  <!-- PUB/SUB PIPELINE MAP -->
+  <text x="22" y="246" fill="#5eead4" font-size="10.5" font-weight="bold">PUB/SUB DRY-RUN EXECUTION TOPOLOGY (PUBLISH EVIDENCE -&gt; SUBSCRIBE CODING AGENTS)</text>
+  <rect x="22" y="256" width="126" height="80" rx="6" fill="#1e293b" stroke="#64748b"/>
+  <text x="85" y="276" fill="#f8fafc" font-size="9.8" font-weight="bold" text-anchor="middle">1. Wild Sweep</text>
+  <text x="85" y="292" fill="#cbd5e1" font-size="8.6" text-anchor="middle">25 repos / RAMDisk</text>
+  <text x="85" y="306" fill="#cbd5e1" font-size="8.6" text-anchor="middle">1,035 AST prompts</text>
+  <text x="85" y="322" fill="#94a3b8" font-size="8" text-anchor="middle">Zero upstream writes</text>
+
+  <line x1="148" y1="296" x2="167" y2="296" stroke="#14b8a6" stroke-width="2"/>
+  <polygon points="171,296 163,291 163,301" fill="#14b8a6"/>
+
+  <rect x="171" y="256" width="126" height="80" rx="6" fill="#1e293b" stroke="#64748b"/>
+  <text x="234" y="276" fill="#f8fafc" font-size="9.8" font-weight="bold" text-anchor="middle">2. Decompose</text>
+  <text x="234" y="292" fill="#cbd5e1" font-size="8.6" text-anchor="middle">UserStory +</text>
+  <text x="234" y="306" fill="#cbd5e1" font-size="8.6" text-anchor="middle">DataStruct (C vs V)</text>
+  <text x="234" y="322" fill="#5eead4" font-size="8" text-anchor="middle">C(X') === C(X)</text>
+
+  <line x1="297" y1="296" x2="316" y2="296" stroke="#14b8a6" stroke-width="2"/>
+  <polygon points="320,296 312,291 312,301" fill="#14b8a6"/>
+
+  <rect x="320" y="256" width="126" height="80" rx="6" fill="#1e293b" stroke="#64748b"/>
+  <text x="383" y="276" fill="#f8fafc" font-size="9.8" font-weight="bold" text-anchor="middle">3. Reconstitute</text>
+  <text x="383" y="292" fill="#cbd5e1" font-size="8.6" text-anchor="middle">LexTranslationObject</text>
+  <text x="383" y="306" fill="#cbd5e1" font-size="8.6" text-anchor="middle">Compacted / Non-Dense</text>
+  <text x="383" y="322" fill="#fbbf24" font-size="8" text-anchor="middle">P_30 (K &lt;= 3) Gate</text>
+
+  <line x1="446" y1="296" x2="465" y2="296" stroke="#14b8a6" stroke-width="2"/>
+  <polygon points="469,296 461,291 461,301" fill="#14b8a6"/>
+
+  <rect x="469" y="256" width="126" height="80" rx="6" fill="#1e293b" stroke="#64748b"/>
+  <text x="532" y="276" fill="#f8fafc" font-size="9.8" font-weight="bold" text-anchor="middle">4. Silicon Soak</text>
+  <text x="532" y="292" fill="#cbd5e1" font-size="8.6" text-anchor="middle">31B + 26B + Blackwell</text>
+  <text x="532" y="306" fill="#cbd5e1" font-size="8.6" text-anchor="middle">200ms NVML Joules</text>
+  <text x="532" y="322" fill="#5eead4" font-size="8" text-anchor="middle">SHA3-512 Postgres DB</text>
+
+  <line x1="595" y1="296" x2="614" y2="296" stroke="#14b8a6" stroke-width="2"/>
+  <polygon points="618,296 610,291 610,301" fill="#14b8a6"/>
+
+  <rect x="618" y="256" width="120" height="80" rx="6" fill="#042f2e" stroke="#14b8a6" stroke-width="1.6"/>
+  <text x="678" y="276" fill="#5eead4" font-size="9.8" font-weight="bold" text-anchor="middle">5. Pub/Sub Card</text>
+  <text x="678" y="292" fill="#f0fdfa" font-size="8.6" text-anchor="middle">Teach, Learn, Care</text>
+  <text x="678" y="306" fill="#f0fdfa" font-size="8.6" text-anchor="middle">Issue + AGENTS.md</text>
+  <text x="678" y="322" fill="#fbbf24" font-size="8" text-anchor="middle">Law 80.81 Gate</text>
+</svg>

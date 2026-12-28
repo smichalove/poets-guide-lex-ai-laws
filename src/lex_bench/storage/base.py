@@ -1,4 +1,13 @@
-"""CustodyStore ABC and identical 4-table DDL shared by JSONL, SQLite, and Postgres backends."""
+"""CustodyStore ABC and identical four-table DDL shared across storage backends.
+
+Defines the canonical relational table schema (``cso_custody_ledger``, ``cso_units``,
+``cso_evaluations``, and ``cso_power_telemetry``) and the abstract persistence contract
+used by JSONL, SQLite, and PostgreSQL stores.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
@@ -67,20 +76,50 @@ class CustodyStore(ABC):
 
     @abstractmethod
     def record_ledger(self, row: Mapping[str, Any]) -> None:
-        """Writes or updates a custody ledger entry."""
+        """Write or update a custody ledger entry.
+
+        Args:
+            row (Mapping[str, Any]): Ledger record conforming to the
+                ``cso_custody_ledger`` schema (ledger ID, scope, CSO ID, Merkle roots,
+                record count, and creation timestamp).
+        """
 
     @abstractmethod
     def record_units(self, cso_id: str, units: Sequence[Mapping[str, Any]]) -> None:
-        """Persists immutable CSO unit rows."""
+        """Persist immutable CSO unit rows for a custody set.
+
+        Args:
+            cso_id (str): Identifier of the parent ``CustodySetObject``.
+            units (Sequence[Mapping[str, Any]]): Sequence of unit payload mappings
+                conforming to the ``cso_units`` schema.
+        """
 
     @abstractmethod
     def record_evaluation(self, row: Mapping[str, Any]) -> None:
-        """Persists one completed trial evaluation leaf."""
+        """Persist one completed trial evaluation leaf.
+
+        Args:
+            row (Mapping[str, Any]): Evaluation record keyed by
+                ``trial_evidence_sha256`` and conforming to ``cso_evaluations``.
+        """
 
     @abstractmethod
     def record_power_telemetry(self, row: Mapping[str, Any]) -> None:
-        """Persists one hardware power window record."""
+        """Persist one hardware power window record.
+
+        Args:
+            row (Mapping[str, Any]): Power telemetry sample keyed by ``sample_id`` and
+                conforming to ``cso_power_telemetry``.
+        """
 
     @abstractmethod
     def list_evaluations(self, cso_id: str) -> list[dict[str, Any]]:
-        """Reads back evaluation rows ordered by trial_evidence_sha256."""
+        """Read back evaluation rows ordered by ``trial_evidence_sha256``.
+
+        Args:
+            cso_id (str): Custody set identifier used to filter stored evaluations.
+
+        Returns:
+            list[dict[str, Any]]: Matching evaluation records sorted in ascending
+            lexicographic order by ``trial_evidence_sha256``.
+        """

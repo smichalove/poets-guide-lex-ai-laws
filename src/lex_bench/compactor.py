@@ -1,4 +1,13 @@
-"""Paper 2 Study I Single-Tuple Lexical Compaction validator."""
+"""Paper 2 Study I Single-Tuple Lexical Compaction validator.
+
+Validates compact Layer-1 prompt budgets against word-count limits, banned
+conversational openers, and KV-cache headroom thresholds, and computes relative
+word/token compaction deltas between baseline and compacted prompts.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
@@ -13,7 +22,7 @@ _DEFAULT_BANNED_OPENERS: tuple[str, ...] = (
 
 
 class SingleTupleCompactor:
-    """Enforces <= 400-word compact Layer-1 budgets and quantifies word/token deltas."""
+    """Validator enforcing compact Layer-1 budgets and quantifying word/token compaction deltas."""
 
     @staticmethod
     def validate_compaction(
@@ -21,6 +30,18 @@ class SingleTupleCompactor:
         *,
         max_words: int = 400,
     ) -> AnchorAuditReport:
+        """Validate a Layer-1 prompt against single-tuple word, opener, and KV budgets.
+
+        Args:
+            spec (Layer1HygieneSpec): External Layer-1 prompt specification
+                whose UTF-8 file text is audited.
+            max_words (int): Maximum permitted whitespace-delimited word count
+                for passing the single-tuple compaction budget.
+
+        Returns:
+            AnchorAuditReport: Audit report recording token/word counts, banned
+            opener matches, 8192-token KV headroom ratio, and overall pass status.
+        """
         text = spec.prompt_path.read_text(encoding="utf-8")
         word_count = len(text.split())
         tok_count = estimate_tokens(text)
@@ -45,6 +66,17 @@ class SingleTupleCompactor:
 
     @staticmethod
     def compute_compaction_delta(baseline_text: str, compact_text: str) -> dict[str, float]:
+        """Compute percentage word and token deltas between baseline and compact prompts.
+
+        Args:
+            baseline_text (str): Uncompacted control prompt text.
+            compact_text (str): Compacted candidate prompt text.
+
+        Returns:
+            dict[str, float]: Dictionary containing ``word_delta_pct`` and
+            ``token_delta_pct`` rounded to two decimal places (negative values
+            indicate compaction reduction).
+        """
         base_w = max(1, len(baseline_text.split()))
         comp_w = len(compact_text.split())
         base_t = max(1, estimate_tokens(baseline_text))

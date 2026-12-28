@@ -1,9 +1,19 @@
-"""Cantorian Custody Set Objects (CSO) and domain-separated SHA-256 Merkle DAG helpers."""
+"""Cantorian Custody Set Objects (CSO) and domain-separated SHA-256 Merkle DAG helpers.
+
+Defines immutable corpus units, sealed custody manifests, run-level forensic
+evidence bundles, verification verdicts, and domain-separated binary SHA-256
+Merkle tree sealing primitives.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Literal, Sequence
+from typing import Any, Literal
 
 from lex_bench.canonical import canonical_json, sha256_bytes, sha256_canonical
 from lex_bench.telemetry.base import InstrumentationMetadata
@@ -14,7 +24,7 @@ INTERNAL_PREFIX = b"\x01"
 
 @dataclass(frozen=True, slots=True)
 class CustodyUnit:
-    """Single immutable benchmark/corpus unit sealed by SHA-256."""
+    """Single immutable benchmark or corpus unit sealed by canonical SHA-256."""
 
     unit_id: str
     window_id: str
@@ -32,6 +42,19 @@ class CustodyUnit:
         baseline_text: str = "",
         expected_events: Sequence[str] = (),
     ) -> CustodyUnit:
+        """Construct a CustodyUnit and seal its canonical SHA-256 digest.
+
+        Args:
+            unit_id (str): Unique identifier for the corpus or benchmark unit.
+            window_id (str): Logical window or slice identifier grouping the unit.
+            payload (dict[str, Any]): Domain-specific structured input payload.
+            baseline_text (str): Optional reference or baseline text for comparison.
+            expected_events (Sequence[str]): Ordered sequence of expected event
+                markers or ground-truth tokens for evaluation.
+
+        Returns:
+            CustodyUnit: Immutable custody unit populated with ``unit_sha256``.
+        """
         events = tuple(expected_events)
         digest = sha256_canonical(
             {
@@ -67,7 +90,7 @@ class CustodySetObject:
 
 @dataclass(frozen=True, slots=True)
 class ForensicEvidenceBundle:
-    """Immutable run-level custody bundle anchored to input CSO Merkle root."""
+    """Immutable run-level custody bundle anchored to an input CSO Merkle root."""
 
     input_cso_merkle_root: str
     parent_hash_sha256: str
@@ -91,7 +114,20 @@ class IntegrityReport:
 
 
 def merkle_root(leaves: Sequence[bytes]) -> str:
-    """Computes domain-separated binary SHA-256 Merkle root (0x00 leaf / 0x01 internal)."""
+    """Compute a domain-separated binary SHA-256 Merkle root over leaf payloads.
+
+    Uses ``0x00`` prefix separation for leaf hashes and ``0x01`` prefix
+    separation for internal nodes, duplicating the trailing node on odd-sized
+    levels.
+
+    Args:
+        leaves (Sequence[bytes]): Ordered leaf byte payloads to fold into the
+            binary Merkle tree.
+
+    Returns:
+        str: Lowercase hexadecimal SHA-256 Merkle root digest (or the domain-
+        separated empty-tree digest when ``leaves`` is empty).
+    """
     if not leaves:
         return sha256_bytes(LEAF_PREFIX + b"EMPTY_MERKLE_TREE")
     level = [sha256_bytes(LEAF_PREFIX + leaf).encode("ascii") for leaf in leaves]
@@ -111,7 +147,21 @@ def seal_cso(
     prompt_digests: dict[str, str],
     source_description: str,
 ) -> CustodySetObject:
-    """Sorts units deterministically by `unit_id` and seals Merkle + canonical SHA-256 digests."""
+    """Sort custody units by identifier and seal Merkle and canonical SHA-256 digests.
+
+    Args:
+        cso_id (str): Unique identifier for the sealed Custody Set Object.
+        units (Sequence[CustodyUnit]): Unordered or ordered collection of
+            immutable custody units to seal.
+        prompt_digests (dict[str, str]): Mapping of prompt labels to SHA-256
+            digests bound into the manifest.
+        source_description (str): Human-readable provenance description of the
+            corpus pack.
+
+    Returns:
+        CustodySetObject: Deterministically sorted and cryptographically sealed
+        custody manifest.
+    """
     ordered = tuple(sorted(units, key=lambda u: u.unit_id))
     leaf_bytes = [canonical_json(u) for u in ordered]
     root = merkle_root(leaf_bytes)

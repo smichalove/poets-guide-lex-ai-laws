@@ -1,4 +1,13 @@
-"""Paper 1 & 2 capacity router enforcing 26B-A4B vs 31B vs frontier boundaries."""
+"""Paper 1 and 2 capacity router enforcing 26B-A4B, 31B, and frontier boundaries.
+
+Implements deterministic task routing under the parametric capacity ceiling
+``Ceiling = min(A_route(x_lex), K_param(theta))`` and single-slot 16 GB VRAM
+deployment constraints.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
@@ -11,10 +20,34 @@ from lex_bench.lexicon import (
 
 
 class CapacityRouter:
-    """Routes work respecting Ceiling = min(A_route(x_lex), K_param(theta)) and 16 GB VRAM caps."""
+    """Deterministic capacity router for Sparse MoE, Dense 31B, and Cloud Frontier tiers.
+
+    Enforces ``Ceiling = min(A_route(x_lex), K_param(theta))`` alongside 16 GB VRAM
+    single-slot constraints so closed-context workloads stay on local 26B-A4B Sparse MoE
+    while degraded OCR stubs, zero-slip print tasks, and open-world recall escalate
+    predictably.
+    """
 
     @staticmethod
     def route(req: RoutingRequest) -> RoutingDecision:
+        """Select the target render tier, architecture, and context budget for a task.
+
+        Evaluates escalation criteria in strict precedence order: open-world parametric
+        recall escalates to a cloud frontier model; degraded OCR stubs under 500 chars
+        and long (>2,000 word) or zero-slip orthography workloads escalate to 31B Dense;
+        remaining closed-context tasks route to single-slot 26B-A4B Sparse MoE with
+        ``num_ctx`` capped at 8,192 tokens when VRAM is at or below 16 GB.
+
+        Args:
+            req (RoutingRequest): Task characteristics including word count, optional OCR
+                character count, orthography and open-world recall requirements, context
+                token demand, and optional VRAM budget in gigabytes.
+
+        Returns:
+            RoutingDecision: Deterministic routing decision specifying render tier,
+            architecture class, model tag, context window size, worker slot count,
+            machine-readable reason code, and parametric ceiling explanation.
+        """
         if req.requires_open_world_recall:
             return RoutingDecision(
                 selected_tier=RenderTier.V3_DENSE_ESCALATION,

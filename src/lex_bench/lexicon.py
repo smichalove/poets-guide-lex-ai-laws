@@ -1,14 +1,34 @@
-"""Paper 1 & 2 immutable data structures for lexical steering and anchor auditing."""
+"""Paper 1 & 2 immutable data structures for lexical steering and anchor auditing.
+
+Defines canonical enumerations for model architecture classes, render tiers,
+Three-Pillar anchor kinds, benchmark tracks, experimental arms, and invariance
+verdicts, alongside frozen dataclasses for routing, two-layer prompt composition,
+third-order de-crutching, gate scoring, RPRI, and statistical comparisons.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
 from typing import Literal
 
+if sys.version_info >= (3, 11):
+    from enum import StrEnum
+else:
+    from enum import Enum
+
+    class StrEnum(str, Enum):
+        """Compatibility backport of ``enum.StrEnum`` for Python 3.10 runtimes."""
+
 
 class ArchitectureClass(StrEnum):
+    """Hardware- and parameter-scale architecture tiers used for routing and invariance splits."""
+
     DENSE_LT_5B = "dense_lt_5b"
     DENSE_MID = "dense_mid"
     DENSE_31B = "dense_31b"
@@ -18,24 +38,32 @@ class ArchitectureClass(StrEnum):
 
 
 class RenderTier(StrEnum):
+    """Escalation tiers governing baseline, steered, and dense prompt rendering paths."""
+
     V1_BASE = "V1_BASE"
     V2_STEERED = "V2_STEERED"
     V3_DENSE_ESCALATION = "V3_DENSE_ESCALATION"
 
 
 class PillarKind(StrEnum):
+    """Three-Pillar lexical anchor categories audited within the Token 1-30 opening window."""
+
     ACTION_VERB = "action_verb"
     TECHNICAL_ADJ = "technical_adj"
     STRUCTURAL_MOD = "structural_mod"
 
 
 class TrackMode(StrEnum):
+    """Benchmark track partitioning separating non-compacted and compacted prompt studies."""
+
     NON_COMPACTED = "non-compacted"
     COMPACTED = "compacted"
     BOTH = "both"
 
 
 class ArmId(StrEnum):
+    """Experimental prompt-engineering arms evaluated across benchmark trials."""
+
     A = "A"
     B = "B"
     C_NO_COMPACT = "C_NoCompact"
@@ -43,6 +71,8 @@ class ArmId(StrEnum):
 
 
 class InvarianceVerdict(StrEnum):
+    """Cross-silicon and cross-family invariance classification thresholds."""
+
     INVARIANT = "INVARIANT"
     PARTIAL_DRIFT = "PARTIAL_DRIFT"
     ARCH_DEPENDENT = "ARCH_DEPENDENT"

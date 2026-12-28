@@ -1,3 +1,9 @@
+<!--
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+-->
+
 # `lex-invariant-bench` — Architecture & Implementation Blueprint
 
 **Purpose:** A lightweight, zero-PII, cryptographically verifiable Python benchmark harness for **Architecture-Invariance, Recency-Pendulum Resistance, and Physical Energy Efficiency** across local edge, workstation, and cloud LLMs — explicitly engineered as a **scientific invariance control** (not a vendor shootout leaderboard).  
