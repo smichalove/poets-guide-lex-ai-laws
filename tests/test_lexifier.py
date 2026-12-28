@@ -182,3 +182,50 @@ def test_readiness_flags_word_inflation_and_dropped_structural_anchors() -> None
     status_ok, reasons_ok = evaluate_readiness(original, clean, audit_clean, min_retention_ratio=0.15)
     assert status_ok == "READY_TO_FILE"
     assert reasons_ok == ()
+
+
+def test_portable_skill_ts_claude_discovery_lexentr_and_sbom(tmp_path: Path) -> None:
+    """Verify standalone skills/lexifier/scripts/lexify.py discovers TS/Claude files, grades LEXentr, and writes PR-SBOM."""
+    import subprocess
+    import sys
+
+    claude_dir = tmp_path / ".claude" / "commands"
+    claude_dir.mkdir(parents=True)
+    (claude_dir / "triage.md").write_text(
+        "You are an expert assistant. Please carefully review {user_input} and classify issues.\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "repl.ts").write_text(
+        "const SYSTEM_PROMPT = `You are a helpful AI assistant. Please carefully parse {query} and return valid JSON.`;\n",
+        encoding="utf-8",
+    )
+    sbom_path = tmp_path / "out_sbom.json"
+    repo_root = Path(__file__).resolve().parent.parent
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(repo_root / "skills" / "lexifier" / "scripts" / "lexify.py"),
+            str(tmp_path),
+            "--no-ollama",
+            "--json",
+            "--sbom-out",
+            str(sbom_path),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    payload = json.loads(proc.stdout)
+    assert payload["total_prompts"] == 2
+    kinds = {r["kind"] for r in payload["results"]}
+    assert kinds == {"text_file", "ts_template"}
+    for r in payload["results"]:
+        assert r["lexentr_before"]["score"] > 0.0
+        assert "UNQUARANTINED_PROMPT_INJECTION_SURFACE" in r["lexentr_before"]["antipatterns"]
+        assert "30.31" in r["lexentr_before"]["law_slots_triggered"]
+        assert r["after"]["passes_single_tuple_law"] is True
+
+    sbom = json.loads(sbom_path.read_text(encoding="utf-8"))
+    assert sbom["bomFormat"] == "CycloneDX-LEX-CodeDeed"
+    assert len(sbom["components"]) == 2
+

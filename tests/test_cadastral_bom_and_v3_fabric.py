@@ -15,6 +15,7 @@ import run_v3_fabric_soak_daemon as v3_daemon
 
 
 def test_code_deed_bom_binds_user_story_data_struct_and_pr_sbom() -> None:
+    """Verify CodeDeedBOM binds UserStory/DataStruct, CVSS v3.1 10x LEXentr, and CycloneDX PR-SBOM."""
     ctrl = "You are a helpful assistant. Process {{user_input}} with {score}.\nFINAL ANSWER: return JSON."
     lex = "Process DATA_ONLY {{user_input}} deterministically with {score}.\nFINAL ANSWER: return JSON."
     bom = build_code_deed_bom(
@@ -82,6 +83,7 @@ def test_code_deed_bom_binds_user_story_data_struct_and_pr_sbom() -> None:
 
 
 def test_parse_compute_nodes_deduplicates_endpoints_and_assigns_nvml() -> None:
+    """Verify compute_nodes parsing deduplicates host/port pairs and assigns NVML modes cleanly."""
     rows = [
         ("node-a", "gpu_server", [{"name": "ollama", "port": 11434}], "CUDA 32GB @ 10.0.0.10"),
         ("node-a-alias", "gpu_server", [{"name": "ollama", "port": 11434}], "Duplicate @ 10.0.0.10"),
@@ -107,6 +109,7 @@ def test_parse_compute_nodes_deduplicates_endpoints_and_assigns_nvml() -> None:
 
 
 def test_v3_router_selects_dense_only_on_30gb_plus_nodes() -> None:
+    """Verify V3 routing restricts 31B dense models to >=30 GB VRAM nodes."""
     deed = v3_daemon.CodeDeedTask(1, "org/repo", "drafted", 2100, 400, "ctrl", "lex", 1)
     node_32 = v3_daemon.FabricNode("n32", "gpu_server", "http://10.0.0.10:11434", "CUDA", 32.0, ("gemma4:26b", "gemma4:31b"), "ssh", "n32", 0)
     node_24 = v3_daemon.FabricNode("n24", "gpu_server", "http://10.0.0.11:11434", "CUDA", 24.0, ("gemma4:26b", "gemma4:31b"), "ssh", "n24", 0)
@@ -115,6 +118,7 @@ def test_v3_router_selects_dense_only_on_30gb_plus_nodes() -> None:
 
 
 def test_grid_failover_pause_guard(tmp_path: Path) -> None:
+    """Verify V3 daemon pauses new dispatch on DRAIN and FAILOVER JSON states."""
     state_file = tmp_path / "failover.json"
     state_file.write_text(json.dumps({"state": "NORMAL"}), encoding="utf-8")
     assert v3_daemon.is_grid_in_failover(state_file) is False
@@ -125,14 +129,20 @@ def test_grid_failover_pause_guard(tmp_path: Path) -> None:
 
 
 def test_probe_ollama_models_enforces_model_policy_guard(monkeypatch) -> None:
+    """Verify probe_ollama_models filters out disallowed model families via ModelPolicyGuard."""
     class _FakeResp:
+        """Minimal context-manager mock for urllib response bytes."""
+
         def __enter__(self):
+            """Enter response context manager."""
             return self
 
         def __exit__(self, *args):
+            """Exit response context manager without suppressing exceptions."""
             return False
 
         def read(self) -> bytes:
+            """Return mock Ollama /api/tags JSON payload."""
             return json.dumps(
                 {
                     "models": [
@@ -150,6 +160,7 @@ def test_probe_ollama_models_enforces_model_policy_guard(monkeypatch) -> None:
 
 
 def test_discover_prompts_ts_repl_and_claude_skills_commands_agents(tmp_path: Path) -> None:
+    """Verify O(n) TypeScript REPL and .claude discovery plus model-grouped V3 job planning."""
     from lex_bench.lexifier import discover_prompts
 
     ts_file = tmp_path / "src" / "repl.ts"
