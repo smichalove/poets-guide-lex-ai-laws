@@ -21,8 +21,10 @@ Arbitrate, verify, sanitize, seal, and audit every repository edit, prompt, test
    - Load all system and user prompts dynamically from external `.txt` files under `prompts/` with zero hardcoded fallback strings in `src/`.
    - Seal every benchmark pack with a domain-separated SHA-256 Cantorian Custody Set Object (`0x00` leaf / `0x01` node) verifiable offline via `lex-bench seal --verify-only` and `lex-bench verify`.
    - Report exact non-parametric statistics (Wilcoxon / McNemar `p`-values + `PCG64(seed=42)` bootstrap CIs) and label unmeasured telemetry strictly as `"not tracked"`.
-4. **Mandatory `AGENTS.md` Subscription Block in Every Filed Issue (Self & External):**
-   - Every GitHub issue opened by agents—both external Teach, Learn, Care reports AND internal self-revision issues—MUST include an `## AGENTS.md` guardrail section documenting the deterministic rule that prevents regression.
+4. **Mandatory `AGENTS.md` Subscription Block & Energy Imperative (`Law 120`) in Every Filed Issue (Self & 3P):**
+   - Every GitHub issue opened by agents—both external 3rd-party Teach, Learn, Care reports AND internal self-revision issues—MUST include an `## AGENTS.md` guardrail section that explicitly codifies the **Physical Energy Imperative (`Law 120`)**:
+     - Treat hot-path prompt bloat as a measurable silicon-energy and latency defect (quantified in `J/call`, `kWh / 1M calls` at `1.2–1.5` datacenter PUE, and billed `Mtok / 1M calls`), not a cosmetic nit.
+     - Enforce `<= 400` words and `>= 35%` KV-cache headroom on Layer-1 system prompts, front-load natural domain imperatives in Tokens `1–30`, and hoist deterministic rules out of prompt prose into code to cut quadratic prefill energy (`-15%` to `-67%` Joules) with zero behavioral drift.
 
 ---
 
