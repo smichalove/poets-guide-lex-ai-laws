@@ -1,0 +1,47 @@
+<svg viewBox="0 0 760 280" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: Georgia, serif;">
+  <rect x="0" y="0" width="760" height="280" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="22" y="26" fill="#0f172a" font-size="13.5" font-weight="bold">FIGURE 2 — THREE-LAYER LEX ARCHITECTURE &amp; ASSET DECOMPOSITION (LAWS 00–120)</text>
+  <text x="22" y="42" fill="#475569" font-size="10">Separating immutable mechanical hygiene (Layer 1) from beat/task spans (Layer 2) and cryptographic custody (Layer 3)</text>
+
+  <!-- Layer 1 -->
+  <rect x="22" y="58" width="225" height="200" rx="8" fill="#0f172a" stroke="#14b8a6" stroke-width="1.8"/>
+  <text x="134" y="80" fill="#5eead4" font-size="11.5" font-weight="bold" text-anchor="middle">LAYER 1: h_sys (HYGIENE)</text>
+  <text x="134" y="96" fill="#94a3b8" font-size="9" text-anchor="middle">Immutable System Tuple</text>
+  <line x1="36" y1="106" x2="232" y2="106" stroke="#334155"/>
+  <text x="34" y="124" fill="#e2e8f0" font-size="9.2">• Excises banned openers</text>
+  <text x="34" y="140" fill="#e2e8f0" font-size="9.2">• Enforces &lt;= 400w budget</text>
+  <text x="34" y="156" fill="#e2e8f0" font-size="9.2">• Enforces &gt;= 35% KV headroom</text>
+  <text x="34" y="172" fill="#e2e8f0" font-size="9.2">• Strips global mood clichés</text>
+  <text x="34" y="188" fill="#e2e8f0" font-size="9.2">• Bitwise consts C(X') == C(X)</text>
+  <rect x="34" y="206" width="201" height="38" rx="5" fill="#1e293b"/>
+  <text x="134" y="222" fill="#fbbf24" font-size="8.8" font-weight="bold" text-anchor="middle">Governing LEX Laws:</text>
+  <text x="134" y="236" fill="#fef3c7" font-size="8.6" text-anchor="middle">Law 50.52 (Custody) · Law 120 (Energy)</text>
+
+  <!-- Layer 2 -->
+  <rect x="267" y="58" width="225" height="200" rx="8" fill="#042f2e" stroke="#0d9488" stroke-width="1.8"/>
+  <text x="379" y="80" fill="#5eead4" font-size="11.5" font-weight="bold" text-anchor="middle">LAYER 2: a_t (INTENT SPANS)</text>
+  <text x="379" y="96" fill="#99f6e4" font-size="9" text-anchor="middle">Task / Beat-Scoped Payload</text>
+  <line x1="281" y1="106" x2="477" y2="106" stroke="#115e59"/>
+  <text x="279" y="124" fill="#f0fdfa" font-size="9.2">• UserStory + DataStruct keys</text>
+  <text x="279" y="140" fill="#f0fdfa" font-size="9.2">• P_30 (K &lt;= 3) PMI adjacency</text>
+  <text x="279" y="156" fill="#f0fdfa" font-size="9.2">• translate_compacted() [&lt;5B/MoE]</text>
+  <text x="279" y="172" fill="#f0fdfa" font-size="9.2">• translate_non_dense() [&gt;=31B]</text>
+  <text x="279" y="188" fill="#f0fdfa" font-size="9.2">• Blocks 2nd-Order Blandness</text>
+  <rect x="279" y="206" width="201" height="38" rx="5" fill="#134e4a"/>
+  <text x="379" y="222" fill="#5eead4" font-size="8.8" font-weight="bold" text-anchor="middle">Governing LEX Laws:</text>
+  <text x="379" y="236" fill="#ccfbf1" font-size="8.6" text-anchor="middle">Law 80 (Agency) · Law 90 (Integrity)</text>
+
+  <!-- Layer 3 -->
+  <rect x="512" y="58" width="226" height="200" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="625" y="80" fill="#fbbf24" font-size="11.5" font-weight="bold" text-anchor="middle">LAYER 3: CUSTODY &amp; PUB/SUB</text>
+  <text x="625" y="96" fill="#cbd5e1" font-size="9" text-anchor="middle">Cross-Unit De-Crutch &amp; Ledger</text>
+  <line x1="526" y1="106" x2="722" y2="106" stroke="#334155"/>
+  <text x="524" y="124" fill="#e2e8f0" font-size="9.2">• Caps cross-unit motif crutches</text>
+  <text x="524" y="140" fill="#e2e8f0" font-size="9.2">• PostgreSQL lex_telemetry DB</text>
+  <text x="524" y="156" fill="#e2e8f0" font-size="9.2">• SHA3-512 ordinal_root (PQ)</text>
+  <text x="524" y="172" fill="#e2e8f0" font-size="9.2">• Publish Issue + AGENTS.md</text>
+  <text x="524" y="188" fill="#e2e8f0" font-size="9.2">• Subscribe via skills/lexifier</text>
+  <rect x="524" y="206" width="202" height="38" rx="5" fill="#0f172a"/>
+  <text x="625" y="222" fill="#fbbf24" font-size="8.8" font-weight="bold" text-anchor="middle">Governing LEX Laws:</text>
+  <text x="625" y="236" fill="#fef3c7" font-size="8.6" text-anchor="middle">Law 40.42 (Audit) · Law 70.73 (Prov.)</text>
+</svg>
