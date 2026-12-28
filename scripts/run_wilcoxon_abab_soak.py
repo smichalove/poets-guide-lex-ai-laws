@@ -53,27 +53,48 @@ def sample_nvml_watts(
     samples: list[float],
     interval_s: float = 0.2,
 ) -> None:
-    """Poll GPU power draw in watts until stop_event is signaled."""
+    """Stream GPU power draw in watts via a single persistent nvidia-smi -lms process."""
+    interval_ms = max(100, int(interval_s * 1000))
     query_cmd = [
         "nvidia-smi",
+        "-i",
+        "0",
         "--query-gpu=power.draw",
         "--format=csv,noheader,nounits",
+        "-lms",
+        str(interval_ms),
     ]
     cmd = (
-        ["ssh", "-o", "ConnectTimeout=3", "-o", "BatchMode=yes", ssh_target, " ".join(query_cmd)]
+        ["ssh", "-o", "ConnectTimeout=4", "-o", "BatchMode=yes", ssh_target, " ".join(query_cmd)]
         if ssh_target
         else query_cmd
     )
-    while not stop_event.is_set():
+    proc = subprocess.Popen(
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+        bufsize=1,
+    )
+    try:
+        assert proc.stdout is not None
+        while not stop_event.is_set():
+            line = proc.stdout.readline()
+            if not line:
+                break
+            token = line.strip().split(",")[0].strip()
+            try:
+                val = float(token)
+                if val > 0.0:
+                    samples.append(val)
+            except ValueError:
+                pass
+    finally:
+        proc.terminate()
         try:
-            out = subprocess.check_output(cmd, stderr=subprocess.DEVNULL, timeout=3.0).decode("utf-8")
-            first_line = out.strip().splitlines()[0].strip()
-            val = float(first_line)
-            if val > 0.0:
-                samples.append(val)
-        except (subprocess.SubprocessError, ValueError, IndexError, OSError):
-            pass
-        stop_event.wait(interval_s)
+            proc.wait(timeout=2.0)
+        except subprocess.TimeoutExpired:
+            proc.kill()
 
 
 def run_ollama_arm(
