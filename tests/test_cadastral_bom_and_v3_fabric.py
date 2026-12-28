@@ -118,6 +118,8 @@ def test_grid_failover_pause_guard(tmp_path: Path) -> None:
     state_file = tmp_path / "failover.json"
     state_file.write_text(json.dumps({"state": "NORMAL"}), encoding="utf-8")
     assert v3_daemon.is_grid_in_failover(state_file) is False
+    state_file.write_text(json.dumps({"state": "DRAIN", "power_mode": "DRAIN"}), encoding="utf-8")
+    assert v3_daemon.is_grid_in_failover(state_file) is True
     state_file.write_text(json.dumps({"state": "FAILOVER"}), encoding="utf-8")
     assert v3_daemon.is_grid_in_failover(state_file) is True
 

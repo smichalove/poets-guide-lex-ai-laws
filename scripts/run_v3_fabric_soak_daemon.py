@@ -275,12 +275,18 @@ def select_models_for_node(
 
 
 def is_grid_in_failover(failover_state_file: Path | None) -> bool:
-    """Return True when the external Emporia/Rainforest watchdog reports FAILOVER."""
+    """Return True when the external Emporia/Rainforest JSON signals FAILOVER or DRAIN.
+
+    In-flight soak calls finish cleanly and commit to Postgres before the worker
+    pauses new dispatch (graceful drain without killing active runs).
+    """
     if failover_state_file is None or not failover_state_file.exists():
         return False
     try:
         data = json.loads(failover_state_file.read_text(encoding="utf-8"))
-        return str(data.get("state", "NORMAL")).upper() == "FAILOVER"
+        st = str(data.get("state", "NORMAL")).upper()
+        pm = str(data.get("power_mode", "NORMAL")).upper()
+        return st in ("FAILOVER", "DRAIN", "LOW_POWER") or pm in ("DRAIN", "LOW_POWER")
     except Exception:
         return False
 
