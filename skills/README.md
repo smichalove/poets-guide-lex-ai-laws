@@ -51,6 +51,7 @@ Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-
 | Skill | Purpose | Entry Point |
 | :--- | :--- | :--- |
 | **`lexifier/`** | Multi-surface AST/O(n)-TS/Markdown prompt auditor, `LEXentr` (`100->0`) grader, PR-SBOM exporter & rewriter | [`lexifier/SKILL.md`](./lexifier/SKILL.md) |
+| **`lex-pr-filer/`** | Law `80.81` dry-run upstream PR ticket-bundle builder, custody & Law `90.92` energy holdback verifier, silicon-family witness anonymizer & `CycloneDX-LEX-CodeDeed` PR-SBOM packager | [`lex-pr-filer/SKILL.md`](./lex-pr-filer/SKILL.md) |
 
 ### Asset Decomposition Model (`UserStory` -> `DataStruct` -> `LexTranslationObject`)
 
@@ -76,9 +77,14 @@ python3 skills/lexifier/scripts/lexify.py /path/to/any_ai_repo --no-ollama --jso
 
 # Apply fixes in place (with .bak backups and ast.parse() verification)
 python3 skills/lexifier/scripts/lexify.py /path/to/any_ai_repo --apply --backup
+
+# Assemble a Law 80.81 local PR review bundle (dry-run default; add --write-bundle to save locally)
+python3 skills/lex-pr-filer/scripts/lex_pr_filer.py \
+  --repo owner/repo --file path/to/prompt.md \
+  --original orig.md --proposed lex.md --out-dir ./pr_bundle --dry-run
 ```
 
-See [`AGENTS.md`](./AGENTS.md), [`lexifier/SKILL.md`](./lexifier/SKILL.md), and [`lexifier/references/lex_laws_00_120.txt`](./lexifier/references/lex_laws_00_120.txt) for governance and full CLI options.
+See [`AGENTS.md`](./AGENTS.md), [`lexifier/SKILL.md`](./lexifier/SKILL.md), [`lex-pr-filer/SKILL.md`](./lex-pr-filer/SKILL.md), and [`lexifier/references/lex_laws_00_120.txt`](./lexifier/references/lex_laws_00_120.txt) for governance and full CLI options.
 
 ---
 

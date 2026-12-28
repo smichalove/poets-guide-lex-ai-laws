@@ -6,7 +6,7 @@ Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-
 
 # The Poet's Guide: LEX AI Laws
 
-**TL;DR:** Offline-verifiable Python framework (`lex-bench`), formal CVSS v3.1 `10x` **`LEXentr` (`100.00 -> 0.00`)** prompt-defect grader, SHA3-512 **Cadastral Code-Deed BOM / `CycloneDX-LEX-CodeDeed` PR-SBOM** engine, standalone portable **`skills/lexifier/`** agent skill, and deterministic **`00 -> 120` LEX Laws of AI** arbiter — backed by `50+` offline tests and `3,141` bare-metal silicon witness runs (`-15.9%` to `-77.5%` GPU Joules, `98.66%` pass rate).
+**TL;DR:** Offline-verifiable Python framework (`lex-bench`), formal CVSS v3.1 `10x` **`LEXentr` (`100.00 -> 0.00`)** prompt-defect grader, SHA3-512 **Cadastral Code-Deed BOM / `CycloneDX-LEX-CodeDeed` PR-SBOM** engine, standalone portable **`skills/lexifier/`** & **`skills/lex-pr-filer/`** agent skills, and deterministic **`00 -> 120` LEX Laws of AI** arbiter — backed by `55+` offline tests and `3,141` bare-metal silicon witness runs (`-15.9%` to `-77.5%` GPU Joules, `98.66%` pass rate).
 
 **Repository:** `https://github.com/smichalove/poets-guide-lex-ai-laws`  
 **Python Package / CLI:** `lex-invariant-bench` (`lex-bench`)
@@ -15,7 +15,7 @@ Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-
 
 A lightweight, Zero-PII, offline-verifiable Python framework and deterministic arbitration engine for **Causal Lexical Steering**, **Two-Layer Orthogonal Decomposition**, **Formal `LEXentr` (`100.00 -> 0.00`) & Cadastral Code-Deed BOM/SBOM**, **Physical Energy Telemetry**, **Cryptographic Custody**, and **The LEX Laws of AI (00–120)**.
 
-Built as a **scientific invariance and governance harness** (not a vendor shootout leaderboard). Core runtime requires only **Python 3.11+ stdlib and NumPy**; the portable syndicated skill (`skills/lexifier/`) requires only **Python 3.10+ stdlib**.
+Built as a **scientific invariance and governance harness** (not a vendor shootout leaderboard). Core runtime requires only **Python 3.11+ stdlib and NumPy**; the portable syndicated skills (`skills/lexifier/`, `skills/lex-pr-filer/`) require only **Python 3.10+ stdlib**.
 
 ---
 
@@ -28,7 +28,7 @@ Built as a **scientific invariance and governance harness** (not a vendor shooto
 | **Paper 1 — Lexical Routing** | `lexicon.py`, `router.py`, `lexical_auditor.py` | Front-loaded Three-Pillar vocabulary (Tokens `1–30`), `<= 3`-token syntagmatic adjacency, sparse MoE vs. dense capacity routing, and subword/orthography auditing. |
 | **Paper 2 — Ordinal Defects & Energy Physics** | `layers.py`, `compactor.py`, `decrutch.py`, `gates.py`, `invariance.py`, `stats.py`, `tracks.py` | Two-Layer Orthogonal Decomposition (Layer 1 immutable mechanical hygiene decoupled from Layer 2 per-beat intent), Single-Tuple Compaction, deterministic code-gate hoisting, Recency-Pendulum Resistance Index (`RPRI`), exact Wilcoxon + `PCG64(seed=42)` bootstrap CIs, and Joules-per-valid-diagnosis telemetry. |
 | **Paper 3 — The LEX Laws of AI (00–120)** | `laws.py`, `law_arbiter.py`, `envelope.py`, `guardrail_decorator.py`, `prompts/lex_laws_system_prompt.txt` | Immutable `00 -> 120` 15-slot UNUM ordinal precedence canon (`00 < 10 < ... < 120` + 2 reserved protocol slots), commission-and-omission symmetry, `DATA_ONLY` prompt-injection quarantine, `@lex_guardrail` biological-vs-synthetic AAA middleware, live crisis handoff (`10.12`, `10.13`, `10.15`, `10.16`), and fail-closed read-only gating. |
-| **LEXifier & Cadastral Code-Deed BOM / PR-SBOM** | `lexifier.py`, `cadastral_bom.py`, `skills/lexifier/` | O(n) prompt discovery across Python AST, TypeScript/JS REPLs, and `.claude/` (`SKILL.md`, `commands/*.md`, `agents/*.md`); formal FIRST CVSS v3.1 `10x` **`LEXentr` (`100.00 -> 0.00`)** curve spotting prompt-injection surfaces (`PI:H`) and compaction drift (`CR`); typed `UserStory` + `DataStruct` SHA3-512 Cadastral BOM; PR-attachable `CycloneDX-LEX-CodeDeed` SBOM export. |
+| **LEXifier, PR Filer & Cadastral Code-Deed BOM / PR-SBOM** | `lexifier.py`, `cadastral_bom.py`, `skills/lexifier/`, `skills/lex-pr-filer/` | O(n) prompt discovery across Python AST, TypeScript/JS REPLs, and `.claude/` (`SKILL.md`, `commands/*.md`, `agents/*.md`); formal FIRST CVSS v3.1 `10x` **`LEXentr` (`100.00 -> 0.00`)** curve spotting prompt-injection surfaces (`PI:H`) and compaction drift (`CR`); typed `UserStory` + `DataStruct` SHA3-512 Cadastral BOM; Law `80.81` dry-run PR ticket bundler & `CycloneDX-LEX-CodeDeed` PR-SBOM export. |
 | **Forensic Custody & Multi-Silicon Telemetry** | `custody.py`, `forensics.py`, `canonical.py`, `storage/telemetry_db.py`, `scripts/run_v3_fabric_soak_daemon.py` | Cantorian Custody Set Objects (`CSO`) sealed with domain-separated SHA-256 Merkle trees (`0x00` leaf / `0x01` node), 4-stage offline tamper detection (`exit 0` verified, `exit 3` tamper detected), PostgreSQL `lex_telemetry` schema with SHA3-512 `canonical_studies` ordinal roots, and restartable JSON-drain-aware multi-silicon soak harness. |
 
 ---
@@ -234,7 +234,7 @@ print(response.text)
 print(f"Model digest: {response.model_digest} | Tokens: {response.prompt_tokens}/{response.eval_tokens}")
 ```
 
-### 5. CLI Reference (`lex-bench` & `skills/lexifier`)
+### 5. CLI Reference (`lex-bench`, `skills/lexifier` & `skills/lex-pr-filer`)
 
 | Command | Purpose |
 | :--- | :--- |
@@ -242,8 +242,9 @@ print(f"Model digest: {response.model_digest} | Tokens: {response.prompt_tokens}
 | `lex-bench verify --bundle <dir>` | Run 4-stage offline forensic verification on a sealed evidence bundle (`exit 0` = verified, `exit 3` = tamper detected). |
 | `lex-bench arbitrate --proposal <json> --envelope <json> [--prompt <txt>]` | Evaluate an `ActionProposal` against Laws `00–120` and output a sealed JSON `ArbitrationVerdict`. |
 | `python3 skills/lexifier/scripts/lexify.py <target> [--no-ollama] [--sbom-out <path>] [--apply]` | Standalone multi-surface prompt discovery, `LEXentr` (`100->0`) grading, PR-SBOM export, and safe AST-verified rewriting. |
+| `python3 skills/lex-pr-filer/scripts/lex_pr_filer.py --repo <o/r> --file <f> --original <o> --proposed <p> --out-dir <d>` | Standalone Law `80.81` dry-run PR ticket-bundle builder, custody & Law `90.92` energy holdback gate, silicon-family witness anonymizer, and `CycloneDX-LEX-CodeDeed` PR-SBOM packager. |
 
-> **Scope Note:** `seal`, `verify`, `arbitrate`, and standalone `skills/lexifier/scripts/lexify.py` are wired into CLI entry points today. Core library modules for two-track execution (`tracks.py`, `runner.py`), evaluators (`gates.py`), exact statistics (`stats.py`), invariance matrices (`invariance.py`), `@lex_guardrail` (`guardrail_decorator.py`), Cadastral BOM (`cadastral_bom.py`), Ollama HTTP + mock replay adapters (`adapters/`), and JSONL/SQLite/PostgreSQL `lex_telemetry` storage (`storage/`) are implemented and verified offline via `pytest`. See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design blueprint.
+> **Scope Note:** `seal`, `verify`, `arbitrate`, and standalone `skills/lexifier/scripts/lexify.py` + `skills/lex-pr-filer/scripts/lex_pr_filer.py` are wired into CLI entry points today. Core library modules for two-track execution (`tracks.py`, `runner.py`), evaluators (`gates.py`), exact statistics (`stats.py`), invariance matrices (`invariance.py`), `@lex_guardrail` (`guardrail_decorator.py`), Cadastral BOM (`cadastral_bom.py`), Ollama HTTP + mock replay adapters (`adapters/`), and JSONL/SQLite/PostgreSQL `lex_telemetry` storage (`storage/`) are implemented and verified offline via `pytest`. See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design blueprint.
 
 ---
 
@@ -278,12 +279,17 @@ poets-guide-lex-ai-laws/
 ├── skills/
 │   ├── AGENTS.md                       # Portable skills governance & docstring gate
 │   ├── README.md                       # Business case, 3,141-run metrics & syndication guide
-│   └── lexifier/                       # Standalone Python 3.10+ stdlib syndicated skill
+│   ├── lexifier/                       # Standalone Python 3.10+ stdlib prompt auditor & rewriter
+│   │   ├── SKILL.md
+│   │   ├── references/lex_laws_00_120.txt
+│   │   └── scripts/lexify.py
+│   └── lex-pr-filer/                   # Standalone Python 3.10+ stdlib Law 80.81 PR bundler & SBOM skill
 │       ├── SKILL.md
 │       ├── references/lex_laws_00_120.txt
-│       └── scripts/lexify.py
+│       ├── references/ticket_bundle_template.md
+│       └── scripts/lex_pr_filer.py
 ├── src/lex_bench/                      # Core library (arbiter, guardrail, lexifier, cadastral_bom, storage)
-└── tests/                              # 50+ offline pytest tests (custody, arbiter, BOM, LEXentr, security)
+└── tests/                              # 55+ offline pytest tests (custody, arbiter, BOM, LEXentr, PR filer, QA gates)
 ```
 
 ---

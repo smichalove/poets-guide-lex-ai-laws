@@ -30,6 +30,7 @@ jobs:
         run: |
           MYPYPATH=src:scripts mypy --strict --ignore-missing-imports src scripts tests
           mypy --strict --python-version 3.10 skills/lexifier/scripts/lexify.py
+          mypy --strict --python-version 3.10 skills/lex-pr-filer/scripts/lex_pr_filer.py
 
       - name: Run Google-docstring & annotation lint gate (ruff)
         run: ruff check --select F,B,ANN,D --config 'lint.pydocstyle.convention = "google"' src scripts skills tests

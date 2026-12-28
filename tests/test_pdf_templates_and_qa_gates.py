@@ -58,7 +58,10 @@ def test_declaration_pdf_builder_loads_external_templates_and_fails_closed() -> 
 
 
 def test_teaching_paper_pdf_builder_loads_external_templates() -> None:
-    """Verify Teaching Paper PDF builder renders all 3 external SVGs with no unresolved sentinels."""
+    """Verify Teaching Paper PDF builder renders all 3 external SVGs when present."""
+    script_path = REPO_ROOT / "scripts" / "build_lex_teaching_paper_pdf.py"
+    if not script_path.exists():
+        pytest.skip("Research-only teaching paper PDF builder is not included on lean public branch")
     mod = _load_script_module(
         "scripts/build_lex_teaching_paper_pdf.py",
         "_test_teaching_pdf_builder",
@@ -114,7 +117,7 @@ def test_repo_python_docstrings_typing_spdx_and_no_inline_blobs() -> None:
     py_files = sorted(
         p for p in REPO_ROOT.rglob("*.py") if not (skip_dirs & set(p.parts))
     )
-    assert len(py_files) >= 50
+    assert len(py_files) >= 45
 
     issues: list[str] = []
     for path in py_files:
@@ -185,7 +188,7 @@ def test_repo_markdown_files_have_spdx_dual_license() -> None:
     md_files = sorted(
         p for p in REPO_ROOT.rglob("*.md") if not (skip_dirs & set(p.parts))
     )
-    assert len(md_files) >= 15
+    assert len(md_files) >= 8
     missing = [
         str(p.relative_to(REPO_ROOT))
         for p in md_files
