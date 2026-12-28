@@ -1,3 +1,9 @@
+<!--
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+-->
+
 # PR Soak Ticket Bundle #01 — `anthropics/claude-code` (`defect_id=59`)
 
 **TL;DR:** Frontier-authored, `git apply --check`-verified PR diff for `anthropics/claude-code` (`.claude/commands/triage-issue.md` @ HEAD `83819c4`, `P0-Anthropic-REPL`), reducing prompt size **`819 -> 351` words (`-57.1%`)**, dropping formal CVSS-curve **`LEXentr` from `67.94` (`MEDIUM`) -> `56.54` (`MEDIUM`)**, adding explicit `DATA_ONLY` prompt-injection quarantine, and backed by **`80` bare-metal `N=10 ABABAB` witness runs** across **`4` silicon classes** (up to **`-59.21%` Joules / `217.81 kWh` saved per `1M` calls @ PUE 1.3**). **Status: `DRAFTED` (Law `80.81` human sign-off required prior to `gh pr create`).**

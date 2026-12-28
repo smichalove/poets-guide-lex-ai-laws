@@ -1,5 +1,6 @@
 ---
 name: lexifier
+license: MIT OR Apache-2.0
 description: >-
   Audit, LEXentr-grade (CVSS v3.1 10x curve, 100.00 -> 0.00), and deterministically
   rewrite LLM prompts across Python AST, O(n) TypeScript/JS REPLs, and .claude
@@ -9,6 +10,12 @@ description: >-
   placeholders and parser labels fail-closed, and export PR-attachable
   CycloneDX-LEX-CodeDeed SBOMs.
 ---
+
+<!--
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+-->
 
 # LEXifier — LEX-Governed Prompt Auditor, `LEXentr` Grader & Rewriter
 

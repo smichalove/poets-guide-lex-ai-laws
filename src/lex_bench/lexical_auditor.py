@@ -1,4 +1,13 @@
-"""Paper 1 lexical anchor auditor enforcing Token 1-30 density and >= 35% KV headroom."""
+"""Paper 1 lexical anchor auditor enforcing Token 1-30 density and >= 35% KV headroom.
+
+Provides deterministic lightweight token estimation and Three-Pillar front-load
+auditing across action verbs, technical adjectives, structural modifiers, banned
+conversational openers, and context-window KV-cache headroom ratios.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
@@ -11,13 +20,20 @@ _WORD_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9'_-]*")
 
 
 def estimate_tokens(text: str) -> int:
-    """Deterministic lightweight token estimate (~1.33 tokens/word)."""
+    """Estimate token count deterministically at approximately 1.33 tokens per word.
+
+    Args:
+        text (str): Input prompt or document text to tokenize and count.
+
+    Returns:
+        int: Ceiling-rounded token estimate (``0`` for empty or symbol-only text).
+    """
     words = len(_WORD_RE.findall(text))
     return int(math.ceil(words * 1.33)) if words else 0
 
 
 class LexicalAuditor:
-    """Audits prompts for Three-Pillar front-loading, banned openers, and KV-cache headroom."""
+    """Auditor checking prompts for Three-Pillar front-loading, banned openers, and KV headroom."""
 
     @staticmethod
     def check_kv_headroom(
@@ -26,7 +42,22 @@ class LexicalAuditor:
         num_ctx: int,
         min_headroom: float = 0.35,
     ) -> tuple[float, bool]:
-        """Execute check kv headroom."""
+        """Compute remaining KV-cache context headroom ratio and threshold pass status.
+
+        Args:
+            system_tokens (int): Estimated or measured tokens consumed by the
+                system prompt.
+            attachment_tokens (int): Estimated or measured tokens consumed by
+                attached user or context payloads.
+            num_ctx (int): Total context-window capacity in tokens.
+            min_headroom (float): Minimum fractional KV headroom required to
+                pass (defaults to ``0.35``).
+
+        Returns:
+            tuple[float, bool]: Rounded headroom ratio in four decimal places
+            (``0.0`` when ``num_ctx <= 0``) paired with whether it meets
+            ``min_headroom``.
+        """
         if num_ctx <= 0:
             return 0.0, False
         headroom = (num_ctx - (system_tokens + attachment_tokens)) / float(num_ctx)
@@ -42,7 +73,23 @@ class LexicalAuditor:
         attachment_tokens: int = 0,
         min_headroom: float = 0.35,
     ) -> AnchorAuditReport:
-        """Execute audit prompt."""
+        """Audit a system prompt for Three-Pillar front-loading, openers, and KV headroom.
+
+        Args:
+            system_text (str): Layer-1 system prompt text under evaluation.
+            profile (LexicalPillarProfile): Domain register anchor dictionary
+                defining pillar terms, banned openers, and front-load window size.
+            num_ctx (int): Total model context window in tokens for KV headroom
+                calculation.
+            attachment_tokens (int): Token count of attached context payloads
+                sharing the context window.
+            min_headroom (float): Minimum required free KV-cache headroom ratio.
+
+        Returns:
+            AnchorAuditReport: Complete audit report containing token/word
+            counts, per-pillar opening-window hit counts, density, banned
+            openers found, KV headroom status, and single-tuple law verdict.
+        """
         words = _WORD_RE.findall(system_text)
         word_count = len(words)
         token_count = estimate_tokens(system_text)
@@ -52,7 +99,15 @@ class LexicalAuditor:
         opening_joined = " ".join(opening_window)
 
         def _count_hits(terms: tuple[str, ...]) -> int:
-            """Internal helper: count hits."""
+            """Count how many configured pillar terms match inside the opening window.
+
+            Args:
+                terms (tuple[str, ...]): Single-word or multi-word pillar anchor
+                    terms to match case-insensitively.
+
+            Returns:
+                int: Number of terms present in the opening token window.
+            """
             hits = 0
             for term in terms:
                 t_low = term.lower()

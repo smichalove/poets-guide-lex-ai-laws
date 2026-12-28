@@ -1,21 +1,44 @@
-"""Unit tests for Cadastral BOM Code Deeds and restartable V3 dynamic fabric daemon."""
+"""Unit tests for Cadastral BOM Code Deeds and restartable V3 dynamic fabric daemon.
+
+Validates UserStory/DataStruct serialization, CVSS v3.1 nonlinear LEXentr scoring,
+CycloneDX-LEX-CodeDeed PR-SBOM emission, compute_nodes endpoint deduplication,
+V3 VRAM-aware routing, failover pausing, ModelPolicyGuard filtering, and
+model-grouped job planning.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
 import json
 import sys
 from pathlib import Path
+from typing import Literal
+
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
-from lex_bench.cadastral_bom import build_code_deed_bom, seal_cadastral_bom_ledger
 import run_v3_fabric_soak_daemon as v3_daemon
+from lex_bench.cadastral_bom import (
+    build_code_deed_bom,
+    compute_lex_entropy_score,
+    seal_cadastral_bom_ledger,
+)
+from lex_bench.lexifier import discover_prompts
 
 
 def test_code_deed_bom_binds_user_story_data_struct_and_pr_sbom() -> None:
-    """Verify CodeDeedBOM binds UserStory/DataStruct, CVSS v3.1 10x LEXentr, and CycloneDX PR-SBOM."""
+    """Verify CodeDeedBOM binds storage payloads, LEXentr grades, PR-SBOM, and ledger sealing.
+
+    Exercises UserStory and DataStruct serialization, SHA3-512 code deed binding,
+    HIGH-to-NONE and CRITICAL nonlinear CVSS v3.1 LEXentr transitions, CycloneDX
+    PR-SBOM properties, and order-independent ledger root calculation.
+    """
     ctrl = "You are a helpful assistant. Process {{user_input}} with {score}.\nFINAL ANSWER: return JSON."
     lex = "Process DATA_ONLY {{user_input}} deterministically with {score}.\nFINAL ANSWER: return JSON."
     bom = build_code_deed_bom(
@@ -62,8 +85,6 @@ def test_code_deed_bom_binds_user_story_data_struct_and_pr_sbom() -> None:
     assert "BANNED_CONVERSATIONAL_OPENER" in props["lex:antipatterns_before"]
 
     # Verify CVSS v3.1 nonlinear saturation curve hits CRITICAL (>=90) on severe bloat + injection + ratio
-    from lex_bench.cadastral_bom import compute_lex_entropy_score
-
     severe = compute_lex_entropy_score(
         words=2012,
         tokens=4116,
@@ -83,7 +104,12 @@ def test_code_deed_bom_binds_user_story_data_struct_and_pr_sbom() -> None:
 
 
 def test_parse_compute_nodes_deduplicates_endpoints_and_assigns_nvml() -> None:
-    """Verify compute_nodes parsing deduplicates host/port pairs and assigns NVML modes cleanly."""
+    """Verify compute_nodes parsing deduplicates endpoints and assigns NVML modes.
+
+    Confirms duplicate host/port entries and excluded hostnames are dropped,
+    multi-GPU indices propagate from gpu_index_map, and non-CUDA Apple Silicon
+    nodes receive nvml_mode='none'.
+    """
     rows = [
         ("node-a", "gpu_server", [{"name": "ollama", "port": 11434}], "CUDA 32GB @ 10.0.0.10"),
         ("node-a-alias", "gpu_server", [{"name": "ollama", "port": 11434}], "Duplicate @ 10.0.0.10"),
@@ -96,11 +122,23 @@ def test_parse_compute_nodes_deduplicates_endpoints_and_assigns_nvml() -> None:
         "http://10.0.0.11:11434": ("gemma4:26b",),
         "http://10.0.0.12:11434": ("gemma4:26b", "gpt-oss:20b"),
     }
+
+    def _probe_fake_models(url: str) -> tuple[str, ...]:
+        """Return pre-seeded model tuples for synthetic Ollama endpoints.
+
+        Args:
+            url (str): Candidate Ollama base URL extracted from compute_nodes.
+
+        Returns:
+            tuple[str, ...]: Mocked live model tags for the given endpoint URL.
+        """
+        return fake_models.get(url, ())
+
     nodes = v3_daemon.parse_compute_node_rows(
         rows,
         exclude_hosts={"skip-me"},
         gpu_index_map={"node-b": 1},
-        probe_fn=lambda url: fake_models.get(url, ()),
+        probe_fn=_probe_fake_models,
     )
     assert [n.hostname for n in nodes] == ["node-a", "node-b", "apple-m3"]
     assert nodes[0].nvml_mode == "ssh" and nodes[0].gpu_index == 0
@@ -109,16 +147,44 @@ def test_parse_compute_nodes_deduplicates_endpoints_and_assigns_nvml() -> None:
 
 
 def test_v3_router_selects_dense_only_on_30gb_plus_nodes() -> None:
-    """Verify V3 routing restricts 31B dense models to >=30 GB VRAM nodes."""
+    """Verify V3 fabric routing restricts dense 31B models to nodes with >=30 GB VRAM.
+
+    Ensures large-deed V3 escalation chooses gemma4:31b first on 32 GB nodes while
+    filtering gemma4:31b out on 24 GB nodes to prevent out-of-memory thrashing.
+    """
     deed = v3_daemon.CodeDeedTask(1, "org/repo", "drafted", 2100, 400, "ctrl", "lex", 1)
-    node_32 = v3_daemon.FabricNode("n32", "gpu_server", "http://10.0.0.10:11434", "CUDA", 32.0, ("gemma4:26b", "gemma4:31b"), "ssh", "n32", 0)
-    node_24 = v3_daemon.FabricNode("n24", "gpu_server", "http://10.0.0.11:11434", "CUDA", 24.0, ("gemma4:26b", "gemma4:31b"), "ssh", "n24", 0)
+    node_32 = v3_daemon.FabricNode(
+        "n32",
+        "gpu_server",
+        "http://10.0.0.10:11434",
+        "CUDA",
+        32.0,
+        ("gemma4:26b", "gemma4:31b"),
+        "ssh",
+        "n32",
+        0,
+    )
+    node_24 = v3_daemon.FabricNode(
+        "n24",
+        "gpu_server",
+        "http://10.0.0.11:11434",
+        "CUDA",
+        24.0,
+        ("gemma4:26b", "gemma4:31b"),
+        "ssh",
+        "n24",
+        0,
+    )
     assert v3_daemon.select_models_for_node(node_32, deed)[0] == "gemma4:31b"
     assert "gemma4:31b" not in v3_daemon.select_models_for_node(node_24, deed)
 
 
 def test_grid_failover_pause_guard(tmp_path: Path) -> None:
-    """Verify V3 daemon pauses new dispatch on DRAIN and FAILOVER JSON states."""
+    """Verify the V3 daemon pauses dispatch on DRAIN and FAILOVER grid states.
+
+    Args:
+        tmp_path (Path): Pytest temporary directory for writing mock failover JSON files.
+    """
     state_file = tmp_path / "failover.json"
     state_file.write_text(json.dumps({"state": "NORMAL"}), encoding="utf-8")
     assert v3_daemon.is_grid_in_failover(state_file) is False
@@ -128,21 +194,41 @@ def test_grid_failover_pause_guard(tmp_path: Path) -> None:
     assert v3_daemon.is_grid_in_failover(state_file) is True
 
 
-def test_probe_ollama_models_enforces_model_policy_guard(monkeypatch) -> None:
-    """Verify probe_ollama_models filters out disallowed model families via ModelPolicyGuard."""
-    class _FakeResp:
-        """Minimal context-manager mock for urllib response bytes."""
+def test_probe_ollama_models_enforces_model_policy_guard(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify probe_ollama_models filters disallowed model families via ModelPolicyGuard.
 
-        def __enter__(self):
-            """Enter response context manager."""
+    Args:
+        monkeypatch (pytest.MonkeyPatch): Pytest fixture used to stub urllib.request.urlopen.
+    """
+
+    class _FakeResp:
+        """Minimal context-manager mock returning serialized Ollama /api/tags bytes."""
+
+        def __enter__(self) -> _FakeResp:
+            """Enter the mock HTTP response context manager.
+
+            Returns:
+                _FakeResp: This mock response instance for reading payload bytes.
+            """
             return self
 
-        def __exit__(self, *args):
-            """Exit response context manager without suppressing exceptions."""
+        def __exit__(self, *args: object) -> Literal[False]:
+            """Exit the mock HTTP response context manager without suppressing errors.
+
+            Args:
+                *args (object): Exception type, value, and traceback tuple from the with-block.
+
+            Returns:
+                Literal[False]: Always False so any raised exception propagates cleanly.
+            """
             return False
 
         def read(self) -> bytes:
-            """Return mock Ollama /api/tags JSON payload."""
+            """Return a JSON-encoded Ollama /api/tags response mixing allowed and restricted models.
+
+            Returns:
+                bytes: UTF-8 JSON bytes representing a mock Ollama model inventory.
+            """
             return json.dumps(
                 {
                     "models": [
@@ -154,20 +240,35 @@ def test_probe_ollama_models_enforces_model_policy_guard(monkeypatch) -> None:
                 }
             ).encode("utf-8")
 
-    monkeypatch.setattr(v3_daemon.urllib.request, "urlopen", lambda req, timeout=3.0: _FakeResp())
+    def _fake_urlopen(req: object, timeout: float = 3.0) -> _FakeResp:
+        """Intercept urllib.request.urlopen calls and return the mock response.
+
+        Args:
+            req (object): Outbound urllib Request object or URL string.
+            timeout (float): Socket timeout in seconds supplied by the caller.
+
+        Returns:
+            _FakeResp: Mock context-manager response carrying synthetic model tags.
+        """
+        _ = (req, timeout)
+        return _FakeResp()
+
+    monkeypatch.setattr("urllib.request.urlopen", _fake_urlopen)
     models = v3_daemon.probe_ollama_models("http://127.0.0.1:11434")
     assert models == ("gemma4:26b", "gpt-oss:20b")
 
 
 def test_discover_prompts_ts_repl_and_claude_skills_commands_agents(tmp_path: Path) -> None:
-    """Verify O(n) TypeScript REPL and .claude discovery plus model-grouped V3 job planning."""
-    from lex_bench.lexifier import discover_prompts
+    """Verify TypeScript and .claude prompt discovery, priority tiers, and model-grouped jobs.
 
+    Args:
+        tmp_path (Path): Pytest temporary directory populated with synthetic TS and Markdown files.
+    """
     ts_file = tmp_path / "src" / "repl.ts"
     ts_file.parent.mkdir(parents=True)
     ts_file.write_text(
-        'export const SYSTEM_PROMPT = `You are a helpful coding assistant. '
-        'Analyze {user_input} carefully and return structured JSON output.`;\n',
+        "export const SYSTEM_PROMPT = `You are a helpful coding assistant. "
+        "Analyze {user_input} carefully and return structured JSON output.`;\n",
         encoding="utf-8",
     )
     cmd_file = tmp_path / ".claude" / "commands" / "triage.md"
@@ -187,7 +288,17 @@ def test_discover_prompts_ts_repl_and_claude_skills_commands_agents(tmp_path: Pa
     assert v3_daemon.classify_repo_priority("org/misc-repo") == 2
 
     # Verify model-grouped job planning pins one model across all deeds (eliminates VRAM swap thrashing)
-    node_32 = v3_daemon.FabricNode("n32", "gpu_server", "http://10.0.0.10:11434", "CUDA", 32.0, ("gemma4:26b", "gemma4:31b"), "ssh", "n32", 0)
+    node_32 = v3_daemon.FabricNode(
+        "n32",
+        "gpu_server",
+        "http://10.0.0.10:11434",
+        "CUDA",
+        32.0,
+        ("gemma4:26b", "gemma4:31b"),
+        "ssh",
+        "n32",
+        0,
+    )
     deeds = [
         v3_daemon.CodeDeedTask(1, "anthropics/a", "drafted", 2000, 350, "c", "l", 0, 95.0),
         v3_daemon.CodeDeedTask(2, "anthropics/b", "drafted", 800, 250, "c", "l", 0, 80.0),

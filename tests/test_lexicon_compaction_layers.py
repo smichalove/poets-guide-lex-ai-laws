@@ -1,7 +1,17 @@
-"""Pre-implementation tests for Paper 1 & 2 lexical audit, compaction, two-layer, and de-crutch."""
+"""Unit tests for Paper 1 and Paper 2 lexical auditing, compaction, two-layer composition, and de-crutching.
+
+Covers Token 1-30 front-load pillar audits, KV headroom gating, SingleTupleCompactor
+word budgets and deltas, TwoLayerComposer foreign-column stripping and verbatim span
+preservation, and ThirdOrderDeCrutcher corpus caps and cross-register echo checks.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -9,6 +19,7 @@ import pytest
 from lex_bench.compactor import SingleTupleCompactor
 from lex_bench.decrutch import ThirdOrderDeCrutcher
 from lex_bench.layers import TwoLayerComposer
+from lex_bench.lexical_auditor import LexicalAuditor
 from lex_bench.lexicon import (
     CoupledSyntagmaticSpan,
     DeCrutchRule,
@@ -16,7 +27,6 @@ from lex_bench.lexicon import (
     LexicalPillarProfile,
     PillarKind,
 )
-from lex_bench.lexical_auditor import LexicalAuditor
 
 BENCH_ROOT = Path(__file__).resolve().parents[1]
 VEO_L1 = BENCH_ROOT / "prompts" / "veo_layer1_compact.txt"
@@ -25,7 +35,12 @@ PROSE_L2 = BENCH_ROOT / "prompts" / "prose_layer2_user.txt"
 
 
 def test_lexical_auditor_front_load_and_kv_headroom() -> None:
-    """Verify lexical auditor front load and kv headroom."""
+    """Verify LexicalAuditor enforces Token 1-30 pillar front-loading and KV headroom.
+
+    Audits both the compact Veo Layer-1 system prompt (expected to pass Single-Tuple
+    Law with adequate KV headroom) and a boilerplate conversational opener under a
+    tight context window (expected to fail both banned-opener and headroom gates).
+    """
     profile = LexicalPillarProfile(
         domain_register="cinematography",
         action_verbs=("choreograph", "block", "expand"),
@@ -47,7 +62,11 @@ def test_lexical_auditor_front_load_and_kv_headroom() -> None:
 
 
 def test_single_tuple_compactor_word_budget_and_delta() -> None:
-    """Verify single tuple compactor word budget and delta."""
+    """Verify SingleTupleCompactor enforces Layer-1 word budgets and calculates compaction deltas.
+
+    Checks the canonical Veo Layer-1 prompt stays within its 450-word budget and
+    confirms a 100-to-58 word reduction reports an exact -42.0% word_delta_pct.
+    """
     spec = TwoLayerComposer.load_layer1(
         VEO_L1,
         domain_register="cinematography",
@@ -62,7 +81,12 @@ def test_single_tuple_compactor_word_budget_and_delta() -> None:
 
 
 def test_two_layer_composer_rejects_global_operator_and_preserves_span() -> None:
-    """Verify two layer composer rejects global operator and preserves span."""
+    """Verify TwoLayerComposer blocks forbidden global operators and preserves verbatim spans.
+
+    Confirms Layer-1 loading fails when a forbidden operator appears, verifies
+    foreign-column stripping removes non-allowlisted fields, and checks composed
+    Layer-2 prompts retain coupled syntagmatic spans verbatim with a 64-hex digest.
+    """
     with pytest.raises(ValueError, match="forbidden global operator"):
         TwoLayerComposer.load_layer1(
             PROSE_L1,
@@ -108,14 +132,18 @@ def test_two_layer_composer_rejects_global_operator_and_preserves_span() -> None
 
 
 def test_third_order_decrutcher_caps_and_medical_echoes() -> None:
-    """Verify third order decrutcher caps and medical echoes."""
+    """Verify ThirdOrderDeCrutcher flags corpus repetition caps and non-exempt register echoes.
+
+    Checks that exceeding the max_corpus_occurrences cap on 'amber' fails the audit
+    and that clinical terminology is flagged in non-exempt chapters while skipped in
+    exempt chapter ch5.
+    """
     units = {
         "ch1": "amber hum amber oak amber rain clinical glass",
         "ch2": "cold cedar and sea wind",
         "ch5": "sterile exam room",
     }
     rules = [DeCrutchRule(token_or_regex=r"\bamber\b", max_corpus_occurrences=2)]
-    import re
 
     rep = ThirdOrderDeCrutcher.audit_corpus(
         units,

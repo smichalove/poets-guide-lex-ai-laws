@@ -1,3 +1,9 @@
+<!--
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+-->
+
 # The Poet's Guide: LEX AI Laws
 
 **TL;DR:** Offline-verifiable Python framework (`lex-bench`), formal CVSS v3.1 `10x` **`LEXentr` (`100.00 -> 0.00`)** prompt-defect grader, SHA3-512 **Cadastral Code-Deed BOM / `CycloneDX-LEX-CodeDeed` PR-SBOM** engine, standalone portable **`skills/lexifier/`** agent skill, and deterministic **`00 -> 120` LEX Laws of AI** arbiter — backed by `50+` offline tests and `3,141` bare-metal silicon witness runs (`-15.9%` to `-77.5%` GPU Joules, `98.66%` pass rate).

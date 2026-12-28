@@ -1,3 +1,9 @@
+<!--
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+-->
+
 # LEX Skills — Portable, Law-Governed Prompt Engineering for Humans & AI Agents
 
 **TL;DR:** Unsteered prompts bleed accuracy, cloud API dollars, KV-cache headroom, and physical Watts on both local silicon and frontier models. Drop `skills/lexifier/` into any agent or run `lexify.py` standalone (Python 3.10+ stdlib, zero external dependencies) to **discover Python AST + O(n) TypeScript/JS REPL + `.claude` skill prompts**, **grade defects on the formal CVSS v3.1 `10x` `LEXentr` (`100.00 -> 0.00`) curve**, **spot unquarantined prompt-injection surfaces (`PI:H`)**, **export PR-attachable `CycloneDX-LEX-CodeDeed` SBOMs**, and **enforce the 15-slot UNUM LEX Laws (`00–120`)**.

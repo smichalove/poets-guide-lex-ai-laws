@@ -1,3 +1,9 @@
+<!--
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+-->
+
 # P0 Anthropic REPL & High-Crit CVE Dry-Run Audit (`LEXentr` 100.00 -> 0.00)
 
 **TL;DR:** Zero-mutation RAMDisk dry-run across **11 P0 Anthropic REPL/plugin and high-crit CVE agent repositories** discovered **`1,044` prompts** (`595` failing `80–2,400w` candidates), surfacing **`4` `CRITICAL` (`>=90.00`)** and **`221` `HIGH` (`70.00–89.99`)** `LEXentr` Code Deeds — including **`19` unquarantined prompt-injection surfaces (`Law 30.31` / `Law 100.101`, `PI:H`)**. Zero external GitHub issues or PRs were opened (Law `80.81` draft-only gate).

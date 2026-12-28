@@ -1,5 +1,15 @@
 #!/usr/bin/env python3
-"""Fail-closed public-hygiene gate for poets-guide-lex-ai-laws (exits non-zero on any hit)."""
+"""Fail-closed public-hygiene gate for poets-guide-lex-ai-laws.
+
+Walks the repository tree and fails non-zero whenever forbidden directories,
+disallowed binary or database artifacts, or regex matches for corporate emails,
+internal links, credentialed DSNs, private IPv4 ranges, or personal OS paths
+are detected.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
@@ -41,11 +51,24 @@ TEST_ALLOWLIST = {"tests/test_security_and_legal_hold.py"}
 
 
 def main() -> int:
-    """CLI entry point."""
+    """Scan the repository tree for public-hygiene policy violations.
+
+    Walks all non-ignored directories under ``ROOT``, checks forbidden top-level
+    directories and file extensions, and scans text files against ``CHECKS``
+    while skipping binary assets, self, and allowlisted security test fixtures.
+
+    Returns:
+        int: Exit code ``0`` when zero violations are detected, or ``1`` if any
+        forbidden directory, disallowed extension, or regex hit is reported.
+    """
     hits: list[str] = []
 
     for dirpath, dirnames, filenames in os.walk(ROOT):
-        dirnames[:] = [d for d in dirnames if d not in (".git", "__pycache__", ".pytest_cache", ".venv")]
+        dirnames[:] = [
+            d
+            for d in dirnames
+            if d not in (".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".venv")
+        ]
         rel_dir = Path(dirpath).relative_to(ROOT)
         if rel_dir.parts and rel_dir.parts[0] in FORBIDDEN_DIRS:
             hits.append(f"FORBIDDEN_DIR: {rel_dir}")

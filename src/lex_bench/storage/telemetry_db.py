@@ -4,6 +4,10 @@ Supports both production PostgreSQL clusters (via psycopg2) and zero-dependency
 local SQLite mirrors so downstream researchers and CI suites can bootstrap the
 full canonical_studies -> wild_repos -> prompt_defects -> silicon_runs ->
 github_issues schema with a single Python call.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
 """
 
 from __future__ import annotations
@@ -11,12 +15,13 @@ from __future__ import annotations
 import hashlib
 import re
 import sqlite3
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Sequence
 from urllib.parse import urlparse, urlunparse
 
 DEFAULT_SCHEMA_PATH = Path(__file__).resolve().parent / "lex_telemetry_schema.sql"
+DEFAULT_SQLITE_SCHEMA_PATH = Path(__file__).resolve().parent / "lex_telemetry_sqlite_schema.sql"
 EXPECTED_TABLES: tuple[str, ...] = (
     "canonical_studies",
     "wild_repos",
@@ -25,98 +30,21 @@ EXPECTED_TABLES: tuple[str, ...] = (
     "github_issues",
 )
 
-_SQLITE_DDL = """
-CREATE TABLE IF NOT EXISTS canonical_studies (
-    study_id TEXT PRIMARY KEY,
-    ordinal_index INTEGER NOT NULL UNIQUE,
-    study_name TEXT NOT NULL,
-    cso_id TEXT NOT NULL,
-    repo_count INTEGER NOT NULL DEFAULT 0,
-    prompt_count INTEGER NOT NULL DEFAULT 0,
-    ordinal_root TEXT NOT NULL,
-    parent_ordinal_root TEXT,
-    hash_alg TEXT NOT NULL DEFAULT 'SHA3-512',
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS wild_repos (
-    repo_full_name TEXT PRIMARY KEY,
-    study_id TEXT NOT NULL REFERENCES canonical_studies(study_id) ON DELETE CASCADE,
-    stars INTEGER NOT NULL DEFAULT 0,
-    pushed_at TEXT,
-    open_issues_count INTEGER NOT NULL DEFAULT 0,
-    prompts_total INTEGER NOT NULL DEFAULT 0,
-    prompts_changed INTEGER NOT NULL DEFAULT 0,
-    law_pass_before INTEGER NOT NULL DEFAULT 0,
-    law_pass_after INTEGER NOT NULL DEFAULT 0,
-    adj_pass_before INTEGER NOT NULL DEFAULT 0,
-    adj_pass_after INTEGER NOT NULL DEFAULT 0,
-    banned_before INTEGER NOT NULL DEFAULT 0,
-    banned_after INTEGER NOT NULL DEFAULT 0,
-    over_400w_count INTEGER NOT NULL DEFAULT 0,
-    roi_score REAL NOT NULL DEFAULT 0.0,
-    scanned_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS prompt_defects (
-    defect_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    repo_full_name TEXT NOT NULL REFERENCES wild_repos(repo_full_name) ON DELETE CASCADE,
-    file_path TEXT NOT NULL,
-    line_start INTEGER NOT NULL,
-    symbol TEXT NOT NULL,
-    words_before INTEGER NOT NULL,
-    words_after INTEGER NOT NULL,
-    tokens_before INTEGER NOT NULL,
-    tokens_after INTEGER NOT NULL,
-    banned_openers TEXT NOT NULL DEFAULT '[]',
-    adj_before INTEGER NOT NULL,
-    adj_after INTEGER NOT NULL,
-    law_before INTEGER NOT NULL,
-    law_after INTEGER NOT NULL,
-    original_digest TEXT NOT NULL,
-    hash_alg TEXT NOT NULL DEFAULT 'SHA3-512',
-    user_story_json TEXT NOT NULL,
-    data_struct_json TEXT NOT NULL,
-    compacted_text TEXT NOT NULL,
-    non_dense_text TEXT NOT NULL,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(repo_full_name, file_path, line_start, symbol)
-);
-
-CREATE TABLE IF NOT EXISTS silicon_runs (
-    run_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    defect_id INTEGER REFERENCES prompt_defects(defect_id) ON DELETE SET NULL,
-    node_name TEXT NOT NULL,
-    gpu_name TEXT NOT NULL,
-    arch_class TEXT NOT NULL,
-    model_name TEXT NOT NULL,
-    arm TEXT NOT NULL,
-    prompt_tokens INTEGER NOT NULL,
-    wall_ms REAL NOT NULL,
-    avg_watts REAL,
-    joules REAL,
-    tok_per_sec REAL,
-    passed INTEGER NOT NULL,
-    recorded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS github_issues (
-    issue_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    repo_full_name TEXT NOT NULL REFERENCES wild_repos(repo_full_name) ON DELETE CASCADE,
-    defect_id INTEGER REFERENCES prompt_defects(defect_id) ON DELETE SET NULL,
-    status TEXT NOT NULL DEFAULT 'drafted',
-    issue_title TEXT NOT NULL,
-    issue_url TEXT,
-    agents_md_included INTEGER NOT NULL DEFAULT 1,
-    filed_at TEXT,
-    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-"""
-
 
 @dataclass(frozen=True, slots=True)
 class BootstrapReport:
-    """Verification report returned after initializing a telemetry database."""
+    """Verification report returned after initializing a telemetry database.
+
+    Attributes:
+        backend (str): Provisioned database backend identifier (``"postgresql"`` or
+            ``"sqlite"``).
+        target (str): Target PostgreSQL database name or local SQLite file path.
+        database_created (bool): ``True`` if the database did not previously exist and
+            was newly created during bootstrap.
+        tables_verified (tuple[str, ...]): Sorted tuple of table names confirmed present
+            in the target schema after applying DDL.
+        schema_sha3_512 (str): Hexadecimal SHA3-512 digest of the applied DDL script.
+    """
 
     backend: str
     target: str
@@ -126,7 +54,17 @@ class BootstrapReport:
 
 
 def compute_ordinal_root(digests: Sequence[str]) -> str:
-    """Compute NIST FIPS 202 SHA3-512 ordinal root over an ordered sequence of digests."""
+    """Compute a NIST FIPS 202 SHA3-512 ordinal root over an ordered digest sequence.
+
+    Streams each UTF-8 digest followed by a newline delimiter into a SHA3-512 hasher
+    so the resulting root is strictly sensitive to both content and element order.
+
+    Args:
+        digests (Sequence[str]): Ordered sequence of hexadecimal digest strings to bind.
+
+    Returns:
+        str: Lowercase 128-character hexadecimal SHA3-512 digest.
+    """
     hasher = hashlib.sha3_512()
     for digest in digests:
         hasher.update(digest.encode("utf-8"))
@@ -135,7 +73,22 @@ def compute_ordinal_root(digests: Sequence[str]) -> str:
 
 
 def _split_admin_dsn(dsn: str) -> tuple[str, str]:
-    """Derive maintenance 'postgres' DSN and target database name from a PostgreSQL URI."""
+    """Derive a maintenance ``postgres`` DSN and validated target database identifier.
+
+    Parses ``dsn``, extracts the path database name, rejects names failing the strict
+    PostgreSQL identifier regex ``[A-Za-z_][A-Za-z0-9_]*`` to prevent SQL injection,
+    and rewrites the URI path to ``/postgres``.
+
+    Args:
+        dsn (str): PostgreSQL connection URI targeting the desired telemetry database.
+
+    Returns:
+        tuple[str, str]: Pair of ``(admin_dsn, db_name)`` where ``admin_dsn`` connects
+        to the maintenance ``postgres`` database and ``db_name`` is the validated target.
+
+    Raises:
+        ValueError: If the target database name in ``dsn`` is empty or invalid.
+    """
     parsed = urlparse(dsn)
     db_name = parsed.path.lstrip("/")
     if not db_name or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", db_name):
@@ -149,7 +102,21 @@ class TelemetryDatabase:
 
     @staticmethod
     def create_database_if_missing(dsn: str) -> bool:
-        """Create the target PostgreSQL database if it does not yet exist."""
+        """Create the target PostgreSQL database if it does not already exist.
+
+        Connects to the maintenance ``postgres`` database with autocommit enabled,
+        checks ``pg_database`` for the validated target identifier, and executes a
+        quoted ``CREATE DATABASE`` statement only when absent.
+
+        Args:
+            dsn (str): PostgreSQL connection URI specifying the target database name.
+
+        Returns:
+            bool: ``True`` if a new database was created; ``False`` if it already existed.
+
+        Raises:
+            ValueError: If ``dsn`` specifies an invalid target PostgreSQL database name.
+        """
         import psycopg2
         from psycopg2 import sql
 
@@ -172,7 +139,25 @@ class TelemetryDatabase:
         dsn: str,
         schema_path: Path = DEFAULT_SCHEMA_PATH,
     ) -> tuple[tuple[str, ...], str]:
-        """Apply lex_telemetry_schema.sql idempotently and return verified table names."""
+        """Apply the PostgreSQL telemetry schema idempotently and verify all tables.
+
+        Reads the UTF-8 SQL schema from ``schema_path``, hashes its contents with
+        SHA3-512, executes the DDL against ``dsn``, queries ``information_schema.tables``
+        in schema ``public``, and verifies every table in ``EXPECTED_TABLES`` exists.
+
+        Args:
+            dsn (str): PostgreSQL connection URI for the target telemetry database.
+            schema_path (Path): Path to the SQL DDL file (defaults to
+                ``DEFAULT_SCHEMA_PATH``).
+
+        Returns:
+            tuple[tuple[str, ...], str]: Pair of sorted verified public table names and
+            the lowercase SHA3-512 hexadecimal digest of the applied schema text.
+
+        Raises:
+            RuntimeError: If any table listed in ``EXPECTED_TABLES`` is missing after
+                executing the DDL script.
+        """
         import psycopg2
 
         ddl = schema_path.read_text(encoding="utf-8")
@@ -200,7 +185,20 @@ class TelemetryDatabase:
         dsn: str,
         schema_path: Path = DEFAULT_SCHEMA_PATH,
     ) -> BootstrapReport:
-        """Create PostgreSQL database (if absent), apply DDL, and verify all 5 tables."""
+        """Create the PostgreSQL database if absent, apply DDL, and verify all five tables.
+
+        Args:
+            dsn (str): PostgreSQL connection URI for the target telemetry database.
+            schema_path (Path): Path to the canonical SQL DDL file to apply.
+
+        Returns:
+            BootstrapReport: Provisioning summary containing backend name, target DB,
+            creation flag, verified tables, and schema SHA3-512 digest.
+
+        Raises:
+            ValueError: If ``dsn`` contains an invalid PostgreSQL database identifier.
+            RuntimeError: If post-migration schema verification detects missing tables.
+        """
         created = cls.create_database_if_missing(dsn)
         tables, schema_hash = cls.apply_postgres_schema(dsn, schema_path=schema_path)
         _, db_name = _split_admin_dsn(dsn)
@@ -213,14 +211,39 @@ class TelemetryDatabase:
         )
 
     @staticmethod
-    def bootstrap_sqlite(db_path: Path) -> BootstrapReport:
-        """Create and initialize a zero-dependency local SQLite telemetry database."""
+    def bootstrap_sqlite(
+        db_path: Path,
+        schema_path: Path = DEFAULT_SQLITE_SCHEMA_PATH,
+    ) -> BootstrapReport:
+        """Create and initialize a zero-dependency local SQLite telemetry database.
+
+        Enables SQLite foreign-key enforcement, loads and applies the external five-table
+        DDL script from ``schema_path`` idempotently, and verifies that every table in
+        ``EXPECTED_TABLES`` is present in ``sqlite_master``.
+
+        Args:
+            db_path (Path): Filesystem path for the local SQLite database file; parent
+                directories are created automatically if missing.
+            schema_path (Path): Path to the external SQLite DDL file (defaults to
+                ``DEFAULT_SQLITE_SCHEMA_PATH``).
+
+        Returns:
+            BootstrapReport: Provisioning summary containing backend ``"sqlite"``,
+            target path, creation flag, verified table names, and DDL SHA3-512 digest.
+
+        Raises:
+            FileNotFoundError: If ``schema_path`` does not exist.
+            RuntimeError: If schema verification detects any missing expected tables.
+        """
+        if not schema_path.is_file():
+            raise FileNotFoundError(f"Missing SQLite telemetry schema file: {schema_path}")
+        sqlite_ddl = schema_path.read_text(encoding="utf-8")
         existed = db_path.exists()
         db_path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(str(db_path))
         try:
             conn.execute("PRAGMA foreign_keys = ON;")
-            conn.executescript(_SQLITE_DDL)
+            conn.executescript(sqlite_ddl)
             cur = conn.execute(
                 "SELECT name FROM sqlite_master WHERE type = 'table' "
                 "AND name NOT LIKE 'sqlite_%' ORDER BY name"
@@ -237,5 +260,5 @@ class TelemetryDatabase:
             target=str(db_path),
             database_created=not existed,
             tables_verified=present,
-            schema_sha3_512=hashlib.sha3_512(_SQLITE_DDL.encode("utf-8")).hexdigest(),
+            schema_sha3_512=hashlib.sha3_512(sqlite_ddl.encode("utf-8")).hexdigest(),
         )

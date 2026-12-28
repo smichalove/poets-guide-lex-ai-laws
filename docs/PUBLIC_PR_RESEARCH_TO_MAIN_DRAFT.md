@@ -1,3 +1,9 @@
+<!--
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+-->
+
 # Public Pull Request Prep Draft: `research` -> `main` (`poets-guide-lex-ai-laws`)
 
 **TL;DR:** Law `80.81` draft-only Public PR package preparing `research -> main` (`https://github.com/smichalove/poets-guide-lex-ai-laws/compare/main...research`) with portable **`skills/lexifier/`**, formal CVSS v3.1 `10x` **`LEXentr` (`100.00 -> 0.00`)**, SHA3-512 **Cadastral Code-Deed BOM / `CycloneDX-LEX-CodeDeed` PR-SBOM**, `@lex_guardrail` AAA middleware, PostgreSQL `lex_telemetry` schema, `50` offline passing tests, and `3,141`-run silicon-family-only energy validation (`-15.9%` to `-77.5%` GPU Joules, `98.66%` pass rate). **NOT OPENED LIVE** pending explicit human `git ls-files` sign-off (`AGENTS.md` §3).

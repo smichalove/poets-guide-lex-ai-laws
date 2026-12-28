@@ -1,4 +1,13 @@
-"""Pre-implementation tests for tracks, evaluators, RPRI, energy, and statistical inference."""
+"""Unit tests for benchmark tracks, evaluators, RPRI, energy accounting, and statistics.
+
+Verifies TrackPlanner deduplication, Veo/Hybrid/DFT domain gate evaluators,
+RecencyPendulumIndex invariance vs recency lock, EnergyEfficiencyCalculator
+edge cases, Wilcoxon/McNemar/Bootstrap/Holm statistical tests, and InvarianceMatrix.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
@@ -21,7 +30,11 @@ from lex_bench.tracks import TrackPlanner
 
 
 def test_track_planner_deduplicates_anchor_arm_b() -> None:
-    """Verify track planner deduplicates anchor arm b."""
+    """Verify TrackPlanner schedules each track accurately and emits anchor Arm B once.
+
+    Confirms NON_COMPACTED, COMPACTED, and BOTH modes return exact arm tuples
+    without duplicating shared anchor Arm B when both tracks run together.
+    """
     assert TrackPlanner.plan(TrackMode.NON_COMPACTED) == (ArmId.A, ArmId.B, ArmId.C_NO_COMPACT)
     assert TrackPlanner.plan(TrackMode.COMPACTED) == (ArmId.B, ArmId.D_COMPACT)
     both = TrackPlanner.plan(TrackMode.BOTH)
@@ -30,7 +43,11 @@ def test_track_planner_deduplicates_anchor_arm_b() -> None:
 
 
 def test_veo_hybrid_and_dft_evaluators() -> None:
-    """Verify veo hybrid and dft evaluators."""
+    """Verify Veo, Telemetry Hybrid, and Telemetry DFT evaluators enforce domain gates.
+
+    Checks placeholder preservation on raw Veo plates, sign-inversion detection
+    (G7) on hybrid telemetry, and salutation/DFT jargon rejection (D2, D5).
+    """
     veo_unit = CustodyUnit.build("S1", "W1", {"placeholders": ["{LEAH_DESC}"]})
     veo_ok = VeoPlateEvaluator().evaluate(
         veo_unit,
@@ -67,7 +84,11 @@ def test_veo_hybrid_and_dft_evaluators() -> None:
 
 
 def test_rpri_order_invariant_vs_recency_lock() -> None:
-    """Verify rpri order invariant vs recency lock."""
+    """Verify RecencyPendulumIndex separates order-invariant outputs from recency lock.
+
+    Asserts neutral symmetric outputs yield RPRI near 0.0 while outputs that
+    verbatim mirror whichever evidence block appeared last yield RPRI > 0.7.
+    """
     e0 = "alpha beta gamma delta epsilon zeta"
     e1 = "omega psi chi phi upsilon tau"
     inv = RecencyPendulumIndex.compute(
@@ -88,7 +109,11 @@ def test_rpri_order_invariant_vs_recency_lock() -> None:
 
 
 def test_energy_inf_when_zero_valid_and_ratio() -> None:
-    """Verify energy inf when zero valid and ratio."""
+    """Verify EnergyEfficiencyCalculator reports infinite J/valid on zero passes and exact ratios.
+
+    Confirms failed diagnostic windows produce infinite joules_per_valid_diagnosis
+    rather than dividing by zero, while valid windows compute exact baseline ratios.
+    """
     zero_valid = EvalOutcome(
         unit_id="U1",
         arm=ArmId.B,
@@ -119,7 +144,12 @@ def test_energy_inf_when_zero_valid_and_ratio() -> None:
 
 
 def test_statistical_audit_and_invariance_matrix() -> None:
-    """Verify statistical audit and invariance matrix."""
+    """Verify StatisticalAudit hypothesis tests, second-order metrics, and InvarianceMatrix.
+
+    Tests exact and asymptotic Wilcoxon signed-rank dispatch, exact McNemar p-values,
+    deterministic paired bootstrap confidence intervals, Holm-Bonferroni adjustment,
+    MATTR-50 and sentence-length IQR metrics, and cross-family INVARIANT verdicts.
+    """
     a = [0.0] * 12
     b = [1.0] * 12
     name, p = StatisticalAudit.exact_wilcoxon(a, b)
@@ -137,12 +167,42 @@ def test_statistical_audit_and_invariance_matrix() -> None:
     assert StatisticalAudit.holm_bonferroni([0.01, 0.04])[0] == pytest.approx(0.02)
 
     assert SecondOrderMetrics.corpus_mattr_50(["one two three four five"]) == pytest.approx(1.0)
-    assert SecondOrderMetrics.sentence_length_iqr(["Short one. Medium length here now. A considerably longer sentence with extra clauses."]) > 0.0
+    assert (
+        SecondOrderMetrics.sentence_length_iqr(
+            ["Short one. Medium length here now. A considerably longer sentence with extra clauses."]
+        )
+        > 0.0
+    )
 
-    mk = lambda u, ok: EvalOutcome(u, ArmId.D_COMPACT, (TrackMode.COMPACTED,), ok, ok, ok, (), "x", 1, 10, 10, "estimated", 0.1)
+    def _make_outcome(unit_id: str, ok: bool) -> EvalOutcome:
+        """Build a synthetic Arm D compacted EvalOutcome for cross-family invariance tests.
+
+        Args:
+            unit_id (str): Unique custody unit identifier for the synthetic trial.
+            ok (bool): Pass flag applied uniformly across structural, integrity, and valid fields.
+
+        Returns:
+            EvalOutcome: Immutable evaluation outcome configured for TrackMode.COMPACTED.
+        """
+        return EvalOutcome(
+            unit_id,
+            ArmId.D_COMPACT,
+            (TrackMode.COMPACTED,),
+            ok,
+            ok,
+            ok,
+            (),
+            "x",
+            1,
+            10,
+            10,
+            "estimated",
+            0.1,
+        )
+
     rep = InvarianceMatrix.evaluate(
         TrackMode.COMPACTED,
-        {"m1": [mk("U1", True), mk("U2", True)], "m2": [mk("U1", True), mk("U2", True)]},
+        {"m1": [_make_outcome("U1", True), _make_outcome("U2", True)], "m2": [_make_outcome("U1", True), _make_outcome("U2", True)]},
         partition="cross_family",
     )
     assert rep.non_regression_agreement == pytest.approx(1.0)

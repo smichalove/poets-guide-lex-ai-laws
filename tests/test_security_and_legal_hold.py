@@ -1,4 +1,13 @@
-"""Pre-implementation security, sanitization, legal-hold, and read-only SQLite tests."""
+"""Unit tests for metadata sanitization, legal-hold path guards, and storage immutability.
+
+Verifies MetadataSanitizer detects private IP addresses, local user paths, email
+identifiers, and custom blocked tokens; confirms assert_outside_legal_hold blocks
+writes under protected roots; and tests JSONLStore and read-only SQLiteStore roundtrips.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
@@ -12,7 +21,12 @@ from lex_bench.storage.sqlite_store import SQLiteStore
 
 
 def test_metadata_sanitizer_blocks_private_ip_path_and_email() -> None:
-    """Verify metadata sanitizer blocks private ip path and email."""
+    """Verify MetadataSanitizer flags private IPs, OS user paths, emails, and custom tokens.
+
+    Confirms clean payloads produce zero findings while payloads containing
+    RFC1918 addresses, home-directory paths, email addresses, or operator-blocked
+    hostnames raise ValueError fail-closed.
+    """
     san = MetadataSanitizer(blocked_tokens=("secret-lab-host",))
     assert san.scan({"note": "clean benchmark summary"}) == ()
     with pytest.raises(ValueError, match="private_ip_detected"):
@@ -26,7 +40,11 @@ def test_metadata_sanitizer_blocks_private_ip_path_and_email() -> None:
 
 
 def test_legal_hold_blocks_writes_inside_protected_root(tmp_path: Path) -> None:
-    """Verify legal hold blocks writes inside protected root."""
+    """Verify assert_outside_legal_hold blocks paths inside protected directories and permits siblings.
+
+    Args:
+        tmp_path (Path): Pytest temporary directory hosting a mock protected archive root.
+    """
     protected = tmp_path / "ro_archive"
     protected.mkdir()
     with pytest.raises(ValueError, match="Legal-hold"):
@@ -35,7 +53,11 @@ def test_legal_hold_blocks_writes_inside_protected_root(tmp_path: Path) -> None:
 
 
 def test_jsonl_and_sqlite_stores_roundtrip_and_readonly(tmp_path: Path) -> None:
-    """Verify jsonl and sqlite stores roundtrip and readonly."""
+    """Verify JSONLStore and SQLiteStore persist records and enforce read-only SQLite immutability.
+
+    Args:
+        tmp_path (Path): Pytest temporary directory for creating isolated JSONL and SQLite stores.
+    """
     js = JSONLStore(tmp_path / "jsonl")
     js.record_ledger({"ledger_id": "L1", "cso_id": "C1"})
     js.record_evaluation({"trial_evidence_sha256": "abc", "cso_id": "C1", "unit_id": "U1"})

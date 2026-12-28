@@ -1,3 +1,9 @@
+<!--
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+-->
+
 # Autonomous 8-Repository Wild GitHub `N = 10` `ABABAB` Bare-Metal Soak Results (`441` Total Runs)
 
 **TL;DR:** Expanded the live bare-metal PostgreSQL `lex_telemetry` corpus from `281` to **`441` audited silicon runs** across **`8` top-starred public Python AI repositories** (`+6` newly compacted and soaked repositories, `8/8` Law-compliant `law_after = True`, `8/8` Law-80.81 drafted issue cards, zero external posts). Six of eight new `N = 10` alternating `ABABAB` soak suites reached exact monotonic two-sided Wilcoxon significance (**`p = 0.001953`**, `10/10` paired wins), cutting bare-metal GPU energy by up to **`-66.87%` Joules (`987.74 -> 322.33 J`)** on `31B` Dense and **`-60.55%` Joules (`473.09 -> 183.77 J`)** on `26B` Sparse MoE, while demonstrating a **`-27.13%` wall-time reduction (`p = 0.001953`) at equal prompt token count (`1,668` vs `1,673` PTok)** on `bytedance/deer-flow`.

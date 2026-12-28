@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """Run LEX prompt auditing and deterministic rewriting against any AI codebase.
 
-Default mode is dry-run (shows before/after LEX telemetry and unified diffs).
-Pass --apply to rewrite discovered prompts in place (with AST syntax verification).
+Default mode is dry-run, emitting before/after LEX telemetry and unified diffs
+without mutating files. Pass ``--apply`` to rewrite discovered prompts in place
+after fail-closed ``ast.parse()`` syntax verification.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
 """
 
 from __future__ import annotations
@@ -12,6 +17,7 @@ import json
 import os
 import sys
 from collections import defaultdict
+from collections.abc import Sequence
 from dataclasses import asdict
 from pathlib import Path
 
@@ -28,7 +34,16 @@ from lex_bench.lexifier import (  # noqa: E402
 
 
 def _to_json_record(res: LexifyResult) -> dict[str, object]:
-    """Serialize a LexifyResult into a JSON-safe dictionary."""
+    """Serialize a LexifyResult into a JSON-compatible dictionary.
+
+    Args:
+        res (LexifyResult): Prompt audit and rewrite outcome produced by
+            ``lexify_candidate``.
+
+    Returns:
+        dict[str, object]: Dictionary containing file location, audit metrics
+            before and after rewriting, deltas, warnings, and prompt texts.
+    """
     return {
         "path": str(res.candidate.path),
         "kind": res.candidate.kind,
@@ -46,8 +61,17 @@ def _to_json_record(res: LexifyResult) -> dict[str, object]:
     }
 
 
-def main(argv: list[str] | None = None) -> int:
-    """CLI entry point for scanning and rewriting prompts across a codebase."""
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the repository-integrated LEX prompt auditor and rewriter CLI.
+
+    Args:
+        argv (Sequence[str] | None): Optional CLI argument vector. When
+            ``None``, arguments are parsed from ``sys.argv[1:]``.
+
+    Returns:
+        int: Process exit code (``0`` on success, ``2`` when the target path
+            does not exist).
+    """
     parser = argparse.ArgumentParser(
         description="Audit and deterministically rewrite prompts in any AI codebase using LEX rules.",
     )

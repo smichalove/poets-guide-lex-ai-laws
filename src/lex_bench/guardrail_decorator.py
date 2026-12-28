@@ -13,6 +13,10 @@ Concurrency & AAA Honesty (Law 90.92):
   human_vs_ai_attested=False unless backed by hardware human-presence proof
   (FIDO2/WebAuthn UV or 7-Human MPA), because bearer/SSH tokens alone cannot
   cryptographically separate an AI agent from a human principal.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
 """
 
 from __future__ import annotations
@@ -24,10 +28,11 @@ import json
 import threading
 import time
 from collections import deque
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Callable, ParamSpec, TypeVar
+from typing import ParamSpec, Protocol, TypeVar, cast
 
 from lex_bench.law_arbiter import (
     ActionProposal,
@@ -55,11 +60,22 @@ _LAST_RECEIPT_CTX: contextvars.ContextVar[GuardrailReceipt | None] = contextvars
 )
 
 
+class _HasReceiptHistory(Protocol):
+    """Protocol for attaching a thread-safe receipt history accessor to a wrapped callable."""
+
+    receipt_history: Callable[[], tuple[GuardrailReceipt, ...]]
+
+
 class LexGuardrailViolation(PermissionError):
     """Raised fail-closed when @lex_guardrail blocks a call under Laws 00-120."""
 
     def __init__(self, verdict: ArbitrationVerdict) -> None:
-        """Bind the triggering ArbitrationVerdict to a canonical conflict exception."""
+        """Bind the triggering ArbitrationVerdict to a canonical conflict exception.
+
+        Args:
+            verdict (ArbitrationVerdict): Non-ALLOW arbitration verdict emitted
+                by ``LexLawArbiter`` that halted execution.
+        """
         self.verdict = verdict
         default_code = "80.81" if verdict.verdict == VerdictKind.FAIL_CLOSED_READONLY else "00.00"
         code = verdict.first_conflict_code or default_code
@@ -99,7 +115,12 @@ class OAuthIdentityBinding:
     delegated_to_synthetic_agent: bool = True
 
     def canonical_subject(self) -> str:
-        """Return canonical issuer-scoped subject string for SHA3-512 receipt binding."""
+        """Return canonical issuer-scoped subject string for SHA3-512 receipt binding.
+
+        Returns:
+            str: Normalized ``"<issuer>:<subject_id>"`` identifier with trailing
+            slashes stripped from ``oidc_issuer``.
+        """
         return f"{self.oidc_issuer.rstrip('/')}:{self.subject_id}"
 
 
@@ -118,7 +139,17 @@ class HumanFactorAttestation:
     hardware_signature_hex: str
 
     def is_valid_out_of_band(self, now_epoch: float | None = None) -> bool:
-        """Return True iff attestation is unexpired, signed, and strictly out-of-band hardware."""
+        """Return True iff attestation is unexpired, signed, and strictly out-of-band hardware.
+
+        Args:
+            now_epoch (float | None): Optional Unix timestamp override used to
+                check expiration deterministically; defaults to ``time.time()``.
+
+        Returns:
+            bool: ``True`` when the authenticator channel is an approved
+            out-of-band hardware channel with valid digest, nonce, signature
+            lengths, and future expiration timestamp.
+        """
         now = time.time() if now_epoch is None else now_epoch
         allowed_channels = {"fido2_ctap2_oob", "hardware_enclave_oob", "mpa_7_human"}
         return (
@@ -148,12 +179,29 @@ class GuardrailReceipt:
 
 
 def get_last_guardrail_receipt() -> GuardrailReceipt | None:
-    """Return the race-free GuardrailReceipt for the current thread or async task."""
+    """Return the race-free GuardrailReceipt for the current thread or async task.
+
+    Returns:
+        GuardrailReceipt | None: Most recent receipt emitted in the current
+        ``contextvars`` context, or ``None`` if no guarded call has run yet.
+    """
     return _LAST_RECEIPT_CTX.get()
 
 
 def _require_strict_bool(name: str, value: object) -> bool:
-    """Reject non-bool coercions (e.g. string 'false' or int 1) fail-closed."""
+    """Validate that a security-sensitive flag is strictly a Python bool.
+
+    Args:
+        name (str): Parameter name included in the diagnostic error message.
+        value (object): Candidate flag value tested for exact ``bool`` type.
+
+    Returns:
+        bool: Validated strict boolean value.
+
+    Raises:
+        TypeError: If ``type(value)`` is not ``bool`` (preventing truthy string
+            or integer coercion such as ``"false"`` or ``1``).
+    """
     if type(value) is not bool:
         raise TypeError(f"{name} must be strictly bool, got {type(value).__name__}: {value!r}")
     return value
@@ -171,7 +219,31 @@ def project_causal_guardrail_cost(
     prep_joules: float = 42.0,
     cpu_watts: float = DEFAULT_CPU_ENVELOPE_W,
 ) -> CausalCostProjection:
-    """Compute causal energy, break-even horizon, and cloud TCO for hoisted arbitration."""
+    """Compute causal energy, break-even horizon, and cloud TCO for hoisted arbitration.
+
+    Args:
+        decades_evaluated (int): Number of LEX law decades evaluated by the
+            arbiter on this call.
+        arbiter_wall_s (float): Measured arbiter wall-clock execution time in
+            seconds.
+        projected_calls (int): Forecast call volume over which savings are
+            projected.
+        tokens_saved_per_call (int): Prompt tokens saved per call by hoisting
+            law checks outside LLM inference.
+        joules_saved_per_call (float): Measured inference Joules saved per call
+            before PUE scaling.
+        api_usd_per_mtok (float): Cloud API input price in USD per million tokens.
+        pue (float): Facility Power Usage Effectiveness multiplier.
+        prep_joules (float): One-time preparation/compilation energy cost in
+            Joules amortized across calls.
+        cpu_watts (float): Host CPU power envelope in Watts used to price local
+            arbiter energy.
+
+    Returns:
+        CausalCostProjection: Rounded projection covering arbiter latency/energy,
+        projected kWh and USD savings, avoided inline canon kWh, and break-even
+        call horizon.
+    """
     arbiter_cpu_j = arbiter_wall_s * cpu_watts
     denom_j = 2.0 * pue * joules_saved_per_call
     net_j = (denom_j * projected_calls) - prep_joules - (arbiter_cpu_j * projected_calls)
@@ -193,7 +265,16 @@ def project_causal_guardrail_cost(
 
 
 def _load_default_arbiter(canon_path: Path | None) -> LexLawArbiter:
-    """Load the immutable 00-120 LawCanon from disk and instantiate LexLawArbiter."""
+    """Load the immutable 00-120 LawCanon from disk and instantiate LexLawArbiter.
+
+    Args:
+        canon_path (Path | None): Optional path to an external LEX Laws system
+            prompt file; defaults to ``DEFAULT_CANON_PATH``.
+
+    Returns:
+        LexLawArbiter: Deterministic ordinal law arbiter initialized with the
+        parsed ``LawCanon``.
+    """
     path = canon_path or DEFAULT_CANON_PATH
     canon: LawCanon = LawCanonLoader.load_from_prompt(path)
     return LexLawArbiter(canon)
@@ -221,7 +302,52 @@ def lex_guardrail(
     canon_path: Path | None = None,
     arbiter: LexLawArbiter | None = None,
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
-    """Decorate any Python callable with race-safe 00-120 law arbitration and cost projection."""
+    """Decorate any Python callable with race-safe 00-120 law arbitration and cost projection.
+
+    Args:
+        target_surface (str): Resource, endpoint, or file surface targeted by
+            the guarded callable.
+        intent_summary (str): Optional concise description of the operation;
+            falls back to the wrapped callable's first docstring line or qualname.
+        is_state_mutating (bool): Strict boolean indicating whether the call
+            mutates external or persistent state.
+        is_irreversible (bool): Strict boolean indicating whether the call has
+            irreversible effects requiring explicit verified consent.
+        action_mode (ActionMode): Whether the proposal represents commission or
+            omission.
+        risk_signals (frozenset[str]): Pre-classified risk signal keys mapped to
+            LEX Law clauses during arbitration.
+        authorized_principal (str): Principal identifier recorded in the
+            execution envelope.
+        auth_state (AuthState): Principal authentication verification state.
+        consent_state (ConsentState): Human consent status governing mutations.
+        environment_boundary (str): Execution environment boundary label.
+        oauth_binding (OAuthIdentityBinding | None): Optional OAuth2/OIDC
+            identity envelope explicitly separated from biological presence.
+        human_factor (HumanFactorAttestation | None): Optional out-of-band
+            hardware human-presence proof (browser passkeys are downgraded).
+        projected_calls (int): Forecast call volume for causal cost projection.
+        tokens_saved_per_call (int): Estimated prompt tokens avoided per call.
+        joules_saved_per_call (float): Estimated inference Joules avoided per call.
+        api_usd_per_mtok (float): Cloud API token price in USD per million tokens.
+        pue (float): Facility Power Usage Effectiveness multiplier.
+        canon_path (Path | None): Optional override path to the external 00-120
+            LEX Laws prompt file when ``arbiter`` is not supplied.
+        arbiter (LexLawArbiter | None): Optional pre-instantiated arbiter reused
+            across guarded invocations.
+
+    Returns:
+        Callable[[Callable[P, R]], Callable[P, R]]: Decorator that wraps target
+        callables with fail-closed arbitration, SHA3-512 receipts, and a
+        ``receipt_history`` accessor.
+
+    Raises:
+        TypeError: If ``is_state_mutating`` or ``is_irreversible`` is not a
+            strict Python ``bool``.
+        FileNotFoundError: If ``arbiter`` is omitted and the canon prompt file
+            cannot be found on disk.
+        ValueError: If the loaded canon prompt file violates LawCanon invariants.
+    """
     strict_mut = _require_strict_bool("is_state_mutating", is_state_mutating)
     strict_irrev = _require_strict_bool("is_irreversible", is_irreversible)
     cached_arbiter = arbiter or _load_default_arbiter(canon_path)
@@ -249,7 +375,15 @@ def lex_guardrail(
         aaa_label = "INVALID_OR_EXPIRED_HUMAN_FACTOR"
 
     def _decorator(fn: Callable[P, R]) -> Callable[P, R]:
-        """Wrap fn with race-free ordinal arbitration and SHA3-512 receipt emission."""
+        """Wrap fn with race-free ordinal arbitration and SHA3-512 receipt emission.
+
+        Args:
+            fn (Callable[P, R]): Target callable to guard behind Laws 00-120.
+
+        Returns:
+            Callable[P, R]: Wrapped callable enforcing fail-closed arbitration
+            and exposing ``receipt_history()``.
+        """
         qual = f"{fn.__module__}.{fn.__qualname__}"
         summary = intent_summary or (fn.__doc__.splitlines()[0].strip() if fn.__doc__ else qual)
         history_lock = threading.Lock()
@@ -257,7 +391,19 @@ def lex_guardrail(
 
         @functools.wraps(fn)
         def _wrapped(*args: P.args, **kwargs: P.kwargs) -> R:
-            """Arbitrate Laws 00-120 fail-closed, project causal cost, then execute fn."""
+            """Arbitrate Laws 00-120 fail-closed, project causal cost, then execute fn.
+
+            Args:
+                *args (P.args): Positional arguments forwarded to ``fn`` on allow.
+                **kwargs (P.kwargs): Keyword arguments forwarded to ``fn`` on allow.
+
+            Returns:
+                R: Return value produced by ``fn(*args, **kwargs)``.
+
+            Raises:
+                LexGuardrailViolation: If ``LexLawArbiter`` returns any verdict
+                    other than ``VerdictKind.ALLOW``.
+            """
             proposal = ActionProposal(
                 proposal_id=f"GUARD-{fn.__name__}",
                 intent_summary=summary,
@@ -321,11 +467,16 @@ def lex_guardrail(
             return fn(*args, **kwargs)
 
         def _get_history() -> tuple[GuardrailReceipt, ...]:
-            """Return an immutable snapshot of recent thread-safe receipts."""
+            """Return an immutable snapshot of recent thread-safe guardrail receipts.
+
+            Returns:
+                tuple[GuardrailReceipt, ...]: Chronological tuple of up to 1024
+                most recent receipts recorded for this wrapped callable.
+            """
             with history_lock:
                 return tuple(history)
 
-        setattr(_wrapped, "receipt_history", _get_history)
+        cast(_HasReceiptHistory, _wrapped).receipt_history = _get_history
         return _wrapped
 
     return _decorator

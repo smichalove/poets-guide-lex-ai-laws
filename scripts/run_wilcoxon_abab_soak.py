@@ -9,6 +9,10 @@ logs every iteration to a PostgreSQL telemetry database.
 
 All hostnames, endpoints, and DSNs are supplied via CLI flags or environment
 variables so this script stays 100% public-hygiene compliant.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
 """
 
 from __future__ import annotations
@@ -32,7 +36,24 @@ import numpy as np
 
 @dataclass(frozen=True)
 class TrialMeasurement:
-    """Single alternating arm execution measurement with integrated GPU energy."""
+    """Single alternating arm execution measurement with integrated GPU energy.
+
+    Attributes:
+        pair_index (int): One-indexed alternating pair number (``0`` for warmup).
+        arm (str): Experiment arm label (for example ``"Control_ABAB"`` or
+            ``"LEX_ABAB"``).
+        model (str): Ollama model tag evaluated in this trial.
+        prompt_tokens (int): Input prompt token count reported by Ollama.
+        eval_tokens (int): Generated decode token count reported by Ollama.
+        wall_ms (float): End-to-end wall-clock execution latency in milliseconds.
+        avg_watts (float | None): Mean NVML GPU power draw in watts, or ``None``
+            when NVML sampling is unavailable or disabled.
+        joules (float | None): Integrated energy (``avg_watts * elapsed_s``) in
+            joules, or ``None`` when ``avg_watts`` is ``None``.
+        tok_per_sec (float): Decode throughput in tokens per second.
+        nvml_samples (int): Number of positive NVML power samples captured.
+        passed (bool): Whether the response satisfied length and substring checks.
+    """
 
     pair_index: int
     arm: str
@@ -54,7 +75,24 @@ def build_nvml_command(
     interval_ms: int = 200,
     nvml_mode: str = "auto",
 ) -> list[str] | None:
-    """Build nvidia-smi polling command or return None when NVML telemetry is disabled."""
+    """Build an ``nvidia-smi`` power-polling command for local or SSH NVML capture.
+
+    Args:
+        ssh_target (str | None): Optional SSH host alias used when ``nvml_mode``
+            resolves to ``"ssh"``.
+        gpu_index (int): Zero-based CUDA device index passed to ``nvidia-smi -i``.
+        interval_ms (int): Polling interval in milliseconds (clamped to at least
+            ``100`` ms).
+        nvml_mode (str): Polling mode selector: ``"auto"``, ``"none"``,
+            ``"local"``, or ``"ssh"``.
+
+    Returns:
+        list[str] | None: Command argument vector ready for ``subprocess.Popen``,
+        or ``None`` when NVML telemetry is disabled or lacks an SSH target.
+
+    Raises:
+        ValueError: If ``nvml_mode`` is not one of the supported mode strings.
+    """
     mode = nvml_mode.lower()
     if mode == "auto":
         mode = "ssh" if ssh_target else "none"
@@ -86,7 +124,24 @@ def sample_nvml_watts(
     gpu_index: int = 0,
     nvml_mode: str = "auto",
 ) -> None:
-    """Stream GPU power draw in watts via a single persistent nvidia-smi -lms process."""
+    """Stream GPU power draw in watts via a persistent ``nvidia-smi -lms`` process.
+
+    Appends positive watt readings into ``samples`` until ``stop_event`` is set
+    or the child stream closes, terminating the subprocess cleanly on exit.
+
+    Args:
+        ssh_target (str | None): Optional SSH alias for remote NVML polling.
+        stop_event (threading.Event): Event signaling the poller thread to stop.
+        samples (list[float]): Mutable list populated with positive power readings
+            in watts.
+        interval_s (float): Sampling period in seconds (default ``0.2``).
+        gpu_index (int): CUDA GPU device index (default ``0``).
+        nvml_mode (str): Polling mode passed to ``build_nvml_command``.
+
+    Raises:
+        ValueError: Propagated from ``build_nvml_command`` if ``nvml_mode`` is
+            invalid.
+    """
     cmd = build_nvml_command(
         ssh_target,
         gpu_index=gpu_index,
@@ -137,7 +192,32 @@ def run_ollama_arm(
     gpu_index: int = 0,
     nvml_mode: str = "auto",
 ) -> TrialMeasurement:
-    """Execute one deterministic Ollama generation while integrating NVML watts."""
+    """Execute one deterministic Ollama generation while integrating NVML watts.
+
+    Dispatches a ``temperature=0, seed=42`` non-streaming ``/api/chat`` request
+    while running an optional background NVML poller thread, then computes wall
+    latency, decode throughput, mean watts, integrated joules, and functional
+    pass status.
+
+    Args:
+        ollama_url (str): Base HTTP URL for the Ollama endpoint.
+        model (str): Target Ollama model tag.
+        system_prompt (str): System message for the evaluated arm.
+        user_prompt (str): User prompt message shared across all arms.
+        ssh_target (str | None): Optional SSH host alias for remote NVML capture.
+        pair_index (int): Alternating pair index (``0`` for warmup).
+        arm (str): Arm name tag recorded in the measurement.
+        timeout_s (float): HTTP request timeout in seconds (default ``180.0``).
+        num_predict (int): Maximum decode token cap (default ``160``).
+        pass_substr (str): Case-insensitive substring required for a passing
+            response; empty string disables substring matching.
+        gpu_index (int): CUDA GPU device index for NVML polling.
+        nvml_mode (str): NVML polling mode (``"auto"``, ``"none"``, ``"local"``,
+            or ``"ssh"``).
+
+    Returns:
+        TrialMeasurement: Immutable telemetry record for the completed trial.
+    """
     payload = json.dumps(
         {
             "model": model,
@@ -200,7 +280,19 @@ def run_ollama_arm(
 
 
 def exact_wilcoxon_signed_rank_p(diffs: list[float]) -> float:
-    """Compute exact two-sided Wilcoxon signed-rank p-value for paired deltas."""
+    """Compute the exact two-sided Wilcoxon signed-rank p-value for paired deltas.
+
+    Uses exact enumeration over all ``2^n`` sign assignments when ``n <= 20``
+    non-zero differences exist and falls back to the asymptotic normal
+    approximation for larger samples.
+
+    Args:
+        diffs (list[float]): Paired Control-minus-Candidate difference values.
+
+    Returns:
+        float: Two-sided p-value in ``[0.0, 1.0]`` (``1.0`` when all differences
+        are zero within ``1e-12``).
+    """
     nz = [d for d in diffs if abs(d) > 1e-12]
     n = len(nz)
     if n == 0:
@@ -216,8 +308,8 @@ def exact_wilcoxon_signed_rank_p(diffs: list[float]) -> float:
         for k in range(i, j + 1):
             ranks[ranked[k][0]] = avg_rank
         i = j + 1
-    w_plus = sum(r for r, d in zip(ranks, nz) if d > 0)
-    w_minus = sum(r for r, d in zip(ranks, nz) if d < 0)
+    w_plus = sum(r for r, d in zip(ranks, nz, strict=True) if d > 0)
+    w_minus = sum(r for r, d in zip(ranks, nz, strict=True) if d < 0)
     w_obs = min(w_plus, w_minus)
     if n <= 20:
         total = 1 << n
@@ -234,7 +326,19 @@ def exact_wilcoxon_signed_rank_p(diffs: list[float]) -> float:
 
 
 def bootstrap_ci_95(values: list[float], seed: int = 42, resamples: int = 10000) -> tuple[float, float]:
-    """Compute deterministic PCG64(seed=42) 95% percentile bootstrap CI for mean."""
+    """Compute a deterministic PCG64 95% percentile bootstrap confidence interval.
+
+    Args:
+        values (list[float]): Observed sample values whose mean is bootstrapped.
+        seed (int): Deterministic PCG64 PRNG seed (default ``42``).
+        resamples (int): Number of bootstrap resamples to draw (default
+            ``10000``).
+
+    Returns:
+        tuple[float, float]: Two-tuple ``(lower, upper)`` representing the 2.5th
+        and 97.5th percentile bounds rounded to two decimal places, or
+        ``(0.0, 0.0)`` when ``values`` is empty.
+    """
     if not values:
         return (0.0, 0.0)
     rng = np.random.Generator(np.random.PCG64(seed))
@@ -250,10 +354,23 @@ def summarize_paired_comparison(
     cand: list[TrialMeasurement],
     metric: str,
 ) -> dict[str, Any]:
-    """Summarize paired differences, exact Wilcoxon p-value, and 95% bootstrap CI."""
+    """Summarize paired arm differences, exact Wilcoxon p-value, and 95% CI.
+
+    Args:
+        ctrl (list[TrialMeasurement]): Ordered Control arm trial measurements.
+        cand (list[TrialMeasurement]): Ordered Candidate arm trial measurements
+            of equal length to ``ctrl``.
+        metric (str): ``TrialMeasurement`` numeric attribute name to compare
+            (for example ``"joules"`` or ``"wall_ms"``).
+
+    Returns:
+        dict[str, Any]: Summary dictionary containing ``n_valid``, arm means,
+        mean savings, percentage change, ``ci95_saved``, and ``wilcoxon_p`` (or
+        ``{"n_valid": 0, "status": "not_tracked"}`` if no valid pairs exist).
+    """
     pairs = [
         (getattr(a, metric), getattr(b, metric))
-        for a, b in zip(ctrl, cand)
+        for a, b in zip(ctrl, cand, strict=True)
         if getattr(a, metric) is not None and getattr(b, metric) is not None
     ]
     if not pairs:
@@ -281,7 +398,20 @@ def log_to_postgres(
     arch_class: str,
     trials: list[TrialMeasurement],
 ) -> int:
-    """Persist individual soak trials into PostgreSQL silicon_runs table."""
+    """Persist individual alternating soak trials into PostgreSQL ``silicon_runs``.
+
+    Args:
+        dsn (str): PostgreSQL DSN for the ``lex_telemetry`` database.
+        defect_id (int): Foreign-key ``defect_id`` from ``prompt_defects``.
+        node_label (str): Compute node label recorded in ``silicon_runs``.
+        gpu_label (str): Accelerator label recorded in ``silicon_runs``.
+        arch_class (str): Model architecture class (for example ``"Dense"`` or
+            ``"MoE"``).
+        trials (list[TrialMeasurement]): Completed trial measurements to insert.
+
+    Returns:
+        int: Number of trial rows committed to ``silicon_runs``.
+    """
     import psycopg2
 
     conn = psycopg2.connect(dsn)
@@ -319,7 +449,16 @@ def log_to_postgres(
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point for N>=10 alternating ABABAB CUDA soaktest."""
+    """Run an alternating ABABAB energy soaktest and persist JSON/DB summaries.
+
+    Args:
+        argv (list[str] | None): Optional CLI argument vector; defaults to
+            ``sys.argv[1:]`` when ``None``.
+
+    Returns:
+        int: Exit code ``0`` after writing the JSON summary and optional
+        PostgreSQL telemetry rows.
+    """
     parser = argparse.ArgumentParser(description="Formal N>=10 alternating ABABAB CUDA soaktest.")
     parser.add_argument("--ollama-url", required=True, help="Target Ollama HTTP URL.")
     parser.add_argument("--model", required=True, help="Ollama model tag to benchmark.")

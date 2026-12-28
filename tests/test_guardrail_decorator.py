@@ -1,9 +1,22 @@
-"""Unit tests for @lex_guardrail: causal projection, race isolation, bool/parser guards, and AAA honesty."""
+"""Unit tests for @lex_guardrail causal projection, race isolation, bool guards, and AAA honesty.
+
+Verifies deterministic 00-120 law arbitration hoisted into Python decorators,
+fail-closed Law 80.81 consent enforcement, strict boolean validation, corrupted
+canon rejection, browser-session vs out-of-band hardware AAA attestation, and
+concurrent worker-pool receipt isolation.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
+import hashlib
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import Protocol, cast
 
 import pytest
 
@@ -16,11 +29,28 @@ from lex_bench.guardrail_decorator import (
     get_last_guardrail_receipt,
     lex_guardrail,
 )
-from lex_bench.law_arbiter import ConsentState
+from lex_bench.laws import ConsentState
+
+
+class _GuardedWithHistory(Protocol):
+    """Structural protocol exposing the receipt_history accessor attached by @lex_guardrail."""
+
+    def receipt_history(self) -> tuple[GuardrailReceipt, ...]:
+        """Return an immutable snapshot of receipts captured by the guarded callable.
+
+        Returns:
+            tuple[GuardrailReceipt, ...]: Thread-safe chronological tuple of emitted receipts.
+        """
+        ...
 
 
 def test_lex_guardrail_allows_verified_call_and_emits_sha3_512_projection() -> None:
-    """Verify @lex_guardrail passes all 13 decade heads and honestly marks AAA unproven by default."""
+    """Verify @lex_guardrail evaluates all 13 decades and marks default AAA as unproven.
+
+    Confirms an allowed call emits a 128-hex SHA3-512 receipt, projects positive
+    API USD and kWh savings with sub-1-call break-even, and honestly reports
+    UNPROVEN_DELEGATED_TOKEN without hardware human-factor attestation.
+    """
 
     @lex_guardrail(
         target_surface="api/core/llm_generator/prompts.py",
@@ -29,7 +59,14 @@ def test_lex_guardrail_allows_verified_call_and_emits_sha3_512_projection() -> N
         joules_saved_per_call=93.51,
     )
     def compact_prompt(raw: str) -> str:
-        """Compact an upstream prompt string."""
+        """Trim surrounding whitespace from an upstream prompt string.
+
+        Args:
+            raw (str): Uncompacted prompt text submitted to the guarded callable.
+
+        Returns:
+            str: Whitespace-trimmed prompt string.
+        """
         return raw.strip()
 
     assert compact_prompt("  Generate strict Python  ") == "Generate strict Python"
@@ -47,7 +84,11 @@ def test_lex_guardrail_allows_verified_call_and_emits_sha3_512_projection() -> N
 
 
 def test_lex_guardrail_blocks_unconsented_mutation_fail_closed() -> None:
-    """Verify @lex_guardrail halts before execution when Law 80.81 consent is missing."""
+    """Verify @lex_guardrail halts before execution when Law 80.81 consent is missing.
+
+    Asserts an irreversible state-mutating callable with ConsentState.MISSING raises
+    LexGuardrailViolation without executing its body and records a fail-closed receipt.
+    """
     executed = False
 
     @lex_guardrail(
@@ -57,7 +98,11 @@ def test_lex_guardrail_blocks_unconsented_mutation_fail_closed() -> None:
         consent_state=ConsentState.MISSING,
     )
     def file_external_issue() -> str:
-        """Attempt an unconsented external GitHub issue write."""
+        """Simulate an unconsented external GitHub issue write that must never execute.
+
+        Returns:
+            str: Sentinel status string returned only if guardrail enforcement fails.
+        """
         nonlocal executed
         executed = True
         return "filed"
@@ -72,12 +117,16 @@ def test_lex_guardrail_blocks_unconsented_mutation_fail_closed() -> None:
 
 
 def test_lex_guardrail_rejects_non_strict_bool_coercion_and_corrupted_canon(tmp_path: Path) -> None:
-    """Verify string/int bool spoofing and truncated 12-decade canon files fail closed."""
+    """Verify string/int bool spoofing and truncated canon files fail closed.
+
+    Args:
+        tmp_path (Path): Pytest temporary directory for creating a truncated law canon file.
+    """
     with pytest.raises(TypeError, match="strictly bool"):
-        lex_guardrail(target_surface="x", is_state_mutating="false")  # type: ignore[arg-type]
+        lex_guardrail(target_surface="x", is_state_mutating=cast(bool, "false"))
 
     with pytest.raises(TypeError, match="strictly bool"):
-        lex_guardrail(target_surface="x", is_irreversible=1)  # type: ignore[arg-type]
+        lex_guardrail(target_surface="x", is_irreversible=cast(bool, 1))
 
     bad_canon = tmp_path / "truncated_laws.txt"
     bad_canon.write_text("00 Humanity\n10 Safety\n", encoding="utf-8")
@@ -86,10 +135,12 @@ def test_lex_guardrail_rejects_non_strict_bool_coercion_and_corrupted_canon(tmp_
 
 
 def test_browser_session_passkey_downgraded_vs_oob_hardware_factor() -> None:
-    """Verify in-browser passkeys are flagged SELF_VALIDATING while OOB FIDO2 attests human AAA."""
-    import hashlib
-    import time
+    """Verify browser passkeys are downgraded while OOB FIDO2 hardware attests biological AAA.
 
+    Checks all four AAA binding combinations: browser-session passkey, standalone
+    out-of-band FIDO2 CTAP2 hardware touch, delegated OAuth without hardware proof,
+    and delegated OAuth bound to out-of-band biological hardware attestation.
+    """
     browser_factor = HumanFactorAttestation(
         challenge_sha3_512=hashlib.sha3_512(b"action").hexdigest(),
         authenticator_channel="browser_session",
@@ -100,7 +151,11 @@ def test_browser_session_passkey_downgraded_vs_oob_hardware_factor() -> None:
 
     @lex_guardrail(target_surface="browser/op", human_factor=browser_factor)
     def browser_call() -> str:
-        """Run call backed only by shared browser session passkey."""
+        """Execute a call backed only by a shared browser-session passkey.
+
+        Returns:
+            str: Constant confirmation string after guardrail evaluation passes.
+        """
         return "ok"
 
     assert browser_call() == "ok"
@@ -119,7 +174,11 @@ def test_browser_session_passkey_downgraded_vs_oob_hardware_factor() -> None:
 
     @lex_guardrail(target_surface="oob/op", human_factor=oob_factor)
     def oob_call() -> str:
-        """Run call backed by out-of-band FIDO2 CTAP2 hardware touch."""
+        """Execute a call backed by out-of-band FIDO2 CTAP2 hardware presence.
+
+        Returns:
+            str: Constant confirmation string after biological attestation succeeds.
+        """
         return "ok"
 
     assert oob_call() == "ok"
@@ -138,7 +197,11 @@ def test_browser_session_passkey_downgraded_vs_oob_hardware_factor() -> None:
 
     @lex_guardrail(target_surface="oauth/synthetic", oauth_binding=oauth)
     def synthetic_oauth_call() -> str:
-        """Execute delegated OAuth call without biological OOB attestation."""
+        """Execute a delegated OAuth call without out-of-band biological attestation.
+
+        Returns:
+            str: Constant marker string for delegated synthetic agency calls.
+        """
         return "synthetic"
 
     assert synthetic_oauth_call() == "synthetic"
@@ -150,7 +213,11 @@ def test_browser_session_passkey_downgraded_vs_oob_hardware_factor() -> None:
 
     @lex_guardrail(target_surface="oauth/biological", oauth_binding=oauth, human_factor=oob_factor)
     def bio_oauth_call() -> str:
-        """Execute OAuth call bound to out-of-band biological hardware attestation."""
+        """Execute an OAuth call paired with out-of-band biological hardware attestation.
+
+        Returns:
+            str: Constant marker string for hardware-attested biological calls.
+        """
         return "biological"
 
     assert bio_oauth_call() == "biological"
@@ -163,12 +230,24 @@ def test_browser_session_passkey_downgraded_vs_oob_hardware_factor() -> None:
 
 
 def test_lex_guardrail_concurrent_thread_race_isolation() -> None:
-    """Verify concurrent allow/deny threads never cross-contaminate receipts or leak execution."""
+    """Verify concurrent allow and deny threads isolate ContextVar receipts and history.
+
+    Dispatches 64 alternating read-allow and write-deny calls across an 8-worker
+    ThreadPoolExecutor, verifying zero unauthorized executions and exact 32-entry
+    receipt histories on each decorated callable.
+    """
     denied_exec_count = 0
 
     @lex_guardrail(target_surface="concurrent/read", is_state_mutating=False)
     def safe_op(idx: int) -> int:
-        """Allowed read operation under concurrency."""
+        """Run an allowed read-only calculation under concurrent thread load.
+
+        Args:
+            idx (int): Worker iteration index supplied by the thread pool.
+
+        Returns:
+            int: Doubled worker index confirming body execution occurred.
+        """
         return idx * 2
 
     @lex_guardrail(
@@ -178,13 +257,24 @@ def test_lex_guardrail_concurrent_thread_race_isolation() -> None:
         consent_state=ConsentState.MISSING,
     )
     def blocked_op() -> str:
-        """Blocked unconsented write under concurrency."""
+        """Simulate a blocked unconsented write under concurrent thread load.
+
+        Returns:
+            str: Sentinel text that must never be returned because Law 80.81 halts execution.
+        """
         nonlocal denied_exec_count
         denied_exec_count += 1
         return "SHOULD_NEVER_RUN"
 
     def _worker(i: int) -> tuple[str, str]:
-        """Execute alternating allowed/blocked calls on isolated worker threads."""
+        """Run alternating allowed and blocked guarded calls on a worker thread.
+
+        Args:
+            i (int): Zero-based task ordinal determining even (allow) or odd (deny) path.
+
+        Returns:
+            tuple[str, str]: Pair of expected branch label and thread-local receipt verdict.
+        """
         if i % 2 == 0:
             assert safe_op(i) == i * 2
             rec = get_last_guardrail_receipt()
@@ -202,5 +292,7 @@ def test_lex_guardrail_concurrent_thread_race_isolation() -> None:
     assert denied_exec_count == 0
     assert all(verdict == "allow" for kind, verdict in outcomes if kind == "allow")
     assert all(verdict == "fail_closed_readonly" for kind, verdict in outcomes if kind == "deny")
-    assert len(getattr(safe_op, "receipt_history")()) == 32
-    assert len(getattr(blocked_op, "receipt_history")()) == 32
+    safe_guarded = cast(_GuardedWithHistory, safe_op)
+    blocked_guarded = cast(_GuardedWithHistory, blocked_op)
+    assert len(safe_guarded.receipt_history()) == 32
+    assert len(blocked_guarded.receipt_history()) == 32

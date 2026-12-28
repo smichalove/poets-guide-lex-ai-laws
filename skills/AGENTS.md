@@ -1,3 +1,9 @@
+<!--
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+-->
+
 # AGENTS.md — LEX Portable Skills Governance & Code-Quality Gate
 
 **TL;DR:** Always prefix every document, paper, README, issue card, and major section with `TL;DR`; enforce `00 -> 120` 15-slot UNUM precedence, formal `LEXentr` (`100.00 -> 0.00`) grading with PR-SBOM custody, AST-verified Google-readability docstrings (`0` missing), O(n) scanner safety, stdlib-only portability, and `0`-violation silicon-family-only public hygiene.

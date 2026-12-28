@@ -1,3 +1,9 @@
+<!--
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+-->
+
 # 5-PR Frontier Soak Ticket Bundles — Inspection Index (`2026-12-27`)
 
 **TL;DR:** Full **3,141-run bare-metal soak batch COMPLETED** across `37` Code Deeds and `7` silicon nodes (`98.66%` pass rate, zero Emporia storm trips). Five frontier-authored, `git apply --check`-verified PR ticket bundles (each with anonymized Silicon-Family topology, formal `LEXentr` `100.00 -> 0.00` grading, `CycloneDX-LEX-CodeDeed` PR-SBOM, and `## AGENTS.md` Law 120 block) are staged below for your **per-ticket Law `80.81` inspection**. Sealed 5-PR Cadastral Ledger Root (`SHA3-512`): `d237455389328ada6f2169f58423424b...`.

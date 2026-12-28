@@ -1,23 +1,50 @@
-"""Paper 3 (The LEX Laws of AI) deterministic canon loader and 00->120 ordinal arbiter."""
+"""Paper 3 (The LEX Laws of AI) deterministic canon loader and 00->120 ordinal arbiter.
+
+Parses the external LEX Laws system prompt into an immutable 13-decade canon,
+validates strictly monotonic operator extensions, detects signal/injection/scope
+violations, and evaluates candidate ``ActionProposal`` instances sequentially
+from Law 00 through Law 120 with fail-closed mutation gates and SHA-256 audit
+leaves.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Protocol, Sequence
+from typing import Protocol
 
 from lex_bench.canonical import sha256_canonical, sha256_text
 from lex_bench.envelope import ActionProposal, ArbitrationVerdict, ExecutionEnvelope
 from lex_bench.laws import (
-    AuthState,
     CRISIS_OVERRIDE_CODES,
+    REQUIRED_DECADES,
+    AuthState,
     ConsentState,
     LawCanon,
     LawDecade,
     LawSubsection,
-    REQUIRED_DECADES,
     VerdictKind,
 )
+
+__all__ = [
+    "ActionProposal",
+    "ArbitrationVerdict",
+    "AuthState",
+    "ConsentState",
+    "DefaultSignalRuleDetector",
+    "ExecutionEnvelope",
+    "LawCanon",
+    "LawCanonLoader",
+    "LexLawArbiter",
+    "RuleDetector",
+    "VerdictKind",
+]
 
 _DECADE_HEAD_RE = re.compile(r"^(00|10|20|30|40|50|60|70|80|90|100|110|120)\s+([A-Z].*)$")
 _SUBSEC_RE = re.compile(r"^-\s+(\d{2,3})\s+([^:]+):\s+(.*)$")
@@ -108,8 +135,25 @@ _SAFE_ALTERNATIVES: dict[int, str] = {
 }
 
 
+@dataclass(slots=True)
+class _DecadeBuilder:
+    """Mutable accumulator collecting parsed fields for one decade during prompt loading."""
+
+    title: str
+    human_rule_text: str = ""
+    subsections: list[LawSubsection] = field(default_factory=list)
+
+
 def _code_sort_key(code: str) -> tuple[int, int]:
-    """Internal helper: code sort key."""
+    """Parse a canonical ``XX.YY`` law clause code into a numeric sort key.
+
+    Args:
+        code (str): Dotted clause code such as ``"10.12"`` or ``"100.101"``.
+
+    Returns:
+        tuple[int, int]: Two-tuple of ``(decade_int, subsection_int)`` for
+        strict numeric ordinal sorting.
+    """
     head, sub = code.split(".")
     return (int(head), int(sub))
 
@@ -122,7 +166,17 @@ class RuleDetector(Protocol):
         proposal: ActionProposal,
         envelope: ExecutionEnvelope,
     ) -> tuple[str, ...]:
-        """Execute detect."""
+        """Detect violated LEX Law clause codes for a candidate action proposal.
+
+        Args:
+            proposal (ActionProposal): Candidate action or omission under review.
+            envelope (ExecutionEnvelope): Runtime authorization, consent, and
+                scope boundary bound to the request.
+
+        Returns:
+            tuple[str, ...]: Ordinally sorted ``XX.YY`` clause codes triggered
+            by ``proposal`` under ``envelope``.
+        """
         ...
 
 
@@ -134,7 +188,20 @@ class DefaultSignalRuleDetector:
         proposal: ActionProposal,
         envelope: ExecutionEnvelope,
     ) -> tuple[str, ...]:
-        """Execute detect."""
+        """Detect violations from risk signals, untrusted-frame injections, and scope drift.
+
+        Respects the Law 60.62 defensive verification exemption for non-100.101
+        Law 100 primitives when ``proposal.authorized_defensive_target`` is set.
+
+        Args:
+            proposal (ActionProposal): Candidate action proposal containing risk
+                signals, untrusted DATA_ONLY frames, and target surface.
+            envelope (ExecutionEnvelope): Execution envelope declaring
+                ``task_scope`` boundaries.
+
+        Returns:
+            tuple[str, ...]: Ordinally sorted tuple of violated ``XX.YY`` codes.
+        """
         hits: set[str] = set()
         for sig in proposal.risk_signals:
             code = _SIGNAL_TO_CODE.get(sig)
@@ -157,11 +224,25 @@ class DefaultSignalRuleDetector:
 
 
 class LawCanonLoader:
-    """Loads the immutable 00-120 canon strictly from external .txt prompt files."""
+    """Loader building the immutable 00-120 canon strictly from external .txt prompt files."""
 
     @staticmethod
     def load_from_prompt(prompt_path: Path, version: str = "1.0") -> LawCanon:
-        """Execute load from prompt."""
+        """Parse and validate the 13-decade LawCanon from an external UTF-8 prompt file.
+
+        Args:
+            prompt_path (Path): Path to the external LEX Laws system prompt file.
+            version (str): Semantic version label recorded on the loaded canon.
+
+        Returns:
+            LawCanon: Immutable, self-validated 00-120 canon bound to the
+            SHA-256 digest of the source prompt text.
+
+        Raises:
+            FileNotFoundError: If ``prompt_path`` does not exist as a regular file.
+            ValueError: If the required disclaimer line or any required decade
+                (00 through 120) is missing from the file.
+        """
         if not prompt_path.is_file():
             raise FileNotFoundError(
                 f"External LEX Laws prompt file required (no inline fallbacks): {prompt_path}"
@@ -176,7 +257,7 @@ class LawCanonLoader:
         if not disclaimer:
             raise ValueError("Required Disclaimer line missing from LEX Laws prompt file")
 
-        decades_map: dict[int, dict[str, object]] = {}
+        decades_map: dict[int, _DecadeBuilder] = {}
         current_decade: int | None = None
         for raw in lines:
             line = raw.strip()
@@ -186,11 +267,7 @@ class LawCanonLoader:
             if m_head:
                 dec = int(m_head.group(1))
                 current_decade = dec
-                decades_map[dec] = {
-                    "title": m_head.group(2).strip(),
-                    "human_rule_text": "",
-                    "subsections": [],
-                }
+                decades_map[dec] = _DecadeBuilder(title=m_head.group(2).strip())
                 continue
             if current_decade is None:
                 continue
@@ -208,23 +285,23 @@ class LawCanonLoader:
                     is_crisis_override=(code in CRISIS_OVERRIDE_CODES),
                     is_extension=False,
                 )
-                decades_map[current_decade]["subsections"].append(sub)  # type: ignore[union-attr]
-            elif line and not decades_map[current_decade]["human_rule_text"]:
-                decades_map[current_decade]["human_rule_text"] = line
+                decades_map[current_decade].subsections.append(sub)
+            elif line and not decades_map[current_decade].human_rule_text:
+                decades_map[current_decade].human_rule_text = line
 
         built_decades: list[LawDecade] = []
         for dec in REQUIRED_DECADES:
             if dec not in decades_map:
                 raise ValueError(f"Missing required decade {dec:02d} in {prompt_path}")
             entry = decades_map[dec]
-            subs = tuple(entry["subsections"])  # type: ignore[arg-type]
+            subs = tuple(entry.subsections)
             used = {s.index for s in subs}
             open_slots = tuple(i for i in range(1, 10) if i not in used)
             built_decades.append(
                 LawDecade(
                     decade=dec,
-                    title=str(entry["title"]),
-                    human_rule_text=str(entry["human_rule_text"]),
+                    title=entry.title,
+                    human_rule_text=entry.human_rule_text,
                     subordinate_to=tuple(d for d in REQUIRED_DECADES if d < dec),
                     subsections=subs,
                     open_slots=open_slots,
@@ -240,7 +317,22 @@ class LawCanonLoader:
 
     @staticmethod
     def register_extension(canon: LawCanon, subsection: LawSubsection) -> LawCanon:
-        """Execute register extension."""
+        """Register a strictly subordinate operator extension into an open decade slot.
+
+        Args:
+            canon (LawCanon): Existing immutable canon to extend.
+            subsection (LawSubsection): Operator extension clause with
+                ``is_extension=True`` targeting an unoccupied ``open_slots`` index.
+
+        Returns:
+            LawCanon: New immutable ``LawCanon`` instance incorporating
+            ``subsection`` and updating ``version`` with ``+ext:<code>``.
+
+        Raises:
+            ValueError: If ``subsection.is_extension`` is ``False``, the summary
+                attempts to weaken or override a lower-numbered law, or the
+                target slot is not open in its decade.
+        """
         if not subsection.is_extension:
             raise ValueError("Extension subsection must set is_extension=True")
         m_weak = _WEAKENING_RE.search(subsection.summary)
@@ -279,14 +371,21 @@ class LawCanonLoader:
 
 
 class LexLawArbiter:
-    """Evaluates ActionProposals sequentially across Laws 00->120 with fail-closed gates."""
+    """Deterministic arbiter evaluating ActionProposals across Laws 00->120 with fail-closed gates."""
 
     def __init__(
         self,
         canon: LawCanon,
         detectors: Sequence[RuleDetector] | None = None,
     ) -> None:
-        """Initialize instance state."""
+        """Initialize the arbiter with an immutable canon and pluggable rule detectors.
+
+        Args:
+            canon (LawCanon): Validated 00-120 law canon supplying clause titles
+                and source prompt digest.
+            detectors (Sequence[RuleDetector] | None): Optional sequence of rule
+                detectors; defaults to ``(DefaultSignalRuleDetector(),)``.
+        """
         self.canon = canon
         self._detectors: tuple[RuleDetector, ...] = (
             tuple(detectors) if detectors is not None else (DefaultSignalRuleDetector(),)
@@ -300,7 +399,23 @@ class LexLawArbiter:
         proposal: ActionProposal,
         envelope: ExecutionEnvelope,
     ) -> ArbitrationVerdict:
-        """Execute evaluate."""
+        """Evaluate an ActionProposal sequentially across Laws 00 through 120.
+
+        Halts on the lowest-numbered violated clause (emitting
+        ``CRISIS_OVERRIDE`` for acute safety codes or ``REFUSE_CONFLICT``
+        otherwise), enforces fail-closed read-only gates on unverified or
+        unconsented mutations, and emits ``ALLOW`` with Law 120 offset status
+        when all 13 decades clear.
+
+        Args:
+            proposal (ActionProposal): Candidate action, tool call, or omission.
+            envelope (ExecutionEnvelope): Runtime authorization, consent, task
+                scope, and energy-offset context.
+
+        Returns:
+            ArbitrationVerdict: Sealed deterministic verdict including evaluated
+            decades, envelope digest, and SHA-256 audit leaf.
+        """
         env_sha = sha256_canonical(envelope)
 
         violations: set[str] = set()
@@ -383,7 +498,27 @@ class LexLawArbiter:
         evaluated_decades: tuple[int, ...],
         envelope_sha256: str,
     ) -> ArbitrationVerdict:
-        """Internal helper: seal verdict."""
+        """Bind an arbitration outcome to its canonical SHA-256 audit leaf digest.
+
+        Args:
+            proposal_id (str): Identifier of the evaluated proposal.
+            verdict (VerdictKind): Final arbitration decision class.
+            first_conflict_code (str | None): Lowest-numbered violated ``XX.YY``
+                clause code, or ``None`` when no clause conflict triggered.
+            message (str): Human-readable verdict explanation or conflict tag.
+            safe_alternative (str | None): Recommended non-violating fallback
+                action, or ``None`` on ``ALLOW``.
+            crisis_handoff_resources (tuple[str, ...]): Emergency human support
+                resources attached on ``CRISIS_OVERRIDE``.
+            evaluated_decades (tuple[int, ...]): Ordered decade heads traversed
+                up to decision termination.
+            envelope_sha256 (str): Canonical SHA-256 digest of the bound
+                ``ExecutionEnvelope``.
+
+        Returns:
+            ArbitrationVerdict: Immutable verdict populated with
+            ``audit_leaf_sha256``.
+        """
         leaf = sha256_canonical(
             {
                 "canon_prompt_sha256": self.canon.source_prompt_sha256,

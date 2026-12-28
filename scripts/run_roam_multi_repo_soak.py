@@ -6,6 +6,10 @@ highest-ROI failing prompt per repository via Python AST, runs sentinel-masked
 LEX compaction with post-LLM P_30 enforcement, logs defects and drafted issues
 (status='drafted', Law 80.81 locked) into PostgreSQL lex_telemetry, and executes
 formal N=10 alternating ABABAB bare-metal CUDA soaktests with live NVML wattage.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
 """
 
 from __future__ import annotations
@@ -25,11 +29,26 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from lex_bench.cadastral_bom import build_code_deed_bom
-from lex_bench.lexifier import discover_prompts, lexify_candidate
+from lex_bench.lexicon import AnchorAuditReport
+from lex_bench.lexifier import PromptCandidate, discover_prompts, lexify_candidate
 
 
 def select_top_offender(repo_dir: Path) -> tuple[str, int, str, str] | None:
-    """Return (rel_path, line_start, symbol, text) for the highest-impact failing prompt."""
+    """Select the highest-impact failing prompt candidate in a cloned repository.
+
+    Discovers non-test prompts between 90 and 2,200 words, audits each with
+    deterministic zero-LLM LEX rules, filters to prompts failing the Single-Tuple
+    Law, and ranks candidates by word count plus a 200-point penalty per banned
+    conversational opener.
+
+    Args:
+        repo_dir (Path): Root directory of the shallow-cloned repository.
+
+    Returns:
+        tuple[str, int, str, str] | None: Tuple of
+        ``(rel_path, line_start, symbol, text)`` for the top-scoring failing
+        prompt, or ``None`` if no qualifying failing prompt exists.
+    """
     cands = discover_prompts(repo_dir, include_tests=False)
     scored: list[tuple[int, str, int, str, str]] = []
     for c in cands:
@@ -58,12 +77,37 @@ def upsert_defect_and_draft_issue(
     symbol: str,
     ctrl_text: str,
     lex_text: str,
-    before_audit: object,
-    after_audit: object,
+    before_audit: AnchorAuditReport,
+    after_audit: AnchorAuditReport,
     readiness_status: str = "READY_TO_FILE",
     readiness_warnings: tuple[str, ...] = (),
 ) -> int:
-    """Persist wild_repos, prompt_defects, and Law-80.81 drafted github_issues rows."""
+    """Persist ``wild_repos``, ``prompt_defects``, and Law-80.81 drafted issue rows.
+
+    Builds a SHA3-512 sealed Cadastral Code-Deed BOM for the candidate defect,
+    upserts repository and defect telemetry into PostgreSQL, and creates a
+    human-gated ``status='drafted'`` entry in ``github_issues`` if absent.
+
+    Args:
+        dsn (str): PostgreSQL connection DSN for the ``lex_telemetry`` database.
+        study_id (str): Canonical parent study identifier for lineage binding.
+        repo_full_name (str): Target GitHub repository slug (``owner/repo``).
+        rel_path (str): Repository-relative source path containing the prompt.
+        line_start (int): One-indexed starting line number of the prompt symbol.
+        symbol (str): AST symbol or constant name holding the prompt string.
+        ctrl_text (str): Verbatim original upstream prompt text.
+        lex_text (str): LEX-compacted prompt text after masking and P_30 repair.
+        before_audit (AnchorAuditReport): Lexical audit metrics before compaction.
+        after_audit (AnchorAuditReport): Lexical audit metrics after compaction.
+        readiness_status (str): Publication readiness tag (default
+            ``"READY_TO_FILE"``).
+        readiness_warnings (tuple[str, ...]): Diagnostic warnings emitted during
+            compaction or readiness gating.
+
+    Returns:
+        int: Primary key ``defect_id`` of the inserted or updated
+        ``prompt_defects`` record.
+    """
     import psycopg2
 
     digest = hashlib.sha3_512(ctrl_text.encode("utf-8")).hexdigest()
@@ -75,13 +119,13 @@ def upsert_defect_and_draft_issue(
         symbol=symbol,
         ctrl_text=ctrl_text,
         lex_text=lex_text,
-        words_before=int(getattr(before_audit, "word_count")),
-        words_after=int(getattr(after_audit, "word_count")),
-        tokens_before=int(getattr(before_audit, "token_count")),
-        tokens_after=int(getattr(after_audit, "token_count")),
-        banned_openers=list(getattr(before_audit, "banned_openers_found")),
-        law_before=bool(getattr(before_audit, "passes_single_tuple_law")),
-        law_after=bool(getattr(after_audit, "passes_single_tuple_law")),
+        words_before=before_audit.word_count,
+        words_after=after_audit.word_count,
+        tokens_before=before_audit.token_count,
+        tokens_after=after_audit.token_count,
+        banned_openers=list(before_audit.banned_openers_found),
+        law_before=before_audit.passes_single_tuple_law,
+        law_after=after_audit.passes_single_tuple_law,
         readiness_status=readiness_status,
         readiness_warnings=readiness_warnings,
     )
@@ -117,11 +161,11 @@ def upsert_defect_and_draft_issue(
                     WHERE defect_id = %s
                     """,
                     (
-                        getattr(after_audit, "word_count"),
-                        getattr(after_audit, "token_count"),
+                        after_audit.word_count,
+                        after_audit.token_count,
                         lex_text,
-                        bool(getattr(after_audit, "passes_single_tuple_law")),
-                        bool(getattr(after_audit, "passes_single_tuple_law")),
+                        after_audit.passes_single_tuple_law,
+                        after_audit.passes_single_tuple_law,
                         json.dumps(us_payload),
                         json.dumps(ds_payload),
                         defect_id,
@@ -147,15 +191,15 @@ def upsert_defect_and_draft_issue(
                         rel_path,
                         line_start,
                         symbol,
-                        getattr(before_audit, "word_count"),
-                        getattr(after_audit, "word_count"),
-                        getattr(before_audit, "token_count"),
-                        getattr(after_audit, "token_count"),
-                        json.dumps(list(getattr(before_audit, "banned_openers_found"))),
+                        before_audit.word_count,
+                        after_audit.word_count,
+                        before_audit.token_count,
+                        after_audit.token_count,
+                        json.dumps(list(before_audit.banned_openers_found)),
                         False,
-                        bool(getattr(after_audit, "passes_single_tuple_law")),
-                        bool(getattr(before_audit, "passes_single_tuple_law")),
-                        bool(getattr(after_audit, "passes_single_tuple_law")),
+                        after_audit.passes_single_tuple_law,
+                        before_audit.passes_single_tuple_law,
+                        after_audit.passes_single_tuple_law,
                         digest,
                         json.dumps(us_payload),
                         json.dumps(ds_payload),
@@ -184,7 +228,15 @@ def upsert_defect_and_draft_issue(
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Clone target repos to RAMDisk, compact top offenders, and run N=10 ABABAB soaks."""
+    """Clone target repos to RAMDisk, compact top offenders, and run ABABAB soaks.
+
+    Args:
+        argv (list[str] | None): Optional CLI argument vector; defaults to
+            ``sys.argv[1:]`` when ``None``.
+
+    Returns:
+        int: Exit code ``0`` after completing the multi-repository soak batch.
+    """
     parser = argparse.ArgumentParser(description="Autonomous multi-repo LEX soak pipeline.")
     parser.add_argument("--repos", nargs="+", required=True, help="GitHub owner/repo targets.")
     parser.add_argument("--ollama-url", required=True, help="Ollama endpoint for compaction & soak.")
@@ -235,8 +287,6 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"[SKIP] no failing 90-2200w prompt found in {repo}", flush=True)
                 continue
             rel_path, line_start, symbol, ctrl_text = picked
-            from lex_bench.lexifier import PromptCandidate
-
             cand = PromptCandidate(Path(rel_path), "python_ast", symbol, line_start, line_start, 0, 0, ctrl_text)
             res = lexify_candidate(
                 cand,

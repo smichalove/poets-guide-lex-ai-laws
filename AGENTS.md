@@ -1,3 +1,9 @@
+<!--
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+-->
+
 # AGENTS.md — Operational Governance for `poets-guide-lex-ai-laws`
 
 **TL;DR:** Prefix every artifact, paper, README, issue card, PR bundle, and section with `TL;DR`; hoist deterministic `00 -> 120` 15-slot UNUM law arbitration and sanitization into Python code; grade prompt defects via CVSS v3.1 `10x` `LEXentr` (`100.00 -> 0.00`) with SHA3-512 Cadastral BOM / PR-SBOM custody; author upstream PRs exclusively with frontier models under `Law 80.81`; and verify zero PII/internal-fabric leaks before every push.

@@ -1,19 +1,36 @@
-"""Pre-implementation tests for Merkle custody, tamper exit-3 detection, and crash-safe resume."""
+"""Unit tests for Merkle custody, tamper exit-3 detection, and crash-safe resume.
+
+Exercises domain-separated SHA-256 Merkle sealing, sorted-ID canonicalization,
+offline forensic bundle verification on clean and tampered trials, torn-tail
+JSONL checkpoint recovery, and deterministic MockReplayClient replay.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 from lex_bench.adapters.mock_replay import MockReplayClient
-from lex_bench.custody import CustodyUnit, merkle_root, seal_cso
+from lex_bench.custody import CustodySetObject, CustodyUnit, merkle_root, seal_cso
 from lex_bench.forensics import build_evidence_bundle, compute_trial_leaf, verify_bundle_offline
 from lex_bench.lexicon import ArmId, TrackMode
 from lex_bench.runner import load_checkpoint_keys, truncate_torn_tail
 from lex_bench.telemetry.noop import NullPowerMeter
 
 
-def _make_sample_cso():
-    """Internal helper: make sample cso."""
+def _make_sample_cso() -> CustodySetObject:
+    """Build a deterministic two-unit CustodySetObject fixture for forensic tests.
+
+    Constructs out-of-order units U02 and U01 so canonical sorting and Merkle
+    leaf hashing are exercised consistently across offline verification tests.
+
+    Returns:
+        CustodySetObject: Sealed two-unit custody pack with prompt digests and Merkle root.
+    """
     units = [
         CustodyUnit.build("U02", "W02", {"val": 2}, "base 2", ("evt_b",)),
         CustodyUnit.build("U01", "W01", {"val": 1}, "base 1", ("evt_a",)),
@@ -22,7 +39,12 @@ def _make_sample_cso():
 
 
 def test_merkle_root_domain_separation_and_order_determinism() -> None:
-    """Verify merkle root domain separation and order determinism."""
+    """Verify CSO sealing is insertion-order invariant and Merkle hashing separates domains.
+
+    Confirms reversing unit input order yields identical Merkle roots and canonical
+    digests, while duplicating a single leaf changes the Merkle root rather than
+    colliding via second-preimage reuse.
+    """
     a = seal_cso(
         "CSO-X",
         [CustodyUnit.build("B", "W", {"k": 2}), CustodyUnit.build("A", "W", {"k": 1})],
@@ -41,14 +63,19 @@ def test_merkle_root_domain_separation_and_order_determinism() -> None:
 
 
 def test_offline_forensic_verifier_exit_0_and_tamper_exit_3() -> None:
-    """Verify offline forensic verifier exit 0 and tamper exit 3."""
+    """Verify offline bundle verification exits 0 intact and exits 3 on trial tampering.
+
+    Builds a complete ForensicEvidenceBundle anchored to a sample CSO, validates
+    exit code 0 before mutation, and asserts exit code 3 with the offending unit ID
+    after altering a trial's raw_output payload.
+    """
     cso = _make_sample_cso()
     meter = NullPowerMeter()
     pw = meter.integrate_window(10.0, 11.0).t0_epoch_s
     assert pw >= 0.0
-    trials = []
+    trials: list[dict[str, Any]] = []
     for u in cso.units:
-        t = {
+        t: dict[str, Any] = {
             "input_cso_merkle_root": cso.merkle_root_sha256,
             "unit_id": u.unit_id,
             "unit_sha256": u.unit_sha256,
@@ -86,7 +113,11 @@ def test_offline_forensic_verifier_exit_0_and_tamper_exit_3() -> None:
 
 
 def test_torn_tail_checkpoint_recovery(tmp_path: Path) -> None:
-    """Verify torn tail checkpoint recovery."""
+    """Verify torn JSONL checkpoint tails truncate cleanly and MockReplayClient replays text.
+
+    Args:
+        tmp_path (Path): Pytest temporary directory for creating a truncated JSONL checkpoint.
+    """
     ckpt = tmp_path / "run.jsonl"
     good_line = '{"pack":"P","unit_id":"U01","model_digest":"m","arm":"B","repeat_idx":0}\n'
     ckpt.write_text(good_line + '{"pack":"P","unit_id":"U02",', encoding="utf-8")

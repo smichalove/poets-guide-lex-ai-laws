@@ -6,6 +6,10 @@ to cadastral land deeds and metes-and-bounds survey ledgers). Binds typed
 UserStory and DataStruct objects to SHA3-512 content digests, structural-anchor
 custody, ordinal chain-of-custody roots, and PR-attachable CycloneDX-style SBOM
 export.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
 """
 
 from __future__ import annotations
@@ -13,9 +17,10 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from enum import StrEnum
-from typing import Any, Sequence
+from typing import Any
 
 from lex_bench.lexifier import DataStruct, UserStory, extract_structural_anchors
 
@@ -101,6 +106,26 @@ def compute_lex_entropy_score(
     Spots prompt-injection anti-patterns (unquarantined untrusted interpolation slots)
     and compaction-ratio anomalies alongside P_30, banned openers, and KV bloat,
     mapping each triggered defect to its UNUM LEX ordinal law slot (00-120).
+
+    Args:
+        words (int): Whitespace word count of the prompt under audit.
+        tokens (int): Estimated or exact token count of the prompt.
+        law_pass (bool): Whether the prompt satisfies the P_30 single-tuple law.
+        banned_openers (Sequence[str]): Conversational filler openers detected
+            in the prompt.
+        readiness_warnings (Sequence[str]): Operational readiness warnings
+            attached to the candidate patch or prompt.
+        prompt_text (str): Full prompt text scanned for unquarantined untrusted
+            interpolation slots.
+        compaction_ratio (float | None): Optional post-compaction word retention
+            ratio (values ``>= 1.0`` on bloated prompts or ``< 0.15`` flag anomalies).
+        hot_path (bool): Whether the prompt executes on a recurring hot path
+            rather than a one-off invocation.
+
+    Returns:
+        LexEntropyScore: Formal LEXentr score, severity band, compact metric
+        vector, ISS/impact/exploitability sub-scores, triggered anti-patterns,
+        and deduplicated UNUM ordinal law slots.
     """
     antipatterns: list[str] = []
     law_slots: list[str] = []
@@ -281,7 +306,13 @@ class CodeDeedBOM:
     bom_sha3_512: str
 
     def to_storage_payloads(self) -> tuple[dict[str, Any], dict[str, Any]]:
-        """Return (user_story_json, data_struct_json) dicts for PostgreSQL JSONB persistence."""
+        """Return JSON-serializable user-story and data-struct dicts for database persistence.
+
+        Returns:
+            tuple[dict[str, Any], dict[str, Any]]: Two-tuple of
+            ``(user_story_json, data_struct_json)`` dictionaries ready for
+            PostgreSQL JSONB serialization.
+        """
         user_story_dict = {
             "goal": self.user_story.goal,
             "target_register": self.user_story.target_register,
@@ -311,7 +342,16 @@ class CodeDeedBOM:
         return user_story_dict, data_struct_dict
 
     def to_pr_sbom(self, *, witness_runs: int = 0) -> dict[str, Any]:
-        """Export a silicon-family-only, PR-attachable Code-Deed SBOM document."""
+        """Export a silicon-family-only, PR-attachable Code-Deed SBOM document.
+
+        Args:
+            witness_runs (int): Count of cross-silicon witness verification runs
+                attesting this Code Deed.
+
+        Returns:
+            dict[str, Any]: CycloneDX-style LEX Code-Deed SBOM dictionary
+            containing SHA3-512 hashes, entropy deltas, and preserved schema keys.
+        """
         return {
             "bomFormat": "CycloneDX-LEX-CodeDeed",
             "specVersion": "1.6-lex-v1",
@@ -360,7 +400,16 @@ class CodeDeedBOM:
 
 
 def _extract_schema_keys(ctrl_text: str) -> tuple[tuple[str, ...], frozenset[str]]:
-    """Extract ordered placeholder keys and structural anchors as DataStruct boundaries."""
+    """Extract ordered template placeholder keys and structural anchors as schema boundaries.
+
+    Args:
+        ctrl_text (str): Source prompt text inspected for ``{key}`` / ``{{key}}``
+            template variables and parser structural anchors.
+
+    Returns:
+        tuple[tuple[str, ...], frozenset[str]]: Deduplicated ordered tuple of
+        preserved schema keys paired with its frozenset allowlist view.
+    """
     ordered: list[str] = []
     seen: set[str] = set()
     for match in _TEMPLATE_KEY_RE.finditer(ctrl_text):
@@ -395,7 +444,36 @@ def build_code_deed_bom(
     readiness_warnings: Sequence[str] = (),
     parent_ordinal_root: str = "",
 ) -> CodeDeedBOM:
-    """Construct and SHA3-512-seal a Cadastral BOM binding UserStory, DataStruct, and survey."""
+    """Construct and SHA3-512-seal a Cadastral BOM binding UserStory, DataStruct, and survey.
+
+    Args:
+        study_id (str): Canonical benchmark or soak study identifier.
+        repo_full_name (str): Repository slug in ``owner/name`` format.
+        file_path (str): Repository-relative path to the prompt source file.
+        line_start (int): 1-indexed starting line number of the prompt symbol.
+        symbol (str): Python symbol or variable name holding the prompt text.
+        ctrl_text (str): Original uncompacted control prompt text.
+        lex_text (str): Compacted LEX-compliant candidate prompt text.
+        words_before (int): Word count of ``ctrl_text``.
+        words_after (int): Word count of ``lex_text``.
+        tokens_before (int): Token count of ``ctrl_text``.
+        tokens_after (int): Token count of ``lex_text``.
+        banned_openers (Sequence[str]): Banned conversational openers detected
+            in ``ctrl_text``.
+        law_before (bool): Whether ``ctrl_text`` passed the P_30 single-tuple law.
+        law_after (bool): Whether ``lex_text`` passes the P_30 single-tuple law.
+        readiness_status (str): Patch review readiness state (for example,
+            ``"READY_TO_FILE"``).
+        readiness_warnings (Sequence[str]): Non-fatal readiness warnings attached
+            to the compaction candidate.
+        parent_ordinal_root (str): Optional parent study SHA3-512 ordinal root
+            anchoring this Code Deed.
+
+    Returns:
+        CodeDeedBOM: Cryptographically sealed Cadastral BOM containing before/after
+        digests, entropy surveys, typed UserStory/DataStruct records, and
+        ``bom_sha3_512``.
+    """
     orig_digest = hashlib.sha3_512(ctrl_text.encode("utf-8")).hexdigest()
     comp_digest = hashlib.sha3_512(lex_text.encode("utf-8")).hexdigest()
     schema_keys, allowlist_cols = _extract_schema_keys(ctrl_text or lex_text)
@@ -509,7 +587,17 @@ def build_code_deed_bom(
 
 
 def seal_cadastral_bom_ledger(bom_digests: Sequence[str], parent_ordinal_root: str = "") -> str:
-    """Compute a deterministic SHA3-512 Merkle-ordered root over a batch of Code Deed BOMs."""
+    """Compute a deterministic SHA3-512 Merkle-ordered root over a batch of Code Deed BOMs.
+
+    Args:
+        bom_digests (Sequence[str]): Individual Code Deed ``bom_sha3_512`` hex
+            digests sorted lexicographically prior to hashing.
+        parent_ordinal_root (str): Optional parent ordinal root prepended to the
+            hash stream to chain custody across studies.
+
+    Returns:
+        str: 128-character lowercase hexadecimal SHA3-512 ledger root digest.
+    """
     h = hashlib.sha3_512()
     if parent_ordinal_root:
         h.update(parent_ordinal_root.encode("utf-8"))
@@ -521,7 +609,17 @@ def seal_cadastral_bom_ledger(bom_digests: Sequence[str], parent_ordinal_root: s
 
 
 def backfill_cadastral_bom_postgres(dsn: str, *, study_id: str = "STUDY-20261227-SOAK2") -> tuple[int, str]:
-    """Idempotently populate full typed UserStory, DataStruct, and Cadastral BOM on prompt_defects."""
+    """Idempotently populate full typed UserStory, DataStruct, and Cadastral BOM on prompt_defects.
+
+    Args:
+        dsn (str): PostgreSQL libpq connection string or DSN URI.
+        study_id (str): Canonical study identifier used to look up
+            ``ordinal_root`` in ``canonical_studies`` and stamp each BOM.
+
+    Returns:
+        tuple[int, str]: Two-tuple of the number of updated ``prompt_defects``
+        rows and the sealed SHA3-512 Cadastral BOM ledger root digest.
+    """
     import psycopg2
 
     conn = psycopg2.connect(dsn)

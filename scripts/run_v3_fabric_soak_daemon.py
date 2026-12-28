@@ -19,11 +19,16 @@ Crash- and storm-resumable:
 
 All hostnames, endpoints, and DSNs are supplied via CLI flags or environment
 variables so this module stays 100% public-hygiene compliant.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
 """
 
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable, Sequence
 import concurrent.futures
 import datetime
 import json
@@ -38,7 +43,6 @@ import time
 import urllib.request
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT / "src") not in sys.path:
@@ -56,7 +60,16 @@ _CVE_P1_HINTS = ("langflow", "litellm", "langchain", "llama_index", "crewai", "a
 
 
 def classify_repo_priority(repo_full_name: str) -> int:
-    """Assign execution priority tier: 0 = Anthropic P0 / Ukrainian T0, 1 = High-Crit CVE REPL, 2 = Standard."""
+    """Assign execution priority tier for a GitHub repository slug.
+
+    Args:
+        repo_full_name (str): Repository identifier in ``owner/repo`` form.
+
+    Returns:
+        int: Priority tier where ``0`` marks P0 Anthropic or Ukrainian T0
+        repositories, ``1`` marks high-criticality CVE REPL ecosystems, and
+        ``2`` marks standard repositories.
+    """
     repo_l = repo_full_name.lower()
     if any(h in repo_l for h in _P0_HINTS):
         return 0
@@ -67,7 +80,22 @@ def classify_repo_priority(repo_full_name: str) -> int:
 
 @dataclass(frozen=True, slots=True)
 class FabricNode:
-    """Live discovered compute fabric node ready for V3 soak dispatch."""
+    """Live discovered compute fabric node ready for V3 soak dispatch.
+
+    Attributes:
+        hostname (str): Lowercased compute node hostname.
+        node_type (str): Registry role (for example ``gpu_server`` or
+            ``mac_client``).
+        ollama_url (str): Reachable HTTP base URL for the node's Ollama API.
+        gpu_label (str): Sanitized accelerator hardware descriptor.
+        vram_gb (float): Estimated accelerator VRAM or unified memory in GB.
+        live_models (tuple[str, ...]): Policy-approved model tags currently
+            served by the node.
+        nvml_mode (str): Power-polling mode forwarded to the soak script
+            (``"ssh"`` or ``"none"``).
+        ssh_nvml (str | None): Optional SSH host alias for remote NVML polling.
+        gpu_index (int): CUDA device index passed to ``nvidia-smi -i``.
+    """
 
     hostname: str
     node_type: str
@@ -82,7 +110,20 @@ class FabricNode:
 
 @dataclass(frozen=True, slots=True)
 class CodeDeedTask:
-    """Single adjudicated Code Deed loaded from PostgreSQL prompt_defects."""
+    """Single adjudicated Code Deed loaded from PostgreSQL ``prompt_defects``.
+
+    Attributes:
+        defect_id (int): Primary key of the defect row.
+        repo_full_name (str): Target repository slug (``owner/repo``).
+        status (str): Draft or review lifecycle state from ``github_issues``.
+        words_before (int): Baseline uncompacted prompt word count.
+        words_after (int): LEX-compacted prompt word count.
+        ctrl_text (str): Verbatim uncompacted upstream Control prompt.
+        lex_text (str): LEX-compacted candidate prompt.
+        priority_tier (int): Dispatch tier (``0`` = P0/T0, ``1`` = CVE REPL,
+            ``2`` = standard).
+        lexentr_before (float): Baseline CVSS-scaled ``LEXentr`` entropy score.
+    """
 
     defect_id: int
     repo_full_name: str
@@ -96,13 +137,34 @@ class CodeDeedTask:
 
 
 def parse_vram_gb(description: str) -> float:
-    """Estimate accelerator VRAM / UMA capacity in GB from a compute_nodes description."""
+    """Estimate accelerator VRAM or unified memory capacity in gigabytes.
+
+    Args:
+        description (str): Free-text hardware description from
+            ``compute_nodes.description``.
+
+    Returns:
+        float: Parsed capacity in GB, defaulting to ``16.0`` if no ``GB`` token
+        is present.
+    """
     m = re.search(r"(\d+(?:\.\d+)?)\s*GB", description or "", re.IGNORECASE)
     return float(m.group(1)) if m else 16.0
 
 
 def parse_gpu_label(description: str, node_type: str) -> str:
-    """Extract a clean hardware descriptor from compute_nodes.description."""
+    """Extract a sanitized hardware descriptor from ``compute_nodes.description``.
+
+    Strips inline IPv4 suffixes and truncates to 72 characters so telemetry
+    labels remain concise and public-hygiene compliant.
+
+    Args:
+        description (str): Raw ``compute_nodes.description`` text.
+        node_type (str): Node classification such as ``gpu_server`` or
+            ``mac_client``.
+
+    Returns:
+        str: Clean accelerator label suitable for telemetry persistence.
+    """
     desc = (description or "").strip()
     if not desc:
         return "Apple Silicon Unified" if node_type == "mac_client" else "CUDA Accelerator"
@@ -112,7 +174,16 @@ def parse_gpu_label(description: str, node_type: str) -> str:
 
 
 def probe_ollama_models(ollama_url: str, timeout_s: float = 3.0) -> tuple[str, ...]:
-    """Query live /api/tags and return policy-approved US/Western open-weight models."""
+    """Query an Ollama ``/api/tags`` endpoint and filter by model policy.
+
+    Args:
+        ollama_url (str): Base HTTP URL for the target Ollama service.
+        timeout_s (float): HTTP socket timeout in seconds (default ``3.0``).
+
+    Returns:
+        tuple[str, ...]: Approved Western/US open-weight model tags accepted by
+        ``ModelPolicyGuard``, or an empty tuple if the endpoint is unreachable.
+    """
     try:
         req = urllib.request.Request(f"{ollama_url.rstrip('/')}/api/tags")
         with urllib.request.urlopen(req, timeout=timeout_s) as resp:
@@ -134,7 +205,16 @@ def probe_ollama_models(ollama_url: str, timeout_s: float = 3.0) -> tuple[str, .
 
 
 def _load_ssh_hostname_map(ssh_config_path: Path | None = None) -> dict[str, str]:
-    """Parse optional ~/.ssh/config Host -> HostName entries for local LAN hostname resolution."""
+    """Parse ``Host`` to ``HostName`` mappings from an SSH configuration file.
+
+    Args:
+        ssh_config_path (Path | None): Optional path to an SSH config file;
+            defaults to ``~/.ssh/config`` when ``None``.
+
+    Returns:
+        dict[str, str]: Mapping from lowercased non-wildcard SSH host aliases
+        to resolved target hostnames or IP strings.
+    """
     cfg = ssh_config_path or (Path.home() / ".ssh" / "config")
     mapping: dict[str, str] = {}
     if not cfg.exists():
@@ -158,14 +238,32 @@ def _load_ssh_hostname_map(ssh_config_path: Path | None = None) -> dict[str, str
 
 
 def parse_compute_node_rows(
-    rows: list[tuple[str, str, Any, str]],
+    rows: Sequence[tuple[str, str, object, str]],
     *,
     exclude_hosts: set[str],
     gpu_index_map: dict[str, int],
-    probe_fn: Any = probe_ollama_models,
+    probe_fn: Callable[[str], Sequence[str]] = probe_ollama_models,
     ssh_hostname_map: dict[str, str] | None = None,
 ) -> list[FabricNode]:
-    """Deduplicate active compute_nodes rows by endpoint and probe live models."""
+    """Deduplicate active ``compute_nodes`` rows by endpoint and probe live models.
+
+    Args:
+        rows (Sequence[tuple[str, str, object, str]]): Sequence of
+            ``(hostname, node_type, services, description)`` tuples queried
+            from ``public.compute_nodes``.
+        exclude_hosts (set[str]): Lowercased hostnames to exclude from dispatch.
+        gpu_index_map (dict[str, int]): Per-hostname override mapping to CUDA
+            GPU device indices.
+        probe_fn (Callable[[str], Sequence[str]]): Callable taking an Ollama
+            base URL and returning policy-approved live model tags.
+        ssh_hostname_map (dict[str, str] | None): Optional preloaded SSH alias
+            to hostname lookup table; loaded from ``~/.ssh/config`` when
+            ``None``.
+
+    Returns:
+        list[FabricNode]: Reachable, deduplicated compute nodes hosting at
+        least one policy-approved Ollama model.
+    """
     nodes: list[FabricNode] = []
     seen_endpoints: set[str] = set()
     ssh_map = ssh_hostname_map if ssh_hostname_map is not None else _load_ssh_hostname_map()
@@ -222,7 +320,18 @@ def discover_live_fabric(
     exclude_hosts: set[str],
     gpu_index_map: dict[str, int],
 ) -> list[FabricNode]:
-    """Query public.compute_nodes and return live, policy-approved Ollama workers."""
+    """Query ``public.compute_nodes`` and return live policy-approved workers.
+
+    Args:
+        fabric_dsn (str): PostgreSQL DSN hosting the ``public.compute_nodes``
+            fabric registry table.
+        exclude_hosts (set[str]): Lowercased hostnames to skip during discovery.
+        gpu_index_map (dict[str, int]): Mapping from hostname to CUDA GPU index.
+
+    Returns:
+        list[FabricNode]: Active fabric nodes that responded with at least one
+        policy-approved Ollama model.
+    """
     import psycopg2
 
     conn = psycopg2.connect(fabric_dsn)
@@ -236,7 +345,9 @@ def discover_live_fabric(
                 ORDER BY id ASC
                 """
             )
-            rows = [(str(h), str(t), s, str(d)) for h, t, s, d in cur.fetchall()]
+            rows: list[tuple[str, str, object, str]] = [
+                (str(h), str(t), s, str(d)) for h, t, s, d in cur.fetchall()
+            ]
     finally:
         conn.close()
     return parse_compute_node_rows(rows, exclude_hosts=exclude_hosts, gpu_index_map=gpu_index_map)
@@ -248,7 +359,21 @@ def select_models_for_node(
     *,
     allowed_models: tuple[str, ...] = _PREFERRED_MODEL_ORDER,
 ) -> list[str]:
-    """Use V3 CapacityRouter to order valid soak models supported by this node."""
+    """Use V3 ``CapacityRouter`` to order valid soak models for a node and deed.
+
+    Restricts 31B dense models to nodes with at least 30 GB of VRAM/UMA to
+    avoid catastrophic host-memory spill.
+
+    Args:
+        node (FabricNode): Candidate compute fabric node.
+        deed (CodeDeedTask): Code Deed whose length and routing needs determine
+            dense escalation eligibility.
+        allowed_models (tuple[str, ...]): Ordered tuple of preferred model tags.
+
+    Returns:
+        list[str]: Ordered list of live model tags eligible to benchmark
+        ``deed`` on ``node``.
+    """
     req = RoutingRequest(
         task_id=f"deed-{deed.defect_id}",
         word_count=deed.words_before,
@@ -275,10 +400,18 @@ def select_models_for_node(
 
 
 def is_grid_in_failover(failover_state_file: Path | None) -> bool:
-    """Return True when the external Emporia/Rainforest JSON signals FAILOVER or DRAIN.
+    """Return whether the external power-grid state file signals failover or drain.
 
     In-flight soak calls finish cleanly and commit to Postgres before the worker
     pauses new dispatch (graceful drain without killing active runs).
+
+    Args:
+        failover_state_file (Path | None): Optional path to the JSON power-state
+            telemetry file produced by an external grid monitor.
+
+    Returns:
+        bool: ``True`` when ``state`` or ``power_mode`` reports ``FAILOVER``,
+        ``DRAIN``, or ``LOW_POWER``; ``False`` otherwise or when unreadable.
     """
     if failover_state_file is None or not failover_state_file.exists():
         return False
@@ -292,7 +425,17 @@ def is_grid_in_failover(failover_state_file: Path | None) -> bool:
 
 
 def load_code_deeds(pg_dsn: str) -> list[CodeDeedTask]:
-    """Load non-excluded Code Deeds with complete ctrl+lex texts, T0 Ukrainian first."""
+    """Load non-excluded Code Deeds with complete Control and LEX prompt texts.
+
+    Orders deeds by repository priority tier (P0/T0 first), descending baseline
+    ``LEXentr`` score, and ascending ``defect_id``.
+
+    Args:
+        pg_dsn (str): PostgreSQL DSN for the ``lex_telemetry`` database.
+
+    Returns:
+        list[CodeDeedTask]: Prioritized list of soak-ready Code Deed tasks.
+    """
     import psycopg2
 
     conn = psycopg2.connect(pg_dsn)
@@ -336,7 +479,17 @@ def load_code_deeds(pg_dsn: str) -> list[CodeDeedTask]:
 
 
 def fetch_progress_snapshot(pg_dsn: str) -> tuple[int, dict[tuple[int, str, str], int]]:
-    """Return (total_silicon_runs, completed_counts_by_(defect_id, node_name, model_name))."""
+    """Query global soak run count and per-tuple completion counts from Postgres.
+
+    Args:
+        pg_dsn (str): PostgreSQL DSN for the ``lex_telemetry`` database.
+
+    Returns:
+        tuple[int, dict[tuple[int, str, str], int]]: Two-tuple containing the
+        total row count in ``silicon_runs`` and a dictionary mapping
+        ``(defect_id, lower_node_name, model_name)`` to completed ABABAB row
+        counts.
+    """
     import psycopg2
 
     conn = psycopg2.connect(pg_dsn)
@@ -358,8 +511,14 @@ def fetch_progress_snapshot(pg_dsn: str) -> tuple[int, dict[tuple[int, str, str]
         conn.close()
 
 
-def write_daemon_state(state_file: Path, payload: dict[str, Any]) -> None:
-    """Atomically write daemon heartbeat JSON."""
+def write_daemon_state(state_file: Path, payload: dict[str, object]) -> None:
+    """Atomically write daemon heartbeat metadata as indented JSON.
+
+    Args:
+        state_file (Path): Destination heartbeat JSON path.
+        payload (dict[str, object]): Serializable status dictionary describing
+            daemon progress, cycle count, and live fabric nodes.
+    """
     state_file.parent.mkdir(parents=True, exist_ok=True)
     tmp = state_file.with_suffix(".tmp")
     tmp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
@@ -372,7 +531,18 @@ def plan_model_grouped_jobs(
     *,
     allowed_models: tuple[str, ...] = _PREFERRED_MODEL_ORDER,
 ) -> list[tuple[str, CodeDeedTask]]:
-    """Order (model, deed) jobs grouped by model to eliminate VRAM reload thrashing."""
+    """Order ``(model, deed)`` jobs grouped by model to avoid VRAM thrashing.
+
+    Args:
+        node (FabricNode): Compute node for which the job queue is planned.
+        deeds (list[CodeDeedTask]): Prioritized Code Deeds eligible for soaking.
+        allowed_models (tuple[str, ...]): Ordered preference tuple of allowed
+            model tags.
+
+    Returns:
+        list[tuple[str, CodeDeedTask]]: Sequence of ``(model_tag, deed)`` pairs
+        grouped by pinned model tag so weights stay resident across deeds.
+    """
     live_set = set(node.live_models)
     candidate_models: list[str] = []
     # Prefer 31B Dense first on >=30 GB nodes when any deed triggers V3 escalation, else 26B MoE first
@@ -408,7 +578,33 @@ def run_node_worker(
     completed_map: dict[tuple[int, str, str], int],
     soak_script: Path,
 ) -> int:
-    """Worker loop bound to one live V3 fabric node with model-grouped VRAM pinning."""
+    """Execute model-grouped ABABAB soak batches on a single live fabric node.
+
+    Skips already-completed ``(defect_id, hostname, model)`` combinations,
+    honors grid-failover pause signals, stops cleanly once ``target_runs`` is
+    reached globally, and backs off after three consecutive batch failures.
+
+    Args:
+        node (FabricNode): Target compute fabric worker node.
+        deeds (list[CodeDeedTask]): Prioritized Code Deeds to benchmark.
+        pg_dsn (str): PostgreSQL DSN for telemetry reads and writes.
+        pairs (int): Number of alternating ABABAB pairs per soak batch.
+        target_runs (int): Global ``silicon_runs`` row target at which all
+            workers stop cleanly.
+        out_dir (Path): Root directory for per-node JSON soak summaries.
+        stage_root (Path): Volatile staging directory for temporary prompt files.
+        failover_state_file (Path | None): Optional path to grid failover state
+            JSON checked before dispatching each batch.
+        stop_event (threading.Event): Shared event signaling global shutdown.
+        completed_lock (threading.Lock): Lock guarding ``completed_map``.
+        completed_map (dict[tuple[int, str, str], int]): Shared completion
+            counts keyed by ``(defect_id, hostname, model)``.
+        soak_script (Path): Path to ``scripts/run_wilcoxon_abab_soak.py``.
+
+    Returns:
+        int: Count of soak batches that completed with exit code ``0`` on this
+        worker during the current cycle.
+    """
     executed_batches = 0
     consecutive_errors = 0
     required_rows = 2 * pairs
@@ -499,7 +695,16 @@ def run_node_worker(
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Entry point for restartable dynamic V3 fabric soak daemon."""
+    """Run the restartable dynamic V3 fabric soak daemon until target completion.
+
+    Args:
+        argv (list[str] | None): Optional CLI argument vector; defaults to
+            ``sys.argv[1:]`` when ``None``.
+
+    Returns:
+        int: Exit code ``0`` when ``target_runs`` is reached or the unique work
+        queue is exhausted, or ``2`` when required DSN flags are missing.
+    """
     parser = argparse.ArgumentParser(description="Restartable dynamic V3 fabric LEX soak daemon.")
     parser.add_argument("--pg-dsn", default=os.environ.get("LEX_TELEMETRY_DSN", ""), help="Telemetry Postgres DSN.")
     parser.add_argument("--fabric-pg-dsn", default=os.environ.get("FABRIC_PG_DSN", ""), help="Fabric compute_nodes DSN.")

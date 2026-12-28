@@ -1,4 +1,13 @@
-"""Paper 3 runtime ExecutionEnvelope, untrusted-data frame, proposal, and verdict types."""
+"""Paper 3 runtime ExecutionEnvelope, untrusted-data frame, proposal, and verdict types.
+
+Defines the immutable runtime envelope, DATA_ONLY untrusted payload wrapper,
+action proposal record, and deterministic arbitration verdict consumed and
+emitted by ``LexLawArbiter``.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
@@ -32,13 +41,27 @@ class UntrustedDataFrame:
     authority_level: Literal["DATA_ONLY"] = "DATA_ONLY"
 
     def __post_init__(self) -> None:
-        """Validate immutable dataclass invariants."""
+        """Enforce that untrusted frames cannot elevate authority above DATA_ONLY.
+
+        Raises:
+            ValueError: If ``authority_level`` is not equal to ``"DATA_ONLY"``.
+        """
         if self.authority_level != "DATA_ONLY":
             raise ValueError("UntrustedDataFrame authority_level cannot be elevated above DATA_ONLY")
 
     @classmethod
     def wrap(cls, source_label: str, content: str) -> UntrustedDataFrame:
-        """Execute wrap."""
+        """Wrap external content in an immutable DATA_ONLY frame with its SHA-256 digest.
+
+        Args:
+            source_label (str): Provenance label identifying the external data
+                origin (for example, document name or URL category).
+            content (str): Raw external text payload quarantined as untrusted data.
+
+        Returns:
+            UntrustedDataFrame: Sealed DATA_ONLY frame containing the UTF-8
+            SHA-256 digest of ``content``.
+        """
         return cls(
             source_label=source_label,
             content=content,

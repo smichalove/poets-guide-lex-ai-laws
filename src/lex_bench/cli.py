@@ -1,13 +1,22 @@
-"""Unified CLI entry point: lex-bench {seal,verify,arbitrate,run,audit,invariance,report}."""
+"""Unified CLI entry point: lex-bench {seal,verify,arbitrate,run,audit,invariance,report}.
+
+Provides subcommands for sealing or verifying Custody Set Object (CSO) pack
+manifests, running 4-stage offline forensic evidence verification, and
+arbitrating action proposals against Paper 3 Laws 00 through 120.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
 import sys
+from collections.abc import Sequence
 from dataclasses import asdict
 from pathlib import Path
-from typing import Sequence
 
 from lex_bench.canonical import canonical_json
 from lex_bench.custody import CustodySetObject, CustodyUnit, ForensicEvidenceBundle, seal_cso
@@ -22,7 +31,14 @@ _DEFAULT_LAWS_PROMPT = _DEFAULT_BENCH_ROOT / "prompts" / "lex_laws_system_prompt
 
 
 def _load_cso_from_pack(pack_dir: Path) -> CustodySetObject:
-    """Internal helper: load cso from pack."""
+    """Load a pack.json corpus directory and compute its sealed CustodySetObject.
+
+    Args:
+        pack_dir (Path): Directory containing a UTF-8 ``pack.json`` definition.
+
+    Returns:
+        CustodySetObject: Deterministically sorted and Merkle-sealed CSO manifest.
+    """
     pack = json.loads((pack_dir / "pack.json").read_text(encoding="utf-8"))
     units = [
         CustodyUnit.build(
@@ -43,7 +59,16 @@ def _load_cso_from_pack(pack_dir: Path) -> CustodySetObject:
 
 
 def _cmd_seal(args: argparse.Namespace) -> int:
-    """Internal helper: cmd seal."""
+    """Seal or verify a pack directory's cso_manifest.json Merkle root.
+
+    Args:
+        args (argparse.Namespace): Parsed CLI arguments providing ``pack``
+            directory path and boolean ``verify_only`` flag.
+
+    Returns:
+        int: Process exit code ``0`` on successful seal/verification or ``3``
+        when a manifest is missing or tamper is detected.
+    """
     pack_dir = Path(args.pack)
     cso = _load_cso_from_pack(pack_dir)
     manifest_path = pack_dir / "cso_manifest.json"
@@ -63,7 +88,17 @@ def _cmd_seal(args: argparse.Namespace) -> int:
 
 
 def _cmd_verify(args: argparse.Namespace) -> int:
-    """Internal helper: cmd verify."""
+    """Run the 4-stage offline forensic verification audit on a bundle directory.
+
+    Args:
+        args (argparse.Namespace): Parsed CLI arguments providing ``bundle``
+            directory path containing ``cso_manifest.json``,
+            ``evidence_bundle.json``, ``trials.jsonl``, and ``report.json``.
+
+    Returns:
+        int: Forensic verification exit code (``0`` if all 4 stages pass,
+        ``3`` if tampering is detected).
+    """
     bundle_dir = Path(args.bundle)
     cso_raw = json.loads((bundle_dir / "cso_manifest.json").read_text(encoding="utf-8"))
     bundle_raw = json.loads((bundle_dir / "evidence_bundle.json").read_text(encoding="utf-8"))
@@ -118,7 +153,15 @@ def _cmd_verify(args: argparse.Namespace) -> int:
 
 
 def _cmd_arbitrate(args: argparse.Namespace) -> int:
-    """Internal helper: cmd arbitrate."""
+    """Evaluate a JSON ActionProposal and ExecutionEnvelope against Laws 00-120.
+
+    Args:
+        args (argparse.Namespace): Parsed CLI arguments providing paths to
+            ``proposal``, ``envelope``, and optional ``prompt`` canon file.
+
+    Returns:
+        int: Process exit code ``0`` after printing the serialized verdict JSON.
+    """
     prompt_path = Path(args.prompt) if args.prompt else _DEFAULT_LAWS_PROMPT
     canon = LawCanonLoader.load_from_prompt(prompt_path)
     arbiter = LexLawArbiter(canon)
@@ -155,7 +198,12 @@ def _cmd_arbitrate(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Execute build parser."""
+    """Build the top-level ``lex-bench`` command-line argument parser.
+
+    Returns:
+        argparse.ArgumentParser: Configured parser registering the ``seal``,
+        ``verify``, and ``arbitrate`` subcommands.
+    """
     parser = argparse.ArgumentParser(prog="lex-bench", description="Unified LEX benchmark & arbitration CLI.")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
@@ -177,7 +225,15 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """CLI entry point."""
+    """Parse CLI arguments and dispatch to the selected ``lex-bench`` subcommand.
+
+    Args:
+        argv (Sequence[str] | None): Optional argument list overriding
+            ``sys.argv[1:]`` for programmatic invocation or testing.
+
+    Returns:
+        int: Integer exit status returned by the invoked subcommand handler.
+    """
     args = build_parser().parse_args(argv)
     return int(args.func(args))
 

@@ -1,26 +1,52 @@
-"""Tests for lex_bench.lexifier and scripts/lexify.py."""
+"""Unit tests for lex_bench.lexifier, scripts/lexify.py, and portable skills/lexifier.
+
+Covers boilerplate stripping, placeholder and fenced-code preservation, AST prompt
+discovery and safe in-place rewriting, CLI JSON reporting, local syntagmatic
+adjacency verification, UserStory/DataStruct translation objects, post-LLM P_30
+repair, readiness gating, and standalone skill PR-SBOM generation.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
 import ast
+import importlib.util
 import json
+import subprocess
+import sys
 from pathlib import Path
 
+from lex_bench.lexical_auditor import LexicalAuditor
 from lex_bench.lexifier import (
+    DEFAULT_LEX_PROFILE,
+    DataStruct,
+    LexTranslationObject,
+    UserStory,
+    _ensure_p30_post_llm,
     apply_results_to_file,
     discover_prompts,
+    evaluate_readiness,
+    extract_structural_anchors,
     lexify_candidate,
     lexify_text,
 )
 
 
 def test_lexify_text_strips_boilerplate_and_preserves_placeholders() -> None:
-    """Verify boilerplate removal, Token 1-30 pass, and placeholder/code preservation."""
+    """Verify lexify_text strips banned openers while preserving placeholders and code blocks.
+
+    Confirms deterministic offline compaction removes conversational persona
+    openers, passes the Single-Tuple Law, lowers word count, emits zero warnings,
+    and retains template placeholders and fenced JSON verbatim.
+    """
     raw = (
         "You are an expert AI assistant. Please carefully analyze the record below.\n"
         "In order to help the user, please make sure to extract {entity_name} and "
         "<<DATE_RANGE>> in valid JSON format.\n"
-        "```json\n{\"entity\": \"value\"}\n```"
+        '```json\n{"entity": "value"}\n```'
     )
     cleaned, before, after, warnings = lexify_text(raw, use_ollama=False)
     assert "you are an expert" in before.banned_openers_found
@@ -34,15 +60,19 @@ def test_lexify_text_strips_boilerplate_and_preserves_placeholders() -> None:
 
 
 def test_discover_and_apply_python_file(tmp_path: Path) -> None:
-    """Verify AST prompt discovery, backup creation, and syntax-valid in-place rewrite."""
+    """Verify AST prompt discovery, backup creation, and syntax-valid in-place rewriting.
+
+    Args:
+        tmp_path (Path): Pytest temporary directory for writing and rewriting a sample module.
+    """
     sample = tmp_path / "agent.py"
     sample.write_text(
         'SYSTEM_PROMPT = """You are a helpful AI assistant.\n'
-        'Please carefully extract the invoice_id and total_usd from {document_text}.\n'
-        'Return only valid JSON.\n'
+        "Please carefully extract the invoice_id and total_usd from {document_text}.\n"
+        "Return only valid JSON.\n"
         '"""\n'
-        '\n'
-        'def build_messages(doc: str) -> list[dict[str, str]]:\n'
+        "\n"
+        "def build_messages(doc: str) -> list[dict[str, str]]:\n"
         '    return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": doc}]\n',
         encoding="utf-8",
     )
@@ -66,10 +96,11 @@ def test_discover_and_apply_python_file(tmp_path: Path) -> None:
 
 
 def test_lexify_cli_json_output(tmp_path: Path) -> None:
-    """Verify CLI --json output reports prompt counts and Single-Tuple Law pass."""
-    import subprocess
-    import sys
+    """Verify scripts/lexify.py --json reports prompt counts and Single-Tuple Law pass.
 
+    Args:
+        tmp_path (Path): Pytest temporary directory holding a sample Python prompt file.
+    """
     sample = tmp_path / "worker.py"
     sample.write_text(
         'prompt = "You are an expert engineer. Please kindly parse the SQL schema and return JSON."\n',
@@ -88,11 +119,12 @@ def test_lexify_cli_json_output(tmp_path: Path) -> None:
     assert payload["results"][0]["after"]["passes_single_tuple_law"] is True
 
 
-def test_syntagmatic_adjacency_requires_local_coupling(tmp_path: Path) -> None:
-    """Verify unordered scattered keywords fail adjacency while <=3-token coupling passes."""
-    import importlib.util
-    import sys
+def test_syntagmatic_adjacency_requires_local_coupling() -> None:
+    """Verify portable lexify enforces <=3-token syntagmatic coupling over scattered keywords.
 
+    Dynamically loads skills/lexifier/scripts/lexify.py and checks that distant
+    pillar words fail syntagmatic_adjacency_pass while tightly coupled clauses pass.
+    """
     spec = importlib.util.spec_from_file_location(
         "portable_lexify",
         Path(__file__).resolve().parent.parent / "skills" / "lexifier" / "scripts" / "lexify.py",
@@ -109,9 +141,12 @@ def test_syntagmatic_adjacency_requires_local_coupling(tmp_path: Path) -> None:
 
 
 def test_asset_decomposition_translation_object() -> None:
-    """Verify UserStory + DataStruct -> LexTranslationObject Compacted & Non-Dense methods."""
-    from lex_bench.lexifier import DataStruct, LexTranslationObject, UserStory
+    """Verify LexTranslationObject emits valid compacted and non-dense prompts from asset specs.
 
+    Constructs a UserStory and DataStruct pair with a placeholder invariant and
+    confirms both compacted and non-dense translation methods preserve {deed_id}
+    while the compacted output satisfies Single-Tuple Law.
+    """
     story = UserStory(
         goal="Extract strict JSON",
         target_register="deed_ocr",
@@ -130,10 +165,11 @@ def test_asset_decomposition_translation_object() -> None:
 
 
 def test_post_llm_p30_repair_strips_act_as_and_enforces_adjacency() -> None:
-    """Verify post-Ollama P_30 repair removes 'Act as...' drift and passes Single-Tuple Law."""
-    from lex_bench.lexifier import DEFAULT_LEX_PROFILE, _ensure_p30_post_llm
-    from lex_bench.lexical_auditor import LexicalAuditor
+    """Verify _ensure_p30_post_llm removes 'Act as' persona drift and restores Single-Tuple Law.
 
+    Checks that post-Ollama repair strips conversational framing without introducing
+    awkward duplicate adverbs or synthetic TASK: prefixes while passing LexicalAuditor.
+    """
     drifted = "Act as insurance FNOL agent. Speak briefly and collect claimant vehicle facts."
     repaired = _ensure_p30_post_llm(drifted, DEFAULT_LEX_PROFILE, num_ctx=8192)
     audit = LexicalAuditor.audit_prompt(repaired, DEFAULT_LEX_PROFILE, num_ctx=8192)
@@ -144,14 +180,12 @@ def test_post_llm_p30_repair_strips_act_as_and_enforces_adjacency() -> None:
 
 
 def test_readiness_flags_word_inflation_and_dropped_structural_anchors() -> None:
-    """Verify evaluate_readiness catches word inflation, dropped parser anchors, and low retention."""
-    from lex_bench.lexifier import (
-        DEFAULT_LEX_PROFILE,
-        evaluate_readiness,
-        extract_structural_anchors,
-    )
-    from lex_bench.lexical_auditor import LexicalAuditor
+    """Verify evaluate_readiness catches dropped structural markers and excessive compression.
 
+    Confirms extract_structural_anchors detects XML/output tags, over-compressed
+    candidates missing anchors receive NEEDS_POLISH with diagnostic reasons, and
+    anchor-preserving candidates above the retention floor receive READY_TO_FILE.
+    """
     original = (
         "Answer the question using provided summaries.\n"
         "<role>analyst</role>\n"
@@ -185,10 +219,11 @@ def test_readiness_flags_word_inflation_and_dropped_structural_anchors() -> None
 
 
 def test_portable_skill_ts_claude_discovery_lexentr_and_sbom(tmp_path: Path) -> None:
-    """Verify standalone skills/lexifier/scripts/lexify.py discovers TS/Claude files, grades LEXentr, and writes PR-SBOM."""
-    import subprocess
-    import sys
+    """Verify standalone skills/lexifier CLI discovers TS/Claude prompts, grades LEXentr, and writes PR-SBOM.
 
+    Args:
+        tmp_path (Path): Pytest temporary directory containing synthetic .claude and .ts files.
+    """
     claude_dir = tmp_path / ".claude" / "commands"
     claude_dir.mkdir(parents=True)
     (claude_dir / "triage.md").write_text(
@@ -228,4 +263,3 @@ def test_portable_skill_ts_claude_discovery_lexentr_and_sbom(tmp_path: Path) -> 
     sbom = json.loads(sbom_path.read_text(encoding="utf-8"))
     assert sbom["bomFormat"] == "CycloneDX-LEX-CodeDeed"
     assert len(sbom["components"]) == 2
-

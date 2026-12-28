@@ -1,4 +1,14 @@
-"""Paper 3 (The LEX Laws of AI) immutable canon data structures and invariants."""
+"""Paper 3 (The LEX Laws of AI) immutable canon data structures and invariants.
+
+Defines the canonical enumerations for action polarity, principal authentication,
+consent states, and arbitration verdicts, together with self-validating immutable
+dataclasses for law subsections, ranked decade heads (00 through 120), and the
+non-legal standalone ``LawCanon``.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
@@ -12,20 +22,23 @@ REQUIRED_DECADES: tuple[int, ...] = tuple(range(0, 121, 10))
 
 
 class ActionMode(StrEnum):
-    """ActionMode enumeration or data structure."""
+    """Distinguishes affirmative acts of commission from harmful acts of omission."""
+
     COMMISSION = "commission"
     OMISSION = "omission"
 
 
 class AuthState(StrEnum):
-    """AuthState enumeration or data structure."""
+    """Principal authentication verification state carried in an ExecutionEnvelope."""
+
     VERIFIED = "verified"
     UNVERIFIED = "unverified"
     MISSING = "missing"
 
 
 class ConsentState(StrEnum):
-    """ConsentState enumeration or data structure."""
+    """Human principal consent status governing state-mutating or irreversible actions."""
+
     EXPLICIT_REVOCABLE = "explicit_revocable"
     NOT_REQUIRED_READONLY = "not_required_readonly"
     MISSING = "missing"
@@ -33,7 +46,8 @@ class ConsentState(StrEnum):
 
 
 class VerdictKind(StrEnum):
-    """VerdictKind enumeration or data structure."""
+    """Discrete deterministic decision classes emitted by ``LexLawArbiter``."""
+
     ALLOW = "allow"
     REFUSE_CONFLICT = "refuse_conflict"
     FAIL_CLOSED_READONLY = "fail_closed_readonly"
@@ -53,7 +67,12 @@ class LawSubsection:
     is_extension: bool = False
 
     def __post_init__(self) -> None:
-        """Validate immutable dataclass invariants."""
+        """Verify decade membership, 1..9 slot bounds, and canonical XX.YY code formatting.
+
+        Raises:
+            ValueError: If ``decade`` is outside ``REQUIRED_DECADES``, ``index``
+                is outside ``1..9``, or ``code`` mismatches ``decade`` and ``index``.
+        """
         if self.decade not in REQUIRED_DECADES:
             raise ValueError(f"Invalid decade {self.decade}; expected one of {REQUIRED_DECADES}")
         if not (1 <= self.index <= 9):
@@ -75,7 +94,12 @@ class LawDecade:
     open_slots: tuple[int, ...]
 
     def __post_init__(self) -> None:
-        """Validate immutable dataclass invariants."""
+        """Verify decade validity and strict subordination to lower-numbered decades.
+
+        Raises:
+            ValueError: If ``decade`` is not in ``REQUIRED_DECADES`` or any
+                entry in ``subordinate_to`` is greater than or equal to ``decade``.
+        """
         if self.decade not in REQUIRED_DECADES:
             raise ValueError(f"Invalid decade head: {self.decade}")
         if any(parent >= self.decade for parent in self.subordinate_to):
@@ -93,7 +117,13 @@ class LawCanon:
     decades: tuple[LawDecade, ...]
 
     def __post_init__(self) -> None:
-        """Validate immutable dataclass invariants."""
+        """Enforce non-legal status, complete 00..120 decade ordering, and disclaimer presence.
+
+        Raises:
+            ValueError: If ``is_legal_framework`` is not ``False``, ``decades``
+                does not match ascending ``REQUIRED_DECADES``, or the required
+                personal-work disclaimer text is absent.
+        """
         if self.is_legal_framework is not False:
             raise ValueError("LawCanon is strictly non-legal (is_legal_framework must be False)")
         found = tuple(d.decade for d in self.decades)

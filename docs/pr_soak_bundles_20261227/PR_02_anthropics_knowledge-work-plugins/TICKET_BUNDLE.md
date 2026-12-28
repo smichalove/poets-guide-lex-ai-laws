@@ -1,3 +1,9 @@
+<!--
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+-->
+
 # PR Soak Ticket Bundle #02 — `anthropics/knowledge-work-plugins` (`defect_id=62`)
 
 **TL;DR:** Frontier-authored, `git apply --check`-verified PR diff for `anthropics/knowledge-work-plugins` (`legal/skills/legal-response/SKILL.md` @ HEAD `cda82fc`, `P0-Anthropic-Skill`), reducing prompt size **`2042 -> 361` words (`-82.3%`)**, dropping formal CVSS-curve **`LEXentr` from `98.80` (`CRITICAL`) -> `56.54` (`MEDIUM`)**, adding explicit `DATA_ONLY` prompt-injection quarantine, and backed by **`220` bare-metal `N=10 ABABAB` witness runs** across **`7` silicon classes** (up to **`-19.23%` Joules / `82.1 kWh` saved per `1M` calls @ PUE 1.3**). **Status: `DRAFTED` (Law `80.81` human sign-off required prior to `gh pr create`).**

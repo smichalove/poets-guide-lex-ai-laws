@@ -1,4 +1,13 @@
-"""Tests for multi-GPU index and non-CUDA NVML handling in run_wilcoxon_abab_soak.py."""
+"""Unit tests for multi-GPU index and non-CUDA NVML handling in run_wilcoxon_abab_soak.py.
+
+Verifies build_nvml_command suppresses nvidia-smi on non-CUDA or disabled hosts,
+propagates --gpu-index across local and SSH telemetry commands, and ensures
+sample_nvml_watts never spawns a subprocess when NVML telemetry resolves to none.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
+"""
 
 from __future__ import annotations
 
@@ -6,11 +15,16 @@ import importlib.util
 import sys
 import threading
 from pathlib import Path
+from types import ModuleType
 from unittest import mock
 
 
-def _load_soak_module():
-    """Dynamically load scripts/run_wilcoxon_abab_soak.py for unit testing."""
+def _load_soak_module() -> ModuleType:
+    """Dynamically load scripts/run_wilcoxon_abab_soak.py as a testable Python module.
+
+    Returns:
+        ModuleType: Executed module object exposing NVML command and sampling helpers.
+    """
     script_path = Path(__file__).resolve().parent.parent / "scripts" / "run_wilcoxon_abab_soak.py"
     spec = importlib.util.spec_from_file_location("run_wilcoxon_abab_soak", script_path)
     assert spec and spec.loader
@@ -21,7 +35,11 @@ def _load_soak_module():
 
 
 def test_build_nvml_command_modes_and_gpu_index() -> None:
-    """Verify --gpu-index propagation and clean None return on non-CUDA / auto-without-ssh."""
+    """Verify build_nvml_command propagates gpu_index and returns None on non-CUDA modes.
+
+    Tests auto-without-ssh and explicit none modes return None, SSH multi-GPU
+    invocations embed '-i 1', and local CUDA mode prepends ['nvidia-smi', '-i', '2'].
+    """
     mod = _load_soak_module()
 
     # Non-CUDA auto mode (no ssh_target) must NOT spawn local nvidia-smi
@@ -42,7 +60,11 @@ def test_build_nvml_command_modes_and_gpu_index() -> None:
 
 
 def test_sample_nvml_watts_skips_subprocess_when_none() -> None:
-    """Verify sample_nvml_watts never calls subprocess.Popen when nvml_mode resolves to none."""
+    """Verify sample_nvml_watts skips subprocess.Popen when NVML command resolves to None.
+
+    Patches subprocess.Popen on the dynamically loaded soak module and asserts
+    zero process spawns and an empty sample list on non-CUDA auto targets.
+    """
     mod = _load_soak_module()
     stop_evt = threading.Event()
     samples: list[float] = []

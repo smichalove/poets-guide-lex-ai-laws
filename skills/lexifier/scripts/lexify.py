@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Standalone portable LEX prompt auditor, LEXentr grader, and rewriter (Python 3.10+ stdlib only).
+"""Standalone portable LEX prompt auditor, LEXentr grader, and rewriter.
 
-Works both inside poets-guide-lex-ai-laws and as a standalone syndicated skill.
-Discovers prompts in Python AST, O(n) TypeScript/JS REPL template literals, and
-.claude/ (SKILL.md, commands/*.md, agents/*.md) instruction files. Grades every
-candidate on the formal CVSS v3.1 10x LEXentr curve (100.00 -> 0.00) mapped to
-the 15-slot UNUM LEX ordinal lattice (00-120 + 2 reserved protocol slots),
-enforces fail-closed placeholder and structural-anchor custody, and optionally
-exports PR-attachable CycloneDX-LEX-CodeDeed SBOM JSON.
+Works both inside poets-guide-lex-ai-laws and as a standalone syndicated skill
+using Python 3.10+ standard library modules only. Discovers prompts in Python
+AST, O(n) TypeScript/JS REPL template literals, and .claude/ (SKILL.md,
+commands/*.md, agents/*.md) instruction files. Grades every candidate on the
+formal CVSS v3.1 10x LEXentr curve (100.00 -> 0.00) mapped to the 15-slot
+UNUM LEX ordinal lattice (00-120 + 2 reserved protocol slots), enforces
+fail-closed placeholder and structural-anchor custody, and optionally exports
+PR-attachable CycloneDX-LEX-CodeDeed SBOM JSON.
+
+Copyright (c) 2026 Steven Michalove
+SPDX-License-Identifier: MIT OR Apache-2.0
+Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
 """
 
 from __future__ import annotations
@@ -24,9 +29,10 @@ import sys
 import urllib.error
 import urllib.request
 from collections import defaultdict
+from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Iterable, Sequence
+from typing import Any
 
 _ACTION_VERBS = (
     "extract", "classify", "audit", "validate", "parse", "return", "emit",
@@ -110,7 +116,21 @@ _FILLER_PHRASES_RX = (
 
 @dataclass(frozen=True)
 class AuditReport:
-    """Audit metrics for Token 1-30 anchor density, banned openers, and KV headroom."""
+    """Audit metrics for Token 1-30 anchor density, banned openers, and KV headroom.
+
+    Attributes:
+        token_count (int): Estimated token count for the full prompt text.
+        word_count (int): Word count matched by ``_WORD_RE``.
+        front_load_hits (dict[str, int]): Distinct pillar hit counts in Tokens 1-30.
+        front_load_density (float): Ratio of pillar hits to opening-window words.
+        syntagmatic_adjacency_pass (bool): Whether an action verb sits within
+            three tokens of a technical adjective or structural modifier.
+        banned_openers_found (tuple[str, ...]): Prohibited conversational opener
+            phrases detected in the prompt.
+        kv_headroom_ratio (float): Remaining context fraction after the prompt.
+        kv_headroom_pass (bool): Whether ``kv_headroom_ratio >= 0.35``.
+        passes_single_tuple_law (bool): Combined pass/fail gate for LEX Layer-1.
+    """
 
     token_count: int
     word_count: int
@@ -125,7 +145,20 @@ class AuditReport:
 
 @dataclass(frozen=True)
 class LexEntropyScore:
-    """Formal CVSS v3.1 10x LEXentr score on [0.00, 100.00] mapped to UNUM LEX Laws 00-120."""
+    """Formal CVSS v3.1 10x LEXentr defect score mapped to UNUM LEX Laws 00-120.
+
+    Attributes:
+        score (float): Normalized entropy defect score on ``[0.00, 100.00]``.
+        severity (str): Qualitative band (``NONE``, ``LOW``, ``MEDIUM``, ``HIGH``,
+            or ``CRITICAL``).
+        vector (str): Compact ``LEXentr:1.0/...`` metric vector string.
+        iss (float): Impact Sub-Score Base (ISS) saturation component.
+        impact_subscore (float): Scaled impact subscore derived from ``iss``.
+        exploitability_subscore (float): Scaled exploitability multiplier subscore.
+        antipatterns (tuple[str, ...]): Diagnostic codes for detected defects.
+        law_slots_triggered (tuple[str, ...]): Deduplicated UNUM LEX law subsections
+            violated by the prompt.
+    """
 
     score: float
     severity: str
@@ -139,7 +172,20 @@ class LexEntropyScore:
 
 @dataclass(frozen=True)
 class PromptCandidate:
-    """A prompt literal discovered in Python AST, TypeScript/JS REPL, or Markdown/text."""
+    """Prompt literal discovered in Python AST, TypeScript/JS REPL, or Markdown/text.
+
+    Attributes:
+        path (Path): Source file path where the prompt was discovered.
+        kind (str): Discovery surface (``python_ast``, ``ts_template``, or
+            ``text_file``).
+        symbol (str): Enclosing identifier, dictionary key, keyword argument, or
+            filename associated with the prompt.
+        line_start (int): 1-based starting line number in ``path``.
+        line_end (int): 1-based ending line number in ``path``.
+        col_offset (int): UTF-8 byte starting column offset for Python AST nodes.
+        end_col_offset (int): UTF-8 byte ending column offset for Python AST nodes.
+        text (str): Raw extracted prompt text.
+    """
 
     path: Path
     kind: str
@@ -153,7 +199,21 @@ class PromptCandidate:
 
 @dataclass(frozen=True)
 class LexifyResult:
-    """Before/after audit, LEXentr score, readiness status, and rewritten prompt text."""
+    """Before/after audit, LEXentr score, readiness status, and rewritten prompt.
+
+    Attributes:
+        candidate (PromptCandidate): Original discovered prompt candidate.
+        lexified_text (str): Rewritten prompt text after LEX hygiene and anchoring.
+        before_audit (AuditReport): Audit report measured on the original prompt.
+        after_audit (AuditReport): Audit report measured on ``lexified_text``.
+        word_delta_pct (float): Percentage change in whitespace-delimited words.
+        token_delta_pct (float): Percentage change in estimated token count.
+        warnings (tuple[str, ...]): Non-fatal readiness, size, and blandness warnings.
+        changed (bool): Whether ``lexified_text`` differs from ``candidate.text``.
+        readiness_status (str): Gate verdict (``READY_TO_FILE`` or ``NEEDS_POLISH``).
+        lexentr_before (LexEntropyScore | None): Pre-rewrite LEXentr defect score.
+        lexentr_after (LexEntropyScore | None): Post-rewrite LEXentr defect score.
+    """
 
     candidate: PromptCandidate
     lexified_text: str
@@ -168,7 +228,12 @@ class LexifyResult:
     lexentr_after: LexEntropyScore | None = None
 
     def unified_diff(self) -> str:
-        """Return a unified diff comparing original and LEXified prompt text."""
+        """Build a unified diff comparing original and LEXified prompt text.
+
+        Returns:
+            str: Unified diff string labeled with source path, line number, and
+                symbol name, or an empty string if the text is unchanged.
+        """
         header = f"{self.candidate.path}:{self.candidate.line_start} ({self.candidate.symbol})"
         return "".join(
             difflib.unified_diff(
@@ -182,7 +247,14 @@ class LexifyResult:
 
 @dataclass(frozen=True)
 class UserStory:
-    """Empirical user story defining operational goal, register, and non-negotiable invariants."""
+    """Empirical user story defining operational goal, register, and invariants.
+
+    Attributes:
+        goal (str): Primary imperative task objective.
+        target_register (str): Domain register label (for example ``deed_ocr``).
+        invariants (tuple[str, ...]): Non-negotiable behavioral constraints.
+        preserve_placeholders (bool): Whether template placeholders must stay verbatim.
+    """
 
     goal: str
     target_register: str
@@ -192,7 +264,14 @@ class UserStory:
 
 @dataclass(frozen=True)
 class DataStruct:
-    """Typed data structure isolating allowlisted schema keys and payload from prose."""
+    """Typed data structure isolating allowlisted schema keys and payload from prose.
+
+    Attributes:
+        schema_keys (tuple[str, ...]): Ordered output schema field names.
+        allowlist_columns (frozenset[str]): Permitted structured columns.
+        constraints (tuple[str, ...]): Output formatting or validation rules.
+        source_payload (str): Optional raw payload appended after task directives.
+    """
 
     schema_keys: tuple[str, ...]
     allowlist_columns: frozenset[str] = frozenset()
@@ -202,13 +281,23 @@ class DataStruct:
 
 @dataclass(frozen=True)
 class LexTranslationObject:
-    """Binds a UserStory and DataStruct to Compacted vs. Non-Dense LEX translation methods."""
+    """Asset binding a UserStory and DataStruct to compacted and non-dense translators.
+
+    Attributes:
+        user_story (UserStory): Operational objective and invariant rules.
+        data_struct (DataStruct): Structured output keys, constraints, and payload.
+    """
 
     user_story: UserStory
     data_struct: DataStruct
 
     def _render_base_prompt(self) -> str:
-        """Render a structured prompt from the bound UserStory and DataStruct."""
+        """Render a structured prompt from the bound UserStory and DataStruct.
+
+        Returns:
+            str: Multi-line prompt combining the story goal, register, schema
+                keys, invariants, constraints, and optional source payload.
+        """
         keys = ", ".join(self.data_struct.schema_keys) if self.data_struct.schema_keys else "structured output"
         inv = " ".join(self.user_story.invariants)
         cons = " ".join(self.data_struct.constraints)
@@ -225,7 +314,19 @@ class LexTranslationObject:
         ollama_url: str = "http://127.0.0.1:11434",
         ollama_model: str = "gemma4:12b",
     ) -> LexifyResult:
-        """Execute Single-Tuple Compacted LEX translation (<=400 words, >=35% KV headroom)."""
+        """Translate the bound story and schema into a compacted Layer-1 prompt.
+
+        Args:
+            num_ctx (int): Context window size in tokens for KV headroom checks.
+            use_ollama (bool): Whether to attempt semantic compaction via Ollama
+                before deterministic fallback.
+            ollama_url (str): Base HTTP URL for the Ollama server.
+            ollama_model (str): Ollama model tag used for semantic compaction.
+
+        Returns:
+            LexifyResult: Audit metrics, LEXentr scores, and compacted prompt text
+                targeting ``<= 400`` words and ``>= 35%`` KV headroom.
+        """
         raw = self._render_base_prompt()
         cand = PromptCandidate(Path("<translation>"), "text_file", "LexTranslationObject.compacted", 1, 1, 0, 0, raw)
         return lexify_candidate(
@@ -237,20 +338,43 @@ class LexTranslationObject:
         )
 
     def translate_non_dense(self, *, num_ctx: int = 8192) -> LexifyResult:
-        """Execute Non-Dense (Sparse MoE / full-span) LEX translation preserving full detail."""
+        """Translate the bound story and schema without LLM compaction.
+
+        Args:
+            num_ctx (int): Context window size in tokens for KV headroom checks.
+
+        Returns:
+            LexifyResult: Audit metrics, LEXentr scores, and deterministically
+                hygiened full-span prompt suitable for Sparse MoE or Layer-2 use.
+        """
         raw = self._render_base_prompt()
         cand = PromptCandidate(Path("<translation>"), "text_file", "LexTranslationObject.non_dense", 1, 1, 0, 0, raw)
         return lexify_candidate(cand, num_ctx=num_ctx, use_ollama=False)
 
 
 def estimate_tokens(text: str) -> int:
-    """Estimate token count deterministically (~1.33 tokens per word)."""
+    """Estimate token count deterministically at roughly 1.33 tokens per word.
+
+    Args:
+        text (str): Prompt or document text to measure.
+
+    Returns:
+        int: Ceiling-rounded estimated token count, or ``0`` for empty input.
+    """
     words = len(_WORD_RE.findall(text))
     return int(math.ceil(words * 1.33)) if words else 0
 
 
 def extract_structural_anchors(text: str) -> tuple[str, ...]:
-    """Extract literal parser headers (e.g. FINAL ANSWER:, SOURCES:) and XML block tags."""
+    """Extract literal parser headers and XML block tags from a prompt.
+
+    Args:
+        text (str): Prompt text to scan for structural markers such as
+            ``FINAL ANSWER:``, ``SOURCES:``, or ``<tag>`` delimiters.
+
+    Returns:
+        tuple[str, ...]: Sorted deduplicated tuple of extracted anchor tokens.
+    """
     anchors: set[str] = set()
     for m in _STRUCTURAL_HEADER_RX.finditer(text):
         anchors.add(f"{m.group(1)}:")
@@ -266,7 +390,20 @@ def evaluate_readiness(
     *,
     min_retention_ratio: float = 0.15,
 ) -> tuple[str, tuple[str, ...]]:
-    """Classify candidate readiness ('READY_TO_FILE' vs 'NEEDS_POLISH') with custody checks."""
+    """Classify compacted prompt readiness against retention and anchor custody gates.
+
+    Args:
+        original (str): Unmodified source prompt text.
+        compacted (str): Candidate rewritten prompt text.
+        after_audit (AuditReport): Audit report evaluated on ``compacted``.
+        min_retention_ratio (float): Minimum allowed word-retention fraction for
+            prompts with at least 120 words before flagging over-compression.
+
+    Returns:
+        tuple[str, tuple[str, ...]]: Pair of ``(status, issues)`` where ``status``
+            is ``READY_TO_FILE`` or ``NEEDS_POLISH`` and ``issues`` enumerates
+            each failed custody or compaction check.
+    """
     issues: list[str] = []
     words_before = len(original.split())
     words_after = len(compacted.split())
@@ -304,7 +441,24 @@ def compute_lex_entropy_score(
     compaction_ratio: float | None = None,
     hot_path: bool = True,
 ) -> LexEntropyScore:
-    """Compute formal CVSS v3.1-curve LEXentr score in [0.00, 100.00] (CRITICAL -> NONE)."""
+    """Compute the CVSS v3.1 10x LEXentr defect score and triggered UNUM law slots.
+
+    Args:
+        words (int): Prompt word count.
+        tokens (int): Estimated prompt token count.
+        law_pass (bool): Whether the prompt passed the Single-Tuple Law gate.
+        banned_openers (Sequence[str]): Conversational filler openers detected.
+        readiness_warnings (Sequence[str]): Readiness or custody warnings emitted.
+        prompt_text (str): Prompt body inspected for unquarantined untrusted
+            interpolation slots and ``DATA_ONLY`` boundary guards.
+        compaction_ratio (float | None): Post-to-pre word ratio when scoring a
+            compacted prompt, or ``None`` for raw baseline scoring.
+        hot_path (bool): Whether the prompt executes on a recurring hot path.
+
+    Returns:
+        LexEntropyScore: Formal score in ``[0.00, 100.00]``, severity band,
+            metric vector, subscores, antipattern codes, and UNUM law slots.
+    """
     antipatterns: list[str] = []
     law_slots: list[str] = []
 
@@ -416,7 +570,19 @@ def compute_lex_entropy_score(
 
 
 def build_pr_sbom_document(target: Path, results: Sequence[LexifyResult]) -> dict[str, Any]:
-    """Build a portable, silicon-family-only CycloneDX-LEX-CodeDeed SBOM JSON payload."""
+    """Build a SHA3-512 sealed CycloneDX-LEX-CodeDeed PR-SBOM JSON payload.
+
+    Args:
+        target (Path): Scanned file or root repository directory used to compute
+            relative component paths and metadata naming.
+        results (Sequence[LexifyResult]): Audited and rewritten prompt results
+            to seal into CycloneDX components.
+
+    Returns:
+        dict[str, Any]: JSON-serializable CycloneDX-LEX-CodeDeed BOM dictionary
+            with SHA3-512 original/compacted digests, LEXentr deltas, and bundle
+            hash metadata.
+    """
     components: list[dict[str, Any]] = []
     for r in results:
         orig_sha = hashlib.sha3_512(r.candidate.text.encode("utf-8")).hexdigest()
@@ -495,7 +661,20 @@ def _has_syntagmatic_adjacency(
     targets: tuple[str, ...],
     max_gap: int = 3,
 ) -> bool:
-    """Return True when an action verb and technical/structural target sit within max_gap tokens."""
+    """Check whether an action verb sits within max_gap tokens of a target term.
+
+    Args:
+        opening_window (list[str]): Lowercased tokens from the opening 30-token
+            attention window.
+        verbs (tuple[str, ...]): Imperative action verbs to match.
+        targets (tuple[str, ...]): Technical adjectives or structural modifiers
+            that must appear adjacent to a matched verb.
+        max_gap (int): Maximum token distance between verb and target.
+
+    Returns:
+        bool: ``True`` if at least one verb-target pair lies within ``max_gap``
+            positions; otherwise ``False``.
+    """
     verb_set = set(verbs)
     target_set = set(targets)
     for i, tok in enumerate(opening_window):
@@ -508,7 +687,16 @@ def _has_syntagmatic_adjacency(
 
 
 def audit_prompt(text: str, *, num_ctx: int = 8192) -> AuditReport:
-    """Audit a prompt for Token 1-30 Three-Pillar hits, syntagmatic adjacency, banned openers, and KV headroom."""
+    """Audit Token 1-30 anchor density, banned openers, and KV-cache headroom.
+
+    Args:
+        text (str): Prompt text to evaluate against LEX Layer-1 constraints.
+        num_ctx (int): Context window budget in tokens for headroom ratio checks.
+
+    Returns:
+        AuditReport: Structured metrics covering word/token counts, pillar hits,
+            syntagmatic adjacency, banned openers, and Single-Tuple Law pass status.
+    """
     words = _WORD_RE.findall(text)
     word_count = len(words)
     token_count = estimate_tokens(text)
@@ -517,7 +705,14 @@ def audit_prompt(text: str, *, num_ctx: int = 8192) -> AuditReport:
     opening_set = set(opening_window)
 
     def _hits(terms: tuple[str, ...]) -> int:
-        """Count distinct anchor terms present in the opening 30-token window."""
+        """Count distinct lexical anchor terms appearing in the opening window.
+
+        Args:
+            terms (tuple[str, ...]): Vocabulary tuple for a single LEX pillar.
+
+        Returns:
+            int: Number of distinct vocabulary entries present in ``opening_set``.
+        """
         return sum(1 for t in terms if t in opening_set)
 
     hits = {
@@ -556,7 +751,15 @@ def audit_prompt(text: str, *, num_ctx: int = 8192) -> AuditReport:
 
 
 def _name_matches_hint(name: str) -> bool:
-    """Return True if an identifier name looks like a prompt variable rather than a path."""
+    """Check whether a symbol name indicates a prompt rather than a file path.
+
+    Args:
+        name (str): Variable, keyword argument, or dictionary key identifier.
+
+    Returns:
+        bool: ``True`` if ``name`` contains a prompt hint and does not end with
+            a path, URL, or negative-prompt exclusion suffix.
+    """
     low = name.lower()
     if any(low.endswith(s) for s in _NON_PROMPT_NAME_SUFFIXES):
         return False
@@ -564,7 +767,17 @@ def _name_matches_hint(name: str) -> bool:
 
 
 def _is_prompt_string(value: str, *, hinted: bool) -> bool:
-    """Filter out URLs, file paths, regexes, and short non-prompt literals."""
+    """Determine whether a string literal qualifies as an LLM prompt candidate.
+
+    Args:
+        value (str): Extracted string literal text.
+        hinted (bool): Whether the enclosing symbol name already matched a
+            prompt naming hint.
+
+    Returns:
+        bool: ``True`` if ``value`` passes length, non-URL, non-path, and
+            non-regex filters (plus content regex matching when unhinted).
+    """
     s = value.strip()
     if len(s) < (25 if hinted else 50):
         return False
@@ -578,7 +791,15 @@ def _is_prompt_string(value: str, *, hinted: bool) -> bool:
 
 
 def _extract_python_candidates(path: Path) -> list[PromptCandidate]:
-    """Parse a Python file's AST and extract embedded prompt string literals."""
+    """Parse a Python source file and extract embedded prompt string literals.
+
+    Args:
+        path (Path): Path to a ``.py`` file to inspect via ``ast.parse``.
+
+    Returns:
+        list[PromptCandidate]: Deduplicated prompt candidates sorted by source
+            line and column offset, or an empty list if parsing fails.
+    """
     src = path.read_text(encoding="utf-8", errors="ignore")
     try:
         tree = ast.parse(src, filename=str(path))
@@ -609,7 +830,7 @@ def _extract_python_candidates(path: Path) -> list[PromptCandidate]:
             symbol = f"{parent.arg}="
             hinted = _name_matches_hint(parent.arg)
         elif isinstance(parent, ast.Dict):
-            for k, v in zip(parent.keys, parent.values):
+            for k, v in zip(parent.keys, parent.values, strict=True):
                 if v is node and isinstance(k, ast.Constant) and isinstance(k.value, str):
                     symbol = f"dict[{k.value!r}]"
                     if _name_matches_hint(k.value) or k.value.lower() == "content":
@@ -627,7 +848,17 @@ def _extract_python_candidates(path: Path) -> list[PromptCandidate]:
 
 
 def _extract_typescript_candidates(path: Path) -> list[PromptCandidate]:
-    """Extract prompt template literals in O(n) time from TypeScript/JS REPL source files."""
+    """Scan a TypeScript or JavaScript file in O(n) time for prompt templates.
+
+    Skips minified bundles and files larger than 256 KiB to avoid backtracking
+    or memory spikes during repository scans.
+
+    Args:
+        path (Path): Path to a ``.ts``, ``.tsx``, ``.js``, or ``.mjs`` file.
+
+    Returns:
+        list[PromptCandidate]: Prompt template literals ordered by starting line.
+    """
     if path.name.lower().endswith((".min.js", ".bundle.js")):
         return []
     try:
@@ -680,7 +911,16 @@ def _extract_typescript_candidates(path: Path) -> list[PromptCandidate]:
 
 
 def _is_agent_markdown_prompt(path: Path) -> bool:
-    """Return True for prompt/skill/command/agent Markdown instruction files."""
+    """Check whether a Markdown path belongs to prompt, skill, command, or agent docs.
+
+    Args:
+        path (Path): Candidate ``.md`` or ``.txt`` file path.
+
+    Returns:
+        bool: ``True`` for ``SKILL.md``, paths containing ``prompt``, or files
+            inside ``commands/``, ``agents/``, or ``prompts/``; ``False`` for
+            ``README.md`` and unrelated documentation.
+    """
     fn_lower = path.name.lower()
     if fn_lower == "readme.md":
         return False
@@ -690,7 +930,17 @@ def _is_agent_markdown_prompt(path: Path) -> bool:
 
 
 def discover_prompts(target: Path, *, include_tests: bool = False) -> list[PromptCandidate]:
-    """Discover prompts in Python AST, TypeScript/JS REPLs, and .claude skill/command/agent files."""
+    """Discover prompt candidates across Python, TypeScript/JS, and Markdown files.
+
+    Args:
+        target (Path): Single source file or repository directory to walk.
+        include_tests (bool): Whether to include test directories and test files
+            (for example ``tests/``, ``test_*.py``, ``*.spec.ts``).
+
+    Returns:
+        list[PromptCandidate]: All discovered prompt candidates across supported
+            code and agent-instruction surfaces.
+    """
     if target.is_file():
         files: Iterable[Path] = [target]
     else:
@@ -735,7 +985,16 @@ def discover_prompts(target: Path, *, include_tests: bool = False) -> list[Promp
 
 
 def _build_front_load_header(text: str) -> str:
-    """Build a natural, compact Token 1-30 Three-Pillar anchor sentence from terms in text."""
+    """Synthesize a natural Token 1-30 Three-Pillar anchor sentence from prompt text.
+
+    Args:
+        text (str): Prompt body searched for domain-native action verbs,
+            technical adjectives, and structural modifiers.
+
+    Returns:
+        str: Compact imperative lead sentence coupling an action verb with its
+            technical or structural target.
+    """
     low = text.lower()
     verbs = [v.capitalize() for v in _ACTION_VERBS if re.search(rf"\b{re.escape(v)}\b", low)]
     techs = [t.upper() if t in ("json", "yaml", "sql", "csv") else t for t in _TECH_ADJECTIVES if re.search(rf"\b{re.escape(t)}\b", low)]
@@ -751,7 +1010,22 @@ def _build_front_load_header(text: str) -> str:
 
 
 def lexify_with_ollama(text: str, *, ollama_url: str, model: str, timeout_s: float = 120.0) -> str | None:
-    """Semantically rewrite a prompt via Ollama with sentinel-masked placeholder custody."""
+    """Rewrite and compact a prompt via Ollama with sentinel-masked custody.
+
+    Masks fenced code blocks and template placeholders before sending the prompt
+    to Ollama's ``/api/chat`` endpoint and rejects the response fail-closed if
+    any sentinel, placeholder, or structural parser anchor is lost.
+
+    Args:
+        text (str): Original prompt text to rewrite.
+        ollama_url (str): Base HTTP URL of the Ollama server.
+        model (str): Ollama model tag to invoke.
+        timeout_s (float): HTTP request timeout in seconds.
+
+    Returns:
+        str | None: Validated rewritten prompt text with all sentinels restored,
+            or ``None`` on transport errors, malformed payloads, or custody loss.
+    """
     tokens: dict[str, str] = {}
     masked = _CODE_BLOCK_RX.sub(lambda m: tokens.setdefault(f"__LEX_C_{len(tokens)}__", m.group(0)), text)
     masked = _PLACEHOLDER_RX.sub(lambda m: tokens.setdefault(f"__LEX_P_{len(tokens)}__", m.group(0)), masked)
@@ -783,7 +1057,15 @@ def lexify_with_ollama(text: str, *, ollama_url: str, model: str, timeout_s: flo
             data = json.loads(resp.read().decode("utf-8"))
     except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
         return None
-    rewritten = data.get("message", {}).get("content", "").strip()
+    if not isinstance(data, dict):
+        return None
+    msg = data.get("message")
+    if not isinstance(msg, dict):
+        return None
+    content = msg.get("content")
+    if not isinstance(content, str):
+        return None
+    rewritten = content.strip()
     if not rewritten:
         return None
     for k, v in tokens.items():
@@ -798,7 +1080,16 @@ def lexify_with_ollama(text: str, *, ollama_url: str, model: str, timeout_s: flo
 
 
 def _ensure_p30_front_load(text: str, *, num_ctx: int) -> str:
-    """Guarantee natural Token 1-30 P_30 syntagmatic adjacency if an LLM rewrite drifted."""
+    """Repair Token 1-30 syntagmatic adjacency after an Ollama semantic rewrite.
+
+    Args:
+        text (str): Rewritten prompt candidate returned by Ollama.
+        num_ctx (int): Context window budget in tokens for Single-Tuple checks.
+
+    Returns:
+        str: Prompt guaranteed to strip leading ``Act as ...`` drift and prepend
+            a natural Three-Pillar lead sentence when Token 1-30 checks fail.
+    """
     if not text or audit_prompt(text, num_ctx=num_ctx).passes_single_tuple_law:
         return text
     cleaned = re.sub(r"^act as [^.!\n]+[.!]\s*", "", text.strip(), flags=re.I)
@@ -815,7 +1106,20 @@ def lexify_candidate(
     ollama_url: str = "http://127.0.0.1:11434",
     ollama_model: str = "gemma4:12b",
 ) -> LexifyResult:
-    """Run LEX auditing, LEXentr grading, and Ollama-first/deterministic rewriting on a candidate."""
+    """Audit, grade, and rewrite a single discovered prompt candidate.
+
+    Args:
+        c (PromptCandidate): Prompt literal discovered from source code or docs.
+        num_ctx (int): Context window budget in tokens for KV headroom checks.
+        use_ollama (bool): Whether to attempt semantic compaction via Ollama
+            before deterministic regex/header rewriting.
+        ollama_url (str): Base HTTP URL of the Ollama server.
+        ollama_model (str): Ollama model tag used for semantic compaction.
+
+    Returns:
+        LexifyResult: Complete before/after audits, LEXentr scores, readiness
+            verdict, warnings, deltas, and rewritten prompt text.
+    """
     before = audit_prompt(c.text, num_ctx=num_ctx)
     is_layer2 = c.text.lstrip().startswith(("[", "<<"))
     cleaned: str | None = None
@@ -895,7 +1199,28 @@ def lexify_candidate(
 
 
 def apply_results_to_file(path: Path, results: Sequence[LexifyResult], *, backup: bool = False) -> bool:
-    """Safely rewrite modified prompts in a Python or text file with ast.parse() verification."""
+    """Rewrite modified prompt candidates in a Python or text file fail-closed.
+
+    Applies Python AST byte-offset replacements from bottom to top and verifies
+    syntax via ``ast.parse`` before writing to disk. TypeScript template literals
+    are excluded from automated in-place mutation.
+
+    Args:
+        path (Path): Target file path to update.
+        results (Sequence[LexifyResult]): Candidate results associated with one
+            or more scanned files; only changed entries matching ``path`` are
+            applied.
+        backup (bool): Whether to write a ``.bak`` copy of ``path`` prior to
+            modification.
+
+    Returns:
+        bool: ``True`` if ``path`` was rewritten; ``False`` when no applicable
+            changes existed.
+
+    Raises:
+        SyntaxError: If the rewritten Python source fails fail-closed
+            ``ast.parse()`` validation before writing to disk.
+    """
     changed = [r for r in results if r.changed and r.candidate.path == path and r.candidate.kind != "ts_template"]
     if not changed:
         return False
@@ -907,16 +1232,25 @@ def apply_results_to_file(path: Path, results: Sequence[LexifyResult], *, backup
         path.write_text(txt if txt.endswith("\n") else txt + "\n", encoding="utf-8")
         return True
     lines = orig.splitlines(keepends=True)
-    starts, off = [], 0
+    starts: list[int] = []
+    off = 0
     for ln in lines:
         starts.append(off)
         off += len(ln)
 
     def _idx(lineno: int, col_bytes: int) -> int:
-        """Convert 1-based line number and UTF-8 byte column offset to string index."""
+        """Convert a 1-based line number and UTF-8 byte column offset to a character index.
+
+        Args:
+            lineno (int): 1-based source line number reported by the Python AST.
+            col_bytes (int): UTF-8 byte column offset within ``lineno``.
+
+        Returns:
+            int: 0-based character index into the full source string ``orig``.
+        """
         return starts[lineno - 1] + len(lines[lineno - 1].encode("utf-8")[:col_bytes].decode("utf-8"))
 
-    edits = []
+    edits: list[tuple[int, int, str]] = []
     for r in changed:
         c = r.candidate
         lit = f'"""{r.lexified_text.replace(chr(92), chr(92)*2)}"""' if "\n" in r.lexified_text and '"""' not in r.lexified_text else repr(r.lexified_text)
@@ -929,10 +1263,25 @@ def apply_results_to_file(path: Path, results: Sequence[LexifyResult], *, backup
     return True
 
 
-def main(argv: list[str] | None = None) -> int:
-    """CLI entry point for standalone portable LEX prompt auditing, LEXentr grading, and rewriting."""
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the standalone LEX prompt auditor, LEXentr grader, and rewriter CLI.
+
+    Args:
+        argv (Sequence[str] | None): Optional CLI argument vector. When
+            ``None``, arguments are parsed from ``sys.argv[1:]``.
+
+    Returns:
+        int: Process exit code (``0`` on success, ``2`` on invalid CLI options
+            such as conflicting ``--dry-run``/``--apply``, non-positive
+            ``--ctx``, or a missing target path).
+    """
     parser = argparse.ArgumentParser(description="Portable LEX prompt auditor, LEXentr grader & rewriter.")
     parser.add_argument("target", type=Path, help="File or repository directory to scan")
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Preview audits and diffs without writing files (default mode; conflicts with --apply)",
+    )
     parser.add_argument("--apply", action="store_true", help="Rewrite modified prompts in place")
     parser.add_argument("--backup", action="store_true", help="Write .bak before modifying files")
     parser.add_argument("--ctx", type=int, default=8192, help="Context window for KV headroom check")
@@ -943,6 +1292,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sbom-out", type=Path, default=None, help="Write CycloneDX-LEX-CodeDeed PR-SBOM JSON to path")
     parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON report")
     args = parser.parse_args(argv)
+
+    if args.dry_run and args.apply:
+        print("ERROR: --dry-run and --apply cannot be combined", file=sys.stderr)
+        return 2
+    if args.ctx <= 0:
+        print(f"ERROR: --ctx must be a positive integer, got {args.ctx}", file=sys.stderr)
+        return 2
 
     target = args.target.resolve()
     if not target.exists():

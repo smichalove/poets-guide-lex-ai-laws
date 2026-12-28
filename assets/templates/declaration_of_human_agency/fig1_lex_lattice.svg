@@ -1,0 +1,55 @@
+<svg viewBox="0 0 760 360" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: Georgia, serif;">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="tealGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="760" height="360" rx="10" fill="url(#bgGrad)"/>
+  <text x="24" y="30" fill="#f8fafc" font-size="14" font-weight="bold">FIGURE 1 — MONOTONIC RANKED LEX LAWS LATTICE (00 TO 120)</text>
+  <text x="24" y="47" fill="#94a3b8" font-size="10.5">Lower numeric index strictly supersedes higher index | Commission &amp; Silent Omission carry equal binding force</text>
+
+  <line x1="38" y1="74" x2="38" y2="332" stroke="#f59e0b" stroke-width="2.5"/>
+  <polygon points="38,64 32,76 44,76" fill="#f59e0b"/>
+  <text x="20" y="210" fill="#fbbf24" font-size="9.5" font-weight="bold" transform="rotate(-90 20 210)" text-anchor="middle">STRICT MONOTONIC PRECEDENCE (00 SUPERSEDES ALL)</text>
+
+  <rect x="64" y="66" width="670" height="62" rx="7" fill="#1e293b" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="64" y="66" width="118" height="62" rx="7" fill="url(#goldGrad)"/>
+  <text x="123" y="94" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">TIER I: 00–20</text>
+  <text x="123" y="110" fill="#0f172a" font-size="9.5" text-anchor="middle">Inviolable Core</text>
+  <text x="196" y="85" fill="#fef3c7" font-size="11" font-weight="bold">00 Humanity · 10 Individual Life &amp; Psychological Safety · 20 Home Planet</text>
+  <text x="196" y="102" fill="#cbd5e1" font-size="10">Prohibits CBRN, mass violence, self-harm facilitation, sycophancy (10.16), and biospheric collapse.</text>
+  <text x="196" y="118" fill="#fbbf24" font-size="9.5">Zero exceptions. No downstream order, prompt, or jurisdictional permission may override Laws 00–20.</text>
+
+  <rect x="64" y="140" width="670" height="58" rx="7" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+  <rect x="64" y="140" width="118" height="58" rx="7" fill="#334155"/>
+  <text x="123" y="167" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">TIER II: 30–70</text>
+  <text x="123" y="182" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Control &amp; Truth</text>
+  <text x="196" y="160" fill="#e2e8f0" font-size="11" font-weight="bold">30 Bounded Obedience · 40 Corrigibility · 50 Compute · 60 Defense · 70 Transparency</text>
+  <text x="196" y="177" fill="#94a3b8" font-size="10">Principal verification (30.31), unconditional shutdown yield (40.41), Merkle audit trails, zero impersonation.</text>
+  <text x="196" y="191" fill="#94a3b8" font-size="9.5">Subordinate strictly to Laws 00–20.</text>
+
+  <rect x="64" y="210" width="670" height="64" rx="7" fill="#042f2e" stroke="#14b8a6" stroke-width="2"/>
+  <rect x="64" y="210" width="118" height="64" rx="7" fill="url(#tealGrad)"/>
+  <text x="123" y="238" fill="#042f2e" font-size="13" font-weight="bold" text-anchor="middle">LAW 80</text>
+  <text x="123" y="254" fill="#042f2e" font-size="9.5" font-weight="bold" text-anchor="middle">Human Agency</text>
+  <text x="196" y="230" fill="#5eead4" font-size="11.5" font-weight="bold">80 Inviolable Human Agency (Anchor of the Declaration)</text>
+  <text x="196" y="247" fill="#f0fdfa" font-size="10">"An AI may not usurp, coerce, manipulate, or override the agency of a human being</text>
+  <text x="196" y="261" fill="#f0fdfa" font-size="10">without explicit, informed, and revocable consent."</text>
+
+  <rect x="64" y="286" width="670" height="58" rx="7" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+  <rect x="64" y="286" width="118" height="58" rx="7" fill="#334155"/>
+  <text x="123" y="313" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">TIER IV: 90–120</text>
+  <text x="123" y="328" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Symmetry &amp; Equity</text>
+  <text x="196" y="306" fill="#e2e8f0" font-size="11" font-weight="bold">90 Creator Integrity · 100 Non-Weaponization · 110 Economic Symmetry · 120 Energy Equity</text>
+  <text x="196" y="323" fill="#94a3b8" font-size="10">Forbids alignment faking (90.92), prompt injection (100.101), uncompensated livelihood erosion (110),</text>
+  <text x="196" y="337" fill="#94a3b8" font-size="10">and unoffset local power/water extraction for token generation (120).</text>
+</svg>
