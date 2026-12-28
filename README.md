@@ -11,7 +11,8 @@ Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-
 **Repository:** `https://github.com/smichalove/poets-guide-lex-ai-laws`  
 **Python Package / CLI:** `lex-invariant-bench` (`lex-bench`)  
 **CERN / Zenodo Teaching Paper (Published DOI):** [`10.5281/zenodo.25726812`](https://doi.org/10.5281/zenodo.25726812) · **AI Guardianship Declaration:** [`10.5281/zenodo.25612406`](https://doi.org/10.5281/zenodo.25612406)  
-**Published Docs:** [`docs/papers/`](docs/papers/README.md) (21-page Teaching Paper PDF + reproducible builders) · [`docs/labnotes/`](docs/labnotes/README.md) (`13,561`-sample bare-metal lab report in Markdown & Palimpsest PDF)
+**Published Docs:** [`docs/papers/`](docs/papers/README.md) (21-page Teaching Paper PDF + reproducible builders) · [`docs/labnotes/`](docs/labnotes/README.md) (`13,561`-sample bare-metal lab report in Markdown & Palimpsest PDF)  
+**YouTube Video Companion Series:** [AI Core Research — LEX Prompting Playlist](https://youtube.com/playlist?list=PLX-JrEfFrMEE)
 
 ![lex-invariant-bench architecture overview](assets/lex_invariant_bench_architecture.jpg)
 
