@@ -1,11 +1,15 @@
 # AGENTS.md — Operational Governance for `poets-guide-lex-ai-laws`
 
+**TL;DR:** Prefix every artifact, paper, README, issue card, and section with `TL;DR`; hoist deterministic `00 -> 120` law arbitration and sanitization into Python code; preserve all placeholders/constants fail-closed; enforce AST docstring hygiene; and verify zero PII/internal-fabric leaks before every push.
+
 Arbitrate, verify, sanitize, seal, and audit every repository edit, prompt, test, and release deterministically under single-tuple lexical precision, strict monotonic precedence (`00 -> 120`), and fail-closed public hygiene. Ban hollow persona openers, unverified assumptions, silent omissions, and unredacted private artifacts.
 
 ---
 
 ## 1. Layer 1 — Immutable Mechanical & Public-Hygiene Invariants
 
+0. **Invariant Law — `TL;DR` Shall Always Prefix:**
+   - Every published paper, PDF monograph, `README.md`, `AGENTS.md`, `SKILL.md`, GitHub issue card, and major section of a multi-section document MUST open with a crisp **`TL;DR`** prefix immediately at the top before background, disclaimers, or deep detail.
 1. **Strict Public-Repo Boundary (Zero-PII & Zero-Manuscripts):**
    - Never stage, commit, or push Papers 1 or 2 (any `.md`, `.html`, `.pdf`, `.bib`, or executive brief), private literary drafts, or unredacted lab notes into this public repository.
    - Never commit RFC-1918 or CGNAT IP addresses, internal hostnames, employer-internal identifiers, personal OS home-directory paths, database DSNs, credentials, `.env*`, `*service_account*`, `*.key`, `*.pem`, or `.db` files.

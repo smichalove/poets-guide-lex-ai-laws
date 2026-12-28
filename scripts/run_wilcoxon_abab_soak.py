@@ -1,0 +1,361 @@
+#!/usr/bin/env python3
+"""Formal N>=10 alternating ABABAB CUDA energy soaktest with Wilcoxon significance.
+
+Runs paired alternating inference arms (Control vs. LEX vs. LEX+HoistedSig)
+against any Ollama-compatible endpoint, samples live GPU power via NVML
+(local or remote SSH) at 200 ms intervals, computes exact two-sided Wilcoxon
+signed-rank statistics and PCG64(seed=42) bootstrap 95% CIs, and optionally
+logs every iteration to a PostgreSQL telemetry database.
+
+All hostnames, endpoints, and DSNs are supplied via CLI flags or environment
+variables so this script stays 100% public-hygiene compliant.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import statistics
+import subprocess
+import threading
+import time
+import urllib.request
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+
+@dataclass(frozen=True)
+class TrialMeasurement:
+    """Single alternating arm execution measurement with integrated GPU energy."""
+
+    pair_index: int
+    arm: str
+    model: str
+    prompt_tokens: int
+    eval_tokens: int
+    wall_ms: float
+    avg_watts: float | None
+    joules: float | None
+    tok_per_sec: float
+    nvml_samples: int
+    passed: bool
+
+
+def sample_nvml_watts(
+    ssh_target: str | None,
+    stop_event: threading.Event,
+    samples: list[float],
+    interval_s: float = 0.2,
+) -> None:
+    """Poll GPU power draw in watts until stop_event is signaled."""
+    query_cmd = [
+        "nvidia-smi",
+        "--query-gpu=power.draw",
+        "--format=csv,noheader,nounits",
+    ]
+    cmd = (
+        ["ssh", "-o", "ConnectTimeout=3", "-o", "BatchMode=yes", ssh_target, " ".join(query_cmd)]
+        if ssh_target
+        else query_cmd
+    )
+    while not stop_event.is_set():
+        try:
+            out = subprocess.check_output(cmd, stderr=subprocess.DEVNULL, timeout=3.0).decode("utf-8")
+            first_line = out.strip().splitlines()[0].strip()
+            val = float(first_line)
+            if val > 0.0:
+                samples.append(val)
+        except (subprocess.SubprocessError, ValueError, IndexError, OSError):
+            pass
+        stop_event.wait(interval_s)
+
+
+def run_ollama_arm(
+    ollama_url: str,
+    model: str,
+    system_prompt: str,
+    user_prompt: str,
+    ssh_target: str | None,
+    pair_index: int,
+    arm: str,
+    timeout_s: float = 180.0,
+) -> TrialMeasurement:
+    """Execute one deterministic Ollama generation while integrating NVML watts."""
+    payload = json.dumps(
+        {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "stream": False,
+            "think": False,
+            "options": {"temperature": 0, "seed": 42, "num_predict": 160},
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        f"{ollama_url.rstrip('/')}/api/chat",
+        data=payload,
+        headers={"Content-Type": "application/json"},
+    )
+    samples: list[float] = []
+    stop_evt = threading.Event()
+    poller = threading.Thread(
+        target=sample_nvml_watts,
+        args=(ssh_target, stop_evt, samples, 0.2),
+        daemon=True,
+    )
+    poller.start()
+    t0 = time.perf_counter()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    finally:
+        elapsed_s = time.perf_counter() - t0
+        stop_evt.set()
+        poller.join(timeout=2.0)
+
+    content = data.get("message", {}).get("content", "")
+    ptok = int(data.get("prompt_eval_count", 0))
+    etok = int(data.get("eval_count", 0))
+    eval_ns = int(data.get("eval_duration", 0))
+    tps = (etok / (eval_ns / 1e9)) if eval_ns > 0 else 0.0
+    avg_w = round(statistics.mean(samples), 2) if samples else None
+    joules = round(avg_w * elapsed_s, 2) if avg_w is not None else None
+    passed = ("def main" in content) and ("return" in content)
+    return TrialMeasurement(
+        pair_index=pair_index,
+        arm=arm,
+        model=model,
+        prompt_tokens=ptok,
+        eval_tokens=etok,
+        wall_ms=round(elapsed_s * 1000.0, 1),
+        avg_watts=avg_w,
+        joules=joules,
+        tok_per_sec=round(tps, 2),
+        nvml_samples=len(samples),
+        passed=passed,
+    )
+
+
+def exact_wilcoxon_signed_rank_p(diffs: list[float]) -> float:
+    """Compute exact two-sided Wilcoxon signed-rank p-value for paired deltas."""
+    nz = [d for d in diffs if abs(d) > 1e-12]
+    n = len(nz)
+    if n == 0:
+        return 1.0
+    ranked = sorted(enumerate(nz), key=lambda x: abs(x[1]))
+    ranks = [0.0] * n
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and abs(abs(ranked[j + 1][1]) - abs(ranked[i][1])) <= 1e-12:
+            j += 1
+        avg_rank = (i + j + 2) / 2.0
+        for k in range(i, j + 1):
+            ranks[ranked[k][0]] = avg_rank
+        i = j + 1
+    w_plus = sum(r for r, d in zip(ranks, nz) if d > 0)
+    w_minus = sum(r for r, d in zip(ranks, nz) if d < 0)
+    w_obs = min(w_plus, w_minus)
+    if n <= 20:
+        total = 1 << n
+        extreme = 0
+        for mask in range(total):
+            s = sum(ranks[b] for b in range(n) if (mask >> b) & 1)
+            if s <= w_obs + 1e-12:
+                extreme += 1
+        return min(1.0, 2.0 * extreme / float(total))
+    mean_w = n * (n + 1) / 4.0
+    sd_w = math.sqrt(n * (n + 1) * (2 * n + 1) / 24.0)
+    z = abs(w_obs - mean_w) / sd_w
+    return math.erfc(z / math.sqrt(2.0))
+
+
+def bootstrap_ci_95(values: list[float], seed: int = 42, resamples: int = 10000) -> tuple[float, float]:
+    """Compute deterministic PCG64(seed=42) 95% percentile bootstrap CI for mean."""
+    if not values:
+        return (0.0, 0.0)
+    rng = np.random.Generator(np.random.PCG64(seed))
+    arr = np.asarray(values, dtype=np.float64)
+    idx = rng.integers(0, len(arr), size=(resamples, len(arr)))
+    means = arr[idx].mean(axis=1)
+    lo, hi = np.percentile(means, [2.5, 97.5])
+    return (round(float(lo), 2), round(float(hi), 2))
+
+
+def summarize_paired_comparison(
+    ctrl: list[TrialMeasurement],
+    cand: list[TrialMeasurement],
+    metric: str,
+) -> dict[str, Any]:
+    """Summarize paired differences, exact Wilcoxon p-value, and 95% bootstrap CI."""
+    pairs = [
+        (getattr(a, metric), getattr(b, metric))
+        for a, b in zip(ctrl, cand)
+        if getattr(a, metric) is not None and getattr(b, metric) is not None
+    ]
+    if not pairs:
+        return {"n_valid": 0, "status": "not_tracked"}
+    a_vals = [float(p[0]) for p in pairs]
+    b_vals = [float(p[1]) for p in pairs]
+    deltas = [a - b for a, b in pairs]
+    pct_deltas = [((b - a) / a) * 100.0 for a, b in pairs if a > 0]
+    return {
+        "n_valid": len(pairs),
+        "ctrl_mean": round(statistics.mean(a_vals), 2),
+        "cand_mean": round(statistics.mean(b_vals), 2),
+        "mean_saved": round(statistics.mean(deltas), 2),
+        "mean_pct_change": round(statistics.mean(pct_deltas), 2) if pct_deltas else 0.0,
+        "ci95_saved": bootstrap_ci_95(deltas),
+        "wilcoxon_p": exact_wilcoxon_signed_rank_p(deltas),
+    }
+
+
+def log_to_postgres(
+    dsn: str,
+    defect_id: int,
+    node_label: str,
+    gpu_label: str,
+    arch_class: str,
+    trials: list[TrialMeasurement],
+) -> int:
+    """Persist individual soak trials into PostgreSQL silicon_runs table."""
+    import psycopg2
+
+    conn = psycopg2.connect(dsn)
+    inserted = 0
+    try:
+        with conn.cursor() as cur:
+            for t in trials:
+                cur.execute(
+                    """
+                    INSERT INTO silicon_runs (
+                        defect_id, node_name, gpu_name, arch_class, model_name,
+                        arm, prompt_tokens, wall_ms, avg_watts, joules, tok_per_sec, passed
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    """,
+                    (
+                        defect_id,
+                        node_label,
+                        gpu_label,
+                        arch_class,
+                        t.model,
+                        t.arm,
+                        t.prompt_tokens,
+                        t.wall_ms,
+                        t.avg_watts if t.avg_watts is not None else 0.0,
+                        t.joules if t.joules is not None else 0.0,
+                        t.tok_per_sec,
+                        t.passed,
+                    ),
+                )
+                inserted += 1
+        conn.commit()
+    finally:
+        conn.close()
+    return inserted
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entry point for N>=10 alternating ABABAB CUDA soaktest."""
+    parser = argparse.ArgumentParser(description="Formal N>=10 alternating ABABAB CUDA soaktest.")
+    parser.add_argument("--ollama-url", required=True, help="Target Ollama HTTP URL.")
+    parser.add_argument("--model", required=True, help="Ollama model tag to benchmark.")
+    parser.add_argument("--ctrl-file", type=Path, required=True, help="Control prompt text file.")
+    parser.add_argument("--lex-file", type=Path, required=True, help="LEX compacted prompt text file.")
+    parser.add_argument("--sig-pointer", default="", help="Optional hoisted SHA3-512 pointer block.")
+    parser.add_argument("--pairs", type=int, default=10, help="Number of alternating pairs (default: 10).")
+    parser.add_argument("--ssh-nvml", default=None, help="Optional SSH host alias for remote NVML polling.")
+    parser.add_argument("--out-json", type=Path, required=True, help="Output JSON summary path.")
+    parser.add_argument("--pg-dsn", default=os.environ.get("LEX_TELEMETRY_DSN", ""), help="Optional Postgres DSN.")
+    parser.add_argument("--defect-id", type=int, default=2, help="Defect ID in telemetry DB.")
+    parser.add_argument("--node-label", default="cuda-node", help="Telemetry node label.")
+    parser.add_argument("--gpu-label", default="CUDA-GPU", help="Telemetry GPU label.")
+    parser.add_argument("--arch-class", default="Dense", help="Architecture class label.")
+    args = parser.parse_args(argv)
+
+    ctrl_text = args.ctrl_file.read_text(encoding="utf-8").strip()
+    lex_text = args.lex_file.read_text(encoding="utf-8").strip()
+    user_task = (
+        "INSTRUCTION: Write main(records: list[dict]) -> dict returning count and mean value.\n"
+        "CODE_LANGUAGE: Python"
+    )
+    arms: list[tuple[str, str]] = [
+        ("Control_ABAB", ctrl_text),
+        ("LEX_ABAB", lex_text),
+    ]
+    if args.sig_pointer:
+        arms.append(("LEX+HoistedSig_ABAB", f"{args.sig_pointer.strip()}\n\n{lex_text}"))
+
+    # Mandatory VRAM warmup call (excluded from statistics)
+    _ = run_ollama_arm(args.ollama_url, args.model, lex_text, user_task, None, 0, "warmup")
+
+    all_trials: list[TrialMeasurement] = []
+    by_arm: dict[str, list[TrialMeasurement]] = {name: [] for name, _ in arms}
+
+    for idx in range(1, args.pairs + 1):
+        ordered = arms if (idx % 2 == 1) else list(reversed(arms))
+        for arm_name, sys_prompt in ordered:
+            m = run_ollama_arm(
+                args.ollama_url,
+                args.model,
+                sys_prompt,
+                user_task,
+                args.ssh_nvml,
+                idx,
+                arm_name,
+            )
+            all_trials.append(m)
+            by_arm[arm_name].append(m)
+            print(
+                f"[pair {idx:02d}/{args.pairs}] {args.model} | {arm_name:20s} | "
+                f"PTok={m.prompt_tokens:4d} | {m.wall_ms:7.1f} ms | "
+                f"{m.avg_watts if m.avg_watts is not None else 'N/A'} W | "
+                f"{m.joules if m.joules is not None else 'N/A'} J | pass={m.passed}",
+                flush=True,
+            )
+
+    summary: dict[str, Any] = {
+        "model": args.model,
+        "node_label": args.node_label,
+        "gpu_label": args.gpu_label,
+        "pairs": args.pairs,
+        "ctrl_sha3_512": hashlib.sha3_512(ctrl_text.encode("utf-8")).hexdigest()[:32],
+        "lex_sha3_512": hashlib.sha3_512(lex_text.encode("utf-8")).hexdigest()[:32],
+        "comparisons": {},
+        "trials": [asdict(t) for t in all_trials],
+    }
+    ctrl_trials = by_arm["Control_ABAB"]
+    for arm_name, _ in arms[1:]:
+        summary["comparisons"][arm_name] = {
+            "joules": summarize_paired_comparison(ctrl_trials, by_arm[arm_name], "joules"),
+            "wall_ms": summarize_paired_comparison(ctrl_trials, by_arm[arm_name], "wall_ms"),
+        }
+
+    args.out_json.parent.mkdir(parents=True, exist_ok=True)
+    args.out_json.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+
+    if args.pg_dsn:
+        n_ins = log_to_postgres(
+            args.pg_dsn,
+            args.defect_id,
+            args.node_label,
+            args.gpu_label,
+            args.arch_class,
+            all_trials,
+        )
+        print(f"DB_INSERTED: {n_ins} rows into silicon_runs", flush=True)
+
+    print("SUMMARY_COMPARISONS:", json.dumps(summary["comparisons"], indent=2), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

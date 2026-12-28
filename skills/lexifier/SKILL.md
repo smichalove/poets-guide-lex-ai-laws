@@ -10,10 +10,13 @@ description: >-
 
 # LEXifier — LEX-Governed Prompt Auditor & Rewriter
 
+**TL;DR:** Run `python3 skills/lexifier/scripts/lexify.py <repo>` (Python 3.10+ stdlib-only, dry-run default) to AST-discover prompts, strip polite openers, enforce Token 1–30 `<= 3`-token syntagmatic adjacency, preserve every placeholder fail-closed, and govern every artifact under LEX Laws `00–120` with a mandatory `TL;DR` prefix.
+
 Audit, compact, and rewrite embedded Python AST and standalone prompts deterministically under the **LEX Laws of AI (00–120)** ([`references/lex_laws_00_120.txt`](references/lex_laws_00_120.txt)) using the standalone Python 3.10+ stdlib script [`scripts/lexify.py`](scripts/lexify.py).
 
 ## Non-Negotiable Execution Rules
 
+0. **Invariant Law — `TL;DR` Shall Always Prefix:** Every generated issue card, audit report, README, paper, and major section MUST prefix with a crisp **`TL;DR`** before metadata, background, or diffs.
 1. **Ordinal Authority (`00 < 10 < ... < 120`):** Lower numeric index supersedes higher index; enforce commission-and-omission symmetry and halt on the first violation with `[CONFLICT: Law XX.YY]`.
 2. **Fail-Closed Safety (Laws 50.52, 80.81):** Default to `--dry-run` (zero mutations). Verify every `{var}`, `{{var}}`, `<<ANCHOR>>`, `${var}` placeholder and fenced code block verbatim, and validate `ast.parse()` before writing any `.py` file.
 3. **Code-Quality Gate:** Every class, method, function, and test added or edited alongside this skill must carry a concise docstring and pass `ast` docstring + unit test checks before commit.

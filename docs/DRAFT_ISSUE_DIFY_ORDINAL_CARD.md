@@ -1,18 +1,18 @@
 # Draft Teach, Learn, Care Issue Card — `langgenius/dify`
 
+## TL;DR
+
+`PYTHON_CODE_GENERATOR_PROMPT_TEMPLATE` (`api/core/llm_generator/prompts.py:25`) opens with conversational boilerplate (`"You are an expert programmer..."`, `"best practices"`) occupying Tokens 1–30 and spans `173` words (`354` prompt tokens).
+
+Compacting the prose while preserving `{{INSTRUCTION}}` and `{{CODE_LANGUAGE}}` bitwise cuts prompt length to **`77` words (`196` tokens, `-44.6%`)**—reducing bare-metal inference energy by **`-37.9%` to `-50.6%`** across local Dense-31B, Sparse MoE-26B, and Blackwell-12B GPUs with zero behavioral drift and a deterministic `LEX Laws 00–120` `ALLOW` signature (`2.09x` lower energy than inline canon).
+
+---
+
 *(Status: `drafted` in `lex_telemetry.github_issues` — Law 80.81 Informed Consent Gate active; NOT yet filed externally.)*
 
 **Target Repo:** `langgenius/dify`
 **Target File:** `api/core/llm_generator/prompts.py:25` (`PYTHON_CODE_GENERATOR_PROMPT_TEMPLATE`)
 **Proposed Title:** `[Perf / Prompts] Compact PYTHON_CODE_GENERATOR_PROMPT_TEMPLATE (-44.6% input tokens, -36% to -50% GPU energy, zero placeholder loss)`
-
----
-
-## TL;DR
-
-`PYTHON_CODE_GENERATOR_PROMPT_TEMPLATE` (`api/core/llm_generator/prompts.py:25`) opens with conversational boilerplate (`"You are an expert programmer..."`, `"best practices"`) occupying Tokens 1–30 and spans `173` words (`354` prompt tokens).
-
-Compacting the prose while preserving `{{INSTRUCTION}}` and `{{CODE_LANGUAGE}}` bitwise cuts prompt length to **`77` words (`196` tokens, `-44.6%`)**—reducing bare-metal inference energy by **`-37.9%` to `-50.6%`** across local Dense-31B, Sparse MoE-26B, and Blackwell-12B GPUs with zero behavioral drift.
 
 ---
 
