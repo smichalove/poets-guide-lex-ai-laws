@@ -77,45 +77,68 @@ def upsert_defect_and_draft_issue(
             )
             cur.execute(
                 """
-                INSERT INTO prompt_defects (
-                    repo_full_name, file_path, line_start, symbol,
-                    words_before, words_after, tokens_before, tokens_after,
-                    banned_openers, adj_before, adj_after, law_before, law_after,
-                    original_digest, hash_alg, user_story_json, data_struct_json,
-                    compacted_text, non_dense_text
-                ) VALUES (
-                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                    %s, 'SHA3-512', %s, %s, %s, %s
-                )
-                ON CONFLICT (repo_full_name, file_path, line_start, symbol)
-                DO UPDATE SET
-                    words_after = EXCLUDED.words_after,
-                    tokens_after = EXCLUDED.tokens_after,
-                    compacted_text = EXCLUDED.compacted_text
-                RETURNING defect_id
+                SELECT defect_id FROM prompt_defects
+                WHERE repo_full_name = %s AND file_path = %s AND line_start = %s AND symbol = %s
+                LIMIT 1
                 """,
-                (
-                    repo_full_name,
-                    rel_path,
-                    line_start,
-                    symbol,
-                    getattr(before_audit, "word_count"),
-                    getattr(after_audit, "word_count"),
-                    getattr(before_audit, "token_count"),
-                    getattr(after_audit, "token_count"),
-                    json.dumps(list(getattr(before_audit, "banned_openers_found"))),
-                    False,
-                    bool(getattr(after_audit, "passes_single_tuple_law")),
-                    bool(getattr(before_audit, "passes_single_tuple_law")),
-                    bool(getattr(after_audit, "passes_single_tuple_law")),
-                    digest,
-                    json.dumps({"goal": f"Compact {symbol}", "preserve_placeholders": True}),
-                    json.dumps({"file_path": rel_path, "line_start": line_start}),
-                    lex_text,
-                    ctrl_text,
-                ),
+                (repo_full_name, rel_path, line_start, symbol),
             )
-            defect_id = int(cur.fetchone()[0])
+            existing = cur.fetchone()
+            if existing is not None:
+                defect_id = int(existing[0])
+                cur.execute(
+                    """
+                    UPDATE prompt_defects
+                    SET words_after = %s, tokens_after = %s, compacted_text = %s,
+                        adj_after = %s, law_after = %s
+                    WHERE defect_id = %s
+                    """,
+                    (
+                        getattr(after_audit, "word_count"),
+                        getattr(after_audit, "token_count"),
+                        lex_text,
+                        bool(getattr(after_audit, "passes_single_tuple_law")),
+                        bool(getattr(after_audit, "passes_single_tuple_law")),
+                        defect_id,
+                    ),
+                )
+            else:
+                cur.execute(
+                    """
+                    INSERT INTO prompt_defects (
+                        repo_full_name, file_path, line_start, symbol,
+                        words_before, words_after, tokens_before, tokens_after,
+                        banned_openers, adj_before, adj_after, law_before, law_after,
+                        original_digest, hash_alg, user_story_json, data_struct_json,
+                        compacted_text, non_dense_text
+                    ) VALUES (
+                        %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                        %s, 'SHA3-512', %s, %s, %s, %s
+                    )
+                    RETURNING defect_id
+                    """,
+                    (
+                        repo_full_name,
+                        rel_path,
+                        line_start,
+                        symbol,
+                        getattr(before_audit, "word_count"),
+                        getattr(after_audit, "word_count"),
+                        getattr(before_audit, "token_count"),
+                        getattr(after_audit, "token_count"),
+                        json.dumps(list(getattr(before_audit, "banned_openers_found"))),
+                        False,
+                        bool(getattr(after_audit, "passes_single_tuple_law")),
+                        bool(getattr(before_audit, "passes_single_tuple_law")),
+                        bool(getattr(after_audit, "passes_single_tuple_law")),
+                        digest,
+                        json.dumps({"goal": f"Compact {symbol}", "preserve_placeholders": True}),
+                        json.dumps({"file_path": rel_path, "line_start": line_start}),
+                        lex_text,
+                        ctrl_text,
+                    ),
+                )
+                defect_id = int(cur.fetchone()[0])
             cur.execute(
                 "SELECT issue_id FROM github_issues WHERE repo_full_name = %s AND defect_id = %s",
                 (repo_full_name, defect_id),
