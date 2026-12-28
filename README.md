@@ -259,7 +259,9 @@ poets-guide-lex-ai-laws/
 ├── LICENSE-APACHE                      # Apache License 2.0
 ├── LICENSE-MIT                         # MIT License
 ├── pyproject.toml                      # Python >= 3.11, numpy; optional extras
-├── assets/                             # README architecture graphic
+├── assets/                             # Architecture graphic & externalized HTML/SVG paper templates
+│   ├── templates/declaration_of_human_agency/  # Declaration of Human Agency PDF templates + 3 SVGs
+│   └── templates/lex_teaching_paper/           # LEX Teaching Paper (Pub/Sub) PDF templates + 3 SVGs
 ├── examples/                           # Runnable CLI arbitration JSON examples
 ├── cso_packs/
 │   └── lex_laws_scenarios_26/          # 26 sealed synthetic LEX Law scenarios
@@ -271,6 +273,8 @@ poets-guide-lex-ai-laws/
 │   └── veo_layer1_compact.txt          # Compact Layer 1 video diffusion hygiene
 ├── scripts/
 │   ├── audit_public_hygiene.py         # Fail-closed Zero-PII / zero-leak pre-push gate
+│   ├── build_declaration_of_human_agency_pdf.py  # Declaration of Human Agency PDF builder
+│   ├── build_lex_teaching_paper_pdf.py # LEX Teaching Paper (Pub/Sub) PDF builder
 │   ├── init_lex_telemetry_db.py        # PostgreSQL lex_telemetry schema bootstrapper
 │   ├── lexify.py                       # Repo-integrated LEXifier CLI wrapper
 │   ├── run_roam_multi_repo_soak.py     # Multi-repo NVML ABABAB soak runner
