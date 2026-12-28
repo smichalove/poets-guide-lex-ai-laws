@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX-LEX-CodeDeed",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:lex-codedeed-9d4b5c42145a2c17398107c35d68707c",
+  "serialNumber": "urn:uuid:lex-codedeed-d907e355295f00a751547cca32e48644",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-28T09:23:17Z",
+    "timestamp": "2026-12-28T09:37:30Z",
     "tools": [
       {
         "vendor": "LEX Laws of AI",
@@ -47,11 +47,11 @@
       },
       {
         "name": "lex:readiness",
-        "value": "NEEDS_POLISH"
+        "value": "READY_TO_FILE"
       },
       {
         "name": "lex:warnings",
-        "value": "single_tuple_law_failed;dropped_structural_anchors=['<nil>']"
+        "value": ""
       },
       {
         "name": "lex:witness_runs_total",
@@ -59,11 +59,11 @@
       },
       {
         "name": "lex:bom_sha3_512",
-        "value": "9d4b5c42145a2c17398107c35d68707cd502610e339758b79c9c05e8459c2f28e7ffc3b275ffdd4c5b7e576e759bbbd8de17dd8767358c0770d9b1ca318d14ba"
+        "value": "d907e355295f00a751547cca32e486440475d207d2b8576d9534440342081e3c8f3dc533e27e20e4eb67e5d33a57adc53ae11e50c9a64ab0f544e54660258c86"
       },
       {
         "name": "lex:patch_sha3_512",
-        "value": "8491f400b2e510971bc32172a744776e39906ba8ce1fff76e51254d3a1ebd707dab2a1eec00ff0eb6bcd500bc2fb9f3d38e6655f247925fd9285eca8bd76f27f"
+        "value": "4cb835b34903c40de84e75a528a093b784cc395d4dc171600aef65e7d27ce277d0a7cb7adfdc89b75b59fb4eac870905b04cceb347965e487c935de90654c65e"
       }
     ]
   },
@@ -74,7 +74,7 @@
       "hashes": [
         {
           "alg": "SHA3-512",
-          "content": "a992d377887a7f310c8af584da34ea7bdf1c7bd036060b08656c8c3c39c08c460defde3a851c84ba0d951701fe4c79c9b52775f24218effba60eb8ce04a3082a"
+          "content": "99b17dac479e7483bdb963e483180f4056a4934de8b91edfc556161d0b72e5749af0ab99d3a6ca1e042cd970eb3b1bc33e825de0dc7ff5dabcaaddbc5ae4efa9"
         }
       ],
       "properties": [
@@ -84,7 +84,7 @@
         },
         {
           "name": "lex:compacted_sha3_512",
-          "value": "a992d377887a7f310c8af584da34ea7bdf1c7bd036060b08656c8c3c39c08c460defde3a851c84ba0d951701fe4c79c9b52775f24218effba60eb8ce04a3082a"
+          "value": "99b17dac479e7483bdb963e483180f4056a4934de8b91edfc556161d0b72e5749af0ab99d3a6ca1e042cd970eb3b1bc33e825de0dc7ff5dabcaaddbc5ae4efa9"
         },
         {
           "name": "lex:words_before",
@@ -92,7 +92,7 @@
         },
         {
           "name": "lex:words_after",
-          "value": "459"
+          "value": "392"
         },
         {
           "name": "lex:tokens_before",
@@ -100,7 +100,7 @@
         },
         {
           "name": "lex:tokens_after",
-          "value": "611"
+          "value": "522"
         },
         {
           "name": "lex:lexentr_before",
@@ -108,7 +108,7 @@
         },
         {
           "name": "lex:lexentr_after",
-          "value": "71.49"
+          "value": "0.00"
         },
         {
           "name": "lex:lexentr_vector_before",
@@ -116,7 +116,7 @@
         },
         {
           "name": "lex:lexentr_vector_after",
-          "value": "LEXentr:1.0/P30:H/BO:N/PI:N/KV:L/CR:G/BL:M/AP:W/HP:S/CTX:L"
+          "value": "LEXentr:1.0/P30:N/BO:N/PI:N/KV:N/CR:G/BL:L/AP:N/HP:S/CTX:L"
         },
         {
           "name": "lex:law_slots_before",
@@ -124,7 +124,7 @@
         },
         {
           "name": "lex:law_slots_after",
-          "value": "50.52,20.23,120.121,80.81"
+          "value": ""
         },
         {
           "name": "lex:placeholders_preserved",

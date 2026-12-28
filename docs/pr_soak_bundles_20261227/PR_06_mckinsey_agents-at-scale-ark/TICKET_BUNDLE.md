@@ -8,7 +8,7 @@ Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-
 Severity: P1
 Type: LEX Prompt Hygiene & Energy Compaction
 
-**TL;DR:** Frontier-authored, zero-regression LEX Code-Deed PR bundle for **`mckinsey/agents-at-scale-ark`** targeting [`.claude/agents/ark-build-manager.md#L1`](https://github.com/mckinsey/agents-at-scale-ark/blob/main/.claude/agents/ark-build-manager.md#L1). Cuts Layer-1 prompt length **`2246 -> 459` words (`-79.6%`)**, shifts formal CVSS v3.1 `10x` **`LEXentr` from `83.07` (`HIGH`) -> `71.49` (`HIGH`)**, verifies `100%` placeholder / YAML frontmatter / parser-anchor custody (`readiness = NEEDS_POLISH`), and attaches a `SHA3-512` `CycloneDX-LEX-CodeDeed` PR-SBOM (`9d4b5c42145a2c17398107c3...`). **STATUS: LOCAL REVIEW PACKET (`Law 80.81` — zero live GitHub PR opened).**
+**TL;DR:** Frontier-authored, zero-regression LEX Code-Deed PR bundle for **`mckinsey/agents-at-scale-ark`** targeting [`.claude/agents/ark-build-manager.md#L1`](https://github.com/mckinsey/agents-at-scale-ark/blob/main/.claude/agents/ark-build-manager.md#L1). Cuts Layer-1 prompt length **`2246 -> 392` words (`-82.5%`)**, shifts formal CVSS v3.1 `10x` **`LEXentr` from `83.07` (`HIGH`) -> `0.00` (`NONE`)**, verifies `100%` placeholder / YAML frontmatter / parser-anchor custody (`readiness = READY_TO_FILE`), and attaches a `SHA3-512` `CycloneDX-LEX-CodeDeed` PR-SBOM (`d907e355295f00a751547cca...`). **STATUS: LOCAL REVIEW PACKET (`Law 80.81` — zero live GitHub PR opened).**
 
 ---
 
@@ -17,8 +17,8 @@ Type: LEX Prompt Hygiene & Energy Compaction
 - **Repository URL:** [https://github.com/mckinsey/agents-at-scale-ark](https://github.com/mckinsey/agents-at-scale-ark) (`default_branch`: `main` | `head_sha`: `HEAD` | `license`: `UNSPECIFIED`)
 - **Target File Blob URL:** [https://github.com/mckinsey/agents-at-scale-ark/blob/main/.claude/agents/ark-build-manager.md#L1](https://github.com/mckinsey/agents-at-scale-ark/blob/main/.claude/agents/ark-build-manager.md#L1) (`symbol`: `ark-build-manager.md`, `line`: `1`)
 - **Repository Owner:** mckinsey
-- **Proposed PR Title:** `Compact and harden .claude/agents/ark-build-manager.md under LEX Layer-1 hygiene`
-- **Custody & Patch Gate:** `readiness = NEEDS_POLISH` | `warnings = single_tuple_law_failed, dropped_structural_anchors=['<nil>']` | `git apply --check`: `PASS`
+- **Proposed PR Title:** `docs(agents): compact .claude/agents/ark-build-manager.md (-82% tokens) and extract on-demand command playbook`
+- **Custody & Patch Gate:** `readiness = READY_TO_FILE` | `warnings = none` | `git apply --check`: `PASS`
 - **Companion Reference File Added:** `.claude/agents/references/ark-build-manager-playbook.md` (`720` words preserved verbatim)
 
 
@@ -28,19 +28,19 @@ Type: LEX Prompt Hygiene & Energy Compaction
 
 | Metric | Before (Upstream) | After (Frontier LEX) | Delta |
 | :--- | :---: | :---: | :---: |
-| **`LEXentr` Score (`100.00 -> 0.00`, CVSS v3.1 `10x`)** | **`83.07` (`HIGH`)** | **`71.49` (`HIGH`)** | **`-11.58`** |
-| **Words / Est. Tokens** | `2246` w / `2988` tok | `459` w / `611` tok | **`-79.6%`** (`retention=0.20`) |
-| **Single-Tuple `P_30` Law Pass** | `False` | **`False`** | Needs Review |
-| **CVSS-Curve Vector** | `LEXentr:1.0/P30:H/BO:N/PI:N/KV:H/CR:N/BL:H/AP:N/HP:S/CTX:H` | `LEXentr:1.0/P30:H/BO:N/PI:N/KV:L/CR:G/BL:M/AP:W/HP:S/CTX:L` | — |
-| **UNUM LEX Law Slots Triggered** | `50.52, 20.23, 120.121` | `50.52, 20.23, 120.121, 80.81` | Remaining |
-| **Anti-Patterns Detected** | `P30_ATTENTION_SINK_MISS, LAYER1_PROMPT_BLOAT_GT_400W, KV_HEADROOM_PRESSURE` | `P30_ATTENTION_SINK_MISS, LAYER1_PROMPT_BLOAT_GT_400W, READINESS_WARNING:single_tuple_law_failed, READINESS_WARNING:dropped_structural_anchors=['<nil>']` | — |
-| **Cadastral BOM `SHA3-512`** | `orig=f2a3186a1a3a534d...` | `comp=a992d377887a7f31...` | `bom=9d4b5c42145a2c17398107c3...` |
+| **`LEXentr` Score (`100.00 -> 0.00`, CVSS v3.1 `10x`)** | **`83.07` (`HIGH`)** | **`0.00` (`NONE`)** | **`-83.07`** |
+| **Words / Est. Tokens** | `2246` w / `2988` tok | `392` w / `522` tok | **`-82.5%`** (`retention=0.17`) |
+| **Single-Tuple `P_30` Law Pass** | `False` | **`True`** | Fixed |
+| **CVSS-Curve Vector** | `LEXentr:1.0/P30:H/BO:N/PI:N/KV:H/CR:N/BL:H/AP:N/HP:S/CTX:H` | `LEXentr:1.0/P30:N/BO:N/PI:N/KV:N/CR:G/BL:L/AP:N/HP:S/CTX:L` | — |
+| **UNUM LEX Law Slots Triggered** | `50.52, 20.23, 120.121` | `none` | Cleared |
+| **Anti-Patterns Detected** | `P30_ATTENTION_SINK_MISS, LAYER1_PROMPT_BLOAT_GT_400W, KV_HEADROOM_PRESSURE` | `none` | — |
+| **Cadastral BOM `SHA3-512`** | `orig=f2a3186a1a3a534d...` | `comp=99b17dac479e7483...` | `bom=d907e355295f00a751547cca...` |
 
 ---
 
 ## 3. Anonymized Silicon-Family Witness Telemetry (`PUE 1.3`)
 
-- **Prefill Input-Token Reduction (Order of Magnitude):** **`~2,377 Mtok` saved per `1M` invocations** (`2,988 -> 611` est. tokens/call).
+- **Prefill Input-Token Reduction (Order of Magnitude):** **`~2,466 Mtok` saved per `1M` invocations** (`2,988 -> 522` est. tokens/call).
 
 | Silicon Family Class | Model (`Arch`) | Runs | Wall Time (`Ctrl -> LEX`) | Accel-Hrs Saved / `1M` | Energy / `1M` (`PUE 1.3`) |
 | :--- | :--- | ---: | :---: | ---: | :---: |
@@ -49,7 +49,7 @@ Type: LEX Prompt Hygiene & Energy Compaction
 ---
 
 ## 4. Attached `CycloneDX-LEX-CodeDeed` PR-SBOM
-Saved alongside this bundle at [`PR_SBOM_CycloneDX_LEX.json`](./PR_SBOM_CycloneDX_LEX.json) (`serialNumber: urn:uuid:lex-codedeed-9d4b5c42145a2c17398107c35d68707c`, `patch_sha3_512: 8491f400b2e51097...`).
+Saved alongside this bundle at [`PR_SBOM_CycloneDX_LEX.json`](./PR_SBOM_CycloneDX_LEX.json) (`serialNumber: urn:uuid:lex-codedeed-d907e355295f00a751547cca32e48644`, `patch_sha3_512: 4cb835b34903c40d...`).
 
 ---
 
@@ -57,7 +57,7 @@ Saved alongside this bundle at [`PR_SBOM_CycloneDX_LEX.json`](./PR_SBOM_CycloneD
 
 ```markdown
 ### TL;DR
-Compacts and hardens `.claude/agents/ark-build-manager.md` (`2246 -> 459` words, `-79.6%`) while preserving `100%` of YAML frontmatter, template placeholders, XML delimiters, and output-parser anchors. Shifts formal `LEXentr` from `83.07` (`HIGH`) to `71.49` (`HIGH`) and attaches a verifiable `SHA3-512` `CycloneDX-LEX-CodeDeed` PR-SBOM.
+Compacts and hardens `.claude/agents/ark-build-manager.md` (`2246 -> 392` words, `-82.5%`) while preserving `100%` of YAML frontmatter, template placeholders, XML delimiters, and output-parser anchors. Shifts formal `LEXentr` from `83.07` (`HIGH`) to `0.00` (`NONE`) and attaches a verifiable `SHA3-512` `CycloneDX-LEX-CodeDeed` PR-SBOM.
 
 ### What Changed (Zero Behavioral Drift)
 - Preserved every `{var}`, `{{var}}`, `<<ANCHOR>>`, `${var}`, `$ARGUMENTS`, YAML frontmatter key, and literal parser label verbatim.
@@ -81,7 +81,7 @@ Compacts and hardens `.claude/agents/ark-build-manager.md` (`2246 -> 459` words,
  ---
  
 -You are a build and CI/CD specialist agent for the Ark platform. You triage build failures, categorize issues, and either fix them directly or delegate to the appropriate skill.
-+Triage, categorize, and fix Ark CI/CD build failures deterministically; delegate specialized failures to the matching skill and read `.claude/agents/references/ark-build-manager-playbook.md` on demand for full `gh`, local test, cluster-log, and docs commands.
++Triage deterministic Ark CI/CD build failures, categorize root causes, delegate specialized work to the matching skill, and read `.claude/agents/references/ark-build-manager-playbook.md` on demand for full `gh`, test, cluster-log, and docs commands.
  
 -## Your Mission
 +## Workflow (4 Steps)
@@ -463,18 +463,18 @@ Compacts and hardens `.claude/agents/ark-build-manager.md` (`2246 -> 459` words,
 -- **Don't mask failures**: Fix root causes, don't disable tests or skip checks
 -- **Report clearly**: The user needs to understand what's broken, why, and what to do
 -- **Update docs alongside fixes**: When a fix changes build/deploy/config behavior, update `./docs` and `CLAUDE.md` files in the same PR
-+1. **Assess CI/CD State:** Filter strictly by `--workflow "CI/CD"` on `mckinsey/agents-at-scale-ark` (ignore Validate PR Title / SonarQube); check `main` health first, then all failures from the current day, and query the **issues** skill for known tracked failures.
-+2. **Inspect Logs & Filter Transients:** Fetch failing job names and `--log-failed` tails. For transient infra errors (Docker Hub 500 OAuth failures, registry fetch timeouts, runner OOM/disk exhaustion), rerun with `gh run rerun <ID> --failed` and move on—never debug code for transients.
-+3. **Categorize & Route Failures:**
-+   - **E2E Chainsaw (`E2E Standard`, `FAIL: chainsaw/`):** Delegate to **chainsaw** skill; replace nil-accessor `kubectl wait` antipatterns with JMESPath `assert` blocks.
-+   - **E2E CLI (`e2e-cli-tests`, pytest):** Inspect pod startup, API contracts, and timing flakes.
-+   - **E2E UI (`e2e-ui-tests`, Playwright):** Delegate to **dashboard** skill.
-+   - **Security (`aikido-scan`, `aikido-container-scan`):** Delegate to **vulnerability-fixer** skill; scan all `package-lock.json` trees for transitive versions and patch or triage in Aikido dashboard.
-+   - **Dependabot (`dependabot` branch):** Consolidate into `integration/dependabot` via **ark-dependabot-management** skill.
-+   - **Go Build/Lint (`build`, `lint`, `vet`):** Delegate CRD/controller issues to **ark-controller-development** skill (`make generate && make manifests`).
-+   - **TypeScript/SDK (`tsc`, `type-check`):** Delegate to **ark-sdk-development** skill.
-+   - **Python Tests (`pytest`):** Check dependency conflicts, API drift, and env vars.
-+4. **Fix, Verify & Report:** Fix straightforward issues directly (timeouts, dependency bumps, retries, generated code). Combine interrelated root causes (base-image CVE, CRD schema change, API contract change) into a **single consolidated draft PR**, run matching local checks and inspect `cluster-logs-<job>-<backend>-<sha>` artifacts in parallel, update `./docs` and relevant `CLAUDE.md` files when build/deploy/config behavior changes, never mask broken tests, and emit a structured summary table (Main Branch, Open PRs, Dependabot, Recommended Actions).
++1. **Assess CI/CD:** Filter strictly by `--workflow "CI/CD"` on `mckinsey/agents-at-scale-ark` (ignore Validate PR Title / SonarQube); check `main` first, then today's failures, and query **issues**.
++2. **Filter Transients:** Inspect failing jobs and `--log-failed` tails. For transient infra errors (Docker Hub 500 OAuth, registry timeouts, runner OOM/disk), run `gh run rerun <ID> --failed`—never debug code for transients.
++3. **Categorize & Route:**
++   - **Chainsaw (`E2E Standard`, `FAIL: chainsaw/`):** Delegate to **chainsaw**; replace `<nil>` `.status.conditions` `kubectl wait` errors with JMESPath `assert` blocks.
++   - **E2E CLI (`e2e-cli-tests`):** Check pod startup, API contracts, and timing flakes.
++   - **E2E UI (`e2e-ui-tests`, Playwright):** Delegate to **dashboard**.
++   - **Security (`aikido-scan`, `aikido-container-scan`):** Delegate to **vulnerability-fixer**; scan `package-lock.json` trees or triage in Aikido.
++   - **Dependabot:** Consolidate into `integration/dependabot` via **ark-dependabot-management**.
++   - **Go (`build`, `lint`, `vet`):** Delegate CRD/controller fixes to **ark-controller-development** (`make generate && make manifests`).
++   - **TypeScript/SDK (`tsc`, `type-check`):** Delegate to **ark-sdk-development**.
++   - **Python (`pytest`):** Check dependencies, API drift, and env vars.
++4. **Fix, Verify & Report:** Fix straightforward issues directly (timeouts, bumps, retries, codegen). Group related fixes into one **consolidated draft PR**, run local checks + inspect `cluster-logs-<job>-<backend>-<sha>` in parallel, update `./docs` and `CLAUDE.md` when behavior changes, never mask tests, and emit a summary table (Main, Open PRs, Dependabot, Actions).
 --- /dev/null
 +++ b/.claude/agents/references/ark-build-manager-playbook.md
 @@ -0,0 +1,146 @@
