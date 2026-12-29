@@ -63,16 +63,16 @@ def _fmt_mean_sd(mean_v: float | None, sd_v: float | None, unit: str = "") -> st
     return f"{mean_v:.1f} ± {sd_v:.1f}{suffix}"
 
 
-def _f(val: Any) -> float | None:
+def _f(val: object) -> float | None:
     """Convert numeric database value to ``float`` or ``None``.
 
     Args:
-        val (Any): Raw database column value.
+        val (object): Raw database column value.
 
     Returns:
         float | None: Converted float, or ``None`` when input is ``None``.
     """
-    return float(val) if val is not None else None
+    return float(str(val)) if val is not None else None
 
 
 def collect_v3_v4_snapshot(pg_dsn: str) -> dict[str, Any]:
