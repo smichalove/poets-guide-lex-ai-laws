@@ -22,6 +22,17 @@ Built as a **scientific invariance and governance harness** (not a vendor shooto
 
 ---
 
+## Published Papers (CERN Zenodo)
+
+**TL;DR:** Both canonical preprints by Steven Michalove are published open-access (`CC-BY-4.0`) on CERN Zenodo and indexed in DataCite and OpenAlex; see [`docs/papers/README.md`](docs/papers/README.md) for offline reproducible PDF builders.
+
+| The Poet's Guide to High-Entropy Prompt Engineering (2026-12-28) | AI Guardianship: A Declaration of Human Agency (2026-12-24) |
+| :---: | :---: |
+| [![The Poet's Guide to High-Entropy Prompt Engineering — Steven Michalove — CERN Zenodo 10.5281/zenodo.25726812](assets/lex_teaching_paper_cover_25726812.jpg)](https://zenodo.org/records/25726812) | [![AI Guardianship: A Declaration of Human Agency — Steven Michalove — CERN Zenodo 10.5281/zenodo.25612406](assets/ai_guardianship_cover_25612406.jpg)](https://zenodo.org/records/25612406) |
+| **21-Page LEX Teaching Paper (Pub/Sub)**<br>[CERN Zenodo Record](https://zenodo.org/records/25726812) · [DOI `10.5281/zenodo.25726812`](https://doi.org/10.5281/zenodo.25726812)<br>[OpenAlex (`W7254887351`)](https://openalex.org/W7254887351) · [Academia.edu](https://www.academia.edu/185100654/The_Poets_Guide_to_High_Entropy_Prompt_Engineering_Syntagmatic_Adjacency_Invariance_Signal_Density_Compaction_Bare_Metal_Energy_Economics_and_Publish_Subscribe_Governance_Across_1_035_Production_AI_Prompts) · [Repo PDF](docs/papers/LEX_Teaching_Paper_PubSub_20261228_CERN_Zenodo.pdf) | **Ranked Ethical Lattice (Laws 00–120) & 7-Human MPA**<br>[CERN Zenodo Record](https://zenodo.org/records/25612406) · [DOI `10.5281/zenodo.25612406`](https://doi.org/10.5281/zenodo.25612406)<br>[OpenAlex (`W7254786528`)](https://openalex.org/W7254786528) · [Academia.edu](https://www.academia.edu/184818553/AI_Guardianship_A_Declaration_of_Human_Agency_LEX_Paper) · [Supplement](docs/AI_Guardianship_Declaration_of_Human_Agency_Supplement.md) |
+
+---
+
 ## What It Covers (The LEX Prompting Trilogy + Cadastral Code-Deed Engine)
 
 **TL;DR:** Spans Papers 1–3, forensic CSO Merkle custody, portable multi-surface prompt auditing (`lexifier`), formal `LEXentr` grading + PR-SBOMs, and runtime guardrails (`@lex_guardrail`).
