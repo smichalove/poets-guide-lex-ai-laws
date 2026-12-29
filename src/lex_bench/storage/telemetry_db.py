@@ -27,6 +27,7 @@ EXPECTED_TABLES: tuple[str, ...] = (
     "wild_repos",
     "prompt_defects",
     "silicon_runs",
+    "task_eval_runs",
     "github_issues",
 )
 

@@ -1,0 +1,69 @@
+{
+  "schema_version": 4,
+  "study_id": "STUDY-20261229-SOAK4",
+  "global_mode": "active",
+  "target_v4_runs": 2400,
+  "pairs_per_batch": 10,
+  "poll_interval_sec": 5,
+  "min_word_retention": 0.14,
+  "max_word_retention": 0.99,
+  "enabled_phases": [
+    "task_eval",
+    "prefill_only",
+    "cold",
+    "warm_prefix"
+  ],
+  "exclude_models": [
+    "gpt-oss:20b"
+  ],
+  "nodes": [
+    {
+      "hostname": "cuda-server-hbm2",
+      "node_type": "gpu_server",
+      "ollama_url": "http://192.0.2.10:11434",
+      "gpu_label": "32 GB Datacenter CUDA (HBM2)",
+      "vram_gb": 32.0,
+      "nvml_mode": "ssh",
+      "ssh_nvml": "cuda-server-hbm2",
+      "gpu_index": 0,
+      "models": ["gemma4:26b", "gemma4:31b"],
+      "state": "active"
+    },
+    {
+      "hostname": "cuda-server-24g",
+      "node_type": "gpu_server",
+      "ollama_url": "http://192.0.2.11:11434",
+      "gpu_label": "24 GB Datacenter CUDA",
+      "vram_gb": 24.0,
+      "nvml_mode": "ssh",
+      "ssh_nvml": "cuda-server-24g",
+      "gpu_index": 0,
+      "models": ["gemma4:26b"],
+      "state": "draining"
+    },
+    {
+      "hostname": "edge-small-gpu",
+      "node_type": "edge_node",
+      "ollama_url": "http://192.0.2.12:11434",
+      "gpu_label": "Edge Compact GPU",
+      "vram_gb": 8.0,
+      "nvml_mode": "ssh",
+      "ssh_nvml": "edge-small-gpu",
+      "gpu_index": 0,
+      "models": ["gemma4:12b"],
+      "state": "active"
+    },
+    {
+      "hostname": "apple-uma-64g",
+      "node_type": "mac_client",
+      "ollama_url": "http://192.0.2.20:11434",
+      "gpu_label": "Apple Silicon 64 GB UMA",
+      "vram_gb": 64.0,
+      "nvml_mode": "none",
+      "ssh_nvml": null,
+      "gpu_index": 0,
+      "models": ["gemma4:26b"],
+      "state": "active"
+    }
+  ]
+}

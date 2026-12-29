@@ -53,6 +53,19 @@ class TrialMeasurement:
         tok_per_sec (float): Decode throughput in tokens per second.
         nvml_samples (int): Number of positive NVML power samples captured.
         passed (bool): Whether the response satisfied length and substring checks.
+        prompt_eval_ms (float): Pure input prefill latency in milliseconds
+            reported by Ollama ``prompt_eval_duration``.
+        eval_ms (float): Pure decode latency in milliseconds reported by Ollama
+            ``eval_duration``.
+        prefill_joules (float | None): Estimated GPU energy attributed to
+            prefill (``avg_watts * prompt_eval_s``), or ``None`` when non-NVML.
+        decode_joules (float | None): Estimated GPU energy attributed to decode
+            (``avg_watts * eval_s``), or ``None`` when non-NVML.
+        j_per_out_tok (float | None): Total GPU joules normalized by generated
+            decode tokens (``joules / eval_tokens``), or ``None`` when non-NVML
+            or ``eval_tokens == 0``.
+        cache_mode (str): Prefix-cache experiment mode (``"cold"``,
+            ``"warm_prefix"``, or ``"prefill_only"``).
     """
 
     pair_index: int
@@ -66,6 +79,12 @@ class TrialMeasurement:
     tok_per_sec: float
     nvml_samples: int
     passed: bool
+    prompt_eval_ms: float = 0.0
+    eval_ms: float = 0.0
+    prefill_joules: float | None = None
+    decode_joules: float | None = None
+    j_per_out_tok: float | None = None
+    cache_mode: str = "cold"
 
 
 def build_nvml_command(
@@ -191,13 +210,16 @@ def run_ollama_arm(
     pass_substr: str = "def main",
     gpu_index: int = 0,
     nvml_mode: str = "auto",
+    cache_mode: str = "cold",
+    prior_turns: list[dict[str, str]] | None = None,
 ) -> TrialMeasurement:
     """Execute one deterministic Ollama generation while integrating NVML watts.
 
     Dispatches a ``temperature=0, seed=42`` non-streaming ``/api/chat`` request
     while running an optional background NVML poller thread, then computes wall
-    latency, decode throughput, mean watts, integrated joules, and functional
-    pass status.
+    latency, pure prefill TTFT (``prompt_eval_ms``), decode latency
+    (``eval_ms``), mean watts, integrated joules, phase-attributed prefill and
+    decode joules, joules per output token, and functional pass status.
 
     Args:
         ollama_url (str): Base HTTP URL for the Ollama endpoint.
@@ -214,20 +236,32 @@ def run_ollama_arm(
         gpu_index (int): CUDA GPU device index for NVML polling.
         nvml_mode (str): NVML polling mode (``"auto"``, ``"none"``, ``"local"``,
             or ``"ssh"``).
+        cache_mode (str): Prefix-cache experiment mode (``"cold"``,
+            ``"warm_prefix"``, or ``"prefill_only"``).
+        prior_turns (list[dict[str, str]] | None): Optional prior assistant/user
+            messages prepended before ``user_prompt`` for multi-turn
+            ``warm_prefix`` evaluation.
 
     Returns:
-        TrialMeasurement: Immutable telemetry record for the completed trial.
+        TrialMeasurement: Immutable v4 telemetry record for the completed trial.
     """
+    effective_sys = system_prompt
+    if cache_mode in ("cold", "prefill_only") and pair_index > 0:
+        # Equal-length per-trial prefix nonce invalidates Ollama KV-cache deterministically
+        tag = "A" if arm.startswith("Control") else ("B" if arm == "LEX_ABAB" else "C")
+        effective_sys = f"[lex_cold_trial:p{pair_index:03d}_{tag}]\n{system_prompt}"
+    messages: list[dict[str, str]] = [{"role": "system", "content": effective_sys}]
+    if prior_turns:
+        messages.extend(prior_turns)
+    messages.append({"role": "user", "content": user_prompt})
+    effective_num_predict = 1 if cache_mode == "prefill_only" else num_predict
     payload = json.dumps(
         {
             "model": model,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
+            "messages": messages,
             "stream": False,
             "think": False,
-            "options": {"temperature": 0, "seed": 42, "num_predict": num_predict},
+            "options": {"temperature": 0, "seed": 42, "num_predict": effective_num_predict},
         }
     ).encode("utf-8")
     req = urllib.request.Request(
@@ -259,11 +293,20 @@ def run_ollama_arm(
     content = data.get("message", {}).get("content", "")
     ptok = int(data.get("prompt_eval_count", 0))
     etok = int(data.get("eval_count", 0))
+    prompt_eval_ns = int(data.get("prompt_eval_duration", 0))
     eval_ns = int(data.get("eval_duration", 0))
+    prompt_eval_ms = round(prompt_eval_ns / 1e6, 2) if prompt_eval_ns > 0 else 0.0
+    eval_ms = round(eval_ns / 1e6, 2) if eval_ns > 0 else 0.0
     tps = (etok / (eval_ns / 1e9)) if eval_ns > 0 else 0.0
     avg_w = round(statistics.mean(samples), 2) if samples else None
     joules = round(avg_w * elapsed_s, 2) if avg_w is not None else None
-    passed = (len(content.strip()) > 10) and (not pass_substr or (pass_substr.lower() in content.lower()))
+    prefill_j = round(avg_w * (prompt_eval_ns / 1e9), 2) if (avg_w is not None and prompt_eval_ns > 0) else None
+    decode_j = round(avg_w * (eval_ns / 1e9), 2) if (avg_w is not None and eval_ns > 0) else None
+    j_per_out = round(joules / etok, 4) if (joules is not None and etok > 0) else None
+    if cache_mode == "prefill_only":
+        passed = etok >= 1
+    else:
+        passed = (len(content.strip()) > 10) and (not pass_substr or (pass_substr.lower() in content.lower()))
     return TrialMeasurement(
         pair_index=pair_index,
         arm=arm,
@@ -276,6 +319,12 @@ def run_ollama_arm(
         tok_per_sec=round(tps, 2),
         nvml_samples=len(samples),
         passed=passed,
+        prompt_eval_ms=prompt_eval_ms,
+        eval_ms=eval_ms,
+        prefill_joules=prefill_j,
+        decode_joules=decode_j,
+        j_per_out_tok=j_per_out,
+        cache_mode=cache_mode,
     )
 
 
@@ -423,8 +472,13 @@ def log_to_postgres(
                     """
                     INSERT INTO silicon_runs (
                         defect_id, node_name, gpu_name, arch_class, model_name,
-                        arm, prompt_tokens, wall_ms, avg_watts, joules, tok_per_sec, passed
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        arm, prompt_tokens, eval_tokens, prompt_eval_ms, eval_ms,
+                        wall_ms, avg_watts, joules, prefill_joules, decode_joules,
+                        j_per_out_tok, tok_per_sec, cache_mode, schema_version, passed
+                    ) VALUES (
+                        %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                        %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
+                    )
                     """,
                     (
                         defect_id,
@@ -434,10 +488,18 @@ def log_to_postgres(
                         t.model,
                         t.arm,
                         t.prompt_tokens,
+                        t.eval_tokens,
+                        t.prompt_eval_ms,
+                        t.eval_ms,
                         t.wall_ms,
                         t.avg_watts if t.avg_watts is not None else 0.0,
                         t.joules if t.joules is not None else 0.0,
+                        t.prefill_joules,
+                        t.decode_joules,
+                        t.j_per_out_tok,
                         t.tok_per_sec,
+                        t.cache_mode,
+                        4,
                         t.passed,
                     ),
                 )
@@ -490,6 +552,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--pass-substr", default="def main", help="Required substring for pass check.")
     parser.add_argument("--num-predict", type=int, default=160, help="Max decode tokens per arm.")
+    parser.add_argument(
+        "--cache-mode",
+        choices=("cold", "warm_prefix", "prefill_only"),
+        default="cold",
+        help="Prefix-cache isolation mode: cold (default), warm_prefix (2nd-turn KV hit), or prefill_only (1-tok decode).",
+    )
     args = parser.parse_args(argv)
 
     ctrl_text = args.ctrl_file.read_text(encoding="utf-8").strip()
@@ -515,6 +583,7 @@ def main(argv: list[str] | None = None) -> int:
         pass_substr=args.pass_substr,
         gpu_index=args.gpu_index,
         nvml_mode="none",
+        cache_mode=args.cache_mode,
     )
 
     all_trials: list[TrialMeasurement] = []
@@ -524,6 +593,27 @@ def main(argv: list[str] | None = None) -> int:
     for idx in range(1, args.pairs + 1):
         ordered = arms if (idx % 2 == 1) else list(reversed(arms))
         for arm_name, sys_prompt in ordered:
+            prior_turns: list[dict[str, str]] | None = None
+            if args.cache_mode == "warm_prefix":
+                # Prime KV cache with exact system prompt (unmeasured) before timed Turn 2 hit
+                _ = run_ollama_arm(
+                    args.ollama_url,
+                    args.model,
+                    sys_prompt,
+                    f"Acknowledge readiness for session {idx} in one word.",
+                    None,
+                    0,
+                    f"{arm_name}_prime",
+                    num_predict=8,
+                    pass_substr="",
+                    gpu_index=args.gpu_index,
+                    nvml_mode="none",
+                    cache_mode="cold",
+                )
+                prior_turns = [
+                    {"role": "user", "content": f"Acknowledge readiness for session {idx} in one word."},
+                    {"role": "assistant", "content": "Ready."},
+                ]
             m = run_ollama_arm(
                 args.ollama_url,
                 args.model,
@@ -536,6 +626,8 @@ def main(argv: list[str] | None = None) -> int:
                 pass_substr=args.pass_substr,
                 gpu_index=args.gpu_index,
                 nvml_mode=args.nvml_mode,
+                cache_mode=args.cache_mode,
+                prior_turns=prior_turns,
             )
             if (
                 not nvml_warned
@@ -550,14 +642,16 @@ def main(argv: list[str] | None = None) -> int:
             all_trials.append(m)
             by_arm[arm_name].append(m)
             print(
-                f"[pair {idx:02d}/{args.pairs}] {args.model} | {arm_name:20s} | "
-                f"PTok={m.prompt_tokens:4d} | {m.wall_ms:7.1f} ms | "
+                f"[pair {idx:02d}/{args.pairs}] {args.model} | {arm_name:20s} | mode={args.cache_mode} | "
+                f"PTok={m.prompt_tokens:4d} ETok={m.eval_tokens:3d} | TTFT={m.prompt_eval_ms:6.1f}ms Wall={m.wall_ms:7.1f}ms | "
                 f"{m.avg_watts if m.avg_watts is not None else 'N/A'} W | "
                 f"{m.joules if m.joules is not None else 'N/A'} J | pass={m.passed}",
                 flush=True,
             )
 
     summary: dict[str, Any] = {
+        "schema_version": 4,
+        "cache_mode": args.cache_mode,
         "model": args.model,
         "node_label": args.node_label,
         "gpu_label": args.gpu_label,
@@ -571,6 +665,10 @@ def main(argv: list[str] | None = None) -> int:
     for arm_name, _ in arms[1:]:
         summary["comparisons"][arm_name] = {
             "joules": summarize_paired_comparison(ctrl_trials, by_arm[arm_name], "joules"),
+            "prefill_joules": summarize_paired_comparison(ctrl_trials, by_arm[arm_name], "prefill_joules"),
+            "j_per_out_tok": summarize_paired_comparison(ctrl_trials, by_arm[arm_name], "j_per_out_tok"),
+            "prompt_eval_ms": summarize_paired_comparison(ctrl_trials, by_arm[arm_name], "prompt_eval_ms"),
+            "eval_tokens": summarize_paired_comparison(ctrl_trials, by_arm[arm_name], "eval_tokens"),
             "wall_ms": summarize_paired_comparison(ctrl_trials, by_arm[arm_name], "wall_ms"),
         }
 

@@ -67,11 +67,53 @@ CREATE TABLE IF NOT EXISTS silicon_runs (
     model_name TEXT NOT NULL,
     arm TEXT NOT NULL,
     prompt_tokens INTEGER NOT NULL,
+    eval_tokens INTEGER,
+    prompt_eval_ms DOUBLE PRECISION,
+    eval_ms DOUBLE PRECISION,
     wall_ms DOUBLE PRECISION NOT NULL,
     avg_watts DOUBLE PRECISION,
     joules DOUBLE PRECISION,
+    prefill_joules DOUBLE PRECISION,
+    decode_joules DOUBLE PRECISION,
+    j_per_out_tok DOUBLE PRECISION,
     tok_per_sec DOUBLE PRECISION,
+    cache_mode TEXT NOT NULL DEFAULT 'cold',
+    schema_version INTEGER NOT NULL DEFAULT 4,
     passed BOOLEAN NOT NULL,
+    recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Non-breaking idempotent v4 upgrade for existing v3 deployments
+ALTER TABLE silicon_runs ADD COLUMN IF NOT EXISTS eval_tokens INTEGER;
+ALTER TABLE silicon_runs ADD COLUMN IF NOT EXISTS prompt_eval_ms DOUBLE PRECISION;
+ALTER TABLE silicon_runs ADD COLUMN IF NOT EXISTS eval_ms DOUBLE PRECISION;
+ALTER TABLE silicon_runs ADD COLUMN IF NOT EXISTS prefill_joules DOUBLE PRECISION;
+ALTER TABLE silicon_runs ADD COLUMN IF NOT EXISTS decode_joules DOUBLE PRECISION;
+ALTER TABLE silicon_runs ADD COLUMN IF NOT EXISTS j_per_out_tok DOUBLE PRECISION;
+ALTER TABLE silicon_runs ADD COLUMN IF NOT EXISTS cache_mode TEXT NOT NULL DEFAULT 'cold';
+ALTER TABLE silicon_runs ADD COLUMN IF NOT EXISTS schema_version INTEGER NOT NULL DEFAULT 3;
+
+CREATE TABLE IF NOT EXISTS task_eval_runs (
+    eval_id SERIAL PRIMARY KEY,
+    study_id TEXT NOT NULL,
+    defect_id INTEGER REFERENCES prompt_defects(defect_id) ON DELETE SET NULL,
+    suite_name TEXT NOT NULL,
+    case_id TEXT NOT NULL,
+    node_name TEXT NOT NULL,
+    gpu_name TEXT NOT NULL,
+    arch_class TEXT NOT NULL,
+    model_name TEXT NOT NULL,
+    arm TEXT NOT NULL,
+    prompt_tokens INTEGER NOT NULL,
+    eval_tokens INTEGER NOT NULL DEFAULT 0,
+    prompt_eval_ms DOUBLE PRECISION,
+    eval_ms DOUBLE PRECISION,
+    wall_ms DOUBLE PRECISION NOT NULL,
+    avg_watts DOUBLE PRECISION,
+    joules DOUBLE PRECISION,
+    task_correct BOOLEAN NOT NULL,
+    score DOUBLE PRECISION NOT NULL,
+    failure_reason TEXT NOT NULL DEFAULT '',
     recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -91,3 +133,5 @@ CREATE INDEX IF NOT EXISTS idx_canonical_studies_ord ON canonical_studies(ordina
 CREATE INDEX IF NOT EXISTS idx_wild_repos_roi ON wild_repos(roi_score DESC);
 CREATE INDEX IF NOT EXISTS idx_prompt_defects_repo ON prompt_defects(repo_full_name);
 CREATE INDEX IF NOT EXISTS idx_github_issues_status ON github_issues(status);
+CREATE INDEX IF NOT EXISTS idx_silicon_runs_v4 ON silicon_runs(schema_version, cache_mode, defect_id);
+CREATE INDEX IF NOT EXISTS idx_task_eval_runs_suite ON task_eval_runs(suite_name, case_id, model_name, arm);
