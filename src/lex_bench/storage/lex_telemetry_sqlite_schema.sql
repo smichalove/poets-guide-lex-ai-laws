@@ -68,11 +68,43 @@ CREATE TABLE IF NOT EXISTS silicon_runs (
     model_name TEXT NOT NULL,
     arm TEXT NOT NULL,
     prompt_tokens INTEGER NOT NULL,
+    eval_tokens INTEGER,
+    prompt_eval_ms REAL,
+    eval_ms REAL,
     wall_ms REAL NOT NULL,
     avg_watts REAL,
     joules REAL,
+    prefill_joules REAL,
+    decode_joules REAL,
+    j_per_out_tok REAL,
     tok_per_sec REAL,
+    cache_mode TEXT NOT NULL DEFAULT 'cold',
+    schema_version INTEGER NOT NULL DEFAULT 4,
     passed INTEGER NOT NULL,
+    recorded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS task_eval_runs (
+    eval_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    study_id TEXT NOT NULL,
+    defect_id INTEGER REFERENCES prompt_defects(defect_id) ON DELETE SET NULL,
+    suite_name TEXT NOT NULL,
+    case_id TEXT NOT NULL,
+    node_name TEXT NOT NULL,
+    gpu_name TEXT NOT NULL,
+    arch_class TEXT NOT NULL,
+    model_name TEXT NOT NULL,
+    arm TEXT NOT NULL,
+    prompt_tokens INTEGER NOT NULL,
+    eval_tokens INTEGER NOT NULL DEFAULT 0,
+    prompt_eval_ms REAL,
+    eval_ms REAL,
+    wall_ms REAL NOT NULL,
+    avg_watts REAL,
+    joules REAL,
+    task_correct INTEGER NOT NULL,
+    score REAL NOT NULL,
+    failure_reason TEXT NOT NULL DEFAULT '',
     recorded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
