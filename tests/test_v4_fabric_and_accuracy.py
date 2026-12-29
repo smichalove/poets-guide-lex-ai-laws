@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import sys
+import urllib.request
 from pathlib import Path
 
 import pytest
@@ -289,11 +290,11 @@ def test_check_native_telemetry_endpoint_rejects_proxy_0_1_32(monkeypatch: pytes
             """
             return None
 
-    monkeypatch.setattr(v4_ctrl.urllib.request, "urlopen", lambda req, timeout=3.0: _FakeResp(b'{"version":"0.1.32"}'))
+    monkeypatch.setattr(urllib.request, "urlopen", lambda req, timeout=3.0: _FakeResp(b'{"version":"0.1.32"}'))
     ok_proxy, reason = v4_ctrl.check_native_telemetry_endpoint("http://192.0.2.20:11434")
     assert ok_proxy is False and "non_native_proxy" in reason
 
-    monkeypatch.setattr(v4_ctrl.urllib.request, "urlopen", lambda req, timeout=3.0: _FakeResp(b'{"version":"0.34.2"}'))
+    monkeypatch.setattr(urllib.request, "urlopen", lambda req, timeout=3.0: _FakeResp(b'{"version":"0.34.2"}'))
     ok_native, ver = v4_ctrl.check_native_telemetry_endpoint("http://192.0.2.20:11434")
     assert ok_native is True and ver == "0.34.2"
 

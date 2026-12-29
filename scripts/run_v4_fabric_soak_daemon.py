@@ -287,7 +287,7 @@ def mutate_fabric_config_atomic(
     Raises:
         ValueError: If a requested mode, state, or target hostname is invalid.
     """
-    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw: dict[str, Any] = dict(json.loads(path.read_text(encoding="utf-8")))
     if set_global is not None:
         gm = set_global.lower().strip()
         if gm not in VALID_GLOBAL_MODES:
