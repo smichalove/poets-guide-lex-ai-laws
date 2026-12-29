@@ -186,4 +186,4 @@ Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-
 
 ---
 
-*Typeset in **Palimpsest by Johan Michalove** · Canonical Repository: `smichalove/poets-guide-lex-ai-laws` · Teaching Paper DOI: [`10.5281/zenodo.25726812`](https://doi.org/10.5281/zenodo.25726812)*
+*Typeset in **Palimpsest** · Canonical Repository: `smichalove/poets-guide-lex-ai-laws` · Teaching Paper DOI: [`10.5281/zenodo.25726812`](https://doi.org/10.5281/zenodo.25726812)*
