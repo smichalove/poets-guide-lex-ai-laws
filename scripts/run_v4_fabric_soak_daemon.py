@@ -38,17 +38,17 @@ import argparse
 import datetime
 import json
 import os
-import shutil
-import subprocess
 import sys
-import tempfile
 import threading
 import time
 import urllib.request
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from run_wilcoxon_abab_soak import PersistentNvmlMonitor
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT / "src") not in sys.path:
@@ -699,12 +699,12 @@ class DynamicFabricController:
                     return n
         return None
 
-    def _set_runtime_status(self, hostname: str, **updates: Any) -> None:
+    def _set_runtime_status(self, hostname: str, **updates: object) -> None:
         """Thread-safely update runtime status fields for a compute node.
 
         Args:
             hostname (str): Lowercased node identifier.
-            **updates (Any): Attribute overrides on ``NodeRuntimeStatus``.
+            **updates (object): Attribute overrides on ``NodeRuntimeStatus``.
         """
         with self._lock:
             st = self._status.get(hostname)
@@ -807,7 +807,7 @@ class DynamicFabricController:
         deed: CleanCodeDeed,
         phase: str,
         pairs: int,
-        monitor: Any,
+        monitor: PersistentNvmlMonitor | None,
         warmed_models: set[str],
     ) -> int:
         """Execute a paired v4 soak batch in-process reusing a persistent NVML stream.
@@ -824,7 +824,8 @@ class DynamicFabricController:
             phase (str): Cache-isolation phase (``"prefill_only"``, ``"cold"``,
                 or ``"warm_prefix"``).
             pairs (int): Number of alternating Control/LEX pairs.
-            monitor (Any): Persistent ``PersistentNvmlMonitor`` bound to ``spec``.
+            monitor (PersistentNvmlMonitor | None): Persistent NVML stream bound
+                to ``spec``.
             warmed_models (set[str]): Mutable set of models already warmed in VRAM.
 
         Returns:
