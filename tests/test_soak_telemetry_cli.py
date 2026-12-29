@@ -72,3 +72,16 @@ def test_sample_nvml_watts_skips_subprocess_when_none() -> None:
         mod.sample_nvml_watts(None, stop_evt, samples, gpu_index=0, nvml_mode="auto")
         popen_mock.assert_not_called()
     assert samples == []
+
+
+def test_persistent_nvml_monitor_slices_windows_without_subprocess_when_none() -> None:
+    """Verify PersistentNvmlMonitor stays disabled on non-CUDA and slices timestamped windows."""
+    mod = _load_soak_module()
+    mon = mod.PersistentNvmlMonitor(None, gpu_index=0, nvml_mode="none")
+    assert mon.enabled is False
+    assert mon.start() is False
+    mon._samples = [(10.0, 110.0), (10.1, 145.0), (10.2, 160.0), (10.5, 90.0)]
+    assert mon.slice_watts(10.05, 10.25) == [145.0, 160.0]
+    # Sub-100ms fast burst between ticks falls back to nearest sample within 250ms
+    assert mon.slice_watts(10.22, 10.28) == [160.0]
+    mon.close()

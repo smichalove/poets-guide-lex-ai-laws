@@ -197,6 +197,154 @@ def sample_nvml_watts(
             proc.kill()
 
 
+class PersistentNvmlMonitor:
+    """Long-lived 100 ms ``nvidia-smi`` SSH/local watt stream shared across trials.
+
+    Eliminates per-trial SSH handshake overhead (230-360 ms) and eliminates cold
+    start blind spots on fast ``prefill_only`` bursts by keeping a single
+    timestamped ring buffer hot for the lifetime of a worker or soak batch.
+    """
+
+    def __init__(
+        self,
+        ssh_target: str | None,
+        *,
+        gpu_index: int = 0,
+        interval_ms: int = 100,
+        nvml_mode: str = "auto",
+        max_samples: int = 36000,
+    ) -> None:
+        """Configure a persistent NVML power stream.
+
+        Args:
+            ssh_target (str | None): Optional SSH alias for remote CUDA polling.
+            gpu_index (int): Zero-based CUDA device index passed to ``nvidia-smi``.
+            interval_ms (int): Sampling period in milliseconds (default ``100``).
+            nvml_mode (str): Polling mode (``"auto"``, ``"none"``, ``"local"``,
+                or ``"ssh"``).
+            max_samples (int): Rolling cap on retained timestamped readings.
+        """
+        self._cmd = build_nvml_command(
+            ssh_target,
+            gpu_index=gpu_index,
+            interval_ms=max(100, interval_ms),
+            nvml_mode=nvml_mode,
+        )
+        self._max_samples = max(100, max_samples)
+        self._lock = threading.Lock()
+        self._samples: list[tuple[float, float]] = []
+        self._stop = threading.Event()
+        self._ready = threading.Event()
+        self._proc: subprocess.Popen[str] | None = None
+        self._thread: threading.Thread | None = None
+
+    @property
+    def enabled(self) -> bool:
+        """Return whether an NVML polling command is configured.
+
+        Returns:
+            bool: ``True`` if NVML sampling is active for this monitor.
+        """
+        return self._cmd is not None
+
+    def _reader_loop(self) -> None:
+        """Stream watt lines from the persistent ``nvidia-smi`` process."""
+        if self._cmd is None:
+            return
+        proc = subprocess.Popen(
+            self._cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            bufsize=1,
+        )
+        self._proc = proc
+        try:
+            assert proc.stdout is not None
+            while not self._stop.is_set():
+                line = proc.stdout.readline()
+                if not line:
+                    break
+                token = line.strip().split(",")[0].strip()
+                try:
+                    val = float(token)
+                    if val > 0.0:
+                        ts = time.perf_counter()
+                        with self._lock:
+                            self._samples.append((ts, val))
+                            if len(self._samples) > self._max_samples:
+                                del self._samples[: len(self._samples) - self._max_samples]
+                        self._ready.set()
+                except ValueError:
+                    pass
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=2.0)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+
+    def start(self, wait_ready_s: float = 4.0) -> bool:
+        """Start the persistent stream and wait for the first live watt sample.
+
+        Args:
+            wait_ready_s (float): Seconds to wait for the initial NVML reading.
+
+        Returns:
+            bool: ``True`` if the stream started and yielded a live sample.
+        """
+        if self._cmd is None:
+            return False
+        if self._thread is not None and self._thread.is_alive():
+            return self._ready.is_set()
+        self._stop.clear()
+        self._ready.clear()
+        self._thread = threading.Thread(target=self._reader_loop, daemon=True)
+        self._thread.start()
+        return self._ready.wait(timeout=wait_ready_s)
+
+    def ensure_alive(self) -> None:
+        """Restart the persistent NVML stream if its child process exited unexpectedly."""
+        if self._cmd is None:
+            return
+        if self._thread is None or not self._thread.is_alive():
+            self.start(wait_ready_s=3.0)
+
+    def slice_watts(self, t_start: float, t_end: float) -> list[float]:
+        """Extract all watt samples falling within ``[t_start, t_end]``.
+
+        Falls back to the nearest sample within 250 ms of the window when an
+        ultra-fast sub-100 ms prefill trial falls between consecutive polling
+        ticks so fast NVML bursts never drop to zero samples.
+
+        Args:
+            t_start (float): ``time.perf_counter()`` start timestamp.
+            t_end (float): ``time.perf_counter()`` end timestamp.
+
+        Returns:
+            list[float]: Watt readings captured during the trial window.
+        """
+        with self._lock:
+            vals = [w for ts, w in self._samples if t_start <= ts <= t_end]
+            if not vals and self._samples:
+                near = [w for ts, w in self._samples if (t_start - 0.25) <= ts <= (t_end + 0.15)]
+                if near:
+                    vals = [near[-1]]
+            return vals
+
+    def close(self) -> None:
+        """Stop the background poller thread and terminate ``nvidia-smi`` cleanly."""
+        self._stop.set()
+        if self._proc is not None:
+            try:
+                self._proc.terminate()
+            except Exception:
+                pass
+        if self._thread is not None:
+            self._thread.join(timeout=2.5)
+            self._thread = None
+
+
 def run_ollama_arm(
     ollama_url: str,
     model: str,
@@ -212,11 +360,13 @@ def run_ollama_arm(
     nvml_mode: str = "auto",
     cache_mode: str = "cold",
     prior_turns: list[dict[str, str]] | None = None,
+    nvml_monitor: PersistentNvmlMonitor | None = None,
 ) -> TrialMeasurement:
     """Execute one deterministic Ollama generation while integrating NVML watts.
 
     Dispatches a ``temperature=0, seed=42`` non-streaming ``/api/chat`` request
-    while running an optional background NVML poller thread, then computes wall
+    while reading either a shared ``PersistentNvmlMonitor`` (zero per-trial SSH
+    overhead) or an optional per-trial NVML poller thread, then computes wall
     latency, pure prefill TTFT (``prompt_eval_ms``), decode latency
     (``eval_ms``), mean watts, integrated joules, phase-attributed prefill and
     decode joules, joules per output token, and functional pass status.
@@ -241,6 +391,8 @@ def run_ollama_arm(
         prior_turns (list[dict[str, str]] | None): Optional prior assistant/user
             messages prepended before ``user_prompt`` for multi-turn
             ``warm_prefix`` evaluation.
+        nvml_monitor (PersistentNvmlMonitor | None): Optional persistent NVML
+            stream reused across trials with zero SSH reconnect latency.
 
     Returns:
         TrialMeasurement: Immutable v4 telemetry record for the completed trial.
@@ -271,24 +423,34 @@ def run_ollama_arm(
     )
     samples: list[float] = []
     stop_evt = threading.Event()
-    use_nvml = build_nvml_command(ssh_target, gpu_index=gpu_index, nvml_mode=nvml_mode) is not None
     poller: threading.Thread | None = None
-    if use_nvml:
-        poller = threading.Thread(
-            target=sample_nvml_watts,
-            args=(ssh_target, stop_evt, samples, 0.2, gpu_index, nvml_mode),
-            daemon=True,
-        )
-        poller.start()
+    use_persistent = nvml_monitor is not None and nvml_monitor.enabled
+    if use_persistent:
+        assert nvml_monitor is not None
+        nvml_monitor.ensure_alive()
+    else:
+        use_nvml = build_nvml_command(ssh_target, gpu_index=gpu_index, nvml_mode=nvml_mode) is not None
+        if use_nvml:
+            poller = threading.Thread(
+                target=sample_nvml_watts,
+                args=(ssh_target, stop_evt, samples, 0.2, gpu_index, nvml_mode),
+                daemon=True,
+            )
+            poller.start()
     t0 = time.perf_counter()
     try:
         with urllib.request.urlopen(req, timeout=timeout_s) as resp:
             data = json.loads(resp.read().decode("utf-8"))
     finally:
-        elapsed_s = time.perf_counter() - t0
-        stop_evt.set()
-        if poller is not None:
-            poller.join(timeout=2.0)
+        t1 = time.perf_counter()
+        elapsed_s = t1 - t0
+        if use_persistent:
+            assert nvml_monitor is not None
+            samples = nvml_monitor.slice_watts(t0, t1)
+        else:
+            stop_evt.set()
+            if poller is not None:
+                poller.join(timeout=2.0)
 
     content = data.get("message", {}).get("content", "")
     ptok = int(data.get("prompt_eval_count", 0))
@@ -558,6 +720,11 @@ def main(argv: list[str] | None = None) -> int:
         default="cold",
         help="Prefix-cache isolation mode: cold (default), warm_prefix (2nd-turn KV hit), or prefill_only (1-tok decode).",
     )
+    parser.add_argument(
+        "--skip-warmup",
+        action="store_true",
+        help="Skip initial unmeasured VRAM warmup call when model weights are already resident.",
+    )
     args = parser.parse_args(argv)
 
     ctrl_text = args.ctrl_file.read_text(encoding="utf-8").strip()
@@ -570,84 +737,94 @@ def main(argv: list[str] | None = None) -> int:
     if args.sig_pointer:
         arms.append(("LEX+HoistedSig_ABAB", f"{args.sig_pointer.strip()}\n\n{lex_text}"))
 
-    # Mandatory VRAM warmup call (excluded from statistics)
-    _ = run_ollama_arm(
-        args.ollama_url,
-        args.model,
-        lex_text,
-        user_task,
-        None,
-        0,
-        "warmup",
-        num_predict=args.num_predict,
-        pass_substr=args.pass_substr,
+    # Optional VRAM warmup call (excluded from statistics)
+    if not args.skip_warmup:
+        _ = run_ollama_arm(
+            args.ollama_url,
+            args.model,
+            lex_text,
+            user_task,
+            None,
+            0,
+            "warmup",
+            num_predict=args.num_predict,
+            pass_substr=args.pass_substr,
+            gpu_index=args.gpu_index,
+            nvml_mode="none",
+            cache_mode=args.cache_mode,
+        )
+
+    monitor = PersistentNvmlMonitor(
+        args.ssh_nvml,
         gpu_index=args.gpu_index,
-        nvml_mode="none",
-        cache_mode=args.cache_mode,
+        interval_ms=100,
+        nvml_mode=args.nvml_mode,
     )
+    if monitor.enabled:
+        monitor.start(wait_ready_s=4.0)
 
     all_trials: list[TrialMeasurement] = []
     by_arm: dict[str, list[TrialMeasurement]] = {name: [] for name, _ in arms}
     nvml_warned = False
 
-    for idx in range(1, args.pairs + 1):
-        ordered = arms if (idx % 2 == 1) else list(reversed(arms))
-        for arm_name, sys_prompt in ordered:
-            prior_turns: list[dict[str, str]] | None = None
-            if args.cache_mode == "warm_prefix":
-                # Prime KV cache with exact system prompt (unmeasured) before timed Turn 2 hit
-                _ = run_ollama_arm(
+    try:
+        for idx in range(1, args.pairs + 1):
+            ordered = arms if (idx % 2 == 1) else list(reversed(arms))
+            for arm_name, sys_prompt in ordered:
+                prior_turns: list[dict[str, str]] | None = None
+                if args.cache_mode == "warm_prefix":
+                    # Prime KV cache with exact system prompt (unmeasured) before timed Turn 2 hit
+                    _ = run_ollama_arm(
+                        args.ollama_url,
+                        args.model,
+                        sys_prompt,
+                        f"Acknowledge readiness for session {idx} in one word.",
+                        None,
+                        0,
+                        f"{arm_name}_prime",
+                        num_predict=8,
+                        pass_substr="",
+                        gpu_index=args.gpu_index,
+                        nvml_mode="none",
+                        cache_mode="cold",
+                    )
+                    prior_turns = [
+                        {"role": "user", "content": f"Acknowledge readiness for session {idx} in one word."},
+                        {"role": "assistant", "content": "Ready."},
+                    ]
+                m = run_ollama_arm(
                     args.ollama_url,
                     args.model,
                     sys_prompt,
-                    f"Acknowledge readiness for session {idx} in one word.",
-                    None,
-                    0,
-                    f"{arm_name}_prime",
-                    num_predict=8,
-                    pass_substr="",
+                    user_task,
+                    args.ssh_nvml,
+                    idx,
+                    arm_name,
+                    num_predict=args.num_predict,
+                    pass_substr=args.pass_substr,
                     gpu_index=args.gpu_index,
-                    nvml_mode="none",
-                    cache_mode="cold",
+                    nvml_mode=args.nvml_mode,
+                    cache_mode=args.cache_mode,
+                    prior_turns=prior_turns,
+                    nvml_monitor=monitor,
                 )
-                prior_turns = [
-                    {"role": "user", "content": f"Acknowledge readiness for session {idx} in one word."},
-                    {"role": "assistant", "content": "Ready."},
-                ]
-            m = run_ollama_arm(
-                args.ollama_url,
-                args.model,
-                sys_prompt,
-                user_task,
-                args.ssh_nvml,
-                idx,
-                arm_name,
-                num_predict=args.num_predict,
-                pass_substr=args.pass_substr,
-                gpu_index=args.gpu_index,
-                nvml_mode=args.nvml_mode,
-                cache_mode=args.cache_mode,
-                prior_turns=prior_turns,
-            )
-            if (
-                not nvml_warned
-                and build_nvml_command(args.ssh_nvml, gpu_index=args.gpu_index, nvml_mode=args.nvml_mode) is not None
-                and m.nvml_samples == 0
-            ):
+                if not nvml_warned and monitor.enabled and m.nvml_samples == 0:
+                    print(
+                        f"[WARN] NVML polling enabled (mode={args.nvml_mode}, gpu={args.gpu_index}) but 0 power samples captured.",
+                        flush=True,
+                    )
+                    nvml_warned = True
+                all_trials.append(m)
+                by_arm[arm_name].append(m)
                 print(
-                    f"[WARN] NVML polling enabled (mode={args.nvml_mode}, gpu={args.gpu_index}) but 0 power samples captured.",
+                    f"[pair {idx:02d}/{args.pairs}] {args.model} | {arm_name:20s} | mode={args.cache_mode} | "
+                    f"PTok={m.prompt_tokens:4d} ETok={m.eval_tokens:3d} | TTFT={m.prompt_eval_ms:6.1f}ms Wall={m.wall_ms:7.1f}ms | "
+                    f"{m.avg_watts if m.avg_watts is not None else 'N/A'} W | "
+                    f"{m.joules if m.joules is not None else 'N/A'} J | pass={m.passed}",
                     flush=True,
                 )
-                nvml_warned = True
-            all_trials.append(m)
-            by_arm[arm_name].append(m)
-            print(
-                f"[pair {idx:02d}/{args.pairs}] {args.model} | {arm_name:20s} | mode={args.cache_mode} | "
-                f"PTok={m.prompt_tokens:4d} ETok={m.eval_tokens:3d} | TTFT={m.prompt_eval_ms:6.1f}ms Wall={m.wall_ms:7.1f}ms | "
-                f"{m.avg_watts if m.avg_watts is not None else 'N/A'} W | "
-                f"{m.joules if m.joules is not None else 'N/A'} J | pass={m.passed}",
-                flush=True,
-            )
+    finally:
+        monitor.close()
 
     summary: dict[str, Any] = {
         "schema_version": 4,

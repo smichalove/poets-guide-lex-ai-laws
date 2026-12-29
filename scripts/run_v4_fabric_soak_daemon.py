@@ -798,175 +798,303 @@ class DynamicFabricController:
         )
         return True
 
+    def _run_inprocess_batch(
+        self,
+        *,
+        spec: DynamicNodeSpec,
+        model: str,
+        arch: str,
+        deed: CleanCodeDeed,
+        phase: str,
+        pairs: int,
+        monitor: Any,
+        warmed_models: set[str],
+    ) -> int:
+        """Execute a paired v4 soak batch in-process reusing a persistent NVML stream.
+
+        Eliminates per-batch Python subprocess startup, per-trial SSH handshakes,
+        and redundant VRAM warmups while preserving identical v4 telemetry and
+        PostgreSQL persistence.
+
+        Args:
+            spec (DynamicNodeSpec): Target compute node specification.
+            model (str): Approved Ollama model tag.
+            arch (str): Model architecture class (``"Dense"`` or ``"MoE"``).
+            deed (CleanCodeDeed): Clean-cohort Code Deed to evaluate.
+            phase (str): Cache-isolation phase (``"prefill_only"``, ``"cold"``,
+                or ``"warm_prefix"``).
+            pairs (int): Number of alternating Control/LEX pairs.
+            monitor (Any): Persistent ``PersistentNvmlMonitor`` bound to ``spec``.
+            warmed_models (set[str]): Mutable set of models already warmed in VRAM.
+
+        Returns:
+            int: Count of trial rows committed to PostgreSQL ``silicon_runs``.
+        """
+        import hashlib
+        import run_wilcoxon_abab_soak as soak_mod
+
+        ctrl_text = deed.ctrl_text.strip()
+        lex_text = deed.lex_text.strip()
+        user_task = "Execute your core task concisely on a representative sample input."
+        arms = [("Control_ABAB", ctrl_text), ("LEX_ABAB", lex_text)]
+
+        if model not in warmed_models:
+            _ = soak_mod.run_ollama_arm(
+                spec.ollama_url,
+                model,
+                lex_text,
+                user_task,
+                None,
+                0,
+                "warmup",
+                num_predict=16,
+                pass_substr="",
+                gpu_index=spec.gpu_index,
+                nvml_mode="none",
+                cache_mode="cold",
+            )
+            warmed_models.add(model)
+
+        all_trials: list[Any] = []
+        by_arm: dict[str, list[Any]] = {"Control_ABAB": [], "LEX_ABAB": []}
+        for idx in range(1, pairs + 1):
+            ordered = arms if (idx % 2 == 1) else list(reversed(arms))
+            for arm_name, sys_prompt in ordered:
+                prior_turns: list[dict[str, str]] | None = None
+                if phase == "warm_prefix":
+                    _ = soak_mod.run_ollama_arm(
+                        spec.ollama_url,
+                        model,
+                        sys_prompt,
+                        f"Acknowledge readiness for session {idx} in one word.",
+                        None,
+                        0,
+                        f"{arm_name}_prime",
+                        num_predict=8,
+                        pass_substr="",
+                        gpu_index=spec.gpu_index,
+                        nvml_mode="none",
+                        cache_mode="cold",
+                    )
+                    prior_turns = [
+                        {"role": "user", "content": f"Acknowledge readiness for session {idx} in one word."},
+                        {"role": "assistant", "content": "Ready."},
+                    ]
+                m = soak_mod.run_ollama_arm(
+                    spec.ollama_url,
+                    model,
+                    sys_prompt,
+                    user_task,
+                    spec.ssh_nvml,
+                    idx,
+                    arm_name,
+                    num_predict=120,
+                    pass_substr="",
+                    gpu_index=spec.gpu_index,
+                    nvml_mode=spec.nvml_mode,
+                    cache_mode=phase,
+                    prior_turns=prior_turns,
+                    nvml_monitor=monitor,
+                )
+                all_trials.append(m)
+                by_arm[arm_name].append(m)
+
+        safe_repo = deed.repo_full_name.replace("/", "__")
+        out_json = (
+            self.out_dir
+            / spec.hostname
+            / f"v4_{phase}_d{deed.defect_id}_{safe_repo}__{model.replace(':', '_')}.json"
+        )
+        out_json.parent.mkdir(parents=True, exist_ok=True)
+        summary = {
+            "schema_version": 4,
+            "cache_mode": phase,
+            "model": model,
+            "node_label": spec.hostname,
+            "gpu_label": spec.gpu_label,
+            "pairs": pairs,
+            "ctrl_sha3_512": hashlib.sha3_512(ctrl_text.encode("utf-8")).hexdigest()[:32],
+            "lex_sha3_512": hashlib.sha3_512(lex_text.encode("utf-8")).hexdigest()[:32],
+            "comparisons": {
+                "LEX_ABAB": {
+                    "joules": soak_mod.summarize_paired_comparison(by_arm["Control_ABAB"], by_arm["LEX_ABAB"], "joules"),
+                    "prefill_joules": soak_mod.summarize_paired_comparison(by_arm["Control_ABAB"], by_arm["LEX_ABAB"], "prefill_joules"),
+                    "j_per_out_tok": soak_mod.summarize_paired_comparison(by_arm["Control_ABAB"], by_arm["LEX_ABAB"], "j_per_out_tok"),
+                    "prompt_eval_ms": soak_mod.summarize_paired_comparison(by_arm["Control_ABAB"], by_arm["LEX_ABAB"], "prompt_eval_ms"),
+                    "eval_tokens": soak_mod.summarize_paired_comparison(by_arm["Control_ABAB"], by_arm["LEX_ABAB"], "eval_tokens"),
+                    "wall_ms": soak_mod.summarize_paired_comparison(by_arm["Control_ABAB"], by_arm["LEX_ABAB"], "wall_ms"),
+                }
+            },
+            "trials": [asdict(t) for t in all_trials],
+        }
+        out_json.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        return soak_mod.log_to_postgres(
+            self.pg_dsn,
+            deed.defect_id,
+            spec.hostname,
+            spec.gpu_label,
+            arch,
+            all_trials,
+        )
+
     def _node_worker_loop(self, hostname: str) -> None:
         """Per-node dynamic worker honoring live hot-reloaded load/pause/drain transitions.
+
+        Holds a single persistent 100 ms NVML stream per CUDA worker thread and
+        dispatches v4 batches in-process to eliminate per-trial SSH and
+        subprocess overhead.
 
         Args:
             hostname (str): Lowercased node identifier owned by this worker thread.
         """
+        import run_wilcoxon_abab_soak as soak_mod
+
         consecutive_errors = 0
-        while not self._shutdown.is_set():
-            eff = self._effective_node_state(hostname)
-            spec = self._get_node_spec(hostname)
-            if spec is None or eff in ("draining", "disabled"):
-                self._set_runtime_status(
-                    hostname,
-                    desired_state=eff,
-                    runtime_state="drained" if eff == "draining" else "disabled",
-                    current_job="",
-                )
-                print(f"[{hostname}] WORKER EXITED CLEANLY ({eff} -> safe for poweroff)", flush=True)
-                return
+        warmed_models: set[str] = set()
+        init_spec = self._get_node_spec(hostname)
+        monitor = (
+            soak_mod.PersistentNvmlMonitor(
+                init_spec.ssh_nvml,
+                gpu_index=init_spec.gpu_index,
+                interval_ms=100,
+                nvml_mode=init_spec.nvml_mode,
+            )
+            if init_spec is not None
+            else None
+        )
+        if monitor is not None and monitor.enabled:
+            ready = monitor.start(wait_ready_s=4.0)
+            print(f"[{hostname}] PERSISTENT_NVML_STREAM started (100ms, ready={ready})", flush=True)
 
-            if eff == "paused":
-                self._set_runtime_status(hostname, desired_state="paused", runtime_state="paused", current_job="")
-                time.sleep(2.0)
-                continue
+        try:
+            while not self._shutdown.is_set():
+                eff = self._effective_node_state(hostname)
+                spec = self._get_node_spec(hostname)
+                if spec is None or eff in ("draining", "disabled"):
+                    self._set_runtime_status(
+                        hostname,
+                        desired_state=eff,
+                        runtime_state="drained" if eff == "draining" else "disabled",
+                        current_job="",
+                    )
+                    print(f"[{hostname}] WORKER EXITED CLEANLY ({eff} -> safe for poweroff)", flush=True)
+                    return
 
-            with self._lock:
-                cfg = self._config
-                active_hosts = [n.hostname for n in cfg.nodes if n.state == "active"]
-                deeds = order_deeds_for_node(
-                    self._deeds,
-                    hostname,
-                    active_hosts,
-                    shard_nodes=cfg.shard_nodes,
-                )
+                if eff == "paused":
+                    self._set_runtime_status(hostname, desired_state="paused", runtime_state="paused", current_job="")
+                    time.sleep(2.0)
+                    continue
 
-            models = self.probe_fn(spec, exclude_models=cfg.exclude_models)
-            if not models:
-                self._set_runtime_status(hostname, desired_state=eff, runtime_state="offline_backoff", live_models=[], current_job="")
-                print(f"[{hostname}] OFFLINE/NO_MODELS: yielding worker until next hot-load poll", flush=True)
-                return
+                with self._lock:
+                    cfg = self._config
+                    active_hosts = [n.hostname for n in cfg.nodes if n.state == "active"]
+                    deeds = order_deeds_for_node(
+                        self._deeds,
+                        hostname,
+                        active_hosts,
+                        shard_nodes=cfg.shard_nodes,
+                    )
 
-            self._set_runtime_status(hostname, desired_state=eff, runtime_state="running", live_models=list(models))
-            total_v4, done_batches, done_evals = fetch_v4_progress(self.pg_dsn)
-            if total_v4 >= cfg.target_v4_runs:
-                self._set_runtime_status(hostname, runtime_state="drained", current_job="target_reached")
-                return
+                models = self.probe_fn(spec, exclude_models=cfg.exclude_models)
+                if not models:
+                    self._set_runtime_status(hostname, desired_state=eff, runtime_state="offline_backoff", live_models=[], current_job="")
+                    print(f"[{hostname}] OFFLINE/NO_MODELS: yielding worker until next hot-load poll", flush=True)
+                    return
 
-            did_work = False
+                self._set_runtime_status(hostname, desired_state=eff, runtime_state="running", live_models=list(models))
+                total_v4, done_batches, done_evals = fetch_v4_progress(self.pg_dsn)
+                if total_v4 >= cfg.target_v4_runs:
+                    self._set_runtime_status(hostname, runtime_state="drained", current_job="target_reached")
+                    return
 
-            # Phase 1: Programmatic ground-truth accuracy suite (once per node+model)
-            if "task_eval" in cfg.enabled_phases:
-                for model in models:
-                    if self._effective_node_state(hostname) != "active" or self._shutdown.is_set():
-                        break
-                    if (hostname, model) in done_evals:
-                        continue
-                    self._set_runtime_status(hostname, current_job=f"task_eval:{model}")
-                    try:
-                        ok = self._run_task_eval_phase(spec, model, cfg.study_id)
-                        if ok:
-                            did_work = True
-                            consecutive_errors = 0
-                            self._set_runtime_status(hostname, task_eval_completed=True)
-                    except Exception as exc:
-                        consecutive_errors += 1
-                        print(f"[{hostname}] WARN task_eval model={model}: {exc}", flush=True)
-                        if consecutive_errors >= 3:
-                            self._set_runtime_status(hostname, runtime_state="offline_backoff", current_job="")
-                            return
+                did_work = False
 
-            # Phases 2-4: prefill_only -> cold -> warm_prefix NVML / UMA v4 soaks
-            soak_phases = [p for p in cfg.enabled_phases if p in ("prefill_only", "cold", "warm_prefix")]
-            required_rows = 2 * cfg.pairs_per_batch
-            for model in models:
-                arch = "Dense" if ("31b" in model or "12b" in model) else "MoE"
-                for deed in deeds:
-                    for phase in soak_phases:
-                        eff_now = self._effective_node_state(hostname)
-                        while eff_now == "paused" and not self._shutdown.is_set():
-                            self._set_runtime_status(hostname, desired_state="paused", runtime_state="paused", current_job="")
-                            time.sleep(2.0)
-                            eff_now = self._effective_node_state(hostname)
-                        if eff_now != "active" or self._shutdown.is_set():
-                            self._set_runtime_status(
-                                hostname,
-                                desired_state=eff_now,
-                                runtime_state="drained" if eff_now == "draining" else "disabled",
-                                current_job="",
-                            )
-                            print(f"[{hostname}] DRAINED CLEANLY between batches (safe for poweroff)", flush=True)
-                            return
-
-                        total_now, fresh_batches, _ = fetch_v4_progress(self.pg_dsn)
-                        if total_now >= self._config.target_v4_runs:
-                            self._set_runtime_status(hostname, runtime_state="drained", current_job="target_reached")
-                            return
-                        if fresh_batches.get((deed.defect_id, hostname, model, phase), 0) >= required_rows:
+                # Phase 1: Programmatic ground-truth accuracy suite (once per node+model)
+                if "task_eval" in cfg.enabled_phases:
+                    for model in models:
+                        if self._effective_node_state(hostname) != "active" or self._shutdown.is_set():
+                            break
+                        if (hostname, model) in done_evals:
                             continue
-
-                        job_tag = f"{phase}:d{deed.defect_id}:{model}"
-                        self._set_runtime_status(hostname, current_job=job_tag)
-                        safe_repo = deed.repo_full_name.replace("/", "__")
-                        out_json = (
-                            self.out_dir
-                            / hostname
-                            / f"v4_{phase}_d{deed.defect_id}_{safe_repo}__{model.replace(':', '_')}.json"
-                        )
-                        tmp_dir = Path(
-                            tempfile.mkdtemp(prefix=f"lex_v4_{hostname}_d{deed.defect_id}_", dir=str(self.stage_root))
-                        )
+                        self._set_runtime_status(hostname, current_job=f"task_eval:{model}")
                         try:
-                            ctrl_f = tmp_dir / "ctrl.txt"
-                            lex_f = tmp_dir / "lex.txt"
-                            ctrl_f.write_text(deed.ctrl_text, encoding="utf-8")
-                            lex_f.write_text(deed.lex_text, encoding="utf-8")
-                            cmd = [
-                                sys.executable,
-                                str(self.soak_script),
-                                "--ollama-url", spec.ollama_url,
-                                "--model", model,
-                                "--ctrl-file", str(ctrl_f),
-                                "--lex-file", str(lex_f),
-                                "--pairs", str(cfg.pairs_per_batch),
-                                "--out-json", str(out_json),
-                                "--pg-dsn", self.pg_dsn,
-                                "--defect-id", str(deed.defect_id),
-                                "--node-label", hostname,
-                                "--gpu-label", spec.gpu_label,
-                                "--arch-class", arch,
-                                "--gpu-index", str(spec.gpu_index),
-                                "--nvml-mode", spec.nvml_mode,
-                                "--cache-mode", phase,
-                                "--user-task", "Execute your core task concisely on a representative sample input.",
-                                "--pass-substr", "",
-                                "--num-predict", "120",
-                            ]
-                            if spec.ssh_nvml:
-                                cmd.extend(["--ssh-nvml", spec.ssh_nvml])
-                            print(
-                                f"[{hostname}] START {job_tag} ({deed.repo_full_name}) | v4={total_now}/{cfg.target_v4_runs}",
-                                flush=True,
-                            )
-                            res = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
-                            if res.returncode == 0:
+                            ok = self._run_task_eval_phase(spec, model, cfg.study_id)
+                            if ok:
+                                did_work = True
+                                consecutive_errors = 0
+                                self._set_runtime_status(hostname, task_eval_completed=True)
+                        except Exception as exc:
+                            consecutive_errors += 1
+                            print(f"[{hostname}] WARN task_eval model={model}: {exc}", flush=True)
+                            if consecutive_errors >= 3:
+                                self._set_runtime_status(hostname, runtime_state="offline_backoff", current_job="")
+                                return
+
+                # Phases 2-4: matched (prefill_only, cold, warm_prefix) triples in-process
+                soak_phases = [p for p in cfg.enabled_phases if p in ("prefill_only", "cold", "warm_prefix")]
+                required_rows = 2 * cfg.pairs_per_batch
+                for model in models:
+                    arch = "Dense" if ("31b" in model or "12b" in model) else "MoE"
+                    for deed in deeds:
+                        for phase in soak_phases:
+                            eff_now = self._effective_node_state(hostname)
+                            while eff_now == "paused" and not self._shutdown.is_set():
+                                self._set_runtime_status(hostname, desired_state="paused", runtime_state="paused", current_job="")
+                                time.sleep(2.0)
+                                eff_now = self._effective_node_state(hostname)
+                            if eff_now != "active" or self._shutdown.is_set():
+                                self._set_runtime_status(
+                                    hostname,
+                                    desired_state=eff_now,
+                                    runtime_state="drained" if eff_now == "draining" else "disabled",
+                                    current_job="",
+                                )
+                                print(f"[{hostname}] DRAINED CLEANLY between batches (safe for poweroff)", flush=True)
+                                return
+
+                            total_now, fresh_batches, _ = fetch_v4_progress(self.pg_dsn)
+                            if total_now >= self._config.target_v4_runs:
+                                self._set_runtime_status(hostname, runtime_state="drained", current_job="target_reached")
+                                return
+                            if fresh_batches.get((deed.defect_id, hostname, model, phase), 0) >= required_rows:
+                                continue
+
+                            job_tag = f"{phase}:d{deed.defect_id}:{model}"
+                            self._set_runtime_status(hostname, current_job=job_tag)
+                            try:
+                                print(
+                                    f"[{hostname}] START {job_tag} ({deed.repo_full_name}) | v4={total_now}/{self._config.target_v4_runs}",
+                                    flush=True,
+                                )
+                                n_ins = self._run_inprocess_batch(
+                                    spec=spec,
+                                    model=model,
+                                    arch=arch,
+                                    deed=deed,
+                                    phase=phase,
+                                    pairs=self._config.pairs_per_batch,
+                                    monitor=monitor,
+                                    warmed_models=warmed_models,
+                                )
                                 did_work = True
                                 consecutive_errors = 0
                                 with self._lock:
                                     self._status[hostname].batches_completed += 1
-                                print(f"[{hostname}] DONE {job_tag}", flush=True)
-                            else:
+                                print(f"[{hostname}] DONE {job_tag} (+{n_ins} rows)", flush=True)
+                            except Exception as exc:
                                 consecutive_errors += 1
-                                err_tail = (res.stderr or res.stdout or "").strip().splitlines()[-1:] or ["unknown"]
-                                print(f"[{hostname}] WARN {job_tag} rc={res.returncode}: {err_tail[0][:180]}", flush=True)
+                                print(f"[{hostname}] EXC {job_tag}: {exc}", flush=True)
                                 if consecutive_errors >= 3:
                                     self._set_runtime_status(hostname, runtime_state="offline_backoff", current_job="")
                                     return
-                        except Exception as exc:
-                            consecutive_errors += 1
-                            print(f"[{hostname}] EXC {job_tag}: {exc}", flush=True)
-                            if consecutive_errors >= 3:
-                                self._set_runtime_status(hostname, runtime_state="offline_backoff", current_job="")
-                                return
-                        finally:
-                            shutil.rmtree(tmp_dir, ignore_errors=True)
 
-            if not did_work:
-                self._set_runtime_status(hostname, runtime_state="drained", current_job="queue_exhausted")
-                print(f"[{hostname}] QUEUE EXHAUSTED cleanly", flush=True)
-                return
+                if not did_work:
+                    self._set_runtime_status(hostname, runtime_state="drained", current_job="queue_exhausted")
+                    print(f"[{hostname}] QUEUE EXHAUSTED cleanly", flush=True)
+                    return
+        finally:
+            if monitor is not None:
+                monitor.close()
 
     def reconcile_once(self) -> tuple[int, int]:
         """Reload JSON fabric config once, spawn newly active nodes, and reap drained threads.
