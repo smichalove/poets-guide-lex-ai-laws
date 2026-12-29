@@ -121,6 +121,11 @@ class DynamicFabricConfig:
             (default ``0.99``).
         enabled_phases (tuple[str, ...]): Ordered v4 execution phases.
         exclude_models (tuple[str, ...]): Lowercased model tags to skip globally.
+        shard_nodes (bool): When ``True``, stagger each active node's starting
+            offset across the clean deed corpus to maximize unique-repo breadth
+            before cross-silicon replication.
+        deed_refresh_sec (int): Seconds between live Postgres ``prompt_defects``
+            corpus reloads (picks up newly ingested repos without restart).
         nodes (tuple[DynamicNodeSpec, ...]): Declarative compute node specs.
     """
 
@@ -134,6 +139,8 @@ class DynamicFabricConfig:
     max_word_retention: float = 0.99
     enabled_phases: tuple[str, ...] = VALID_PHASES
     exclude_models: tuple[str, ...] = ("gpt-oss:20b",)
+    shard_nodes: bool = True
+    deed_refresh_sec: int = 60
     nodes: tuple[DynamicNodeSpec, ...] = ()
 
 
@@ -247,6 +254,8 @@ def load_fabric_config(path: Path) -> DynamicFabricConfig:
         max_word_retention=float(raw.get("max_word_retention", 0.99)),
         enabled_phases=phases,
         exclude_models=tuple(str(m).lower().strip() for m in raw.get("exclude_models", ["gpt-oss:20b"])),
+        shard_nodes=bool(raw.get("shard_nodes", True)),
+        deed_refresh_sec=max(10, int(raw.get("deed_refresh_sec", 60))),
         nodes=tuple(nodes),
     )
 
@@ -456,6 +465,40 @@ def filter_clean_cohort_deeds(
     return clean
 
 
+def order_deeds_for_node(
+    deeds: Sequence[CleanCodeDeed],
+    hostname: str,
+    active_hosts: Sequence[str],
+    *,
+    shard_nodes: bool = True,
+) -> list[CleanCodeDeed]:
+    """Rotate ``deeds`` to a deterministic staggered offset for ``hostname``.
+
+    Spreads active fabric nodes across disjoint slices of the clean repository
+    corpus on Pass 1 to maximize unique-repo statistical breadth before wrapping
+    around for cross-silicon replication.
+
+    Args:
+        deeds (Sequence[CleanCodeDeed]): Sorted clean-cohort Code Deeds.
+        hostname (str): Lowercased target node identifier.
+        active_hosts (Sequence[str]): Ordered active hostnames sharing the pool.
+        shard_nodes (bool): When ``False``, returns ``deeds`` unmodified.
+
+    Returns:
+        list[CleanCodeDeed]: Deterministically rotated deed list for ``hostname``.
+    """
+    ordered = list(deeds)
+    if not shard_nodes or len(ordered) <= 1 or len(active_hosts) <= 1:
+        return ordered
+    hosts = sorted({h.lower().strip() for h in active_hosts})
+    key = hostname.lower().strip()
+    if key not in hosts:
+        return ordered
+    rank = hosts.index(key)
+    offset = int((rank * len(ordered)) // len(hosts)) % len(ordered)
+    return ordered[offset:] + ordered[:offset]
+
+
 def load_clean_deeds_postgres(
     pg_dsn: str,
     *,
@@ -613,6 +656,7 @@ class DynamicFabricController:
         self._workers: dict[str, threading.Thread] = {}
         self._status: dict[str, NodeRuntimeStatus] = {}
         self._deeds: list[CleanCodeDeed] = []
+        self._last_deed_refresh: float = 0.0
         self._shutdown = threading.Event()
 
     def _effective_node_state(self, hostname: str) -> str:
@@ -781,7 +825,13 @@ class DynamicFabricController:
 
             with self._lock:
                 cfg = self._config
-                deeds = list(self._deeds)
+                active_hosts = [n.hostname for n in cfg.nodes if n.state == "active"]
+                deeds = order_deeds_for_node(
+                    self._deeds,
+                    hostname,
+                    active_hosts,
+                    shard_nodes=cfg.shard_nodes,
+                )
 
             models = self.probe_fn(spec, exclude_models=cfg.exclude_models)
             if not models:
@@ -938,12 +988,20 @@ class DynamicFabricController:
                 self._workers.pop(host, None)
 
         total_v4, _, _ = fetch_v4_progress(self.pg_dsn)
-        if not self._deeds:
+        now_mono = time.monotonic()
+        if not self._deeds or (now_mono - self._last_deed_refresh) >= fresh_cfg.deed_refresh_sec:
+            prev_n = len(self._deeds)
             self._deeds = load_clean_deeds_postgres(
                 self.pg_dsn,
                 min_retention=fresh_cfg.min_word_retention,
                 max_retention=fresh_cfg.max_word_retention,
             )
+            self._last_deed_refresh = now_mono
+            if len(self._deeds) != prev_n:
+                print(
+                    f"[V4-CTRL] CORPUS REFRESHED: {prev_n} -> {len(self._deeds)} clean repos in queue",
+                    flush=True,
+                )
 
         for spec in fresh_cfg.nodes:
             eff = self._effective_node_state(spec.hostname)

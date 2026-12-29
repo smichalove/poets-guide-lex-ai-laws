@@ -296,3 +296,16 @@ def test_check_native_telemetry_endpoint_rejects_proxy_0_1_32(monkeypatch: pytes
     monkeypatch.setattr(v4_ctrl.urllib.request, "urlopen", lambda req, timeout=3.0: _FakeResp(b'{"version":"0.34.2"}'))
     ok_native, ver = v4_ctrl.check_native_telemetry_endpoint("http://192.0.2.20:11434")
     assert ok_native is True and ver == "0.34.2"
+
+
+def test_order_deeds_for_node_staggers_active_hosts_across_corpus() -> None:
+    """Verify sharded node ordering assigns disjoint starting quarters across active hosts."""
+    deeds = [
+        v4_ctrl.CleanCodeDeed(i, f"org/repo-{i}", 500, 200, 0.4, "c" * 60, "l" * 30)
+        for i in range(1, 13)
+    ]
+    hosts = ["node-a", "node-b", "node-c", "node-d"]
+    starts = [v4_ctrl.order_deeds_for_node(deeds, h, hosts, shard_nodes=True)[0].defect_id for h in hosts]
+    assert starts == [1, 4, 7, 10]
+    assert len(set(starts)) == 4
+    assert v4_ctrl.order_deeds_for_node(deeds, "node-b", hosts, shard_nodes=False)[0].defect_id == 1
