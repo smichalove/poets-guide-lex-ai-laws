@@ -823,20 +823,22 @@ class DynamicFabricController:
             required_rows = 2 * cfg.pairs_per_batch
             for model in models:
                 arch = "Dense" if ("31b" in model or "12b" in model) else "MoE"
-                for phase in soak_phases:
-                    for deed in deeds:
+                for deed in deeds:
+                    for phase in soak_phases:
                         eff_now = self._effective_node_state(hostname)
+                        while eff_now == "paused" and not self._shutdown.is_set():
+                            self._set_runtime_status(hostname, desired_state="paused", runtime_state="paused", current_job="")
+                            time.sleep(2.0)
+                            eff_now = self._effective_node_state(hostname)
                         if eff_now != "active" or self._shutdown.is_set():
-                            if eff_now in ("draining", "disabled"):
-                                self._set_runtime_status(
-                                    hostname,
-                                    desired_state=eff_now,
-                                    runtime_state="drained" if eff_now == "draining" else "disabled",
-                                    current_job="",
-                                )
-                                print(f"[{hostname}] DRAINED CLEANLY between batches (safe for poweroff)", flush=True)
-                                return
-                            break
+                            self._set_runtime_status(
+                                hostname,
+                                desired_state=eff_now,
+                                runtime_state="drained" if eff_now == "draining" else "disabled",
+                                current_job="",
+                            )
+                            print(f"[{hostname}] DRAINED CLEANLY between batches (safe for poweroff)", flush=True)
+                            return
 
                         total_now, fresh_batches, _ = fetch_v4_progress(self.pg_dsn)
                         if total_now >= self._config.target_v4_runs:
