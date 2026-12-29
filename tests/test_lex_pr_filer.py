@@ -343,3 +343,241 @@ def test_nist_sp_2400_102_aml_taxonomy_tagging(tmp_path: Path) -> None:
     assert props["lex:nist_sp_2400_102_after"] == ""
     assert "NIST SP 2400-102" in assessment.ticket_markdown
     assert "| Mitigated |" in assessment.ticket_markdown
+
+
+def test_repo_policy_gate_blocks_and_native_templates(tmp_path: Path) -> None:
+    """Verify Step 0 Repo Policy Gate verdicts, ISSUE_PROPOSAL, and PR_BODY_NATIVE rendering.
+
+    Args:
+        tmp_path (Path): Pytest temporary workspace directory.
+    """
+    mod = _load_pr_filer_module()
+    original, proposed = _sample_prompts()
+
+    # 1. External PRs prohibited -> BLOCK_NO_EXTERNAL_PRS + ISSUE_PROPOSAL + gh issue create
+    no_pr_req = mod.BundleRequest(
+        repo="example-org/closed-prs",
+        file_path="prompts/agent.md",
+        original_text=original,
+        proposed_text=proposed,
+        out_dir=tmp_path / "no_pr_out",
+        title="Compact agent prompt",
+        repo_policy_docs={
+            "CONTRIBUTING.md": "We do not accept pull requests from the community. Open an issue instead.",
+        },
+        repo_issue_templates=("bug_report.yml",),
+    )
+    no_pr_res = mod.assess_pr_bundle(no_pr_req)
+    assert no_pr_res.readiness == "BLOCK_NO_EXTERNAL_PRS"
+    assert no_pr_res.repo_policy.no_external_prs is True
+    assert "external pull requests are restricted" in no_pr_res.issue_proposal_markdown
+    assert "gh issue create" in mod.format_gh_pr_command(no_pr_req, repo_policy=no_pr_res.repo_policy)
+
+    # 2. Issue-first repo with anti-AI wall warning & PR template -> HOLD without --issue-ref, READY with --issue-ref
+    issue_docs = {
+        "CONTRIBUTING.md": (
+            "Always open an issue first before opening a pull request.\n"
+            "Commits must include Signed-off-by (git commit -s) and follow Conventional Commits.\n"
+            "Sign the Contributor License Agreement via @CLAassistant.\n"
+        ),
+        ".github/PULL_REQUEST_TEMPLATE.md": (
+            "If you paste a large clearly AI generated description here your PR may be IGNORED or CLOSED!\n"
+            "- [ ] Linked to an accepted issue\n"
+            "- [ ] No AI assistance\n"
+        ),
+    }
+    held_req = mod.BundleRequest(
+        repo="example-org/issue-first",
+        file_path="prompts/agent.md",
+        original_text=original,
+        proposed_text=proposed,
+        out_dir=tmp_path / "held_out",
+        title="docs: compact agent prompt",
+        repo_policy_docs=issue_docs,
+        repo_issue_templates=("feature_request.yml",),
+    )
+    held_res = mod.assess_pr_bundle(held_req)
+    assert held_res.readiness == "HOLD_ISSUE_FIRST_REQUIRED"
+    assert held_res.repo_policy.dco_signoff_required is True
+    assert held_res.repo_policy.cla_required is True
+    assert held_res.repo_policy.anti_ai_wall_of_text_warning is True
+    assert held_res.repo_policy.ai_disclosure_required is True
+    assert held_res.issue_proposal_markdown
+    written = mod.write_bundle_files(held_req, held_res)
+    written_names = {p.name for p in written}
+    assert {"PR_BODY_NATIVE.md", "ISSUE_PROPOSAL.md"}.issubset(written_names)
+    # Anti-AI wall mode omits heavy <details> tables and preserves upstream PR template + AI disclosure
+    assert "<details>" not in held_res.native_pr_body
+    assert "AI Assistance Disclosure" in held_res.native_pr_body
+    assert "- [ ] Linked to an accepted issue" in held_res.native_pr_body
+
+    # Providing --issue-ref clears HOLD_ISSUE_FIRST_REQUIRED and emits Closes #42
+    cleared_req = mod.BundleRequest(
+        repo="example-org/issue-first",
+        file_path="prompts/agent.md",
+        original_text=original,
+        proposed_text=proposed,
+        out_dir=tmp_path / "cleared_out",
+        title="docs: compact agent prompt",
+        min_retention=0.05,
+        repo_policy_docs=issue_docs,
+        issue_ref="#42",
+    )
+    cleared_res = mod.assess_pr_bundle(cleared_req)
+    assert cleared_res.readiness == "READY_TO_FILE"
+    assert cleared_res.native_pr_body.startswith("Closes #42\n")
+    assert "PR_BODY_NATIVE.md" in mod.format_gh_pr_command(cleared_req, repo_policy=cleared_res.repo_policy)
+
+    # 3. Private SECURITY.md hold when prompt injection surface is mitigated
+    sec_req = mod.BundleRequest(
+        repo="example-org/secure-repo",
+        file_path="prompts/agent.md",
+        original_text=original,
+        proposed_text=proposed,
+        out_dir=tmp_path / "sec_out",
+        title="fix: quarantine untrusted input",
+        repo_policy_docs={
+            "SECURITY.md": "Please report security vulnerabilities privately via GitHub Security Advisories.",
+        },
+    )
+    sec_res = mod.assess_pr_bundle(sec_req)
+    assert sec_res.readiness == "HOLD_SECURITY_ADVISORY"
+    assert "repo_policy_private_security_disclosure_required" in sec_res.warnings
+
+    # 4. --policy-only CLI works against a local repo checkout with zero network
+    checkout_dir = tmp_path / "local_checkout"
+    (checkout_dir / ".github").mkdir(parents=True)
+    (checkout_dir / "CONTRIBUTING.md").write_text(
+        "Start with an issue. Except for small docs fixes, open an issue first.\n",
+        encoding="utf-8",
+    )
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(CLI_PATH),
+            "--policy-only",
+            "--repo",
+            "example-org/docs-exempt",
+            "--repo-checkout",
+            str(checkout_dir),
+            "--docs-only",
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    pol_json = json.loads(proc.stdout)
+    assert pol_json["route_verdict"] == "READY_WITH_REPO_GATES"
+    assert pol_json["issue_first_docs_exempt"] is True
+
+    # 5. Non-root docs/contributing.md and README.md ## Contributing external-PR bans are caught
+    codex_pol = mod.inspect_repo_policy_docs(
+        {"docs/contributing.md": "**We do not accept external code contributions or pull requests.**"},
+        source="inline_docs",
+    )
+    assert codex_pol.route_verdict == "BLOCK_NO_EXTERNAL_PRS"
+    cf_pol = mod.inspect_repo_policy_docs(
+        {
+            "README.md": (
+                "# Agents SDK\n\nSome product text mentioning pytest.\n\n"
+                "## Contributing\n\nWe are not accepting external pull requests at this time.\n\n"
+                "## License\n\nMIT\n"
+            )
+        },
+        source="inline_docs",
+    )
+    assert cf_pol.route_verdict == "BLOCK_NO_EXTERNAL_PRS"
+    assert "pytest" not in cf_pol.required_checks
+
+    # 6. Collaborator-restricted PR template (Databricks pattern) blocks external PRs
+    db_pol = mod.inspect_repo_policy_docs(
+        {
+            ".github/pull_request_template.md": (
+                "Pull request creation is restricted to repository collaborators. "
+                "Please open an issue to propose changes."
+            )
+        },
+        source="inline_docs",
+    )
+    assert db_pol.route_verdict == "BLOCK_NO_EXTERNAL_PRS"
+
+
+def test_preflight_workflow_guards_test_refs_and_hyperscaler_framing(tmp_path: Path) -> None:
+    """Verify .github/workflows/ PR guard detection, tests/ reference discovery, and hyperscaler-first framing.
+
+    Args:
+        tmp_path (Path): Pytest temporary workspace directory.
+    """
+    mod = _load_pr_filer_module()
+    original, proposed = _sample_prompts()
+
+    # 1. Scoped workflow guard (guard-skills.yml auto-synced mirror) blocks PRs targeting skills/**
+    checkout = tmp_path / "mirror_repo"
+    (checkout / ".github" / "workflows").mkdir(parents=True)
+    (checkout / "skills" / "billing").mkdir(parents=True)
+    (checkout / "tests" / "snapshots").mkdir(parents=True)
+
+    (checkout / "skills" / "billing" / "SKILL.md").write_text(original, encoding="utf-8")
+    (checkout / ".github" / "workflows" / "guard-skills.yml").write_text(
+        "name: Guard Skills\n"
+        "on:\n"
+        "  pull_request:\n"
+        "    paths:\n"
+        "      - 'skills/**'\n"
+        "jobs:\n"
+        "  block:\n"
+        "    steps:\n"
+        "      - run: echo 'skills/ is auto-synced from docs/.well-known/skills; do not edit directly'\n",
+        encoding="utf-8",
+    )
+    (checkout / "tests" / "test_skill_guidance.py").write_text(
+        "def test_billing():\n    assert 'billing/SKILL.md' in open('manifest').read()\n",
+        encoding="utf-8",
+    )
+
+    subprocess.run(["git", "-C", str(checkout), "init", "-q"], check=True)
+    subprocess.run(["git", "-C", str(checkout), "config", "user.email", "t@example.com"], check=True)
+    subprocess.run(["git", "-C", str(checkout), "config", "user.name", "Test"], check=True)
+    subprocess.run(["git", "-C", str(checkout), "add", "."], check=True)
+    subprocess.run(["git", "-C", str(checkout), "commit", "-q", "-m", "init"], check=True)
+
+    req = mod.BundleRequest(
+        repo="example-org/mirror-skills",
+        file_path="skills/billing/SKILL.md",
+        original_text=original,
+        proposed_text=proposed,
+        out_dir=tmp_path / "mirror_out",
+        title="Compact billing skill",
+        repo_checkout=checkout,
+    )
+    res = mod.assess_pr_bundle(req)
+    assert res.readiness == "BLOCK_NO_EXTERNAL_PRS"
+    assert ".github/workflows/guard-skills.yml" in res.repo_policy.workflow_pr_guards
+    assert "repo_policy_workflow_pr_guard" in res.repo_policy.blocking_reasons
+    assert "tests/test_skill_guidance.py" in res.repo_policy.referenced_test_files
+    assert "hyperscaler-hosted frontier dense & sparse MoE" in res.native_pr_body
+    assert "hosted frontier dense & MoE models" in res.issue_proposal_markdown
+    assert "tests/test_skill_guidance.py" in res.issue_proposal_markdown
+
+    meta_props = {p["name"]: p["value"] for p in res.sbom_document["metadata"]["properties"]}
+    assert ".github/workflows/guard-skills.yml" in meta_props["lex:workflow_pr_guards"]
+    assert "tests/test_skill_guidance.py" in meta_props["lex:referenced_test_files"]
+
+    # 2. Scoped guard on skills/** does NOT block an unrelated src/ file, while snapshot stem match is still discovered
+    (checkout / "dspy" / "predict").mkdir(parents=True)
+    (checkout / "dspy" / "predict" / "rlm.py").write_text(original, encoding="utf-8")
+    (checkout / "tests" / "snapshots" / "rlm_python_interpreter_lm_request.json").write_text("{}", encoding="utf-8")
+    non_skill_docs, _ = mod.load_repo_policy_from_checkout(checkout)
+    ref_tests = mod.find_referenced_test_files(checkout, "dspy/predict/rlm.py")
+    assert "tests/snapshots/rlm_python_interpreter_lm_request.json" in ref_tests
+    non_skill_pol = mod.inspect_repo_policy_docs(
+        non_skill_docs,
+        source="repo_checkout",
+        target_file_path="dspy/predict/rlm.py",
+        referenced_test_files=ref_tests,
+    )
+    assert non_skill_pol.route_verdict == "READY_WITH_REPO_GATES"
+    assert non_skill_pol.workflow_pr_guards == ()
+    assert "tests/snapshots/rlm_python_interpreter_lm_request.json" in non_skill_pol.referenced_test_files

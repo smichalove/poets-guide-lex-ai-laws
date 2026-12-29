@@ -21,6 +21,9 @@ Type: __PR_TYPE__
 - **Custody & Patch Gate:** `readiness = __READINESS__` | `warnings = __WARNINGS__` | `git apply --check`: `__GIT_APPLY_STATUS__`
 __COMPANION_BULLET__
 
+### Step 0: Upstream Repository Policy Gate
+__REPO_POLICY_SECTION__
+
 ---
 
 ## 2. Formal `LEXentr` (`100.00 -> 0.00`) Grading & 15-Slot UNUM Law Mapping
@@ -38,7 +41,7 @@ __COMPANION_BULLET__
 
 ---
 
-## 3. Anonymized Silicon-Family Witness Telemetry (`PUE __PUE__`)
+## 3. Hyperscaler Token Impact & Controlled Bare-Metal Simulation Telemetry (`PUE __PUE__`)
 
 __WITNESS_SECTION__
 
@@ -53,15 +56,15 @@ Saved alongside this bundle at [`PR_SBOM_CycloneDX_LEX.json`](./PR_SBOM_CycloneD
 
 ```markdown
 ### TL;DR
-Compacts and hardens `__FILE_PATH__` (`__WORDS_BEFORE__ -> __WORDS_AFTER__` words, `__WORD_DELTA_PCT__`) while preserving `100%` of YAML frontmatter, template placeholders, XML delimiters, and output-parser anchors. Shifts formal `LEXentr` from `__LEXENTR_BEFORE__` (`__BAND_BEFORE__`) to `__LEXENTR_AFTER__` (`__BAND_AFTER__`) and attaches a verifiable `SHA3-512` `CycloneDX-LEX-CodeDeed` PR-SBOM.
+Compacts and hardens `__FILE_PATH__` (`__WORDS_BEFORE__ -> __WORDS_AFTER__` words, `__WORD_DELTA_PCT__`) to cut recurring prefill tokens, KV-cache footprint, and sampling variance on **hyperscaler-hosted frontier dense & sparse MoE models** while preserving `100%` of YAML frontmatter, template placeholders, XML delimiters, and output-parser anchors. Shifts formal `LEXentr` from `__LEXENTR_BEFORE__` (`__BAND_BEFORE__`) to `__LEXENTR_AFTER__` (`__BAND_AFTER__`) and attaches a verifiable `SHA3-512` `CycloneDX-LEX-CodeDeed` PR-SBOM.
 
 ### What Changed (Zero Behavioral Drift)
 - Preserved every `{var}`, `{{var}}`, `<<ANCHOR>>`, `${var}`, `$ARGUMENTS`, YAML frontmatter key, and literal parser label verbatim.
-- Front-loaded domain imperatives into Tokens `1-30` and quarantined untrusted input interpolation slots as `DATA_ONLY` (`Laws 30.31 & 100.101`).
-- Kept hot-path Layer-1 instructions compact (`<= 400` words, `>= 35%` KV headroom) to reduce prefill token spend and bare-metal GPU Joules.
+- Front-loaded domain imperatives into Tokens `1-30` for tighter instruction determinism on large dense & MoE models, and quarantined untrusted input interpolation slots as `DATA_ONLY` (`Laws 30.31 & 100.101`).
+- Kept hot-path Layer-1 instructions compact (`<= 400` words, `>= 35%` KV headroom) to slash billed cloud prefill tokens and verified physical GPU energy savings in controlled bare-metal wattmeter simulations.
 
 ## AGENTS.md
-- **Physical Energy Imperative (Law 120):** Treat hot-path Layer-1 prompt bloat as a measurable silicon-energy and latency defect (quantified in `J/call`, `kWh / 1M calls` at `1.2-1.5` datacenter PUE, and billed `Mtok / 1M calls`), not a cosmetic nit.
+- **Hyperscaler Token & Physical Energy Imperative (Law 120):** Treat hot-path Layer-1 prompt bloat as a measurable cloud-token, output-determinism, and silicon-energy defect (quantified in billed `Mtok / 1M calls`, `J/call`, and `kWh / 1M calls` at `1.2-1.5` datacenter PUE), not a cosmetic nit.
 - **Boundary Discipline (`<= 400` Words, `>= 35%` KV Headroom, `DATA_ONLY` Quarantine):** Front-load natural domain-native imperatives in Tokens `1-30`, quarantine all untrusted user/retrieved inputs strictly as `DATA_ONLY` (`Laws 30.31 & 100.101`), and preserve `100%` of YAML frontmatter, placeholders, and output-parser anchors.
 ```
 

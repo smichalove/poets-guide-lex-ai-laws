@@ -6,7 +6,7 @@ Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-
 
 # The Poet's Guide: LEX AI Laws
 
-**TL;DR:** Offline-verifiable Python framework (`lex-bench`), formal CVSS v3.1 `10x` **`LEXentr` (`100.00 -> 0.00`)** prompt-defect grader with automatic **NIST SP 2400-102 (`NISTAML.061–067`)** crosswalk tagging, SHA3-512 **Cadastral Code-Deed BOM / `CycloneDX-LEX-CodeDeed` PR-SBOM** engine, standalone portable **`skills/lexifier/`** & **`skills/lex-pr-filer/`** agent skills, and deterministic **`00 -> 120` LEX Laws of AI** arbiter — backed by `60` offline tests and **`13,561` bare-metal silicon runs** (`3,666` CUDA NVML wattmeter runs across `107` Code Deeds; `-61.4%` input tokens, `-25.6%` latency, up to `-77.5%` GPU Joules).
+**TL;DR:** Offline-verifiable Python framework (`lex-bench`), formal CVSS v3.1 `10x` **`LEXentr` (`100.00 -> 0.00`)** prompt-defect grader with automatic **NIST SP 2400-102 (`NISTAML.061–067`)** crosswalk tagging, SHA3-512 **Cadastral Code-Deed BOM / `CycloneDX-LEX-CodeDeed` PR-SBOM** engine, standalone portable **`skills/lexifier/`** & **`skills/lex-pr-filer/`** agent skills, and deterministic **`00 -> 120` LEX Laws of AI** arbiter. Proven on **hyperscaler-hosted large dense & sparse MoE models** to cut recurring input tokens (`-61.4%` mean), shrink KV-cache pressure, and tighten output determinism via Token `1–30` anchoring & deterministic code-gate hoisting — backed by `60+` offline tests and **`13,561` controlled bare-metal simulation runs** (`3,666` CUDA NVML wattmeter runs across `107` Code Deeds measuring physical Joules cloud APIs hide: `-25.6%` latency, up to `-77.5%` GPU Joules).
 
 **Repository:** `https://github.com/smichalove/poets-guide-lex-ai-laws`  
 **Python Package / CLI:** `lex-invariant-bench` (`lex-bench`)  
@@ -36,11 +36,12 @@ Built as a **scientific invariance and governance harness** (not a vendor shooto
 
 ---
 
-## Empirical Highlights (`13,561` Bare-Metal Silicon Runs · `107` Code Deeds)
+## Empirical Highlights (Frontier Dense & MoE Invariance · `13,561` Controlled Bare-Metal Simulation Runs)
 
-**TL;DR:** Across **`13,561` bare-metal inference samples** (`141` repositories, **`107 / 107` SHA3-512 sealed Code Deeds soaked**, **`3,666` direct hardware NVML CUDA wattmeter runs across `58` deeds**, `98.81%` `gemma4` pass rate), LEX Layer-1 compaction cut mean input tokens **`-61.4%`**, mean wall-clock latency **`-25.6%`** (up to `-63.7%`), and bare-metal CUDA GPU energy **`-12.8%` pooled** (`42/58` NVML winners up to **`-61.2%` pooled / `-77.5%` single-node**; exact `N=10` Wilcoxon `p = 0.00195`). Full tables, `eROI` (`1.29–1.64 kWh` experiment cost vs. `2.6–14.5 MWh` OSS fleet savings -> `1,600x–8,887x`), and `Law 90.92` holdbacks live in [`docs/labnotes/`](docs/labnotes/README.md).
+**TL;DR:** LEX prompt compaction directly lowers **billed input tokens (`-61.4%` mean)**, KV-cache footprint, and sampling variance on **hyperscaler-hosted frontier dense & sparse MoE models** (Claude, GPT, Gemini, Grok, Kimi — established in Papers 1 & 2). Local bare-metal models serve as our **controlled reproducible simulation & hardware wattmeter harness** (exposing physical Joules that cloud APIs hide): across **`13,561` controlled runs** (`141` repositories, **`107 / 107` SHA3-512 sealed Code Deeds soaked**, **`3,666` direct hardware NVML CUDA wattmeter runs across `58` deeds**, `98.81%` `gemma4` pass rate), Layer-1 compaction cut wall-clock latency **`-25.6%`** (up to `-64.6%`) and bare-metal CUDA GPU energy **`-12.8%` pooled** (`42/58` NVML winners up to **`-68.6%` pooled / `-77.5%` single-node**; exact `N=10` Wilcoxon `p = 0.00195`). Full tables, `eROI` (`1.29–1.64 kWh` experiment cost vs. `2.6–14.5 MWh` OSS fleet savings -> `1,600x–8,887x`), and `Law 90.92` holdbacks live in [`docs/labnotes/`](docs/labnotes/README.md).
 
-- **Energy & Latency Savings:** Direct hardware NVML telemetry across anonymized Blackwell, Pascal, and HBM2 datacenter CUDA classes plus Apple Silicon unified-memory nodes verified physical Joule reductions on `openai/codex` (`-35.7%` J), `awslabs/mcp` (`-24.8%` J), `mckinsey/agents-at-scale-ark` (`-24.6%` J), `xai-org/grok-prompts` (`-23.3%` J), `knowledge-ukraine/medlocalgpt` (`-48.1%` pooled / `-77.5%` peak J), `anthropics/claude-code` (`-54.6%` J), `langchain-ai/langchain` (`-55.6%` J), and `nasa/fprime` (`-6.3%` J, `-36.6%` ms).
+- **Hyperscaler Token & Determinism Gains (Primary Production Impact):** Eliminating redundant Layer-1 prose, anchoring operational rules in Tokens `1–30`, and hoisting deterministic checks out-of-band directly reduce billed prefill tokens, KV-cache contention, and output variance across hosted large dense & sparse MoE models on every turn (`$1,800–$7,800` input-token savings per `1M` calls at `$3/Mtok`, compounding across multi-step agent loops).
+- **Controlled Bare-Metal Simulation & Wattmeter Validation:** Direct hardware NVML telemetry across anonymized Blackwell, Pascal, and HBM2 datacenter CUDA classes plus Apple Silicon unified-memory nodes verified zero schema regression and physical Joule reductions on `openai/codex` (`-35.7%` J), `awslabs/mcp` (`-24.8%` J), `mckinsey/agents-at-scale-ark` (`-24.6%` J), `xai-org/grok-prompts` (`-23.3%` J), `knowledge-ukraine/medlocalgpt` (`-48.1%` pooled / `-77.5%` peak J), `anthropics/claude-code` (`-54.6%` J), `langchain-ai/langchain` (`-55.6%` J), and `nasa/fprime` (`-6.3%` J, `-36.6%` ms, `-67.2%` latency SD).
 - **NIST SP 2400-102 (`NISTAML.061–067`) & Prompt-Injection Auditing:** Both [`skills/lexifier/`](skills/lexifier/README.md) and [`skills/lex-pr-filer/`](skills/lex-pr-filer/SKILL.md) automatically map detected `LEXentr` defects (`PI:H`, Layer-1 bloat, skill/agent drift) to **`NISTAML.061`–`NISTAML.067`** inside every `CycloneDX-LEX-CodeDeed` PR-SBOM.
 - **Truth-in-Code Discipline (`Law 90.92`):** Every automated rewrite whose bare-metal NVML soak does not reduce physical Joules (`16/58` NVML deeds) and every model-level anomaly (`gpt-oss:20b` parser/channel mismatch) is disclosed verbatim in [`docs/labnotes/`](docs/labnotes/README.md) and held back from filing.
 
@@ -285,7 +286,7 @@ poets-guide-lex-ai-laws/
 │   └── run_wilcoxon_abab_soak.py       # Paired N>=10 Wilcoxon ABABAB soak harness
 ├── skills/
 │   ├── AGENTS.md                       # Portable skills governance & docstring gate
-│   ├── README.md                       # Business case, 3,141-run metrics & syndication guide
+│   ├── README.md                       # Business case, hyperscaler + 13,561-run metrics & syndication guide
 │   ├── lexifier/                       # Standalone Python 3.10+ stdlib prompt auditor & rewriter
 │   │   ├── SKILL.md
 │   │   ├── references/lex_laws_00_120.txt

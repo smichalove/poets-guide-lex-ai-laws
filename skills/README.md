@@ -6,25 +6,26 @@ Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-
 
 # LEX Skills — Portable, Law-Governed Prompt Engineering for Humans & AI Agents
 
-**TL;DR:** Unsteered prompts bleed accuracy, cloud API dollars, KV-cache headroom, and physical Watts on both local silicon and frontier models. Drop `skills/lexifier/` into any agent or run `lexify.py` standalone (Python 3.10+ stdlib, zero external dependencies) to **discover Python AST + O(n) TypeScript/JS REPL + `.claude` skill prompts**, **grade defects on the formal CVSS v3.1 `10x` `LEXentr` (`100.00 -> 0.00`) curve**, **spot unquarantined prompt-injection surfaces (`PI:H`)**, **export PR-attachable `CycloneDX-LEX-CodeDeed` SBOMs**, and **enforce the 15-slot UNUM LEX Laws (`00–120`)**.
+**TL;DR:** Unsteered prompts bleed cloud API token spend, output determinism, KV-cache headroom, and physical Watts on **hyperscaler-hosted frontier dense & sparse MoE models** as well as edge silicon. Drop `skills/lexifier/` and `skills/lex-pr-filer/` into any agent or run them standalone (Python 3.10+ stdlib, zero external dependencies) to **discover Python AST + O(n) TypeScript/JS REPL + `.claude` skill prompts**, **grade defects on the formal CVSS v3.1 `10x` `LEXentr` (`100.00 -> 0.00`) curve with NIST SP 2400-102 (`NISTAML.061–067`) tagging**, **spot unquarantined prompt-injection surfaces (`PI:H`)**, **export PR-attachable `CycloneDX-LEX-CodeDeed` SBOMs**, and **enforce the 15-slot UNUM LEX Laws (`00–120`)**.
 
 ---
 
-## The Business Case: Token Spend & Power Costs
+## The Business Case: Hyperscaler Token Spend, Determinism & Datacenter Power
 
-**TL;DR:** Compacting hot-path system prompts below `400` words slashes recurring billed input tokens and reduces bare-metal GPU Joules by `-15.9%` to `-77.5%` (`p = 0.00195`).
+**TL;DR:** Compacting hot-path system prompts below `400` words cuts recurring billed input tokens by **`-61.4%` mean** and tightens output determinism on **hyperscaler-hosted large dense & sparse MoE models**, while controlled bare-metal wattmeter simulations verify **`-12.8%` pooled (up to `-77.5%` peak)** GPU Joule savings (`p = 0.00195`).
 
-- **Cuts Cloud API & Token Bills:** Every system prompt bloated past `400` words with conversational filler is billed on *every single turn* across an agent loop. Compacting system prompts and stripping boilerplate lowers recurring input-token spend and preserves KV-cache headroom (`>= 35%`).
-- **Lowers Local Power, Cooling & UPS/Generator Draw:** Faster wall-clock execution (**1.22x–2.46x** on local MoE/Dense silicon) and zero-LLM deterministic passes (`--no-ollama`) directly cut GPU Watt-hours, thermal load, and electricity costs (saving up to **`280.75 kWh / 1M calls`** at PUE `1.3`)—making **Law 120 (Bare-Metal Energy & Host-Community Reciprocity)** a direct financial and planetary win.
-- **Eliminates Silent Retry & Prompt-Injection Risk:** Broken JSON schemas, attention-sink drift, and unquarantined `{user_input}` slots force expensive multi-turn retries and widen indirect prompt-injection blast radius. Front-loading Tokens `1–30` and enforcing `DATA_ONLY` boundaries resolves both before code ships.
+- **Cuts Hyperscaler API Spend & KV-Cache Pressure:** Every system prompt bloated past `400` words with conversational filler or duplicated instructions is prefilled on *every single turn* across multi-step agent loops on Claude, GPT, Gemini, and hosted router APIs. Compacting Layer-1 instructions directly slashes billed input tokens (`$1,800–$7,800` per `1M` calls at `$3/Mtok`), cache-miss TTFT, and KV-cache footprint (`>= 35%` headroom).
+- **Improves Determinism on Big Dense & Sparse MoE Models:** Front-loading domain imperatives into Tokens `1–30` attention sinks, eliminating contradictory/duplicated prose, and hoisting deterministic checks out-of-band measurably reduce instruction drift and output variance across large dense and MoE frontier architectures (Papers 1 & 2).
+- **Controlled Bare-Metal Wattmeter Simulation (Law 120):** Because hyperscaler APIs hide hardware power counters, we use local bare-metal silicon as a controlled physics simulator and NVML wattmeter — verifying zero schema regressions, **`-25.6%`** mean wall-clock latency, and up to **`280.75 kWh / 1M calls`** saved at PUE `1.3` (`1,600x–8,887x` Energy ROI).
+- **Eliminates Silent Retry & Prompt-Injection Risk (`NISTAML.061–067`):** Broken JSON schemas, attention-sink drift, and unquarantined `{user_input}` slots force expensive retries and widen indirect prompt-injection blast radius. Front-loading Tokens `1–30` and enforcing `DATA_ONLY` boundaries resolves both before code ships.
 
 ---
 
-## Why Use This (3,141-Run Bare-Metal Validation)
+## Why Use This (Frontier Invariance + `13,561`-Run Controlled Bare-Metal Simulation)
 
-**TL;DR:** Validated across `3,141` bare-metal silicon runs (`37` sealed Code Deeds, `98.66%` pass rate) across four anonymized silicon families with zero schema regressions.
+**TL;DR:** Proven across large dense & sparse MoE architectures and verified in **`13,561` controlled bare-metal simulation runs** (`107` sealed Code Deeds across `141` OSS repos, `3,666` hardware NVML CUDA runs, `98.81%` `gemma4` pass rate) across anonymized datacenter CUDA and unified-memory silicon families.
 
-- **3,141 Bare-Metal Witness Runs (`98.66%` Pass Rate):** Multi-silicon ABABAB soak testing across NVIDIA Blackwell-class GPU, 24 GB Pascal CUDA class, 16 GB datacenter CUDA class, and Apple Silicon unified-memory class demonstrated **`-15.9%` to `-77.5%` GPU Joules** (`Wilcoxon p = 0.00195`) and **1.22x–2.46x** faster local inference (`gemma4:26b` MoE **2.37x**, `gpt-oss:20b` MoE **2.46x**, `gemma4:12b` Dense **1.61x**, `phi4-mini` **1.22x**).
+- **13,561 Controlled Bare-Metal Simulation & Wattmeter Runs (`98.81%` `gemma4` Pass Rate):** Multi-silicon ABABAB soak simulations across anonymized Blackwell, Pascal, and HBM2 datacenter CUDA classes plus Apple Silicon unified-memory nodes verified **`-61.4%`** mean input tokens, **`-25.6%`** mean latency, and **`-12.8%` pooled / up to `-77.5%` single-node GPU Joules** (`Wilcoxon p = 0.00195`).
 - **Multi-Surface O(n) Discovery:** Extracts prompts across Python AST (`ast.parse()`), TypeScript/JS REPL template literals (linear O(n) scanner skipping `>256 KB`, `.min.js`, and `.bundle.js`), and `.claude/` (`SKILL.md`, `commands/*.md`, `agents/*.md`, `prompts/*.md`).
 - **Formal `LEXentr` (`100.00 -> 0.00`) Grading Curve:** Uses the FIRST CVSS v3.1 concave saturation formula scaled `10x` (`CRITICAL >=90`, `HIGH 70-89.99`, `MEDIUM 40-69.99`, `LOW 0.01-39.99`, `NONE 0.00`) mapped to the 15-slot UNUM LEX ordinal lattice (`00–120` + 2 reserved protocol slots), spotting prompt-injection (`PI:H -> PI:Q`) and compaction-ratio drift (`CR`).
 - **Fail-Closed AST, Placeholder & Parser-Anchor Custody:** Verifies `{var}`, `{{var}}`, `<<ANCHOR>>`, `${var}`, fenced code blocks, XML tags, and literal parser labels (`FINAL ANSWER:`, `SOURCES:`, `Thought:`, `Action:`, `Observation:`) verbatim, checks `evaluate_readiness()` (`READY_TO_FILE` vs `NEEDS_POLISH`), and requires `ast.parse()` before writing `.py` files.
