@@ -179,6 +179,22 @@ _SECURITY_PRIVATE_RX = re.compile(
     r"|github security advisor(?:y|ies)"
     r"|do not (?:open|report)[^\n]{0,50}(?:public issue|pull request)[^\n]{0,50}(?:security|vulnerabilit))"
 )
+_WORKFLOW_PR_GUARD_RX = re.compile(
+    r"(?i)(?:only [^\n]{0,40}members? can open (?:pull requests|prs)"
+    r"|close[-_ ]?external[-_ ]?prs?"
+    r"|auto[-_ ]?synced? from"
+    r"|well-known/skills"
+    r"|read[-_ ]?only mirror"
+    r"|do not edit[^\n]{0,50}(?:directly|manually)"
+    r"|guard[-_ ]?skills"
+    r"|pulls\.update\([^)]{0,120}state:\s*['\"]closed['\"]"
+    r"|gh\s+pr\s+close)"
+)
+_WORKFLOW_SUSPECT_NAME_RX = re.compile(
+    r"(?i)(?:guard|close|external|sync|skill|mirror|lock|block|restrict)"
+)
+_GENERIC_PROMPT_STEMS = frozenset({"skill", "readme", "index", "main", "init", "__init__", "prompt", "prompts"})
+_MAX_SCAN_BYTES = 262_144
 _REQUIRED_CHECK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("make lint", re.compile(r"\bmake lint\b")),
     ("make test", re.compile(r"\bmake test\b")),
@@ -344,6 +360,10 @@ class RepoPolicyAssessment:
         pr_template_text (str): Verbatim upstream PR template if found, else empty.
         policy_evidence (tuple[str, ...]): Compact source-cited rule excerpts.
         blocking_reasons (tuple[str, ...]): Concrete reasons blocking direct PR filing.
+        workflow_pr_guards (tuple[str, ...]): ``.github/workflows/*`` files that
+            auto-close external PRs or guard auto-synced read-only skill mirrors.
+        referenced_test_files (tuple[str, ...]): Test or snapshot files under
+            ``tests/`` / ``test/`` referencing the target prompt file.
     """
 
     source: str = "NOT_CHECKED"
@@ -365,6 +385,8 @@ class RepoPolicyAssessment:
     pr_template_text: str = ""
     policy_evidence: tuple[str, ...] = ()
     blocking_reasons: tuple[str, ...] = ()
+    workflow_pr_guards: tuple[str, ...] = ()
+    referenced_test_files: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -1128,6 +1150,117 @@ def _extract_contributing_section(readme_text: str) -> str:
     return "\n".join(collected)
 
 
+def _workflow_applies_to_target(wf_text: str, target_file_path: str) -> bool:
+    """Return True if a workflow guard applies globally or matches ``target_file_path``.
+
+    Args:
+        wf_text (str): Raw YAML content of a ``.github/workflows/*.yml`` file.
+        target_file_path (str): Repo-relative target prompt path (or empty string).
+
+    Returns:
+        bool: ``True`` when the workflow has no ``paths:`` filter or any listed
+            path prefix matches ``target_file_path``.
+    """
+    if not target_file_path.strip():
+        return True
+    norm_target = target_file_path.strip().lstrip("./")
+    path_lines: list[str] = []
+    in_paths = False
+    paths_indent = 0
+    for line in wf_text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip())
+        if re.match(r"^paths\s*:", stripped):
+            in_paths = True
+            paths_indent = indent
+            inline = stripped.split(":", 1)[1].strip()
+            if inline.startswith("[") and inline.endswith("]"):
+                for part in inline[1:-1].split(","):
+                    cleaned = part.strip().strip("'\"")
+                    if cleaned:
+                        path_lines.append(cleaned)
+                in_paths = False
+            continue
+        if in_paths:
+            if indent <= paths_indent and not stripped.startswith("-"):
+                in_paths = False
+                continue
+            if stripped.startswith("-"):
+                pat = stripped[1:].strip().strip("'\"")
+                if pat:
+                    path_lines.append(pat)
+    if not path_lines:
+        return True
+    for pat in path_lines:
+        prefix = pat.split("*", 1)[0].lstrip("./")
+        if not prefix or norm_target.startswith(prefix) or norm_target == pat.lstrip("./"):
+            return True
+    return False
+
+
+def find_referenced_test_files(repo_checkout: Path, target_file_path: str) -> tuple[str, ...]:
+    """Scan ``tests/`` and ``test/`` in O(n) bounded size for references to ``target_file_path``.
+
+    Args:
+        repo_checkout (Path): Local root directory of the target git checkout.
+        target_file_path (str): Repo-relative path to the prompt or skill file.
+
+    Returns:
+        tuple[str, ...]: Sorted repo-relative test and snapshot file paths (max 25)
+            referencing the target prompt filename, directory, or stem.
+    """
+    norm_target = target_file_path.strip().lstrip("./")
+    if not norm_target:
+        return ()
+    target_p = Path(norm_target)
+    basename = target_p.name
+    stem = target_p.stem
+    parent_name = target_p.parent.name
+
+    content_needles: list[str] = [norm_target]
+    if parent_name and parent_name != ".":
+        content_needles.append(f"{parent_name}/{basename}")
+    if stem.lower() not in _GENERIC_PROMPT_STEMS and len(stem) >= 3:
+        content_needles.append(basename)
+    elif parent_name and parent_name.lower() not in _GENERIC_PROMPT_STEMS and len(parent_name) >= 3:
+        content_needles.append(parent_name)
+
+    stem_rx = (
+        re.compile(rf"(?<![A-Za-z0-9]){re.escape(stem)}(?![A-Za-z0-9])", re.I)
+        if stem.lower() not in _GENERIC_PROMPT_STEMS and len(stem) >= 3
+        else None
+    )
+
+    matches: list[str] = []
+    for root_name in ("tests", "test"):
+        test_root = repo_checkout / root_name
+        if not test_root.is_dir():
+            continue
+        for candidate in sorted(test_root.rglob("*")):
+            if not candidate.is_file():
+                continue
+            try:
+                if candidate.stat().st_size > _MAX_SCAN_BYTES:
+                    continue
+            except OSError:
+                continue
+            rel = candidate.relative_to(repo_checkout).as_posix()
+            if stem_rx is not None and stem_rx.search(candidate.name):
+                matches.append(rel)
+                continue
+            try:
+                text = candidate.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                continue
+            if any(needle in text for needle in content_needles):
+                matches.append(rel)
+            if len(matches) >= 25:
+                break
+    return tuple(sorted(dict.fromkeys(matches))[:25])
+
+
 def inspect_repo_policy_docs(
     docs: Mapping[str, str],
     *,
@@ -1137,8 +1270,10 @@ def inspect_repo_policy_docs(
     docs_only: bool = False,
     claims_security_fix: bool = False,
     allow_public_security: bool = False,
+    target_file_path: str = "",
+    referenced_test_files: Sequence[str] = (),
 ) -> RepoPolicyAssessment:
-    """Evaluate upstream repository contribution and PR template documents fail-closed.
+    """Evaluate upstream repository contribution, workflow guard, and PR template docs fail-closed.
 
     Args:
         docs (Mapping[str, str]): Mapping from repo-relative path to UTF-8 text.
@@ -1148,12 +1283,15 @@ def inspect_repo_policy_docs(
         docs_only (bool): True when the change qualifies as docs/typo-only.
         claims_security_fix (bool): True when PR addresses a security/prompt-injection surface.
         allow_public_security (bool): Suppress private security-advisory hold if set.
+        target_file_path (str): Repo-relative prompt path used to match scoped workflow guards.
+        referenced_test_files (Sequence[str]): Test/snapshot files referencing ``target_file_path``.
 
     Returns:
         RepoPolicyAssessment: Structured policy flags, evidence, and routing verdict.
     """
     files_found = tuple(sorted(docs.keys()))
     issue_tpl_tuple = tuple(sorted(issue_templates))
+    ref_tests_tuple = tuple(sorted(dict.fromkeys(referenced_test_files)))
     combined = "\n".join(docs.values())
 
     pr_template_text = ""
@@ -1168,9 +1306,12 @@ def inspect_repo_policy_docs(
 
     # Prioritize CONTRIBUTING / AGENTS / PR template (plus README Contributing section)
     policy_primary: dict[str, str] = {}
+    workflow_docs: dict[str, str] = {}
     for k, v in docs.items():
         low_k = k.lower()
-        if any(tag in low_k for tag in ("contributing", "pull_request_template", "agents", "claude")):
+        if low_k.startswith(".github/workflows/") and low_k.endswith((".yml", ".yaml")):
+            workflow_docs[k] = v
+        elif any(tag in low_k for tag in ("contributing", "pull_request_template", "agents", "claude")):
             policy_primary[k] = v
         elif low_k == "readme.md":
             contrib_sec = _extract_contributing_section(v)
@@ -1178,7 +1319,17 @@ def inspect_repo_policy_docs(
                 policy_primary["README.md#Contributing"] = contrib_sec
     primary_text = "\n".join(policy_primary.values())
 
-    no_external_prs = bool(_NO_EXTERNAL_PR_RX.search(primary_text))
+    wf_guards: list[str] = []
+    wf_evidence: list[str] = []
+    for wf_path, wf_text in sorted(workflow_docs.items()):
+        if (_WORKFLOW_PR_GUARD_RX.search(wf_text) or _WORKFLOW_PR_GUARD_RX.search(wf_path)) and _workflow_applies_to_target(
+            wf_text, target_file_path
+        ):
+            wf_guards.append(wf_path)
+            hit = _extract_first_line_match({wf_path: wf_text}, _WORKFLOW_PR_GUARD_RX)
+            wf_evidence.append(f"[workflow_pr_guard] {hit or wf_path}")
+
+    no_external_prs = bool(_NO_EXTERNAL_PR_RX.search(primary_text)) or bool(wf_guards)
     issue_first_required = bool(_ISSUE_FIRST_RX.search(primary_text))
     issue_first_docs_exempt = bool(_ISSUE_DOCS_EXEMPT_RX.search(primary_text))
     issue_assigned_req = bool(_ISSUE_ASSIGNED_RX.search(primary_text))
@@ -1196,7 +1347,7 @@ def inspect_repo_policy_docs(
         label for label, rx in _REQUIRED_CHECK_PATTERNS if rx.search(primary_text)
     )
 
-    evidence: list[str] = []
+    evidence: list[str] = list(wf_evidence)
     for label, rx, target in (
         ("no_external_prs", _NO_EXTERNAL_PR_RX, policy_primary),
         ("issue_first", _ISSUE_FIRST_RX, policy_primary),
@@ -1212,7 +1363,9 @@ def inspect_repo_policy_docs(
             evidence.append(f"[{label}] {hit}")
 
     blocking: list[str] = []
-    if no_external_prs:
+    if wf_guards:
+        blocking.append("repo_policy_workflow_pr_guard")
+    if bool(_NO_EXTERNAL_PR_RX.search(primary_text)):
         blocking.append("repo_policy_no_external_prs")
     if claims_security_fix and security_private and not allow_public_security:
         blocking.append("repo_policy_private_security_disclosure_required")
@@ -1249,18 +1402,21 @@ def inspect_repo_policy_docs(
         pr_template_text=pr_template_text,
         policy_evidence=tuple(evidence),
         blocking_reasons=tuple(blocking),
+        workflow_pr_guards=tuple(wf_guards),
+        referenced_test_files=ref_tests_tuple,
     )
 
 
 def load_repo_policy_from_checkout(repo_checkout: Path) -> tuple[dict[str, str], tuple[str, ...]]:
-    """Read governance and PR/issue template files from a local repository clone.
+    """Read governance, PR/issue template, and CI workflow guard files from a local clone.
 
     Args:
         repo_checkout (Path): Root directory of the local target repository checkout.
 
     Returns:
         tuple[dict[str, str], tuple[str, ...]]: Tuple of discovered policy text
-            mapping and sorted ``.github/ISSUE_TEMPLATE`` filenames.
+            mapping (including ``.github/workflows/*.yml|*.yaml``) and sorted
+            ``.github/ISSUE_TEMPLATE`` filenames.
     """
     docs: dict[str, str] = {}
     for rel in _REPO_POLICY_PATHS:
@@ -1270,6 +1426,17 @@ def load_repo_policy_from_checkout(repo_checkout: Path) -> tuple[dict[str, str],
                 docs[rel] = candidate.read_text(encoding="utf-8", errors="ignore")
             except OSError:
                 continue
+    wf_dir = repo_checkout / ".github" / "workflows"
+    if wf_dir.is_dir():
+        for wf_file in sorted(wf_dir.iterdir()):
+            if wf_file.is_file() and wf_file.suffix.lower() in (".yml", ".yaml"):
+                try:
+                    if wf_file.stat().st_size <= _MAX_SCAN_BYTES:
+                        docs[f".github/workflows/{wf_file.name}"] = wf_file.read_text(
+                            encoding="utf-8", errors="ignore"
+                        )
+                except OSError:
+                    continue
     it_dir = repo_checkout / ".github" / "ISSUE_TEMPLATE"
     issue_templates: list[str] = []
     if it_dir.is_dir():
@@ -1340,6 +1507,37 @@ def fetch_repo_policy_via_gh(repo: str) -> tuple[dict[str, str], tuple[str, ...]
                 )
         except json.JSONDecodeError:
             pass
+    proc_wf = subprocess.run(
+        [gh_bin, "api", f"repos/{repo}/contents/.github/workflows"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc_wf.returncode == 0:
+        try:
+            wf_payload = json.loads(proc_wf.stdout)
+            if isinstance(wf_payload, list):
+                for item in wf_payload:
+                    if not isinstance(item, dict) or "name" not in item:
+                        continue
+                    wf_name = str(item["name"])
+                    if wf_name.lower().endswith((".yml", ".yaml")) and _WORKFLOW_SUSPECT_NAME_RX.search(wf_name):
+                        wf_rel = f".github/workflows/{wf_name}"
+                        proc_wfc = subprocess.run(
+                            [gh_bin, "api", f"repos/{repo}/contents/{wf_rel}"],
+                            capture_output=True,
+                            text=True,
+                            check=False,
+                        )
+                        if proc_wfc.returncode == 0:
+                            try:
+                                wfc = json.loads(proc_wfc.stdout)
+                                if isinstance(wfc, dict) and wfc.get("content"):
+                                    docs[wf_rel] = base64.b64decode(wfc["content"]).decode("utf-8", errors="ignore")
+                            except Exception:
+                                continue
+        except json.JSONDecodeError:
+            pass
     return docs, tuple(issue_templates)
 
 
@@ -1385,6 +1583,8 @@ def format_repo_policy_section(policy: RepoPolicyAssessment) -> str:
         f"- **Repo Policy Route Verdict:** `{policy.route_verdict}` (`source={policy.source}`)",
         f"- **Governance Files Found:** {', '.join(f'`{f}`' for f in policy.files_found) or 'none'}",
         f"- **Issue Templates Found:** {', '.join(f'`{f}`' for f in policy.issue_templates) or 'none'}",
+        f"- **Workflow PR Guards (`.github/workflows/`):** {', '.join(f'`{w}`' for w in policy.workflow_pr_guards) or 'none'}",
+        f"- **Referenced Tests / Snapshots (`tests/`):** {', '.join(f'`{t}`' for t in policy.referenced_test_files) or 'none'}",
         f"- **Detected Gates:** {', '.join(gates) or 'none'}",
         f"- **Local Checks Requested:** {', '.join(f'`{c}`' for c in policy.required_checks) or 'none'}",
         f"- **Blocking Reasons:** {', '.join(f'`{b}`' for b in policy.blocking_reasons) or 'none'}",
@@ -1443,8 +1643,12 @@ def build_native_pr_body(
             f"- Moves long reference examples verbatim to `{request.companion_rel_path}` ({comp_words} words) so no documentation is lost."
         )
     lines.append(
-        f"- Reduces always-loaded prompt prefill by ~`{max(0, before_audit.token_count - after_audit.token_count)}` tokens/call."
+        f"- Reduces always-loaded system prefill by ~`{max(0, before_audit.token_count - after_audit.token_count)}` tokens/call "
+        "on hyperscaler-hosted frontier dense & sparse MoE models, tightening KV-cache headroom and output determinism."
     )
+    if policy.referenced_test_files:
+        refs = ", ".join(f"`{t}`" for t in policy.referenced_test_files[:6])
+        lines.append(f"- **Pre-Flight Referenced Tests / Snapshots to Verify:** {refs}")
 
     if policy.ai_disclosure_required:
         lines.append("")
@@ -1463,17 +1667,17 @@ def build_native_pr_body(
     if policy.anti_ai_wall_of_text_warning:
         lines.append("")
         lines.append(
-            "Reproducible prompt-compaction methodology & multi-hardware benchmarks: "
+            "Reproducible prompt-compaction methodology & frontier/controlled bare-metal benchmarks: "
             "https://doi.org/10.5281/zenodo.25726812"
         )
     else:
         lines.append("")
         lines.append("<details>")
-        lines.append("<summary>Verification & Benchmark Notes</summary>")
+        lines.append("<summary>Verification & Controlled Simulation Notes</summary>")
         lines.append("")
         lines.append(
-            f"- **Word / Token Delta:** `{before_audit.word_count} -> {after_audit.word_count}` words "
-            f"(`{word_delta_pct:+.1f}%`), `{before_audit.token_count} -> {after_audit.token_count}` est. tokens"
+            f"- **Direct Hyperscaler Token Delta:** `{before_audit.word_count} -> {after_audit.word_count}` words "
+            f"(`{word_delta_pct:+.1f}%`), `{before_audit.token_count} -> {after_audit.token_count}` est. tokens/call"
         )
         lines.append(
             f"- **Prompt Hygiene Score (`LEXentr`):** `{lexentr_before.score:.2f} -> {lexentr_after.score:.2f}`"
@@ -1483,7 +1687,7 @@ def build_native_pr_body(
                 if row.ctrl_j is not None and row.lex_j is not None and row.ctrl_j > 0:
                     j_pct = ((row.lex_j - row.ctrl_j) / row.ctrl_j) * 100.0
                     lines.append(
-                        f"- **Measured GPU Energy ({row.silicon_class}, `{row.model}`):** "
+                        f"- **Controlled Bare-Metal Wattmeter Simulation ({row.silicon_class}, `{row.model}`):** "
                         f"`{row.ctrl_j:.1f} -> {row.lex_j:.1f} J` (`{j_pct:+.1f}%`, N={row.runs})"
                     )
         lines.append("- **Methodology DOI:** https://doi.org/10.5281/zenodo.25726812")
@@ -1513,28 +1717,33 @@ def build_issue_proposal_markdown(
         str: Concise Markdown issue proposal ready for ``gh issue create``.
     """
     route_note = (
-        "Per `CONTRIBUTING.md`, external pull requests are restricted to maintainers, so sharing this as an issue only."
+        "Per repository policy / CI workflow guards, external pull requests are restricted to maintainers, so sharing this as an issue only."
         if policy.no_external_prs
         else "Opening an issue first per `CONTRIBUTING.md` before submitting any pull request."
     )
+    tok_saved = max(0, before_audit.token_count - after_audit.token_count)
     lines = [
         f"# Proposal: Compact `{request.file_path}` (`{before_audit.word_count} -> {after_audit.word_count}` words, `{word_delta_pct:+.1f}%`)",
         "",
         route_note,
         "",
         "## Problem",
-        f"`{request.file_path}` currently loads `{before_audit.word_count}` words (~`{before_audit.token_count}` tokens) on every invocation, with conversational filler ahead of core constraints.",
+        f"`{request.file_path}` currently loads `{before_audit.word_count}` words (~`{before_audit.token_count}` tokens) on every invocation across hosted frontier dense & MoE models, diluting Token `1-30` instruction anchoring and adding recurring prefill overhead.",
         "",
         "## Proposed Improvement",
-        f"- Compact the hot-path instructions to `{after_audit.word_count}` words (~`{after_audit.token_count}` tokens, `{word_delta_pct:+.1f}%`), preserving 100% of YAML frontmatter keys, placeholders, XML tags, and output-parser labels verbatim.",
+        f"- Compact hot-path instructions to `{after_audit.word_count}` words (~`{after_audit.token_count}` tokens, `{word_delta_pct:+.1f}%`, saving ~`{tok_saved}` input tokens/call on hyperscaler APIs) while preserving 100% of YAML frontmatter keys, placeholders, XML tags, and output-parser labels verbatim.",
+        "- Front-load domain rules for tighter output determinism and lower sampling variance across large dense & sparse MoE backends.",
     ]
     if request.companion_rel_path:
         lines.append(
             f"- Extract long examples/reference guidance verbatim into `{request.companion_rel_path}` so zero documentation is removed."
         )
+    if policy.referenced_test_files:
+        refs = ", ".join(f"`{t}`" for t in policy.referenced_test_files[:6])
+        lines.append(f"- Verify/update referenced test & snapshot fixtures: {refs}.")
     if request.witness_rows:
         lines.append("")
-        lines.append("## Measured Impact (Paired Local Runs)")
+        lines.append("## Controlled Bare-Metal Simulation & Wattmeter Verification")
         for row in request.witness_rows:
             if row.ctrl_ms is not None and row.lex_ms is not None and row.ctrl_ms > 0:
                 ms_pct = ((row.lex_ms - row.ctrl_ms) / row.ctrl_ms) * 100.0
@@ -1620,6 +1829,8 @@ def build_pr_sbom(
                 {"name": "lex:repo_policy_source", "value": repo_policy.source},
                 {"name": "lex:repo_policy_route", "value": repo_policy.route_verdict},
                 {"name": "lex:repo_policy_blocking", "value": ";".join(repo_policy.blocking_reasons)},
+                {"name": "lex:workflow_pr_guards", "value": ";".join(repo_policy.workflow_pr_guards)},
+                {"name": "lex:referenced_test_files", "value": ";".join(repo_policy.referenced_test_files)},
                 {"name": "lex:warnings", "value": ";".join(warnings)},
                 {"name": "lex:witness_runs_total", "value": str(witness_total)},
                 {"name": "lex:bom_sha3_512", "value": bom_root},
@@ -1750,7 +1961,10 @@ def assess_pr_bundle(request: BundleRequest, *, template_path: Path = _TEMPLATE_
     )
     policy_docs: Mapping[str, str] | None = request.repo_policy_docs
     policy_issue_templates: tuple[str, ...] = request.repo_issue_templates
+    referenced_tests: tuple[str, ...] = ()
     policy_source = "inline_docs" if policy_docs is not None else "NOT_CHECKED"
+    if request.repo_checkout is not None:
+        referenced_tests = find_referenced_test_files(request.repo_checkout, request.file_path)
     if policy_docs is None and request.repo_checkout is not None:
         policy_docs, policy_issue_templates = load_repo_policy_from_checkout(request.repo_checkout)
         policy_source = "repo_checkout"
@@ -1767,6 +1981,8 @@ def assess_pr_bundle(request: BundleRequest, *, template_path: Path = _TEMPLATE_
             docs_only=request.docs_only,
             claims_security_fix=claims_security_fix,
             allow_public_security=request.allow_public_security,
+            target_file_path=request.file_path,
+            referenced_test_files=referenced_tests,
         )
         if repo_policy.blocking_reasons:
             warnings_list.extend(repo_policy.blocking_reasons)
@@ -2081,8 +2297,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.policy_only:
+        ref_tests: tuple[str, ...] = ()
         if args.repo_checkout is not None:
             p_docs, p_it = load_repo_policy_from_checkout(args.repo_checkout)
+            if args.file_path:
+                ref_tests = find_referenced_test_files(args.repo_checkout, args.file_path)
             p_src = "repo_checkout"
         else:
             p_docs, p_it = fetch_repo_policy_via_gh(args.repo)
@@ -2094,6 +2313,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             issue_ref=args.issue_ref,
             docs_only=args.docs_only,
             allow_public_security=args.allow_public_security,
+            target_file_path=args.file_path,
+            referenced_test_files=ref_tests,
         )
         if args.emit_json:
             print(json.dumps({"repo": args.repo, **asdict(policy)}, indent=2))

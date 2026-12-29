@@ -502,3 +502,82 @@ def test_repo_policy_gate_blocks_and_native_templates(tmp_path: Path) -> None:
         source="inline_docs",
     )
     assert db_pol.route_verdict == "BLOCK_NO_EXTERNAL_PRS"
+
+
+def test_preflight_workflow_guards_test_refs_and_hyperscaler_framing(tmp_path: Path) -> None:
+    """Verify .github/workflows/ PR guard detection, tests/ reference discovery, and hyperscaler-first framing.
+
+    Args:
+        tmp_path (Path): Pytest temporary workspace directory.
+    """
+    mod = _load_pr_filer_module()
+    original, proposed = _sample_prompts()
+
+    # 1. Scoped workflow guard (guard-skills.yml auto-synced mirror) blocks PRs targeting skills/**
+    checkout = tmp_path / "mirror_repo"
+    (checkout / ".github" / "workflows").mkdir(parents=True)
+    (checkout / "skills" / "billing").mkdir(parents=True)
+    (checkout / "tests" / "snapshots").mkdir(parents=True)
+
+    (checkout / "skills" / "billing" / "SKILL.md").write_text(original, encoding="utf-8")
+    (checkout / ".github" / "workflows" / "guard-skills.yml").write_text(
+        "name: Guard Skills\n"
+        "on:\n"
+        "  pull_request:\n"
+        "    paths:\n"
+        "      - 'skills/**'\n"
+        "jobs:\n"
+        "  block:\n"
+        "    steps:\n"
+        "      - run: echo 'skills/ is auto-synced from docs/.well-known/skills; do not edit directly'\n",
+        encoding="utf-8",
+    )
+    (checkout / "tests" / "test_skill_guidance.py").write_text(
+        "def test_billing():\n    assert 'billing/SKILL.md' in open('manifest').read()\n",
+        encoding="utf-8",
+    )
+
+    subprocess.run(["git", "-C", str(checkout), "init", "-q"], check=True)
+    subprocess.run(["git", "-C", str(checkout), "config", "user.email", "t@example.com"], check=True)
+    subprocess.run(["git", "-C", str(checkout), "config", "user.name", "Test"], check=True)
+    subprocess.run(["git", "-C", str(checkout), "add", "."], check=True)
+    subprocess.run(["git", "-C", str(checkout), "commit", "-q", "-m", "init"], check=True)
+
+    req = mod.BundleRequest(
+        repo="example-org/mirror-skills",
+        file_path="skills/billing/SKILL.md",
+        original_text=original,
+        proposed_text=proposed,
+        out_dir=tmp_path / "mirror_out",
+        title="Compact billing skill",
+        repo_checkout=checkout,
+    )
+    res = mod.assess_pr_bundle(req)
+    assert res.readiness == "BLOCK_NO_EXTERNAL_PRS"
+    assert ".github/workflows/guard-skills.yml" in res.repo_policy.workflow_pr_guards
+    assert "repo_policy_workflow_pr_guard" in res.repo_policy.blocking_reasons
+    assert "tests/test_skill_guidance.py" in res.repo_policy.referenced_test_files
+    assert "hyperscaler-hosted frontier dense & sparse MoE" in res.native_pr_body
+    assert "hosted frontier dense & MoE models" in res.issue_proposal_markdown
+    assert "tests/test_skill_guidance.py" in res.issue_proposal_markdown
+
+    meta_props = {p["name"]: p["value"] for p in res.sbom_document["metadata"]["properties"]}
+    assert ".github/workflows/guard-skills.yml" in meta_props["lex:workflow_pr_guards"]
+    assert "tests/test_skill_guidance.py" in meta_props["lex:referenced_test_files"]
+
+    # 2. Scoped guard on skills/** does NOT block an unrelated src/ file, while snapshot stem match is still discovered
+    (checkout / "dspy" / "predict").mkdir(parents=True)
+    (checkout / "dspy" / "predict" / "rlm.py").write_text(original, encoding="utf-8")
+    (checkout / "tests" / "snapshots" / "rlm_python_interpreter_lm_request.json").write_text("{}", encoding="utf-8")
+    non_skill_docs, _ = mod.load_repo_policy_from_checkout(checkout)
+    ref_tests = mod.find_referenced_test_files(checkout, "dspy/predict/rlm.py")
+    assert "tests/snapshots/rlm_python_interpreter_lm_request.json" in ref_tests
+    non_skill_pol = mod.inspect_repo_policy_docs(
+        non_skill_docs,
+        source="repo_checkout",
+        target_file_path="dspy/predict/rlm.py",
+        referenced_test_files=ref_tests,
+    )
+    assert non_skill_pol.route_verdict == "READY_WITH_REPO_GATES"
+    assert non_skill_pol.workflow_pr_guards == ()
+    assert "tests/snapshots/rlm_python_interpreter_lm_request.json" in non_skill_pol.referenced_test_files
