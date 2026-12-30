@@ -440,7 +440,7 @@ def _build_conservation_scatter_svg(
     sw, sh = 540, 310
     pl, pr, pt, pb = 56, 16, 16, 40
     cw, ch = sw - pl - pr, sh - pt - pb
-    x_max = max(3.6, float(d_ptok.max()) * 1.06)
+    x_max = max(3.6, float(np.max(d_ptok)) * 1.06)
     y_min, y_max = -250.0, 900.0
 
     def sx(v: float) -> float:
@@ -490,7 +490,7 @@ def _build_conservation_scatter_svg(
             f'<circle cx="{sx(float(xv)):.1f}" cy="{sy(float(yv)):.1f}" r="{rad}" '
             f'fill="{col}" fill-opacity="0.72" stroke="#111" stroke-width="0.35"/>'
         )
-    x0, x1 = 0.0, float(d_ptok.max())
+    x0, x1 = 0.0, float(np.max(d_ptok))
     svg.append(
         f'<line x1="{sx(x0):.1f}" y1="{sy(float(beta[0] + beta[1]*x0)):.1f}" '
         f'x2="{sx(x1):.1f}" y2="{sy(float(beta[0] + beta[1]*x1)):.1f}" '
