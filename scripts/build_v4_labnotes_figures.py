@@ -224,88 +224,152 @@ def _svg_grouped_joule_bars(
     return "\n".join(parts)
 
 
+def _svg_tldr_visual_strip() -> str:
+    """Build a crisp 3-panel visual SVG strip for the 5-second TL;DR infographic.
+
+    Returns:
+        str: Embedded ``<svg>...</svg>`` markup containing a relative energy bar
+        chart, causal conservation graphic, and accuracy-energy shift diagram.
+    """
+    svg = [
+        '<svg width="1136" height="255" viewBox="0 0 1136 255" xmlns="http://www.w3.org/2000/svg">',
+        '<defs>'
+        '<marker id="tG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">'
+        '<path d="M0,1 L9,5 L0,9 z" fill="#1B7F4B"/></marker>'
+        '<marker id="tY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">'
+        '<path d="M0,1 L9,5 L0,9 z" fill="#C98A00"/></marker></defs>',
+        # Panel 1: Relative GPU Energy Bars (x=0..366)
+        '<rect x="2" y="4" width="364" height="246" rx="6" fill="#FFFFFF" stroke="#D5D2C9" stroke-width="1.2"/>',
+        '<text x="16" y="25" font-size="12.5" font-weight="700" font-family="Georgia,serif" fill="#111">1. GPU Energy: Cold Wins vs. Warm Parity</text>',
+        '<line x1="16" y1="33" x2="352" y2="33" stroke="#EAE8E1"/>',
+        '<line x1="48" y1="62" x2="346" y2="62" stroke="#E5E3DC" stroke-dasharray="3,3"/>',
+        '<text x="42" y="66" text-anchor="end" font-size="9" fill="#666" font-family="DejaVu Sans Mono">100%</text>',
+        '<line x1="48" y1="127" x2="346" y2="127" stroke="#E5E3DC" stroke-dasharray="3,3"/>',
+        '<text x="42" y="131" text-anchor="end" font-size="9" fill="#666" font-family="DejaVu Sans Mono">50%</text>',
+        '<line x1="48" y1="192" x2="346" y2="192" stroke="#333" stroke-width="1.2"/>',
+        '<text x="42" y="196" text-anchor="end" font-size="9" fill="#666" font-family="DejaVu Sans Mono">0%</text>',
+        # Prefill-only: Ctrl 100% (h=130) vs LEX 31.8% (h=41)
+        '<rect x="66" y="62" width="32" height="130" rx="3" fill="#C62828" fill-opacity="0.88"/>',
+        '<rect x="102" y="151" width="32" height="41" rx="3" fill="#1B7F4B"/>',
+        '<text x="118" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14633A" font-family="DejaVu Sans Mono">-68.2%</text>',
+        '<text x="100" y="210" text-anchor="middle" font-size="10" font-weight="700" fill="#111">Prefill-Only</text>',
+        '<text x="100" y="224" text-anchor="middle" font-size="8.6" fill="#555" font-family="DejaVu Sans Mono">96.1% repos win</text>',
+        # Cold Decode: Ctrl 100% vs LEX 71.1% (h=92)
+        '<rect x="166" y="62" width="32" height="130" rx="3" fill="#C62828" fill-opacity="0.88"/>',
+        '<rect x="202" y="100" width="32" height="92" rx="3" fill="#1B7F4B"/>',
+        '<text x="218" y="93" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14633A" font-family="DejaVu Sans Mono">-28.9%</text>',
+        '<text x="200" y="210" text-anchor="middle" font-size="10" font-weight="700" fill="#111">Cold Decode</text>',
+        '<text x="200" y="224" text-anchor="middle" font-size="8.6" fill="#555" font-family="DejaVu Sans Mono">-40.2% J/out_tok</text>',
+        # Warm KV-Cache: Ctrl 100% vs LEX 104% (parity)
+        '<rect x="266" y="62" width="32" height="130" rx="3" fill="#C62828" fill-opacity="0.88"/>',
+        '<rect x="302" y="57" width="32" height="135" rx="3" fill="#C98A00"/>',
+        '<text x="318" y="51" text-anchor="middle" font-size="10" font-weight="700" fill="#8A5E00" font-family="DejaVu Sans Mono">Parity</text>',
+        '<text x="300" y="210" text-anchor="middle" font-size="10" font-weight="700" fill="#111">Warm Cache</text>',
+        '<text x="300" y="224" text-anchor="middle" font-size="8.6" fill="#8A5E00" font-family="DejaVu Sans Mono">p = 0.764 (null)</text>',
+        '<text x="184" y="241" text-anchor="middle" font-size="8.8" fill="#444">Red = Original Prompt · Green = LEX Savings · Amber = Cached Parity</text>',
+        # Panel 2: Causal Physics Formula Visual (x=384..750)
+        '<rect x="384" y="4" width="366" height="246" rx="6" fill="#FFFFFF" stroke="#D5D2C9" stroke-width="1.2"/>',
+        '<text x="398" y="25" font-size="12.5" font-weight="700" font-family="Georgia,serif" fill="#111">2. Why It Works: The Energy Receipt</text>',
+        '<line x1="398" y1="33" x2="736" y2="33" stroke="#EAE8E1"/>',
+        '<rect x="400" y="45" width="334" height="52" rx="5" fill="#E3F5EB" stroke="#1B7F4B" stroke-width="1.2"/>',
+        '<text x="414" y="65" font-size="20" font-weight="700" fill="#14633A" font-family="DejaVu Sans Mono">+108.0 J saved</text>',
+        '<text x="605" y="61" font-size="10.2" font-weight="700" fill="#14633A">per 1,000 input</text>',
+        '<text x="605" y="74" font-size="10.2" font-weight="700" fill="#14633A">tokens removed</text>',
+        '<text x="414" y="90" font-size="8.9" fill="#2A573F" font-family="DejaVu Sans Mono">OLS R² = 0.7286 · 126 repos · p = 2.7e-32</text>',
+        '<rect x="400" y="107" width="162" height="62" rx="5" fill="#F4F6FA" stroke="#2E4A6F"/>',
+        '<text x="412" y="126" font-size="10" font-weight="700" fill="#162B45">Dense 31B Multiplier</text>',
+        '<text x="412" y="147" font-size="17" font-weight="700" fill="#14633A" font-family="DejaVu Sans Mono">-848 J/call</text>',
+        '<text x="412" y="162" font-size="8.8" fill="#444">All weights fire on prefill</text>',
+        '<rect x="572" y="107" width="162" height="62" rx="5" fill="#FDE8E8" stroke="#C62828"/>',
+        '<text x="584" y="126" font-size="10" font-weight="700" fill="#A61C1C">Output-Length Slope</text>',
+        '<text x="584" y="147" font-size="17" font-weight="700" fill="#A61C1C" font-family="DejaVu Sans Mono">+3.75 J/tok</text>',
+        '<text x="584" y="162" font-size="8.8" fill="#444">Explains all 6/90 holdbacks</text>',
+        '<rect x="400" y="179" width="334" height="58" rx="5" fill="#FAF9F6" stroke="#C9C5B8"/>',
+        '<text x="412" y="196" font-size="10" font-weight="700" fill="#111">LEX Defect Severity Score (10 -&gt; 0 · LEXentr)</text>',
+        '<text x="412" y="213" font-size="9.5" fill="#222">202 OSS repos: Mean <tspan font-weight="700" fill="#14633A">7.01 -&gt; 2.32</tspan> · RED defects <tspan font-weight="700" fill="#14633A">99 -&gt; 6 (-94%)</tspan></text>',
+        '<text x="412" y="228" font-size="8.9" fill="#555">Deterministic CVSS-style score · 105/202 hit exact 0.0 PASS</text>',
+        # Panel 3: Accuracy vs. Joules Shift (x=768..1134)
+        '<rect x="768" y="4" width="366" height="246" rx="6" fill="#FFFFFF" stroke="#D5D2C9" stroke-width="1.2"/>',
+        '<text x="782" y="25" font-size="12.5" font-weight="700" font-family="Georgia,serif" fill="#111">3. Does Accuracy Hold? (0 LLM-Judge)</text>',
+        '<line x1="782" y1="33" x2="1120" y2="33" stroke="#EAE8E1"/>',
+        '<rect x="814" y="48" width="146" height="72" fill="#E3F5EB" fill-opacity="0.5"/>',
+        '<text x="820" y="61" font-size="8.6" font-weight="700" fill="#14633A">WIN ZONE (More Accurate · Less J)</text>',
+        '<line x1="814" y1="194" x2="1114" y2="194" stroke="#333" stroke-width="1.2"/>',
+        '<line x1="814" y1="48" x2="814" y2="194" stroke="#333" stroke-width="1.2"/>',
+        '<text x="808" y="56" text-anchor="end" font-size="8.8" fill="#555" font-family="DejaVu Sans Mono">100%</text>',
+        '<text x="808" y="124" text-anchor="end" font-size="8.8" fill="#555" font-family="DejaVu Sans Mono">85%</text>',
+        '<text x="808" y="192" text-anchor="end" font-size="8.8" fill="#555" font-family="DejaVu Sans Mono">70%</text>',
+        '<text x="830" y="209" font-size="8.8" fill="#555" font-family="DejaVu Sans Mono">100 J</text>',
+        '<text x="954" y="209" font-size="8.8" fill="#555" font-family="DejaVu Sans Mono">250 J</text>',
+        '<text x="1074" y="209" font-size="8.8" fill="#555" font-family="DejaVu Sans Mono">400 J</text>',
+        # 26B arrow: (960, 171) -> (844, 92)
+        '<line x1="960" y1="171" x2="852" y2="97" stroke="#1B7F4B" stroke-width="3" marker-end="url(#tG)"/>',
+        '<circle cx="960" cy="171" r="6" fill="#C62828" stroke="#111"/>',
+        '<circle cx="844" cy="92" r="7.5" fill="#1B7F4B" stroke="#111"/>',
+        '<text x="862" y="86" font-size="9.5" font-weight="700" fill="#14633A">26B MoE: +16.7 pp</text>',
+        '<text x="862" y="99" font-size="8.7" fill="#14633A" font-family="DejaVu Sans Mono">91.7% @ 133J (-46.9% J)</text>',
+        '<text x="970" y="175" font-size="8.8" font-weight="700" fill="#A61C1C">26B Ctrl (75%)</text>',
+        # 31B arrow: (1076, 92) -> (948, 132)
+        '<line x1="1076" y1="92" x2="958" y2="129" stroke="#C98A00" stroke-width="2.5" stroke-dasharray="5,3" marker-end="url(#tY)"/>',
+        '<circle cx="1076" cy="92" r="6" fill="#C62828" stroke="#111"/>',
+        '<circle cx="948" cy="132" r="7" fill="#C98A00" stroke="#111"/>',
+        '<text x="1112" y="80" text-anchor="end" font-size="8.8" font-weight="700" fill="#A61C1C">31B Ctrl (92%)</text>',
+        '<text x="960" y="142" font-size="9.3" font-weight="700" fill="#8A5E00">31B Dense: -1 case</text>',
+        '<text x="960" y="155" font-size="8.6" fill="#8A5E00" font-family="DejaVu Sans Mono">83.3% @ 240J (-35.2% J)</text>',
+        '<text x="964" y="236" text-anchor="middle" font-size="8.8" fill="#444">144 Python-graded runs (JSON · NISTAML · Logic)</text>',
+        "</svg>",
+    ]
+    return "\n".join(svg)
+
+
 def build_fig0_tldr_infographic(out_path: Path) -> None:
-    """Render Figure 0 (TL;DR Infographic): One-Page Executive Map of V3 + V4 Study.
+    """Render Figure 0 (TL;DR Infographic): Visual 5-Second Study Map.
 
     Args:
         out_path (Path): Destination PNG path.
     """
-    kpis = (
-        '<div class="kpi-row">'
-        '<div class="kpi green"><div class="kpi-top"><span class="kpi-lbl">1. Pure Prefill Energy</span>'
-        '<span class="pill green">GREEN · PROVEN</span></div><div class="kpi-val green">-68.2% J</div>'
-        '<div class="kpi-meta">319.3 -&gt; 101.7 J · 122/127 repos (96.1%, p=3.8e-22) · 0 decode noise</div></div>'
-        '<div class="kpi green"><div class="kpi-top"><span class="kpi-lbl">2. Cold Full Decode</span>'
-        '<span class="pill green">GREEN · PROVEN</span></div><div class="kpi-val green">-28.9% J</div>'
-        '<div class="kpi-meta">-40.2% J/out_tok (p=2.4e-14) · Dense 31B saves -848 J/call (-39.8%)</div></div>'
-        '<div class="kpi yellow"><div class="kpi-top"><span class="kpi-lbl">3. Warm KV-Cache Hit</span>'
-        '<span class="pill yellow">AMBER · BOUNDARY</span></div><div class="kpi-val yellow">Parity</div>'
-        '<div class="kpi-meta">p=0.764 (53.2% coin flip) · Proves savings live on cold/evicted turns</div></div>'
-        '<div class="kpi green"><div class="kpi-top"><span class="kpi-lbl">4. Ground-Truth Accuracy</span>'
-        '<span class="pill green">GREEN · PARETO</span></div><div class="kpi-val green">+16.7 pp</div>'
-        '<div class="kpi-meta">26B MoE (75-&gt;92%, -46.9% J) · 31B Dense -1 case (-35.2% J) · 0 LLM-judge</div></div></div>'
+    extra_css = (
+        ".flow-row { display:grid; grid-template-columns:1fr 24px 1fr 24px 1fr; align-items:center; gap:6px; margin-bottom:10px; }\n"
+        ".flow-box { border-radius:6px; padding:8px 10px; border:1.5px solid #CCC; background:#FFF; }\n"
+        ".flow-arr { text-align:center; font-size:18px; font-weight:700; color:#2E4A6F; }\n"
+        ".use-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:9px; }"
     )
-    pillar_css = (
-        ".grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:11px; margin-bottom:10px; }\n"
-        ".step-num { display:inline-block; background:#162B45; color:#FFF; font-family:'DejaVu Sans Mono',monospace; "
-        "font-size:9px; font-weight:700; padding:1.5px 6px; border-radius:3px; margin-right:6px; }\n"
-        ".use-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }"
+    flow = (
+        '<div class="flow-row">'
+        '<div class="flow-box" style="border-color:#C62828;background:#FFF7F7;">'
+        '<div style="font-size:9.5px;font-weight:700;color:#A61C1C;letter-spacing:0.4px;">THE PROBLEM (RED)</div>'
+        '<div style="font-size:12.5px;font-weight:700;color:#111;margin:2px 0;">Bloated System Prompts Burn GPU Watts</div>'
+        '<div style="font-size:9.3px;color:#444;">Chatty filler + unquarantined <span class="mono">{user_input}</span> inflate cold prefill energy.</div></div>'
+        '<div class="flow-arr">-&gt;</div>'
+        '<div class="flow-box" style="border-color:#2E4A6F;background:#F4F6FA;">'
+        '<div style="font-size:9.5px;font-weight:700;color:#162B45;letter-spacing:0.4px;">THE METHOD (LEX)</div>'
+        '<div style="font-size:12.5px;font-weight:700;color:#111;margin:2px 0;">Score 10 -&gt; 0 · Compact -64% · Quarantine</div>'
+        '<div style="font-size:9.3px;color:#444;">Put task rules in Tokens 1–30, wrap untrusted data, seal SHA3-512.</div></div>'
+        '<div class="flow-arr">-&gt;</div>'
+        '<div class="flow-box" style="border-color:#1B7F4B;background:#F2FBF6;">'
+        '<div style="font-size:9.5px;font-weight:700;color:#14633A;letter-spacing:0.4px;">THE BARE-METAL PROOF (GREEN)</div>'
+        '<div style="font-size:12.5px;font-weight:700;color:#111;margin:2px 0;">27,151 Trials · 14,416 Wattmeter Runs</div>'
+        '<div style="font-size:9.3px;color:#444;">3 rounds of hostile review · 127 public repos · 100% SQL-auditable.</div></div></div>'
     )
-    p1 = (
-        '<div class="card" style="border-top:3.5px solid #2E4A6F;">'
-        '<div class="card-title"><span><i class="step-num">STEP 1</i>Score &amp; Harden the Prompt</span></div>'
-        '<p style="font-size:9.8px;line-height:1.38;color:#222;margin-bottom:6px;">'
-        '<strong>LEX Defect Severity Score (10 -&gt; 0 · LEXentr):</strong> Deterministic CVSS v3.1-style '
-        'concave rubric scoring Attention-Sink (<span class="mono">P30</span>), Prompt-Injection '
-        '(<span class="mono">PI</span> / <span class="mono">NISTAML.061-067</span>), Banned Openers (<span class="mono">BO</span>), '
-        'KV Bloat (<span class="mono">KV</span>), and Retention (<span class="mono">CR</span>).</p>'
-        '<div style="background:#E3F5EB;border:1px solid #1B7F4B;border-radius:4px;padding:5.5px 7px;font-size:9.2px;">'
-        '<strong>202 Audited OSS Repos:</strong> Mean severity fell <span class="mono"><strong>7.01 -&gt; 2.32</strong></span> (-66.9%); '
-        'RED defects collapsed <strong>99 -&gt; 6 (-93.9%)</strong>; 105/202 hit exact 0.0 PASS.</div></div>'
-    )
-    p2 = (
-        '<div class="card" style="border-top:3.5px solid #1B7F4B;">'
-        '<div class="card-title"><span><i class="step-num" style="background:#1B7F4B;">STEP 2</i>Measure Bare-Metal Causality</span></div>'
-        '<p style="font-size:9.8px;line-height:1.38;color:#222;margin-bottom:6px;">'
-        '<strong>2x3+1 Interleaved ABABAB Harness:</strong> Persistent 100 ms NVML rail streams across 4 native-Ollama '
-        'silicon classes (blocking MLX 0.1.32 proxies) with equal-length cold nonces isolating pure prefill, cold decode, and warm KV hits.</p>'
-        '<div style="background:#F4F7F5;border:1px solid #1B7F4B;border-radius:4px;padding:5.5px 7px;font-size:9.2px;">'
-        '<strong>Causal Conservation Law (R² = 0.7286, N = 343):</strong> Every 1k input tokens cut saves '
-        '<span class="mono"><strong>+108.0 J</strong></span> (p=2.7e-32); +1 output tok costs +3.75 J (explains all 6/90 RED holdbacks).</div></div>'
-    )
-    p3 = (
-        '<div class="card" style="border-top:3.5px solid #C62828;">'
-        '<div class="card-title"><span><i class="step-num" style="background:#C62828;">STEP 3</i>Try to Break Our Own Claim</span></div>'
-        '<p style="font-size:9.8px;line-height:1.38;color:#222;margin-bottom:6px;">'
-        '<strong>3-Model Adversarial Refutation Loop:</strong> v1 took REJECT; v2 took MAJOR_REVISION. '
-        'We instrumented every single critique on bare metal—proving V3 actually leaked KV cache (-10.4% vs V4 cold -35.9%) and holding back all negative-J drafts.</p>'
-        '<div style="background:#FAF9F6;border:1px solid #C98A00;border-radius:4px;padding:5.5px 7px;font-size:9.2px;">'
-        '<strong>Field Triage (Separate From Physics):</strong> 34 filings (31 open, 0/10 own PRs merged, '
-        '<strong>1 external community PR crewAI#11713</strong> with tests, 8 active pickups).</div></div>'
-    )
-    use_bar = (
-        '<div class="card" style="padding:8px 11px;">'
-        '<div class="card-title" style="margin-bottom:6px;"><span>Decision Guide — Where LEX Compaction Works vs. Where It Stops</span>'
-        '<span class="mono" style="font-size:9.5px;color:#555;">Total Measured Lab Footprint: 1.796 kWh NVML Rail (All GPU Towers Powered Down)</span></div>'
+    bottom = (
         '<div class="use-grid">'
-        '<div style="background:#E3F5EB;border:1px solid #1B7F4B;border-left:4px solid #1B7F4B;border-radius:4px;padding:6px 8px;font-size:9.3px;line-height:1.35;">'
-        '<strong style="color:#14633A;">GREEN · APPLY NOW:</strong> Cold-start agents, dynamic or evicted system prompts, Dense architectures (-848 J/call), and unquarantined <span class="mono">{user_input}</span> injection paths.</div>'
-        '<div style="background:#FEF4D6;border:1px solid #C98A00;border-left:4px solid #C98A00;border-radius:4px;padding:6px 8px;font-size:9.3px;line-height:1.35;">'
-        '<strong style="color:#8A5E00;">AMBER · MEASURE FIRST:</strong> Warm static prefixes (GPU prefill Joules reach parity; compaction still reduces KV-cache VRAM footprint and uncached API token bills).</div>'
-        '<div style="background:#FDE8E8;border:1px solid #C62828;border-left:4px solid #C62828;border-radius:4px;padding:6px 8px;font-size:9.3px;line-height:1.35;">'
-        '<strong style="color:#A61C1C;">RED · DO NOT EXTRAPOLATE YET:</strong> Frontier cloud APIs (untested here), continuous batching (batch=1 measured), or 500-case external evals (BFCL/MedQA slated for V5).</div>'
-        '</div></div>'
+        '<div style="background:#E3F5EB;border:1px solid #1B7F4B;border-left:5px solid #1B7F4B;border-radius:5px;padding:7px 9px;font-size:9.6px;">'
+        '<strong style="color:#14633A;">GREEN · WHERE IT WINS:</strong> Cold turns, cache evictions, Dense models (-848 J/call), injection defense.</div>'
+        '<div style="background:#FEF4D6;border:1px solid #C98A00;border-left:5px solid #C98A00;border-radius:5px;padding:7px 9px;font-size:9.6px;">'
+        '<strong style="color:#8A5E00;">AMBER · REAL BOUNDARY:</strong> Warm cached prefixes hit GPU parity (p=0.764); still saves VRAM &amp; API bills.</div>'
+        '<div style="background:#FDE8E8;border:1px solid #C62828;border-left:5px solid #C62828;border-radius:5px;padding:7px 9px;font-size:9.6px;">'
+        '<strong style="color:#A61C1C;">RED · NOT TESTED YET:</strong> Cloud frontier APIs, batch &gt;= 4, and 500-case BFCL/MedQA (slated for V5).</div></div>'
     )
     body = (
-        '<div class="hdr"><div class="hdr-title">TL;DR Infographic — Multi-Silicon LEX Prompt Compaction (V3 + V4 Teaching Guide)</div>'
-        '<div class="hdr-sub">27,151 Controlled Open-Weight Trials · 14,416 Hardware NVML Runs · 144 Python-Graded Accuracy Evals · 127 Clean Public Repos</div></div>'
-        + kpis
-        + f'<div class="grid3">{p1}{p2}{p3}</div>'
-        + use_bar
-        + '<div class="foot"><span>Author: Steven Michalove (Independent Engineering Research · is_legal_framework = False) · Silicon-Family-Only Telemetry</span>'
+        '<div class="hdr"><div class="hdr-title">TL;DR — The Entire LEX Energy &amp; Accuracy Study in 30 Seconds</div>'
+        '<div class="hdr-sub">First-Time Reader Map · Open-Weight Native Ollama · Persistent 100 ms NVML Rail · Zero Hand-Waving</div></div>'
+        + flow
+        + _svg_tldr_visual_strip()
+        + bottom
+        + '<div class="foot"><span>Author: Steven Michalove (Independent Research) · 1.796 kWh NVML · 34 OSS Filings (1 Merged PR avibe#6868 · 1 Ext. PR crewAI#11713)</span>'
         '<span class="mono">doi:10.5281/zenodo.25726812 · MIT OR Apache-2.0</span></div>'
     )
-    _render_html_to_png(_wrap_html_doc(body, extra_css=pillar_css), out_path, width=1180, height=580)
+    _render_html_to_png(_wrap_html_doc(body, extra_css=extra_css), out_path, width=1180, height=535)
 
 
 def build_fig3_joules_dashboard(dsn: str, out_path: Path) -> None:
