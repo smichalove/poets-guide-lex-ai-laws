@@ -4,7 +4,11 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
 -->
 
-# Multi-Silicon LEX Prompt-Compaction Lab Report (V3 + V4 Unified · 27,151 Local Trials + 144 Programmatic Accuracy Evals · 2026-12-28/29)
+# Multi-Silicon LEX Prompt-Compaction Lab Report (V3 + V4 Unified · 27,151 Local Trials + 144 Programmatic Accuracy Evals)
+
+**Author:** Steven Michalove *(Independent Engineering Research)* · **Date:** `2026-12-29` *(Snapshot `16:04 PST`, Rev. `v3`)*  
+**License:** `MIT OR Apache-2.0` (`© 2026`) · **Studies:** `STUDY-20261227-SOAK2` (V3), `STUDY-20261229-SOAK4` (V4)  
+**Repository:** [`smichalove/poets-guide-lex-ai-laws`](https://github.com/smichalove/poets-guide-lex-ai-laws) · **Preprint DOI:** [`10.5281/zenodo.25726812`](https://doi.org/10.5281/zenodo.25726812)
 
 ## TL;DR — Causal NVML Energy, KV-Cache Boundary & Programmatic Accuracy
 
