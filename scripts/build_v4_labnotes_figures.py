@@ -21,6 +21,9 @@ strict monotonic reading order matching Modules 1-6:
      accuracy vs. NVML Joules Pareto console (``task_eval_runs``, 144 trials).
   6. ``fig6_v4_statistical_methodology_and_refutation.png``: Module 6 — Five-
      layer statistical defense stack and 7-hypothesis adversarial refutation.
+  7. ``fig7_financial_methodology_exchange_rate.png``: Appendix B — Financial
+     economics, ``20x`` cache-hit attenuation curve, and Cloud-to-Silicon
+     variable exchange rate (``$/kWh_DC`` and ``kJ/$``).
 
 All labels are strictly Silicon-Family-Only and public-hygiene compliant.
 
@@ -1306,6 +1309,209 @@ def build_fig6_statistical_methodology_and_refutation(out_path: Path) -> None:
     _render_html_to_png(_wrap_html_doc(body), out_path, width=1180, height=675)
 
 
+def _svg_financial_attenuation_curve() -> str:
+    """Build Panel A SVG showing 20x cloud cache-hit attenuation on clean_181.
+
+    Returns:
+        str: Embedded ``<svg>...</svg>`` markup plotting USD saved per 1M calls
+        across ``h = 0% -> 100%`` for Gemini Titanium Priority and Gemini 4
+        Carbon Standard (including the post-2027-01-12 ``1.25x`` write curve).
+    """
+    sw, sh = 540, 265
+    pl, pr, pt, pb = 60, 20, 22, 42
+    cw, ch = sw - pl - pr, sh - pt - pb
+    y_max = 12800.0
+
+    def gx(h_pct: float) -> float:
+        """Map cache-hit percentage to SVG pixel X.
+
+        Args:
+            h_pct (float): Cache-hit percentage in ``[0, 100]``.
+
+        Returns:
+            float: SVG X coordinate.
+        """
+        return pl + (h_pct / 100.0) * cw
+
+    def gy(usd: float) -> float:
+        """Map USD saved per 1M calls to SVG pixel Y.
+
+        Args:
+            usd (float): Savings in USD per 1M calls.
+
+        Returns:
+            float: SVG Y coordinate.
+        """
+        return pt + ch - (max(0.0, min(y_max, usd)) / y_max) * ch
+
+    hits = (0.0, 25.0, 50.0, 75.0, 90.0, 95.0, 100.0)
+    tit_pts = (10898.55, 8310.15, 5721.74, 3133.33, 1580.29, 1062.61, 544.93)
+    carb_pts = (3669.55, 2798.03, 1926.51, 1054.99, 532.08, 357.78, 183.48)
+    write_pts = (3669.55, 3486.07, 2385.21, 1284.34, 623.82, 403.65, 183.48)
+
+    svg = [
+        f'<svg width="{sw}" height="{sh}" viewBox="0 0 {sw} {sh}" xmlns="http://www.w3.org/2000/svg">',
+        f'<rect x="{gx(0):.1f}" y="{pt}" width="{gx(20.8) - gx(0):.1f}" height="{ch}" fill="#E3F5EB" fill-opacity="0.45"/>',
+        f'<text x="{gx(10.4):.1f}" y="{pt + ch - 10}" text-anchor="middle" font-size="8.0" font-weight="700" fill="#14633A">COLD ZONE</text>',
+        f'<rect x="{gx(90):.1f}" y="{pt}" width="{gx(100) - gx(90):.1f}" height="{ch}" fill="#FEF4D6" fill-opacity="0.55"/>',
+        f'<text x="{gx(95):.1f}" y="{pt + 13}" text-anchor="middle" font-size="8.0" font-weight="700" fill="#8A5E00">FLOOR</text>',
+    ]
+    for yv in (0, 3000, 6000, 9000, 12000):
+        yy = gy(float(yv))
+        svg.append(f'<line x1="{pl}" y1="{yy:.1f}" x2="{sw - pr}" y2="{yy:.1f}" stroke="#E5E3DC" stroke-dasharray="3,3"/>')
+        lbl = f"${yv // 1000}k" if yv > 0 else "$0"
+        svg.append(f'<text x="{pl - 7}" y="{yy + 3.5:.1f}" text-anchor="end" font-size="9" fill="#555" font-family="DejaVu Sans Mono">{lbl}</text>')
+    for hv in (0, 25, 50, 75, 90, 100):
+        xx = gx(float(hv))
+        svg.append(f'<line x1="{xx:.1f}" y1="{pt}" x2="{xx:.1f}" y2="{pt + ch}" stroke="#ECEAE4"/>')
+        svg.append(f'<text x="{xx:.1f}" y="{pt + ch + 14}" text-anchor="middle" font-size="8.8" fill="#555" font-family="DejaVu Sans Mono">{hv}%</text>')
+    svg.append(f'<line x1="{pl}" y1="{pt + ch}" x2="{sw - pr}" y2="{pt + ch}" stroke="#333" stroke-width="1.2"/>')
+
+    def poly(vals: tuple[float, ...]) -> str:
+        """Format coordinate pairs for an SVG polyline.
+
+        Args:
+            vals (tuple[float, ...]): Y-axis USD values aligned with ``hits``.
+
+        Returns:
+            str: Space-separated ``x,y`` coordinate string.
+        """
+        return " ".join(f"{gx(h):.1f},{gy(v):.1f}" for h, v in zip(hits, vals, strict=True))
+
+    svg.append(f'<polyline points="{poly(tit_pts)}" fill="none" stroke="#162B45" stroke-width="2.8"/>')
+    svg.append(f'<polyline points="{poly(write_pts)}" fill="none" stroke="#C98A00" stroke-width="1.8" stroke-dasharray="5,3"/>')
+    svg.append(f'<polyline points="{poly(carb_pts)}" fill="none" stroke="#1B7F4B" stroke-width="2.8"/>')
+
+    for h, tv, cv in ((0.0, 10898.55, 3669.55), (50.0, 5721.74, 1926.51), (100.0, 544.93, 183.48)):
+        svg.append(f'<circle cx="{gx(h):.1f}" cy="{gy(tv):.1f}" r="4.2" fill="#162B45" stroke="#FFF" stroke-width="1"/>')
+        svg.append(f'<circle cx="{gx(h):.1f}" cy="{gy(cv):.1f}" r="4.2" fill="#1B7F4B" stroke="#FFF" stroke-width="1"/>')
+
+    svg.append(f'<text x="{gx(3):.1f}" y="{gy(11450):.1f}" font-size="9.2" font-weight="700" fill="#162B45" font-family="DejaVu Sans Mono">$10,899 (Titanium Pri $11.88)</text>')
+    svg.append(f'<text x="{gx(52):.1f}" y="{gy(6200):.1f}" font-size="8.8" font-weight="700" fill="#162B45" font-family="DejaVu Sans Mono">$5,722</text>')
+    svg.append(f'<text x="{gx(99):.1f}" y="{gy(2550):.1f}" text-anchor="end" font-size="8.5" font-weight="700" fill="#162B45" font-family="DejaVu Sans Mono">$545 (20x floor)</text>')
+    svg.append(f'<text x="{gx(3):.1f}" y="{gy(4200):.1f}" font-size="9.0" font-weight="700" fill="#14633A" font-family="DejaVu Sans Mono">$3,670 (Carbon Std $4.00)</text>')
+    svg.append(f'<text x="{gx(36):.1f}" y="{gy(3450):.1f}" font-size="8.2" font-weight="700" fill="#8A5E00" font-family="DejaVu Sans Mono">1.25x write fee (+23.8% @ 50%)</text>')
+    svg.append(f'<text x="{gx(72):.1f}" y="{gy(320):.1f}" text-anchor="end" font-size="8.4" font-weight="700" fill="#14633A" font-family="DejaVu Sans Mono">Carbon floor: $183</text>')
+    svg.append(f'<text x="{pl + cw/2:.1f}" y="{sh - 6}" text-anchor="middle" font-size="9.8" font-weight="700" fill="#333">Cloud Prompt Cache-Hit Rate (h: 0% Cold -&gt; 100% Warm · 95% Discount)</text>')
+    svg.append("</svg>")
+    return "\n".join(svg)
+
+
+def _svg_exchange_rate_bars() -> str:
+    """Build Panel B SVG comparing Cloud-to-Silicon exchange rates ($/kWh_DC).
+
+    Returns:
+        str: Embedded ``<svg>...</svg>`` markup comparing ``h = 0%`` cold vs.
+        ``h = 100%`` warm cloud savings per ``1 kWh`` DC wall energy saved.
+    """
+    sw, sh = 540, 265
+    pl, pr, pt, pb = 152, 22, 16, 36
+    cw = sw - pl - pr
+    max_v = 330.0
+    rows = [
+        ("V4 OLS Causal Slope", "39.0 kWh/1M", 102.59, 304.70, 5.13, "#1B7F4B"),
+        ("gemma4:26b Cold", "45.0 kWh/1M", 98.74, 293.26, 4.94, "#1B7F4B"),
+        ("gemma4:26b Prefill", "63.4 kWh/1M", 69.86, 207.48, 3.49, "#1B7F4B"),
+        ("gemma4:31b Prefill", "299.0 kWh/1M", 28.96, 86.01, 1.45, "#2E4A6F"),
+        ("gemma4:31b Cold", "306.1 kWh/1M", 28.28, 84.00, 1.41, "#2E4A6F"),
+        ("Warm Dual-Cache", "0.00 kWh/1M", 0.0, 0.0, 0.0, "#C98A00"),
+    ]
+    row_h = (sh - pt - pb) / len(rows)
+
+    def bx(v: float) -> float:
+        """Map USD per kWh_DC to SVG bar width in pixels.
+
+        Args:
+            v (float): Exchange rate in USD per kWh_DC.
+
+        Returns:
+            float: Horizontal width in pixels.
+        """
+        return (max(0.0, min(max_v, v)) / max_v) * cw
+
+    svg = [f'<svg width="{sw}" height="{sh}" viewBox="0 0 {sw} {sh}" xmlns="http://www.w3.org/2000/svg">']
+    for xv in (0, 100, 200, 300):
+        xx = pl + bx(float(xv))
+        svg.append(f'<line x1="{xx:.1f}" y1="{pt}" x2="{xx:.1f}" y2="{sh - pb}" stroke="#ECEAE4" stroke-dasharray="3,3"/>')
+        svg.append(f'<text x="{xx:.1f}" y="{sh - pb + 13}" text-anchor="middle" font-size="8.8" fill="#555" font-family="DejaVu Sans Mono">${xv}</text>')
+    svg.append(f'<line x1="{pl}" y1="{pt}" x2="{pl}" y2="{sh - pb}" stroke="#333" stroke-width="1.2"/>')
+
+    for idx, (lbl, kwh, carb0, tit0, carb100, col) in enumerate(rows):
+        y0 = pt + idx * row_h + 4
+        svg.append(f'<text x="{pl - 8}" y="{y0 + 12:.1f}" text-anchor="end" font-size="9.4" font-weight="700" fill="#111">{html.escape(lbl)}</text>')
+        svg.append(f'<text x="{pl - 8}" y="{y0 + 23:.1f}" text-anchor="end" font-size="8.2" fill="#555" font-family="DejaVu Sans Mono">{html.escape(kwh)}</text>')
+        if tit0 > 0:
+            svg.append(f'<rect x="{pl}" y="{y0 + 2:.1f}" width="{bx(tit0):.1f}" height="10" rx="2" fill="#162B45" fill-opacity="0.86"/>')
+            svg.append(f'<text x="{pl + bx(tit0) + 5:.1f}" y="{y0 + 10.5:.1f}" font-size="8.4" font-weight="700" fill="#162B45" font-family="DejaVu Sans Mono">${tit0:.0f}</text>')
+            svg.append(f'<rect x="{pl}" y="{y0 + 14:.1f}" width="{bx(carb0):.1f}" height="10" rx="2" fill="{col}" fill-opacity="0.90"/>')
+            svg.append(f'<text x="{pl + bx(carb0) + 5:.1f}" y="{y0 + 22.5:.1f}" font-size="8.4" font-weight="700" fill="#14633A" font-family="DejaVu Sans Mono">${carb0:.0f} (100%h: ${carb100:.2f})</text>')
+        else:
+            svg.append(f'<rect x="{pl}" y="{y0 + 7:.1f}" width="180" height="14" rx="3" fill="#FEF4D6" stroke="#C98A00"/>')
+            svg.append(f'<text x="{pl + 6}" y="{y0 + 17:.1f}" font-size="8.4" font-weight="700" fill="#8A5E00" font-family="DejaVu Sans Mono">$0.00/kWh_DC (GPU KV Parity)</text>')
+
+    svg.append(f'<text x="{pl + cw/2:.1f}" y="{sh - 5}" text-anchor="middle" font-size="9.6" font-weight="700" fill="#333">Cloud Input USD Saved per 1 kWh DC Wall Energy Saved (PUE 1.3)</text>')
+    svg.append("</svg>")
+    return "\n".join(svg)
+
+
+def build_fig7_financial_methodology_infographic(out_path: Path) -> None:
+    """Render Figure 7: Financial Economics & Attenuated Cloud-to-Silicon Exchange Rate.
+
+    Args:
+        out_path (Path): Destination PNG path.
+    """
+    extra_css = (
+        ".flow-row { display:grid; grid-template-columns:1fr 22px 1fr 22px 1fr; align-items:stretch; gap:6px; margin-bottom:10px; }\n"
+        ".flow-box { border-radius:6px; padding:8px 10px; border:1.5px solid #CCC; background:#FFF; }\n"
+        ".flow-arr { display:flex; align-items:center; justify-content:center; font-size:17px; font-weight:700; color:#2E4A6F; }\n"
+        ".guard-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:9px; }"
+    )
+    flow = (
+        '<div class="flow-row">'
+        '<div class="flow-box" style="border-color:#2E4A6F;background:#F4F6FA;">'
+        '<div style="font-size:9.3px;font-weight:700;color:#162B45;">STEP 1 · DETERMINISTIC TOKEN CUT</div>'
+        '<div style="font-size:12px;font-weight:700;color:#111;margin:2px 0;">917.4 GemBPE tok/call (-59.1%)</div>'
+        '<div style="font-size:9px;color:#333;">181 clean repos · Live Vertex AI <span class="mono">usage_metadata</span> matched within <strong>0.2%</strong>.</div></div>'
+        '<div class="flow-arr">-&gt;</div>'
+        '<div class="flow-box" style="border-color:#1B7F4B;background:#F2FBF6;">'
+        '<div style="font-size:9.3px;font-weight:700;color:#14633A;">STEP 2 · TOP-OF-CARD ATTENUATION</div>'
+        '<div style="font-size:12px;font-weight:700;color:#111;margin:2px 0;">$3,670–$10,899 -&gt; $183–$545 / 1M</div>'
+        '<div style="font-size:9px;color:#333;">Titanium $11.88 · Carbon $4.00 · <span class="mono">P_eff = P_in*(1-0.95*h)</span> (20x).</div></div>'
+        '<div class="flow-arr">-&gt;</div>'
+        '<div class="flow-box" style="border-color:#C98A00;background:#FFFBEB;">'
+        '<div style="font-size:9.3px;font-weight:700;color:#8A5E00;">STEP 3 · SILICON EXCHANGE RATE</div>'
+        '<div style="font-size:12px;font-weight:700;color:#111;margin:2px 0;">$28–$305 / kWh_DC · Identity 2,769.23</div>'
+        '<div style="font-size:9px;color:#333;">Exact identity: <span class="mono">($/kWh_DC)*(kJ_NVML/$) = 3,600/1.3 = 2,769.23</span>.</div></div></div>'
+    )
+    guards = (
+        '<div class="guard-row">'
+        '<div style="background:#FDE8E8;border:1px solid #C62828;border-left:4px solid #C62828;border-radius:4px;padding:6px 8px;font-size:9.2px;line-height:1.35;">'
+        '<strong style="color:#A61C1C;">RED · 5x OUTPUT LEVERAGE:</strong> Output/thinking tokens cost 5x input ($20/$4 Carbon). Valid compacts stayed neutral (-2.2% ETok); all 6/90 decode-expansion holdbacks stay blocked.</div>'
+        '<div style="background:#FEF4D6;border:1px solid #C98A00;border-left:4px solid #C98A00;border-radius:4px;padding:6px 8px;font-size:9.2px;line-height:1.35;">'
+        '<strong style="color:#8A5E00;">AMBER · DUAL-CACHE FLOOR:</strong> When local KV hits (p=0.764) &amp; cloud caching (95% off) both apply, GPU prefill drops to $0/kWh while cloud input retains the 5% floor ($183–$545/1M).</div>'
+        '<div style="background:#E3F5EB;border:1px solid #1B7F4B;border-left:4px solid #1B7F4B;border-radius:4px;padding:6px 8px;font-size:9.2px;line-height:1.35;">'
+        '<strong style="color:#14633A;">GREEN · OFFLINE REPRODUCIBLE:</strong> Every row computed in double precision by <span class="mono">scripts/compute_financial_appendix.py</span> (75/75 pytest · 0 hygiene violations).</div></div>'
+    )
+    body = (
+        '<div class="hdr"><div class="hdr-title">Figure 7. Financial Economics, tokens/$ &amp; Attenuated Cloud-to-Silicon Exchange Rate</div>'
+        '<div class="hdr-sub">Appendix B Methodology · Official 2026-12-30 Vertex AI Model Card Ceiling · Live Postgres + V4 NVML (PUE 1.3)</div></div>'
+        + flow
+        + '<div class="grid2">'
+        + '<div class="card"><div class="card-title"><span>A. 20x Cache Attenuation (clean_181 · $/1M)</span>'
+        '<span class="legend"><span><i class="dot" style="background:#162B45;"></i>Titanium Pri</span>'
+        '<span><i class="dot" style="background:#1B7F4B;"></i>Carbon Std</span>'
+        f'<span><i class="dot" style="background:#C98A00;"></i>1.25x Write</span></span></div>{_svg_financial_attenuation_curve()}</div>'
+        + '<div class="card"><div class="card-title"><span>B. Exchange Rate ($/kWh_DC · Cold vs. Warm)</span>'
+        '<span class="legend"><span><i class="dot" style="background:#162B45;"></i>Titanium ($11.88)</span>'
+        f'<span><i class="dot" style="background:#1B7F4B;"></i>Carbon ($4.00)</span></span></div>{_svg_exchange_rate_bars()}</div>'
+        + '</div>'
+        + guards
+        + '<div class="foot"><span>Sources: lex_telemetry (202/181/127 cohorts), V4 NVML (10,750 CUDA runs), Vertex AI / Gemini API Pricing (2026-12-30).</span>'
+        '<span class="mono">compute_financial_appendix.py · Law 90.92 · MIT OR Apache-2.0</span></div>'
+    )
+    _render_html_to_png(_wrap_html_doc(body, extra_css=extra_css), out_path, width=1180, height=610)
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint generating all six committee-grade teaching dashboards.
 
@@ -1340,6 +1546,7 @@ def main(argv: list[str] | None = None) -> int:
         args.out_dir / "fig4_v4_causal_joules_and_traffic_light.png",
         args.out_dir / "fig5_v4_accuracy_joules_pareto_dashboard.png",
         args.out_dir / "fig6_v4_statistical_methodology_and_refutation.png",
+        args.out_dir / "fig7_financial_methodology_exchange_rate.png",
     ]
     build_fig0_tldr_infographic(outputs[0])
     build_fig1_testing_methods_dataflow(outputs[1])
@@ -1348,6 +1555,7 @@ def main(argv: list[str] | None = None) -> int:
     build_fig4_causal_and_traffic_light(args.pg_dsn, outputs[4])
     build_fig5_accuracy_pareto_dashboard(args.pg_dsn, outputs[5])
     build_fig6_statistical_methodology_and_refutation(outputs[6])
+    build_fig7_financial_methodology_infographic(outputs[7])
     for path in outputs:
         print(f"BUILT_DASHBOARD: {path} ({path.stat().st_size:,} bytes)")
     return 0
