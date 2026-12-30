@@ -47,7 +47,7 @@ class PromptCohortStats:
         tokens_before (int): Aggregate input tokens before LEX compaction.
         tokens_after (int): Aggregate input tokens after LEX compaction.
         delta_tokens (int): Aggregate saved input tokens (``before - after``).
-        tokenizer_label (str): Tokenizer method label for this census.
+        encoding_method (str): Tokenizer method label for this census.
     """
 
     name: str
@@ -55,7 +55,7 @@ class PromptCohortStats:
     tokens_before: int
     tokens_after: int
     delta_tokens: int
-    tokenizer_label: str
+    encoding_method: str
 
     @property
     def mean_tokens_before(self) -> float:
@@ -361,7 +361,7 @@ COHORT_SNAPSHOTS: tuple[PromptCohortStats, ...] = (
         tokens_before=236015,
         tokens_after=89219,
         delta_tokens=146796,
-        tokenizer_label="db_1.33x_heuristic",
+        encoding_method="db_1.33x_heuristic",
     ),
     PromptCohortStats(
         name="nonnull_200_heuristic",
@@ -369,7 +369,7 @@ COHORT_SNAPSHOTS: tuple[PromptCohortStats, ...] = (
         tokens_before=234098,
         tokens_after=87418,
         delta_tokens=146680,
-        tokenizer_label="db_1.33x_heuristic",
+        encoding_method="db_1.33x_heuristic",
     ),
     PromptCohortStats(
         name="clean_181_heuristic",
@@ -377,7 +377,7 @@ COHORT_SNAPSHOTS: tuple[PromptCohortStats, ...] = (
         tokens_before=207511,
         tokens_after=77440,
         delta_tokens=130071,
-        tokenizer_label="db_1.33x_heuristic",
+        encoding_method="db_1.33x_heuristic",
     ),
     PromptCohortStats(
         name="clean_182_heuristic",
@@ -385,7 +385,7 @@ COHORT_SNAPSHOTS: tuple[PromptCohortStats, ...] = (
         tokens_before=207742,
         tokens_after=77543,
         delta_tokens=130199,
-        tokenizer_label="db_1.33x_heuristic",
+        encoding_method="db_1.33x_heuristic",
     ),
     PromptCohortStats(
         name="v4_127_heuristic",
@@ -393,7 +393,7 @@ COHORT_SNAPSHOTS: tuple[PromptCohortStats, ...] = (
         tokens_before=139921,
         tokens_after=52499,
         delta_tokens=87422,
-        tokenizer_label="db_1.33x_heuristic",
+        encoding_method="db_1.33x_heuristic",
     ),
     PromptCohortStats(
         name="v4_26b_cold_126_heuristic",
@@ -401,7 +401,7 @@ COHORT_SNAPSHOTS: tuple[PromptCohortStats, ...] = (
         tokens_before=139652,
         tokens_after=52268,
         delta_tokens=87384,
-        tokenizer_label="db_1.33x_heuristic",
+        encoding_method="db_1.33x_heuristic",
     ),
     PromptCohortStats(
         name="v4_31b_37_heuristic",
@@ -409,7 +409,7 @@ COHORT_SNAPSHOTS: tuple[PromptCohortStats, ...] = (
         tokens_before=84447,
         tokens_after=21370,
         delta_tokens=63077,
-        tokenizer_label="db_1.33x_heuristic",
+        encoding_method="db_1.33x_heuristic",
     ),
     PromptCohortStats(
         name="nonnull_200_gemini_bpe",
@@ -417,7 +417,7 @@ COHORT_SNAPSHOTS: tuple[PromptCohortStats, ...] = (
         tokens_before=324073,
         tokens_after=133538,
         delta_tokens=190535,
-        tokenizer_label="gemini_bpe_count_tokens",
+        encoding_method="gemini_bpe_count_tokens",
     ),
     PromptCohortStats(
         name="clean_181_gemini_bpe",
@@ -425,7 +425,7 @@ COHORT_SNAPSHOTS: tuple[PromptCohortStats, ...] = (
         tokens_before=281082,
         tokens_after=115035,
         delta_tokens=166047,
-        tokenizer_label="gemini_bpe_count_tokens",
+        encoding_method="gemini_bpe_count_tokens",
     ),
     PromptCohortStats(
         name="v4_127_gemini_bpe",
@@ -433,7 +433,7 @@ COHORT_SNAPSHOTS: tuple[PromptCohortStats, ...] = (
         tokens_before=184897,
         tokens_after=77015,
         delta_tokens=107882,
-        tokenizer_label="gemini_bpe_count_tokens",
+        encoding_method="gemini_bpe_count_tokens",
     ),
     PromptCohortStats(
         name="v4_26b_cold_126_gemini_bpe",
@@ -441,7 +441,7 @@ COHORT_SNAPSHOTS: tuple[PromptCohortStats, ...] = (
         tokens_before=184647,
         tokens_after=76782,
         delta_tokens=107865,
-        tokenizer_label="gemini_bpe_count_tokens",
+        encoding_method="gemini_bpe_count_tokens",
     ),
     PromptCohortStats(
         name="v4_31b_37_gemini_bpe",
@@ -449,7 +449,7 @@ COHORT_SNAPSHOTS: tuple[PromptCohortStats, ...] = (
         tokens_before=112293,
         tokens_after=32212,
         delta_tokens=80081,
-        tokenizer_label="gemini_bpe_count_tokens",
+        encoding_method="gemini_bpe_count_tokens",
     ),
 )
 
