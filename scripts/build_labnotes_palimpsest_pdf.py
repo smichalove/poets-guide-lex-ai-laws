@@ -145,6 +145,8 @@ def _colgroup_for_headers(headers: list[str]) -> str:
         widths = [50.0, 50.0]
     elif n == 3 and "term" in joined:
         widths = [20.0, 45.0, 35.0]
+    elif n == 3 and "work in series" in joined:
+        widths = [19.0, 52.0, 29.0]
     elif n == 6 and "prompt cohort" in joined and "gemini bpe" in joined:
         widths = [20.0, 5.0, 18.0, 19.0, 19.0, 19.0]
     elif n == 7 and "cache read" in joined and "cache write" in joined:
@@ -323,7 +325,8 @@ def markdown_to_html(md_text: str, md_dir: Path) -> str:
                     break
                 o_items.append(f"<li>{_render_inline(om.group(1))}</li>")
                 i += 1
-            out.append(f"<ol>{''.join(o_items)}</ol>")
+            ol_cls = ' class="refs"' if out and out[-1] == "<h3>References</h3>" else ""
+            out.append(f"<ol{ol_cls}>{''.join(o_items)}</ol>")
             continue
         p_lines: list[str] = []
         while i < len(lines):
