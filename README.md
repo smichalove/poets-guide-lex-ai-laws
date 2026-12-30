@@ -11,7 +11,7 @@ Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-
 **Repository:** `https://github.com/smichalove/poets-guide-lex-ai-laws`  
 **Python Package / CLI:** `lex-invariant-bench` (`lex-bench`)  
 **CERN / Zenodo Teaching Paper (Published DOI):** [`10.5281/zenodo.25726812`](https://doi.org/10.5281/zenodo.25726812) · **AI Guardianship Declaration:** [`10.5281/zenodo.25612406`](https://doi.org/10.5281/zenodo.25612406)  
-**Published Docs:** [`docs/papers/`](docs/papers/README.md) (21-page Teaching Paper PDF + reproducible builders) · [`docs/labnotes/`](docs/labnotes/README.md) (**20-page V3+V4 Illustrated Teaching Guide & Lab Report** — [Markdown](docs/labnotes/2026-12-28_10k_overnight_multi_silicon_soak.md) · [PDF](docs/labnotes/2026-12-28_10k_overnight_multi_silicon_soak_palimpsest.pdf) · [7 Infographics](docs/labnotes/figures/))  
+**Published Docs:** [`docs/papers/`](docs/papers/README.md) (21-page Teaching Paper PDF + reproducible builders) · [`docs/labnotes/`](docs/labnotes/README.md) (**20-page V3+V4 Illustrated Teaching Guide & Lab Report** — [Markdown](docs/labnotes/2026-12-28_10k_overnight_multi_silicon_soak.md) · [PDF](docs/labnotes/2026-12-28_10k_overnight_multi_silicon_soak_palimpsest.pdf) · [8 Infographics](docs/labnotes/figures/)) · **[Financial Economics & Cloud-to-Silicon Exchange Rate Methodology](docs/FINANCIAL_METHODOLOGY_AND_EXCHANGE_RATE.md)** ([Infographic](docs/labnotes/figures/fig7_financial_methodology_exchange_rate.png))  
 **YouTube Video Companion Series:** [AI Core Research — LEX Prompting Playlist](https://youtube.com/playlist?list=PLX-JrEfFrMEE)
 
 ![lex-invariant-bench architecture overview](assets/lex_invariant_bench_architecture.jpg)
@@ -54,6 +54,7 @@ Built as a **scientific invariance and governance harness** (not a vendor shooto
 - **Deterministic Token & Defect Reductions (`202` Audited Public Repos):** Mean **LEX Defect Severity Score (`10 -> 0` / `LEXentr`)** fell `-66.9%` (`7.01 -> 2.32`), RED-zone defects collapsed `-93.9%` (`99 -> 6`), `105 / 202` hit exact `0.0` PASS, and mean input prompt tokens dropped `-61.3%` to `-63.8%` (`1,899 -> 687` tokens in V4).
 - **Explicit Scope & Warm-Cache Honesty:** All `27,151` silicon runs executed locally on open-weight models (`gemma4`, `batch = 1`, GPU board rail only; frontier cloud APIs were not directly benchmarked). Warm prefix KV-cache hits converge to statistical parity (`p = 0.764`), proving GPU energy savings apply to cold turns, cache evictions, and dynamic prompts.
 - **NIST SP 2400-102 (`NISTAML.061–067`) & Prompt-Injection Auditing:** Both [`skills/lexifier/`](skills/lexifier/README.md) and [`skills/lex-pr-filer/`](skills/lex-pr-filer/SKILL.md) automatically map detected `LEXentr` defects (`PI:H`, Layer-1 bloat, skill/agent drift) to **`NISTAML.061`–`NISTAML.067`** inside every `CycloneDX-LEX-CodeDeed` PR-SBOM.
+- **Financial Economics & Attenuated Cloud-to-Silicon Exchange Rate ([Standalone Guide](docs/FINANCIAL_METHODOLOGY_AND_EXCHANGE_RATE.md) · [Fig 7](docs/labnotes/figures/fig7_financial_methodology_exchange_rate.png)):** Anchored on the official `2026-12-30` Vertex AI / Gemini model-card ceiling (`Gemini Titanium` `$6.00–$11.88/1M` and live-verified `Gemini 4 Carbon` `$4.00–$7.92/1M`, `0.2%` `usage_metadata` match), `clean_181` (`917.39` GemBPE tok/call cut) saves **`$3,669.55–$10,898.55 / 1M` calls cold** attenuating `20x` to **`$183.48–$544.93 / 1M`** at `100%` `95%`-off cache hit — coupled to V4 NVML (`PUE 1.3`) at **`$28.28–$304.70 / kWh_DC`** cold (`($/kWh_DC) * (kJ_NVML/$) = 2,769.23`), reproducible offline via [`scripts/compute_financial_appendix.py`](scripts/compute_financial_appendix.py).
 - **Truth-in-Code Discipline (`Law 90.92`) & Live Field Triage:** Every negative-Joule holdback (`6/90` deep-sampled V4 cold repos, where `eval_tokens` expanded `+73%–+225%` while `5/6` still cut `J/out_tok`) stays inside pooled averages and is held back from upstream filing. Separately across `34` external OSS filings, `1/10` own PRs has merged (`avibe-bot/avibe#6868`) and `1` external community PR (`crewAIInc/crewAI#11713`) with unit tests is open.
 
 ---
@@ -280,24 +281,32 @@ poets-guide-lex-ai-laws/
 ├── examples/                           # Runnable CLI arbitration JSON examples
 ├── cso_packs/
 │   └── lex_laws_scenarios_26/          # 26 sealed synthetic LEX Law scenarios
-├── docs/                               # Governance supplements, dry-run audits & PR soak drafts
+├── docs/                               # Governance supplements, financial methodology guide & 20-page labnotes
+│   ├── FINANCIAL_METHODOLOGY_AND_EXCHANGE_RATE.md  # Standalone tokens/$ & Cloud-to-Silicon exchange rate guide
+│   └── labnotes/                       # 20-page V3+V4 Teaching Monograph (MD, PDF & 8 infographics)
 ├── prompts/
 │   ├── lex_laws_system_prompt.txt      # External 00-120 canon prompt (SHA-256 sealed, immutable)
+│   ├── pedagogical_paper_layer1_baseline.txt  # Layer-1 pedagogical grounding baseline (LEXentr 0.00)
 │   ├── prose_layer1_hygiene.txt        # Layer 1 immutable mechanical hygiene
 │   ├── prose_layer2_user.txt           # Layer 2 beat-scoped artistic intent
 │   └── veo_layer1_compact.txt          # Compact Layer 1 video diffusion hygiene
 ├── scripts/
 │   ├── audit_public_hygiene.py         # Fail-closed Zero-PII / zero-leak pre-push gate
 │   ├── build_declaration_of_human_agency_pdf.py  # Declaration of Human Agency PDF builder
-│   ├── build_lex_teaching_paper_pdf.py # LEX Teaching Paper (Pub/Sub) PDF builder
-│   ├── init_lex_telemetry_db.py        # PostgreSQL lex_telemetry schema bootstrapper
-│   ├── lexify.py                       # Repo-integrated LEXifier CLI wrapper
-│   ├── run_roam_multi_repo_soak.py     # Multi-repo NVML ABABAB soak runner
-│   ├── run_v3_fabric_soak_daemon.py    # Restartable JSON-drain-aware multi-silicon soak daemon
-│   └── run_wilcoxon_abab_soak.py       # Paired N>=10 Wilcoxon ABABAB soak harness
+│   ├── build_labnotes_palimpsest_pdf.py          # 20-page teaching monograph PDF compiler
+│   ├── build_lex_teaching_paper_pdf.py           # LEX Teaching Paper (Pub/Sub) PDF builder
+│   ├── build_v4_labnotes_figures.py              # Zero-matplotlib 2x-DPI HTML5/SVG dashboard builder (Figs 0-7)
+│   ├── compare_v3_vs_v4_delta.py                 # Live V3 vs V4 empirical delta tracker
+│   ├── compute_financial_appendix.py             # Offline-first tokens/$ & Cloud-to-Silicon exchange calculator
+│   ├── init_lex_telemetry_db.py                  # PostgreSQL lex_telemetry schema bootstrapper
+│   ├── lexify.py                                 # Repo-integrated LEXifier CLI wrapper
+│   ├── run_roam_multi_repo_soak.py               # Multi-repo NVML ABABAB soak runner
+│   ├── run_v3_fabric_soak_daemon.py              # V3 JSON-drain-aware multi-silicon soak daemon
+│   ├── run_v4_fabric_soak_daemon.py              # V4 native-Ollama 3-regime dynamic fabric soak daemon
+│   └── run_wilcoxon_abab_soak.py                 # Paired ABABAB Wilcoxon + persistent 100ms NVML harness
 ├── skills/
 │   ├── AGENTS.md                       # Portable skills governance & docstring gate
-│   ├── README.md                       # Business case, hyperscaler + 13,561-run metrics & syndication guide
+│   ├── README.md                       # Business case, hyperscaler + multi-silicon metrics & syndication guide
 │   ├── lexifier/                       # Standalone Python 3.10+ stdlib prompt auditor & rewriter
 │   │   ├── SKILL.md
 │   │   ├── references/lex_laws_00_120.txt
@@ -307,8 +316,8 @@ poets-guide-lex-ai-laws/
 │       ├── references/lex_laws_00_120.txt
 │       ├── references/ticket_bundle_template.md
 │       └── scripts/lex_pr_filer.py
-├── src/lex_bench/                      # Core library (arbiter, guardrail, lexifier, cadastral_bom, storage)
-└── tests/                              # 55+ offline pytest tests (custody, arbiter, BOM, LEXentr, PR filer, QA gates)
+├── src/lex_bench/                      # Core library (arbiter, guardrail, lexifier, cadastral_bom, v4_accuracy_suite)
+└── tests/                              # 75+ offline pytest tests (custody, arbiter, BOM, LEXentr, financial, QA gates)
 ```
 
 ---
