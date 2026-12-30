@@ -287,4 +287,102 @@ Between V3 (`13,561` trials) and V4 (`13,590` trials), I hunted down and elimina
 
 ---
 
+# Appendix B — Financial Economics, `tokens/$` & Attenuated Cloud-to-Silicon Exchange Rate
+
+**TL;DR:** Prompt compaction buys deterministic token savings (`-58.35%` to `-71.31%` on Gemini BPE; **`917.39` tokens/call** cut across the `181`-repo clean corpus) that translate directly into cloud input savings of **`$3,669.55` to `$10,898.55` per `1M` calls** uncached (`$4.00` Carbon Standard Global to `$11.88` Titanium Priority Regional), attenuating smoothly by `20x` to **`$183.48`–`$544.93` per `1M` calls** at `100%` `95%`-off cache hit. Anchoring those exact token cuts against our V4 NVML wattmeter runs (`PUE = 1.3`) establishes an explicit, attenuated **Cloud-to-Silicon Variable Exchange Rate** of **`$28.28`–`$293.26` cloud spend saved per `1 kWh` DC wall energy saved** (`h = 0%`) down to **`$1.41`–`$14.66 / kWh_DC`** (`h = 100%`)—every number reproducible offline via `python3 scripts/compute_financial_appendix.py`.
+
+**Teaching Objective:** Connect deterministic token cuts (`Prompt` side) and bare-metal GPU Joules (`Silicon` side) into a single honest financial model—without pretending cloud caching does not exist, without hiding `5x` output-token risk, and without mixing up `PUE = 1.0` chip Joules and `PUE = 1.3` datacenter electricity.
+
+> **Plain-English Concept — `tokens/$`, `20x` Cache Attenuation & the `2,769.23` `PUE` Ratio:** Think of **`tokens/$`** as **miles per gallon in reverse**: how many input tokens `$1.00` buys (`1,000,000 / P_eff`). On uncached `Gemini 4 Carbon` Global Standard (`$4.00 / 1M` tokens), `$1.00` buys **`250,000` tokens** (`h = 0%`). Because modern APIs discount cached prefixes by **`95%`** (`90%` on `Gemini 3.1 Pro >200K`), effective input price follows `P_eff(h) = P_in x (1 - h x d)`. At `100%` cache hit (`h = 1.0`), `$1.00` buys **`5,000,000` tokens**—meaning cloud dollar savings per saved token **attenuate by `20x`**, so every honest projection must span `h: 0% -> 100%`. When converting local silicon Joules to datacenter electricity (`1 kWh = 3,600 kJ`), `PUE = 1.3` gives `DC_kWh / 1M calls = (1 - h_loc) x (Delta_J / 3.6) x 1.3`. Consequently, Cloud `$ / kWh_DC` (`PUE = 1.3`) times bare-metal NVML `kJ / $` (`PUE = 1.0`) always equals **`3,600 / 1.3 = 2,769.23 kJ_NVML / kWh_DC`** (or `3,600 kJ_DC / kWh_DC` when both sides include `PUE = 1.3`).
+
+### Table B1: Reconciled Cohort Token Census (`1.33x` DB Heuristic vs. Deterministic Gemini BPE)
+| Prompt Cohort | `N` | DB `1.33x` Heuristic (`Before -> After`) | DB Cut (`Total / Mean / %`) | Gemini BPE (`Before -> After`) | Gemini BPE Cut (`Total / Mean / %`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **All Audited Deeds** | 202 | `236,015 -> 89,219` | `146,796` / `726.71` / `-62.20%` | *(2 rows lack `non_dense_text`)* | — |
+| **Non-Null Paired Texts** | 200 | `234,098 -> 87,418` | `146,680` / `733.40` / `-62.66%` | `324,073 -> 133,538` | **`190,535`** / **`952.67`** / **`-58.79%`** |
+| **Clean-Gated (`0.14–0.99`)** | 181 | `207,511 -> 77,440` | `130,071` / `718.62` / `-62.68%` | `281,082 -> 115,035` | **`166,047`** / **`917.39`** / **`-59.07%`** |
+| **Clean-Ratio All (`0.14–0.99`)** | 182 | `207,742 -> 77,543` | `130,199` / `715.38` / `-62.67%` | *(includes `#2` null Control)* | — |
+| **V4 Soaked Clean Repos** | 127 | `139,921 -> 52,499` | `87,422` / `688.36` / `-62.48%` | `184,897 -> 77,015` | **`107,882`** / **`849.46`** / **`-58.35%`** |
+| **V4 `26b` Cold Subset** | 126 | `139,652 -> 52,268` | `87,384` / `693.52` / `-62.57%` | `184,647 -> 76,782` | **`107,865`** / **`856.07`** / **`-58.42%`** |
+| **V4 `31b` Subset (Heavier)** | 37 | `84,447 -> 21,370` | `63,077` / `1,704.78` / `-74.69%` | `112,293 -> 32,212` | **`80,081`** / **`2,164.35`** / **`-71.31%`** |
+
+### Why Cohort Sizes Differ (`202` vs. `200` vs. `181` vs. `127`) & Tokenizer Stability
+In my engineering log, every filter leaves an audit trail in PostgreSQL (`prompt_defects` and `silicon_runs`): `202` records carry sealed LEX `compacted_text`, `200` carry both Control and LEX texts (`defect_id` `1` and `2` lack `non_dense_text`), `182` pass the ratio gate `0.14 <= words_after / words_before <= 0.99`, **`181`** pass both text presence and ratio gating, and **`127`** completed V4 hardware soaking. Probing live `count_tokens` also surfaced a subtle API detail: `gemini-4-carbon` exhibited minor server-side jitter (`<= 0.16%`, `~28–38` tokens across identical repeats), whereas `gemini-4-neon`, `gemini-3.1-pro-preview`, and `gemini-2.5-pro` share the underlying Gemini BPE vocabulary with **zero jitter** (`3/3` identical repeats). Every financial table below anchors to that deterministic Gemini BPE baseline while preserving the `1.33x` DB heuristic row for exact provenance.
+
+### Table B2: Official Vertex AI / Gemini Model-Card Ceiling (Retrieved `2026-12-30`)
+| Model & Service Tier | Endpoint | Input (`$/1M`) | Cache Read (`$/1M`) | Discount | Cache Write (`2027-01-12`) | Output (`$/1M`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Gemini Titanium` (Priority)** | Non-global | **`$11.88`** | `$0.594` | 95% | `$14.85` (`1.25x`) | `$59.40` |
+| **`Gemini Titanium` (Priority)** | Global | `$10.80` | `$0.540` | 95% | `$13.50` (`1.25x`) | `$54.00` |
+| **`Gemini Titanium` (Standard)** | Non-global | `$6.60` | `$0.330` | 95% | `$8.25` (`1.25x`) | `$33.00` |
+| **`Gemini Titanium` (Standard)** | Global | **`$6.00`** | `$0.300` | 95% | `$7.50` (`1.25x`) | `$30.00` |
+| **`Gemini 4 Carbon` (Priority)** | Non-global | **`$7.92`** | `$0.396` | 95% | `$9.90` (`1.25x`) | `$39.60` |
+| **`Gemini 4 Carbon` (Priority)** | Global | `$7.20` | `$0.360` | 95% | `$9.00` (`1.25x`) | `$36.00` |
+| **`Gemini 4 Carbon` (Standard)** | Non-global | `$4.40` | `$0.220` | 95% | `$5.50` (`1.25x`) | `$22.00` |
+| **`Gemini 4 Carbon` (Standard)** | Global | **`$4.00`** | `$0.200` | 95% | `$5.00` (`1.25x`) | `$20.00` |
+| **`Gemini 3.1 Pro Preview` (Std `>200K`)** | Global | `$4.00` | `$0.400` | 90% | `N/A` | `$18.00` |
+| **`Gemini 4 Neon` (Standard)** | Global | `$3.00` | `$0.150` | 95% | `$3.75` (`1.25x`) | `$15.00` |
+
+*Official Pricing Sources (`2026-12-30`): [Google Cloud Vertex AI Pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing) and [Google Gemini API Pricing](https://ai.google.dev/gemini-api/docs/pricing). Note: On `2026-12-30`, Vertex AI lists implicit caching with no write fee (`N/A` write column on Carbon), while the Gemini API notice schedules a `1.25x` cache-write fee starting `2027-01-12` (`$5.00`–`$9.90` on Carbon, `$7.50`–`$14.85` on Titanium) for guaranteed 5-minute TTLs (opt-out available). On our test project, `Gemini Titanium` returned `404` on the `global` `count_tokens` probe, making **`Gemini 4 Carbon` (`$4.00`–`$7.92`)** the highest live-verified tier and **`Gemini Titanium` (`$6.00`–`$11.88`)** the published model-card ceiling.*
+
+### Table B3: All-Cohort Savings (`$/1M` Calls) & `tokens/$` Across `0% -> 100%` Attenuation
+| Cohort (Mean Cut / Call) | Cloud Tier | Uncached `tokens/$` | `h = 0%` (`$/1M`) | `h = 50%` (`$/1M`) | `h = 90%` (`$/1M`) | `h = 100%` (`$/1M`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`202` All Audited (`726.71` DB)** | `Carbon Std Global ($4.00)` | `250,000` | `$2,906.85` | `$1,526.10` | `$421.49` | `$145.34` |
+| **`202` All Audited (`726.71` DB)** | `Titanium Std Global ($6.00)` | `166,667` | `$4,360.28` | `$2,289.15` | `$632.24` | `$218.01` |
+| **`202` All Audited (`726.71` DB)** | `Carbon Pri Reg ($7.92)` | `126,263` | `$5,755.57` | `$3,021.67` | `$834.56` | `$287.78` |
+| **`202` All Audited (`726.71` DB)** | `Titanium Pri Reg ($11.88)` | `84,175` | `$8,633.35` | `$4,532.51` | `$1,251.84` | `$431.67` |
+| **`200` Non-Null (`952.67` GemBPE)** | `Carbon Std Global ($4.00)` | `250,000` | `$3,810.70` | `$2,000.62` | `$552.55` | `$190.54` |
+| **`200` Non-Null (`952.67` GemBPE)** | `Titanium Std Global ($6.00)` | `166,667` | `$5,716.05` | `$3,000.93` | `$828.83` | `$285.80` |
+| **`200` Non-Null (`952.67` GemBPE)** | `Carbon Pri Reg ($7.92)` | `126,263` | `$7,545.19` | `$3,961.22` | `$1,094.05` | `$377.26` |
+| **`200` Non-Null (`952.67` GemBPE)** | `Titanium Pri Reg ($11.88)` | `84,175` | `$11,317.78` | `$5,941.83` | `$1,641.08` | `$565.89` |
+| **`181` Clean-Gated (`917.39` GemBPE)** | `Carbon Std Global ($4.00)` | `250,000` | **`$3,669.55`** | `$1,926.51` | `$532.08` | **`$183.48`** |
+| **`181` Clean-Gated (`917.39` GemBPE)** | `Titanium Std Global ($6.00)` | `166,667` | `$5,504.32` | `$2,889.77` | `$798.13` | `$275.22` |
+| **`181` Clean-Gated (`917.39` GemBPE)** | `Carbon Pri Reg ($7.92)` | `126,263` | `$7,265.70` | `$3,814.49` | `$1,053.53` | `$363.29` |
+| **`181` Clean-Gated (`917.39` GemBPE)** | `Titanium Pri Reg ($11.88)` | `84,175` | **`$10,898.55`** | `$5,721.74` | `$1,580.29` | **`$544.93`** |
+| **`127` V4 Soaked (`849.46` GemBPE)** | `Carbon Std Global ($4.00)` | `250,000` | `$3,397.86` | `$1,783.88` | `$492.69` | `$169.89` |
+| **`127` V4 Soaked (`849.46` GemBPE)** | `Titanium Std Global ($6.00)` | `166,667` | `$5,096.79` | `$2,675.81` | `$739.03` | `$254.84` |
+| **`127` V4 Soaked (`849.46` GemBPE)** | `Carbon Pri Reg ($7.92)` | `126,263` | `$6,727.76` | `$3,532.07` | `$975.53` | `$336.39` |
+| **`127` V4 Soaked (`849.46` GemBPE)** | `Titanium Pri Reg ($11.88)` | `84,175` | `$10,091.64` | `$5,298.11` | `$1,463.29` | `$504.58` |
+
+### Table B3b: `clean_181` (`917.39` tok/call) Sensitivity — Implicit Cache vs. `2027-01-12` `1.25x` Write Fee
+| Cache Hit `h` | Carbon `P_eff` (`Impl / 1.25xW`) | Carbon `tok/$` (`Impl / 1.25xW`) | Carbon `$/1M` (`Impl / 1.25xW`) | Titanium Pri `tok/$` (`Impl`) | Titanium Pri `$/1M` (`Impl`) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| `0%` | `$4.0000 / $4.0000` | `250,000 / 250,000` | `$3,669.55 / $3,669.55` | `84,175` | `$10,898.55` |
+| `25%` | `$3.0500 / $3.8000` | `327,869 / 263,158` | `$2,798.03 / $3,486.07` | `110,394` | `$8,310.15` |
+| `50%` | `$2.1000 / $2.6000` | `476,190 / 384,615` | `$1,926.51 / $2,385.21` | `160,333` | `$5,721.74` |
+| `75%` | `$1.1500 / $1.4000` | `869,565 / 714,286` | `$1,054.99 / $1,284.34` | `292,783` | `$3,133.33` |
+| `90%` | `$0.5800 / $0.6800` | `1,724,138 / 1,470,588` | `$532.08 / $623.82` | `580,518` | `$1,580.29` |
+| `95%` | `$0.3900 / $0.4400` | `2,564,103 / 2,272,727` | `$357.78 / $403.65` | `863,334` | `$1,062.61` |
+| `100%` | `$0.2000 / $0.2000` | `5,000,000 / 5,000,000` | `$183.48 / $183.48` | `1,683,502` | `$544.93` |
+
+*Cache-Write Sensitivity Note: Under the post-`2027-01-12` `1.25x` write model (`P_eff_write(h) = P_in x (1.25 x (1 - h) + h x (1 - d))` for `h > 0`, opting out at `h = 0`), caching breaks even at `h >= 20.8%` (`>= 1.26` calls per write) and lowers `h = 50%` discount attenuation from `0.525 x P_in` to `0.650 x P_in` (`+23.8%` higher effective input rate and savings).*
+
+> **Worked Example — Tracing `clean_181` & Live `gemini-4-carbon` `usage_metadata` Verification:**
+> 1. **Single Call -> Full Corpus -> Fleet Scale:** On `clean_181` (`917.39` Gemini BPE tokens saved/call; `166,047` total saved across `181` repos), one uncached call saves **`$0.00367`** on `Gemini 4 Carbon` Global Standard (`$4.00/1M`) and **`$0.01090`** on `Gemini Titanium` Priority Regional (`$11.88/1M`). Running the entire `181`-prompt corpus once saves **`$0.6642 -> $0.0332`** (`Carbon Std`) or **`$1.9726 -> $0.0986`** (`Titanium Pri Reg`) across `h: 0% -> 100%`. Scaling to `1M` calls per repo (`181M` calls) yields **`$664,188 -> $33,209`** (`Carbon Std`) and **`$1,972,638 -> $98,632`** (`Titanium Pri Reg`). Because `166,047 / 115,035 = 1.4434`, every `$1.00` spent on uncached `Gemini 4 Carbon` Global Standard under LEX (`250,000` LEX tokens) avoids **`360,862` Control tokens (`$1.443` saved)**.
+> 2. **Live Non-Batch `gemini-4-carbon` `usage_metadata` Proof (`defect_id=3`, `max_output_tokens=32`, `temperature=0.0`):** Calling synchronous `count_tokens` vs. live `generate_content` verified that pre-call tokenization tracks actual billed input tokens within `0.2%`: Control went from `count_tokens = 1,432` to `usage_metadata.prompt_token_count = 1,473` (`+41` wrapper tokens), while LEX went from `75` to `119` (`+44` wrapper tokens)—an observed input cut of `-1,357` (`-94.8%`) vs. `-1,354` billed (`-91.9%`), with `thoughts_token_count = 32` billed at the `5x` output rate (`$20/1M` Global Standard).
+
+### Table B4: Local Silicon Energy Analogs (`V4 NVML`) & Attenuated Cloud-to-Silicon Exchange Rate (`PUE = 1.3`)
+| Local V4 NVML Analog (Matched GemBPE `dTok`) | `DC kWh/1M` (`PUE 1.3`) | Cloud Tier | `h = 0%` (`$/kWh · kJ/$`) | `h = 50%` (`$/kWh · kJ/$`) | `h = 90%` (`$/kWh · kJ/$`) | `h = 100%` (`$/kWh · kJ/$`) |
+| :--- | :---: | :--- | :---: | :---: | :---: | :---: |
+| **`gemma4:26b` `prefill_only`** (`175.48 J`, `1,106.71`) | `63.37` | `Carbon Std ($4.00)` | **`$69.86`** · `39.6` | `$36.68` · `75.5` | `$10.13` · `273.4` | **`$3.49`** · `792.8` |
+| **`gemma4:26b` `prefill_only`** (`175.48 J`, `1,106.71`) | `63.37` | `Titanium Pri ($11.88)` | **`$207.48`** · `13.3` | `$108.93` · `25.4` | `$30.08` · `92.0` | **`$10.37`** · `266.9` |
+| **`gemma4:26b` `cold`** (`124.53 J`, `1,110.11`) | `44.97` | `Carbon Std ($4.00)` | **`$98.74`** · `28.0` | `$51.84` · `53.4` | `$14.32` · `193.4` | **`$4.94`** · `560.9` |
+| **`gemma4:26b` `cold`** (`124.53 J`, `1,110.11`) | `44.97` | `Titanium Pri ($11.88)` | **`$293.26`** · `9.4` | `$153.96` · `18.0` | `$42.52` · `65.1` | **`$14.66`** · `188.9` |
+| **`gemma4:31b` `prefill_only`** (`827.87 J`, `2,164.35`) | `298.95` | `Carbon Std ($4.00)` | **`$28.96`** · `95.6` | `$15.20` · `182.1` | `$4.20` · `659.5` | **`$1.45`** · `1,912.5` |
+| **`gemma4:31b` `prefill_only`** (`827.87 J`, `2,164.35`) | `298.95` | `Titanium Pri ($11.88)` | **`$86.01`** · `32.2` | `$45.15` · `61.3` | `$12.47` · `222.0` | **`$4.30`** · `643.9` |
+| **`gemma4:31b` `cold`** (`847.68 J`, `2,164.35`) | `306.11` | `Carbon Std ($4.00)` | **`$28.28`** · `97.9` | `$14.85` · `186.5` | `$4.10` · `675.3` | **`$1.41`** · `1,958.3` |
+| **`gemma4:31b` `cold`** (`847.68 J`, `2,164.35`) | `306.11` | `Titanium Pri ($11.88)` | **`$84.00`** · `33.0` | `$44.10` · `62.8` | `$12.18` · `227.4` | **`$4.20`** · `659.4` |
+| **`V4 OLS` Causal Slope** (`107.97 J / 1k tok`) | `38.99` | `Carbon Std ($4.00)` | **`$102.59`** · `27.0` | `$53.86` · `51.4` | `$14.88` · `186.2` | **`$5.13`** · `539.8` |
+| **`V4 OLS` Causal Slope** (`107.97 J / 1k tok`) | `38.99` | `Titanium Pri ($11.88)` | **`$304.70`** · `9.1` | `$159.97` · `17.3` | `$44.18` · `62.7` | **`$15.24`** · `181.8` |
+| **`warm_prefix` Dual-Cache Floor** (`h_loc = 100%`) | `0.00` | `Carbon Std / Tit Pri` | `$0.00` · `0.0` | `$0.00` · `0.0` | `$0.00` · `0.0` | `$0.00` · `0.0` |
+
+> **Watch Out — Four Guardrails That Keep This Financial Model Honest (`Law 90.92`):**
+> 1. **`5x` Output & Thinking-Token Leverage (`6/90` RED Holdbacks):** Output and reasoning tokens cost **`5x`** input tokens (`$20/$4` on Carbon; `$59.40/$11.88` on Titanium). Because V4 `cold` `eval_tokens` stayed nearly neutral (`100.3 -> 98.1`, `-2.2%`; `26b` `99.1 -> 97.2`; `31b` `110.4 -> 105.5`), input-only savings remain conservative on valid compacts—but on the `6/90` RED holdbacks where `eval_tokens` expanded `+73%` to `+225%`, a `5x` output surcharge swamps input savings, which is why `Law 90.92` blocks them from upstream filing.
+> 2. **Why `gemma4:31b` Shows `2,164` Token Cuts vs. `1,110` on `26b`:** `gemma4:31b` ran on a heavier `37`-repo subset (`3,035 -> 871` Gemini BPE tokens) rather than the full `126`-repo `26b` cohort (`1,729 -> 619`). Notice also that Ollama's `~42–44` chat-template/nonce overhead cancels out to within `<= 0.1%` in `Delta_tok` (`1,109.42` Gemma4 vs. `1,110.11` Gemini BPE on `26b cold`; `2,165.84` vs. `2,164.35` on `31b cold`).
+> 3. **Dual-Cache Boundary (`h = h_loc -> 100%`):** When *both* cloud prompt caching (`95%` off) and local `warm_prefix` KV caching (`p = 0.764` GPU parity -> `0.00 kWh` marginal prefill) are active, Table B4's bottom row records `$0.00 / kWh` (`0.0 kJ/$`) while cloud input savings stay floored at the `5%` residual (`$183.48`–`$544.93 / 1M` on `clean_181`).
+> 4. **Offline Reproducibility:** Every number in Tables B1–B4 is computed in double precision by `python3 scripts/compute_financial_appendix.py` (with `--json` export and optional `--pg-dsn` / `--vertex-probe-pair` verification flags) requiring zero database or cloud credentials in CI.
+
+---
+
 *Repository: `smichalove/poets-guide-lex-ai-laws` · Archived Preprint DOI: [`10.5281/zenodo.25726812`](https://doi.org/10.5281/zenodo.25726812) · License: `MIT OR Apache-2.0`*

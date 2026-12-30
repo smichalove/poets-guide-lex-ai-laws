@@ -145,6 +145,16 @@ def _colgroup_for_headers(headers: list[str]) -> str:
         widths = [50.0, 50.0]
     elif n == 3 and "term" in joined:
         widths = [20.0, 45.0, 35.0]
+    elif n == 6 and "prompt cohort" in joined and "gemini bpe" in joined:
+        widths = [20.0, 5.0, 18.0, 19.0, 19.0, 19.0]
+    elif n == 7 and "cache read" in joined and "cache write" in joined:
+        widths = [29.0, 11.0, 11.0, 12.0, 9.0, 15.0, 13.0]
+    elif n == 7 and "uncached" in joined and "h = 50%" in joined:
+        widths = [18.0, 22.0, 16.0, 11.0, 11.0, 11.0, 11.0]
+    elif n == 6 and "cache hit h" in joined and "1.25xw" in joined:
+        widths = [9.0, 19.0, 20.0, 20.0, 16.0, 16.0]
+    elif n == 7 and "dc kwh" in joined and "cloud tier" in joined:
+        widths = [22.0, 10.0, 16.0, 13.0, 13.0, 13.0, 13.0]
     else:
         eq = round(100.0 / max(1, n), 2)
         widths = [eq] * n
