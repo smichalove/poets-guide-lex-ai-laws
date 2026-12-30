@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Compile Markdown lab notes and embedded PNG figures into a Palimpsest PDF.
+"""Compile Markdown teaching lab notes and embedded PNG figures into a PDF monograph.
 
-Embeds local OpenType CFF Palimpsest fonts (when installed) with the mandatory
-82-glyph ``unicode-range`` fallback guard and ``font-synthesis: none``, converts
-Markdown prose, tables, lists, blockquotes, links, and ``![caption](path)``
-figures into print-ready HTML5, compiles via headless Chrome, and runs Gate G7
-text/tofu/right-edge verification via PyMuPDF (``fitz``) when available.
+Converts Markdown prose, color-coded inline teaching callout boxes (Plain-English
+Concept, Worked Example, Common Mistake / Watch Out, Author's Note, Disclaimer),
+navy-header zebra tables, FAQ cards, lists, links, and ``![caption](path)``
+figures into a publication-grade HTML5 document styled after the LEX Teaching
+Paper monograph (clean CID TrueType Georgia/Liberation Serif with zero Type-3
+glyph splitting) and compiles via headless Chrome.
 
 Copyright (c) 2026 Steven Michalove
 SPDX-License-Identifier: MIT OR Apache-2.0
@@ -23,10 +24,6 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-_PALIMPSEST_RANGE = (
-    "U+0020-0022, U+0024, U+0027-0029, U+002C-002E, U+0030-003B, U+003F, "
-    "U+0041-005A, U+0061-007A, U+2013-2014, U+2018-2019, U+201C-201D"
-)
 _CSS_PATH = (
     Path(__file__).resolve().parent.parent
     / "assets"
@@ -56,30 +53,6 @@ def _find_chrome() -> str:
     if chrome is None:
         raise RuntimeError("No Chrome or Chromium executable found on PATH.")
     return chrome
-
-
-def _font_face_css() -> str:
-    """Build ``@font-face`` rules for local Palimpsest OTF fonts when present.
-
-    Returns:
-        str: CSS ``@font-face`` declarations using base64-embedded OTF data URIs,
-        or an empty string when local fonts are not installed.
-    """
-    for base in (Path.home() / ".local/share/fonts", Path.home() / "Library/Fonts"):
-        reg = base / "Palimpsest-Regular.otf"
-        press = base / "Palimpsest-Press.otf"
-        if reg.is_file() and press.is_file():
-            r_b64 = base64.b64encode(reg.read_bytes()).decode("ascii")
-            p_b64 = base64.b64encode(press.read_bytes()).decode("ascii")
-            return (
-                "@font-face { font-family: 'Palimpsest'; font-weight: 400; font-style: normal; "
-                f"src: url('data:font/otf;base64,{r_b64}') format('opentype'); "
-                f"unicode-range: {_PALIMPSEST_RANGE}; }}\n"
-                "@font-face { font-family: 'Palimpsest Press'; font-weight: 400; font-style: normal; "
-                f"src: url('data:font/otf;base64,{p_b64}') format('opentype'); "
-                f"unicode-range: {_PALIMPSEST_RANGE}; }}\n"
-            )
-    return ""
 
 
 def _render_inline(text: str) -> str:
@@ -157,17 +130,21 @@ def _colgroup_for_headers(headers: list[str]) -> str:
     elif n == 9 and "v4 regime" in joined:
         widths = [12.0, 9.5, 6.5, 11.0, 9.5, 10.5, 14.5, 11.0, 15.5]
     elif n == 8 and "model & architecture" in joined:
-        widths = [14.5, 12.0, 9.5, 10.5, 10.5, 13.0, 17.0, 13.0]
+        widths = [14.5, 12.0, 9.5, 11.5, 10.5, 13.0, 16.0, 13.0]
     elif n == 5 and "predictor" in joined:
         widths = [26.0, 15.0, 7.0, 10.0, 42.0]
     elif n == 7 and "control accuracy" in joined:
         widths = [17.0, 12.0, 11.0, 11.0, 10.0, 19.0, 20.0]
     elif n == 8 and "repository" in joined:
-        widths = [5.0, 21.0, 9.0, 7.0, 12.0, 22.0, 13.0, 11.0]
+        widths = [6.5, 20.0, 9.0, 7.0, 12.0, 21.5, 13.0, 11.0]
     elif n == 6 and "cohort" in joined and "merged" in joined:
-        widths = [16.0, 6.0, 6.0, 7.5, 7.5, 57.0]
+        widths = [16.0, 6.0, 6.0, 8.5, 8.0, 55.5]
     elif n == 6 and "overlap cohort" in joined:
         widths = [25.0, 12.0, 6.5, 16.5, 19.0, 21.0]
+    elif n == 2 and "before" in joined and "after" in joined:
+        widths = [50.0, 50.0]
+    elif n == 3 and "term" in joined:
+        widths = [20.0, 45.0, 35.0]
     else:
         eq = round(100.0 / max(1, n), 2)
         widths = [eq] * n
@@ -223,8 +200,34 @@ def _render_figure(caption: str, rel_src: str, md_dir: Path) -> str:
     )
 
 
+def _render_blockquote(q_lines: list[str]) -> str:
+    """Classify and render a Markdown blockquote into a color-coded teaching callout.
+
+    Args:
+        q_lines (list[str]): Consecutive lines stripped of leading ``> `` markers.
+
+    Returns:
+        str: Styled HTML callout box (concept, example, trap, author, or disclaimer).
+    """
+    joined = "<br/>".join(_render_inline(ln) for ln in q_lines if ln.strip())
+    first = q_lines[0].lower() if q_lines else ""
+    if "plain-english" in first or "how to read" in first or "concept:" in first:
+        cls = "box-concept"
+    elif "worked example" in first or "why it matters" in first or "analogy:" in first:
+        cls = "box-example"
+    elif "watch out" in first or "common mistake" in first or "trap:" in first:
+        cls = "box-trap"
+    elif "author's note" in first:
+        cls = "box-author"
+    elif "faq:" in first or first.startswith("**q"):
+        return f'<div class="faq-card">{joined}</div>'
+    else:
+        cls = "box-disclaimer"
+    return f'<blockquote class="{cls}">{joined}</blockquote>'
+
+
 def markdown_to_html(md_text: str, md_dir: Path) -> str:
-    """Convert lab notes Markdown into structured HTML body fragments.
+    """Convert teaching lab notes Markdown into structured monograph HTML.
 
     Args:
         md_text (str): Full UTF-8 Markdown document text.
@@ -237,9 +240,9 @@ def markdown_to_html(md_text: str, md_dir: Path) -> str:
     lines = cleaned.splitlines()
     out: list[str] = []
     i = 0
+    seen_title = False
     while i < len(lines):
-        ln = lines[i]
-        stripped = ln.strip()
+        stripped = lines[i].strip()
         if not stripped:
             i += 1
             continue
@@ -253,7 +256,24 @@ def markdown_to_html(md_text: str, md_dir: Path) -> str:
             i += 1
             continue
         if stripped.startswith("# "):
-            out.append(f"<h1>{_render_inline(stripped[2:].strip())}</h1>")
+            title_txt = _render_inline(stripped[2:].strip())
+            if not seen_title:
+                seen_title = True
+                i += 1
+                meta_lines: list[str] = []
+                while i < len(lines) and (not lines[i].strip() or lines[i].strip().startswith("**Author:") or lines[i].strip().startswith("**License:") or lines[i].strip().startswith("**Repository:")):
+                    if lines[i].strip():
+                        meta_lines.append(_render_inline(lines[i].strip()))
+                    i += 1
+                meta_html = "<br/>".join(meta_lines)
+                out.append(
+                    '<div class="hero">'
+                    '<div class="hero-kicker">LEX Prompting · Empirical Teaching Paper &amp; Bare-Metal Field Guide</div>'
+                    f"<h1>{title_txt}</h1>"
+                    f'<div class="hero-meta">{meta_html}</div></div>'
+                )
+                continue
+            out.append(f'<h1 class="mod-head">{title_txt}</h1>')
             i += 1
             continue
         if stripped.startswith("## "):
@@ -266,10 +286,10 @@ def markdown_to_html(md_text: str, md_dir: Path) -> str:
             continue
         if stripped.startswith("> "):
             q_lines: list[str] = []
-            while i < len(lines) and lines[i].strip().startswith("> "):
-                q_lines.append(lines[i].strip()[2:])
+            while i < len(lines) and lines[i].strip().startswith(">"):
+                q_lines.append(lines[i].strip().lstrip(">").strip())
                 i += 1
-            out.append(f"<blockquote>{_render_inline(' '.join(q_lines))}</blockquote>")
+            out.append(_render_blockquote(q_lines))
             continue
         if stripped.startswith("|") and i + 1 < len(lines) and "---" in lines[i + 1]:
             t_lines: list[str] = []
@@ -301,19 +321,25 @@ def markdown_to_html(md_text: str, md_dir: Path) -> str:
             if (
                 not cur
                 or cur == "---"
-                or cur.startswith(("#", "> ", "- ", "|", "!["))
+                or cur.startswith(("#", ">", "- ", "|", "!["))
                 or _OL_RE.match(cur)
             ):
                 break
             p_lines.append(cur)
             i += 1
-        joined_p = "<br/>".join(_render_inline(pl) for pl in p_lines)
-        out.append(f"<p>{joined_p}</p>")
+        raw_p = " ".join(p_lines)
+        rendered_p = "<br/>".join(_render_inline(pl) for pl in p_lines)
+        if raw_p.startswith("**TL;DR:**"):
+            out.append(f'<div class="tldr-sec">{rendered_p}</div>')
+        elif raw_p.startswith("**Teaching Objective:**"):
+            out.append(f'<div class="teach-obj">{rendered_p}</div>')
+        else:
+            out.append(f"<p>{rendered_p}</p>")
     return "\n".join(out)
 
 
 def compile_labnotes_pdf(md_path: Path, pdf_path: Path) -> None:
-    """Compile a lab notes Markdown file and its embedded figures to Palimpsest PDF.
+    """Compile a lab notes Markdown file and its embedded figures to PDF.
 
     Args:
         md_path (Path): Source Markdown manuscript path.
@@ -323,7 +349,7 @@ def compile_labnotes_pdf(md_path: Path, pdf_path: Path) -> None:
     body_html = markdown_to_html(md_path.read_text(encoding="utf-8"), md_path.parent)
     doc = (
         '<!doctype html><html><head><meta charset="utf-8"/>'
-        f"<style>{_font_face_css()}\n{base_css}</style></head>"
+        f"<style>{base_css}</style></head>"
         f"<body>{body_html}</body></html>"
     )
     chrome = _find_chrome()
@@ -348,7 +374,7 @@ def compile_labnotes_pdf(md_path: Path, pdf_path: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entrypoint compiling Markdown lab notes to a Palimpsest PDF.
+    """CLI entrypoint compiling Markdown teaching lab notes to PDF.
 
     Args:
         argv (list[str] | None): Optional CLI argument vector.
@@ -356,12 +382,12 @@ def main(argv: list[str] | None = None) -> int:
     Returns:
         int: Process exit code ``0`` upon successful compilation.
     """
-    parser = argparse.ArgumentParser(description="Compile lab notes Markdown to Palimpsest PDF.")
+    parser = argparse.ArgumentParser(description="Compile teaching lab notes Markdown to PDF.")
     parser.add_argument("--input", type=Path, required=True, help="Source Markdown file.")
     parser.add_argument("--output", type=Path, required=True, help="Destination PDF file.")
     args = parser.parse_args(argv)
     compile_labnotes_pdf(args.input, args.output)
-    print(f"PALIMPSEST_PDF_BUILT: {args.output} ({args.output.stat().st_size:,} bytes)")
+    print(f"TEACHING_PDF_BUILT: {args.output} ({args.output.stat().st_size:,} bytes)")
     return 0
 
 

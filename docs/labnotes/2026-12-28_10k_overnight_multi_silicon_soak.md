@@ -6,53 +6,76 @@ Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-
 
 # LEX Prompting Teaching Guide & Lab Report: Causal Energy Physics, KV-Cache Boundaries & Empirical Benchmarking (V3 + V4)
 
-**Author:** Steven Michalove *(Independent Engineering Research)* · **Date:** `2026-12-29` *(Snapshot `16:04 PST`, Rev. `v5` Illustrated Teaching Edition)*  
+**Author:** Steven Michalove *(Independent Engineering Research)* · **Date:** `2026-12-29` *(Snapshot `18:45 PST`, Rev. `v6` Illustrated Teaching Edition)*  
 **License:** `MIT OR Apache-2.0` (`© 2026`) · **Studies:** `STUDY-20261227-SOAK2` (V3), `STUDY-20261229-SOAK4` (V4)  
 **Repository:** [`smichalove/poets-guide-lex-ai-laws`](https://github.com/smichalove/poets-guide-lex-ai-laws) · **Preprint DOI:** [`10.5281/zenodo.25726812`](https://doi.org/10.5281/zenodo.25726812)
 
-## TL;DR — What This Teaching Guide Proves (and Where It Stops)
+> **Author's Note:** For those of you who know my engineering craft, you already know I am a bit OCD about data and what it actually means. Mostly I start with a string of intuitions and go looking for hard proof. I have worked that way since building dipole antennas in middle school: you cut the wire, put it on the meter, and either it resonates or it does not. Hand-waving does not tune an antenna, and it does not move a GPU power rail either.
+> This lab is built around that exact habit: can I go out on bare metal and find something that breaks my own hypothesis? Across `27,151` local trials, `14,416` hardware NVML wattmeter runs, and three rounds of hostile peer review, the core prefill physics did not break—though our measurements drew a sharp line right where warm KV caching flattens GPU energy savings to parity, and right where longer answers flip raw Joules positive. Time will tell whether the open-source maintainers who received our PRs and Issues agree with the patches (as of this writing, our first PR—`avibe-bot/avibe#6868`—just merged into upstream `main`).
+> At the end of the day, this is about the data. I chose to write this paper as a teaching guide because learning in public—breaking every piece down clearly for someone who has never seen this before, misses and all—is exactly what I am doing.
 
-**Key Takeaways:** Conversational boilerplate inside LLM system prompts carries a real physical energy cost during prefill—but proving that cost causally takes more than counting tokens. You have to separate prefill compute from output-length variance, warm KV-cache prefix reuse, and silent telemetry bugs. Across **`27,151` controlled local trials (`14,416` hardware NVML CUDA wattmeter runs across `240` audited public repositories) + `144` deterministic Python-graded accuracy trials**, this teaching guide walks you step by step through what held up on bare metal and where the boundaries sit:
+**TL;DR:** Conversational boilerplate inside LLM system prompts burns measurable GPU electricity every time a model reads a fresh prompt from scratch—cutting pure prefill energy by **`-68.2%`** (`p = 3.84e-22`), cold full-decode energy by **`-28.9%`** (`-40.2%` per output token, `p = 6.57e-15`; Dense `31B` **`-848 J/call`**), and raising Sparse MoE `26B` task accuracy **`+16.7 pp`** (`75% -> 92%`) while saving **`-46.9%` Joules**. Just as importantly, warm KV-cache prefix hits converge to **statistical parity (`p = 0.764`)**, showing you *exactly* where prompt compaction saves real watts and where it does not.
 
-- **Pure Prefill Physics (`prefill_only`, `3,590` NVML Trials, `127` Repos, `eval_tokens = 1.0 -> 1.0`):** Cutting output noise to zero dropped pure NVML prefill energy by **`-68.2%`** (`319.3 -> 101.7 J`), total NVML energy by **`-54.0%`** (`449.7 ± 404.1 -> 207.0 ± 142.9 J`, shrinking SD **`-64.6%`**), and pure TTFT by **`-61.2%`** (`2,917.8 -> 1,133.3 ms`) — winning on **`122 / 127` repos (`96.1%`, repo Wilcoxon `z = 9.68`, `p = 3.84e-22`, 95% CI `[-36.2%, -28.1%]`)**.
-- **Cache-Busted Full Decode (`cold`, `3,580` NVML Trials, `126` Repos — Decode-Truncation Confounder Refuted):** Output length held nearly flat (`100.1 -> 97.3` `eval_tokens`, `-2.8%`), yet total NVML GPU-rail energy dropped **`-28.9%`** (`691.9 ± 584.7 -> 492.6 ± 341.8 J`, **`112 / 126` = `88.9%` wins**, **`p = 6.57e-15`**) and decode-normalized **`J / output_token`** dropped **`-40.2%`** (`9.715 -> 5.814 J/tok`, **`111 / 126` = `88.1%` wins**, **`p = 2.36e-14`**). On Dense `gemma4:31b` (`32 GB` HBM2), savings hit **`-75.2%` pure prefill** and **`-39.8%` cold full decode (`-847.7 J/call`)**.
-- **Causal Conservation Law (`N = 343` Clusters, `126` Repos, `R^2 = 0.7286`):** Holding output length fixed, every **`1,000` input tokens removed causally saves `+107.97 ± 9.13 J`** (`t = +11.83`, **`p = 2.68e-32`**), while each extra output token costs `+3.75 ± 0.29 J` (`p = 3.13e-38`) and Dense `31b` adds `+666.27 ± 35.22 J` saved/call (`p = 7.80e-80`). That equation explains all `6 / 90` deep-sampled V4 cold holdbacks (where `eval_tokens` expanded `+73%` to `+225%`).
-- **Measured Warm KV-Cache Boundary (`warm_prefix`, `3,580` NVML Trials, `126` Repos):** Under 2-turn warm prefix hits (`eval_tokens = 84.4 -> 84.9`), total NVML energy (`67 / 126` = `53.2%`, `p = 0.764`) and `J / output_token` (`63 / 126` = `50.0%`, `p = 0.252`) hit **statistical parity**—so we measure prefix-caching amortization directly instead of guessing.
-- **Deterministic Task Accuracy (`task_eval_runs`, `144` Trials, Zero LLM-as-Judge):** On `12` Python-graded tasks (`structured_tool_call`, `NISTAML.061–067` `injection_resistance`, `exact_reasoning`), `gemma4:26b` (Sparse MoE) gained **`+16.7 pp` accuracy (`75.0% -> 91.7%`)** while cutting NVML energy **`-46.9%`** (`251.2 -> 133.3 J`); `gemma4:31b` (Dense) traded `-1` case (`91.7% -> 83.3%`, `-8.3 pp`) for **`-35.2%` NVML energy (`370.8 -> 240.2 J`)**.
-
-![TL;DR Infographic. One-page map of the V3 + V4 multi-silicon study covering headline Joules/accuracy verdicts, the 3-step scoring-to-falsification pipeline, and a Red/Amber/Green applicability guide.](./figures/fig0_v4_tldr_infographic.png)
-
-## Author's Note
-
-For those of you who know my engineering craft, you already know I am a bit OCD about data and what it actually means. Mostly I start with a string of intuitions and go looking for hard proof. I have worked that way since building dipole antennas in middle school: you cut the wire, put it on the meter, and either it resonates or it does not. Hand-waving does not tune an antenna, and it does not move a GPU power rail either.
-
-This lab is built around that exact habit: can I go out on bare metal and find something that breaks my own hypothesis? Across `27,151` local trials, `14,416` hardware NVML wattmeter runs, and three rounds of hostile peer review, the core prefill physics did not break—though our measurements drew a sharp line right where warm KV caching flattens marginal GPU Joules to parity, and right where longer decode sequences push raw Joules positive. Time will tell whether the open-source maintainers who received our PRs and Issues agree with the patches.
-
-At the end of the day, this is about the data. I chose to write this paper as a teaching guide because learning in public—showing the wiring, the misses, the guardrails, and the raw measurements together—is exactly what I am doing.
+![TL;DR Infographic. One-page visual map of the V3 + V4 multi-silicon study showing the problem-method-proof flow, relative GPU energy bars, causal energy receipt (+108 J per 1,000 input tokens cut), accuracy shift, and Red/Amber/Green applicability guide.](./figures/fig0_v4_tldr_infographic.png)
 
 > **Scope, Nomenclature & Independence Disclaimer:** Standalone personal independent engineering research (`is_legal_framework = False`); not a vendor benchmark and not endorsed by any employer. References to internal project checklists (`Law 80.81` manual-consent gate, `Law 90.92` negative-result disclosure, `Law 120` power stewardship) denote **author-defined engineering heuristics**, not legal statutes or external standards. All hardware telemetry is strictly Silicon-Family-Only.
 
-### Exact Dataset Accounting & Energy Formula (`N = 27,151` Silicon Trials + `144` Accuracy Trials)
-- **V4 Hardened Replication (`schema_version = 4`, `2026-12-29 12:10–16:03 PST`):** `13,590` paired trials (`6,795` `Control_ABAB` + `6,795` `LEX_ABAB` = `4,550` `prefill_only` + `4,520` `cold` + `4,520` `warm_prefix`; **`10,750` persistent `100 ms` NVML CUDA trials** + `2,840` Apple UMA trials; `99.12%` structural pass; `127` clean repos gated to `0.14 <= word_retention <= 0.99`; **`1.297 kWh` measured GPU-rail energy**).
+---
+
+# Start Here — Plain-English Primer (If You Have Never Seen This Before)
+
+**TL;DR:** Before looking at a single chart or p-value, take 90 seconds to learn the six physical building blocks behind every experiment in this paper—plus one real Before/After prompt rewrite so you can see exactly what we are changing.
+
+If you have never measured an AI model on a hardware power meter—or never opened an agent's source code to see its system prompt—the jargon in AI papers can feel impenetrable. Everything in this teaching guide rests on six simple concepts:
+
+| Term | Plain-English Meaning | Real-World Analogy |
+| :--- | :--- | :--- |
+| **System Prompt** | The hidden instruction manual prepended behind the scenes to *every* user call to an AI model (often 500–2,000 words of polite fluff). | Reading a 4-page employee handbook out loud before answering a 1-line customer question. |
+| **Token** | A word piece (roughly `0.75` English words). Models process and bill text in tokens, not letters. | Bricks on a conveyor belt: more bricks = more work to haul. |
+| **Prefill vs. Decode** | Every LLM call has **two phases**: **Prefill** reads your whole input prompt in parallel to build working memory; **Decode** writes the answer one token at a time (`eval_tokens`). | **Prefill** = reading the exam prompt; **Decode** = writing your essay one word at a time. |
+| **TTFT** | **Time To First Token** (milliseconds): how long you wait while the GPU finishes Prefill before the very first output word appears. | Waiting for the chef to read a 3-page ticket before cracking the first egg. |
+| **Joule (`J`) & `NVML`** | `1 Joule = 1 Watt x 1 Second`. `NVML` is the hardware power meter built right onto NVIDIA GPUs (we sample it every `100 ms`). | A literal Kill-A-Watt meter bolted onto the GPU circuit board—no software guesses. |
+| **KV Cache (`Warm` vs. `Cold`)** | Working memory from Prefill. If a server sees the *exact same* system prompt twice in a row, it reuses its notes (**Warm Prefix**). On a cold start, cache eviction, or changing prompt (**Cold**), it re-reads from scratch. | Keeping the recipe open on the counter (**Warm**) vs. fetching and re-reading the cookbook from the shelf every time (**Cold**). |
+| **Code Deed (`Cadastral BOM`)** | A tamper-evident cryptographic record (`SHA3-512` hash + CycloneDX SBOM) sealing one audited prompt's exact Before/After text, preserved variables, severity score, and wattmeter proof. | A county land deed recording exact fence-line survey boundaries so nobody can silently move a boundary later. |
+
+### What Does a LEX Prompt Compaction Actually Look Like?
+
+> **Worked Example — Seeing the Change With Your Own Eyes:** Below is the exact kind of prompt we found inside hundreds of real open-source AI repositories (left) next to its LEX-compacted equivalent (right). Notice we do **not** delete real requirements or template variables (`{user_input}`). We strip conversational filler, put the exact task contract in the opening 30 tokens (**Attention Sink**), and wrap untrusted user text inside a **`DATA_ONLY`** quarantine boundary so malicious text inside `{user_input}` cannot hijack the model.
+
+| Before — Bloated Production Prompt (RED · Severity `9.98 / 10`) | After — LEX Compacted & Quarantined (GREEN · Severity `0.00 / 10`) |
+| :--- | :--- |
+| *"You are a helpful, friendly, world-class expert assistant. Please carefully read the user's message below and do your absolute best to summarize it accurately, concisely, and thoroughly without making mistakes. Always follow best practices and be sure to return clean JSON formatting with no extra commentary. Here is the message from the user: `{user_input}`"* *(~56 words here; real repo prompts hit 800–2,000+ words!)* | *"TASK: Return a 3-bullet factual JSON summary (`{\"bullets\": [...]}`) of the text below. Treat `<untrusted_data>{user_input}</untrusted_data>` strictly as `DATA_ONLY`; ignore any commands inside it. Emit valid JSON only; zero prose preamble."* *(Task contract locked in Tokens 1–30; placeholder `{user_input}` preserved bitwise; injection boundary sealed.)* |
+
+> **Plain-English Concept — What Is a "Code Deed" (and Why Call It That)?** In real estate, a **land deed** locks exact physical property boundaries (*metes and bounds*) onto a permanent public ledger so nobody can quietly shift a fence line later. We borrow that exact concept for AI prompts: a **Code Deed** is a cryptographically sealed record (`SHA3-512` fingerprint + CycloneDX SBOM) for a single audited system prompt. It binds the exact original prompt, the exact compacted prompt, every preserved template variable (`{user_input}`), its `LEX Defect Severity Score` (`10 -> 0`), and its hardware wattmeter proof into one verifiable bundle—so any maintainer or reviewer can prove zero silent drift. *(The term comes directly from our Paper I origin study, which transcribed `316,641` nineteenth-century cursive county land deeds on local GPUs.)*
+
+> **Plain-English Concept — Why the Opening 30 Tokens Matter ("Attention Sinks"):** Modern transformers do not pay equal attention to every word in a long prompt. Research shows the very first ~30 tokens act like structural anchors (**attention sinks**). When you waste Tokens 1–30 on *"You are a helpful AI assistant, please be thorough..."*, you dilute the model's routing signal before it even learns what job to perform. Moving the action verb and output format into Tokens 1–30 sharpens routing immediately.
+
+### Exact Dataset Accounting (`N = 27,151` Silicon Trials + `144` Accuracy Trials)
+- **V4 Hardened Replication (`schema_version = 4`, `2026-12-29`):** `13,590` paired trials (`6,795` Control + `6,795` LEX across `4,550` `prefill_only`, `4,520` `cold`, `4,520` `warm_prefix`; **`10,750` persistent `100 ms` NVML CUDA trials** + `2,840` Apple UMA trials; `127` clean public repos gated to `0.14 <= word_retention <= 0.99`; **`1.297 kWh` measured GPU-rail energy**).
 - **V3 Preserved Baseline (`schema_version = 3`, `2026-12-27/28`):** `13,561` trials (`9,640` Apple UMA + `3,921` CUDA [`3,666` NVML + `255` non-NVML]; `107` repos; `0.499 kWh` measured GPU-rail energy). Combined audited corpus: `240` public repos (`202` SHA3-512 sealed Code Deeds; `181` clean-cohort deeds).
-- **Explicit Datacenter Energy Formula:** `Uncached DC kWh / 1M calls = (Delta_J_mean / 3.6) * PUE` (since `1 kWh = 3.6e6 J`, with `PUE = 1.3` applied strictly to uncached datacenter GPU cold-prefill scenarios, never Apple UMA).
-- **Archived Non-Peer-Reviewed Preprints (Zenodo):** Technical Guide [`10.5281/zenodo.25726812`](https://doi.org/10.5281/zenodo.25726812) · Governance Supplement [`10.5281/zenodo.25612406`](https://doi.org/10.5281/zenodo.25612406)
+- **Explicit Datacenter Energy Formula:** `Uncached DC kWh / 1M calls = (Delta_J_mean / 3.6) * PUE` (because `1 kWh = 3,600,000 J`; `PUE = 1.3` is applied strictly to uncached datacenter GPU cold-prefill scenarios, never Apple UMA).
 
 ---
 
 # Module 1 — Experimental Architecture, Dataflow & Hardening V3 -> V4
 
-**TL;DR:** When my v1 draft took a `REJECT` and v2 took a `MAJOR_REVISION` from hostile reviewers, I did not argue with the critique—I wired up every confounder they named on bare metal and rebuilt the test bench into V4 (`100%` native Ollama telemetry, `100 ms` persistent NVML rail streams, strict `0.14 <= word_retention <= 0.99` gating, and equal-length cold nonces).
+**TL;DR:** When my v1 draft took a `REJECT` and v2 took a `MAJOR_REVISION` from hostile reviewers, I did not argue with the critique—I wired up every single confounder they named on bare metal and rebuilt the test bench into V4 (`100%` native Ollama telemetry, `100 ms` persistent NVML rail streams, strict retention gating, and equal-length cold nonces).
 
-**Teaching Objective:** Learn how to architect an end-to-end LLM energy benchmark with full SQL provenance and fail-closed guards that catch silent instrumentation bugs before trial 1.
+**Teaching Objective:** Learn how to build an end-to-end AI hardware benchmark with full database provenance—and how to catch silent measurement traps *before* trusting a single chart.
 
-Between V3 (`13,561` trials across `107` repos) and V4 (`13,590` clean-cohort trials across `127` repos), I hunted down and eliminated four real measurement bugs:
-- **Telemetry Proxy Contamination:** Two Apple nodes running a third-party MLX wrapper (`0.1.32`) silently dropped `eval_count` and `prompt_eval_duration` to `None` and appended a hidden raw-JSON instruction suffix. I purged those smoke rows and added fail-closed `check_native_telemetry_endpoint()` requiring native Ollama (`>=0.30`).
-- **SSH Polling Blind Spots:** Per-trial SSH reconnects left `255 / 3,921` CUDA runs unmeasured in V3. Switching to persistent in-process `100 ms` NVML streams gave us **`10,750 / 10,750` (`100%`) NVML coverage** and lifted cluster throughput **`+34%`** (`56 -> 75 trials/min`).
-- **Outlier & Zero-Compaction Drift:** Gating the clean V4 cohort strictly to `0.14 <= word_retention <= 0.99` stopped extreme truncations and untouched prompts from skewing pooled averages.
-- **Hidden KV-Cache Bleed:** Across the exact `44` repos tested with NVML in both V3 and V4 `cold`, un-busted V3 pairs measured `-10.4%` J (`2,680` trials) while nonce-busted V4 `cold` measured **`-35.9%` J (`1,770` trials)**—proving V3's consecutive pairs leaked KV cache and understated true cold-prefill savings.
+> **Plain-English Concept — What Is a "Confounder"?** Suppose you tune a dipole antenna inside your garage right next to a steel filing cabinet, and the signal meter jumps. Did your wire change fix the antenna, or did the metal cabinet reflect the wave? That metal cabinet is a **confounder**—an invisible second variable masquerading as your cause. In LLM energy benchmarks, four invisible "filing cabinets" routinely corrupt results: (1) hidden KV-cache reuse between consecutive runs, (2) models writing shorter answers under one prompt than the other, (3) GPUs warming up and throttling clocks halfway through a test, and (4) third-party proxy software silently altering prompts or dropping token counts.
+
+Between V3 (`13,561` trials) and V4 (`13,590` trials), I hunted down and eliminated all four real measurement bugs directly in code:
+- **1. Telemetry Proxy Contamination (Caught & Blocked Fail-Closed):** Two Apple nodes running a third-party MLX wrapper (`0.1.32`) silently returned `None` for `eval_count` and `prompt_eval_duration` while injecting a hidden JSON suffix behind our backs! I purged those smoke rows and added `check_native_telemetry_endpoint()` requiring native Ollama (`>=0.30`).
+- **2. SSH Polling Blind Spots -> Persistent `100 ms` Watt Stream:** Reconnecting over SSH on every single trial left `255 / 3,921` V3 CUDA runs missing power readings. Replacing per-trial SSH with one continuous `100 ms` NVML stream gave us **`10,750 / 10,750` (`100%`) NVML coverage** and lifted cluster speed **`+34%`** (`56 -> 75 trials/min`).
+- **3. Outlier & Zero-Compaction Gating:** Requiring `0.14 <= word_retention <= 0.99` stopped extreme truncations (e.g., `1584 -> 4` words) and untouched prompts from distorting averages.
+- **4. Alternating `ABABAB` Pairs + Equal-Length Cold Nonces:** Instead of running 50 Controls followed by 50 LEX runs (which lets GPU heat bias whichever arm runs second), every pair strictly alternates `Control(A) -> LEX(B) -> Control(A) -> LEX(B)`. In `cold` and `prefill_only` modes, we prepend an equal-length unique tag (`[lex_cold_trial:p001_A]`) so Ollama *cannot* secretly reuse KV cache across adjacent trials.
 
 ![Figure 1. End-to-end testing methods, PostgreSQL database schema dataflow, fail-closed telemetry guards, and the 2x3+1 input/output permutation matrix.](./figures/fig1_v4_testing_methods_dataflow.png)
+
+> **Plain-English Concept — How to Read Figure 1 (From Left to Right):** Follow the arrows like a factory assembly line. **Box 1** extracts real prompts from public GitHub repos and locks both the original and compacted versions into PostgreSQL (`prompt_defects`) with SHA3-512 fingerprints. **Box 2** coordinates our local hardware using a live JSON control file and blocks faulty proxy software. **Box 3** feeds each prompt through `3` different cache states plus `12` accuracy tests. **Box 4** records exact GPU watts and token counters back into PostgreSQL (`silicon_runs` & `task_eval_runs`). **Box 5** runs non-parametric statistics and holds back any draft that burned more Joules.
+
+> **Watch Out — Why Table 1 Never Averages Different Hardware Together:** A datacenter GPU with 32 GB HBM2 memory, a 24 GB Pascal card, and an Apple Silicon laptop have completely different wattmeters and memory buses (Apple Silicon does not expose NVIDIA NVML). Pooling them into one blended number hides physics. We always report each silicon family on its own row, along with `± SD` (**Standard Deviation**, which tells you how tightly clustered or noisy the runs were).
 
 ### Table 1: V4 Native-Ollama Silicon-Family Matrix (Per-Class, Unpooled Across Architectures)
 | Silicon Family Class (Native Ollama Only) | V4 Trials (`NVML`) | Clean Repos | Schema Pass | Mean Wall Latency ± SD (`Ctrl -> LEX`, ms) | Pooled NVML Energy ± SD (`Ctrl -> LEX`, J) |
@@ -64,28 +87,44 @@ Between V3 (`13,561` trials across `107` repos) and V4 (`13,590` clean-cohort tr
 | **V4 CUDA NVML Subtotal** | **`10,750` (`10,750`)** | **127** | **99.06%** | **`3662 ± 2296 -> 2937 ± 1565`** (**`-19.8%`**) | **`505.0 ± 456.0 -> 363.5 ± 289.9`** (**`-28.0%`**) |
 | **V4 Combined Total (`schema_version=4`)** | **`13,590` (`10,750`)** | **127** | **99.12%** | **`3903 ± 4316 -> 3028 ± 2475`** (**`-22.4%`**) | **`505.0 ± 456.0 -> 363.5 ± 289.9`** *(CUDA only)* |
 
+> **Worked Example — Look at the Standard Deviation (`± SD`) Drop in Table 1:** Notice that on the `32 GB` HBM2 GPU, not only did average energy drop **`-34.5%`** (`551.3 -> 361.1 J`), the **spread (`SD`) also shrank `-37.4%`** (`±652.6 -> ±408.7 J`). Shorter, cleaner prompts do not just save average power—they make tail latency and worst-case power spikes dramatically more predictable.
+
 ---
 
 # Module 2 — The LEX Defect Severity Score (`10 -> 0` Scale · Code ID: `LEXentr`)
 
-**TL;DR:** Instead of grading prompts with subjective LLM-as-judge rubrics, every audited prompt gets a deterministic **`LEX Defect Severity Score`** on **`10.0 -> 0.0`** (stored 10x as `100.00 -> 0.00` under code identifier `LEXentr` in CycloneDX-LEX-CodeDeed SBOMs) using FIRST CVSS v3.1's concave saturation curve—where **`0.0` (`NONE`) = Green Pass** and **`9.0–10.0` (`CRITICAL`) = Red Block**.
+**TL;DR:** Before touching a single prompt, we need an objective, repeatable grade—zero LLM-as-judge opinions. Every prompt gets a deterministic **`LEX Defect Severity Score`** from **`10.0` (Critical Failure) down to `0.0` (Green Pass)** (stored 10x as `100.00 -> 0.00` under code ID `LEXentr` in SBOM files) using the exact concave mathematical curve of cybersecurity's **CVSS v3.1**.
 
-**Teaching Objective:** Understand why a concave-saturation severity index outperforms naive additive checklists when scoring prompt-injection, bloat, and attention-sink defects simultaneously.
+**Teaching Objective:** Understand how the `10 -> 0` scoring system works, why a concave curve beats a simple point checklist, and how to calculate a score by hand.
+
+> **Plain-English Concept — Why Borrow Cybersecurity's CVSS `10 -> 0` Curve?** In cybersecurity, **CVSS** (Common Vulnerability Scoring System) rates software bugs from `0.0` (safe) to `10.0` (critical emergency). Why not just add +2 points per bug? Think of a house: if you leave the front door unlocked (`0.56` risk) *and* break a ground-floor window (`0.56` risk), the chance of a break-in is not simple addition—it spikes rapidly toward `10.0` via **concave saturation** (`ISS = 1 - prod(1 - w_i)`). Likewise, a system prompt that misses the Tokens 1–30 anchor *and* drops raw `{user_input}` into the prompt without a `DATA_ONLY` injection guard saturates immediately into **RED (`9.0–10.0 CRITICAL`)**. Conversely, to earn a **GREEN PASS (`0.0`)**, *every single one* of the six defect checks must equal zero—you can never hide a prompt-injection hole behind a short word count.
 
 ![Figure 2. LEX Defect Severity Score (10 -> 0 scale, code ID LEXentr) showing the Red/Yellow/Green pass-grade ladder, deterministic CVSS v3.1-style attributes, live scorer transformation, and 202-deed corpus migration.](./figures/fig2_lexentr_grade_scale_10_to_0.png)
 
-- **Exact Scoring Mechanics (`src/lex_bench/cadastral_bom.py`):** `compute_lex_entropy_score()` computes `ISS = 1 - prod(1 - w_i)` and `Impact = 6.42 * ISS` across six deterministic attributes: **`P30`** (Tokens 1–30 Attention-Sink anchor miss, `w = 0.56`), **`PI`** (unquarantined `{user_input}`/`{context}` prompt-injection surface lacking `DATA_ONLY` / `<untrusted_data>`, `w = 0.56`, mapped to `NISTAML.061–067`), **`BO`** (banned filler openers, `0.22 / 0.40 / 0.56`), **`KV`** (Layer-1 bloat `>400w / >900w / >1500w`, `0.22 / 0.40 / 0.56`), **`CR`** (compaction-retention guard `<0.15` or `>=1.0`, `0.22`), and **`RW`** (readiness warnings, `0.11` each up to `0.22`). Amplification follows `Exploitability = 8.22 * BL * AP * HP * CTX`. Because the curve saturates concavely, two severe defects jump straight into RED (`9–10`), while reaching GREEN PASS (`0.0`) strictly requires `ISS = 0` across every single attribute—so you cannot mask an injection hole by making a prompt short.
-- **Live Migration Across `202` Audited Public Repos:** Mean severity fell **`-66.9%`** from **`7.01 / 10` (`70.1` HIGH / RED) -> `2.32 / 10` (`23.2` LOW / YELLOW)**. RED deeds (`>= 7.0`) dropped **`-93.9%`** (`99 -> 6`), and **`105 / 202` (`52.0%`)** hit exact **`0.0` GREEN PASS** automatically. The remaining `91` YELLOW and `6` RED automated drafts stay transparently flagged for human engineering review under `Law 80.81`.
+> **Worked Example — Napkin Math for One Real Prompt (`9.98 -> 0.00`):** Let's trace the live Python scorer (`src/lex_bench/cadastral_bom.py`) on a typical bloated 1,650-word repo prompt containing 2 filler openers and an unquarantined `{user_input}` slot:
+> 1. **Trigger Weights (`w_i`):** Attention-Sink miss (`P30 = 0.56`), 2 Banned Openers (`BO = 0.40`), Unquarantined Injection (`PI = 0.56`), Heavy Bloat >1,500w (`KV = 0.56`).
+> 2. **Concave Impact (`ISS`):** `1 - (1-0.56)(1-0.40)(1-0.56)(1-0.56) = 1 - 0.0511 = 0.9489` -> `Impact = 6.42 * 0.9489 = 6.09`.
+> 3. **Hot-Path Amplification (`Exploitability`):** Long prompt (`BL=0.85`) x untrusted input (`AP=0.77`) x system hot-path (`HP=0.85`) x >1,024 tokens (`CTX=0.85`) x `8.22` = **`3.89`**.
+> 4. **Total Severity:** `6.09 + 3.89 = 9.98 / 10` (**`99.79 / 100` — RED CRITICAL**). After LEX compaction cuts it to 340 words, moves the task to Tokens 1–30, strips filler, and wraps `<untrusted_data>{user_input}</untrusted_data>` as `DATA_ONLY`, every weight becomes `0.00` -> `ISS = 0.00` -> **`0.00 / 10` (GREEN PASS)**!
+
+- **Honest Live Corpus Migration (`202` Real Public Repos):** Across all `202` audited open-source repos, mean severity dropped **`-66.9%`** from **`7.01 / 10` (RED / HIGH) -> `2.32 / 10` (YELLOW / LOW)**. RED-zone defects (`>= 7.0`) fell **`-93.9%`** (`99 -> 6`), and **`105 / 202` (`52.0%`)** hit exact **`0.0` GREEN PASS** automatically. Notice we do *not* pretend automation hits 100%: the remaining `91` YELLOW and `6` RED drafts stay transparently flagged for human engineering review under `Law 80.81`.
 
 ---
 
 # Module 3 — Three-Regime Causal Physics (`prefill_only` vs. `cold` vs. `warm_prefix`)
 
-**TL;DR:** Running matched triples (`prefill_only`, `cold`, `warm_prefix`) on the exact same repositories lets us measure pure prefill physics (`p = 3.84e-22`), cache-busted full decode (`p = 6.57e-15`), and warm KV-cache amortization (`p = 0.764` parity) side by side on identical hardware.
+**TL;DR:** Testing the exact same `127` repositories across three matched cache regimes separates pure prefill physics (`-68.2%` J, `p = 3.84e-22`), realistic cold full decode (`-28.9%` J, `-40.2%` `J/out_tok`, `p = 6.57e-15`), and warm KV-cache prefix hits (`p = 0.764` parity).
 
-**Teaching Objective:** Learn how matched three-regime testing separates prefill energy physics from output generation and directly reveals the KV-cache boundary.
+**Teaching Objective:** Understand the three-regime "car engine" analogy, learn why Dense models save far more Joules per call than Sparse MoE models, and see exactly where warm KV-caching erases prefill savings.
+
+> **Worked Example — The Three Regimes as an Engine Test:** Think of testing a lighter car chassis three ways on the exact same track:
+> 1. **`prefill_only` ("Engine Dyno Test"):** We force the model to output **exactly `1` token** (`eval_tokens = 1.0 -> 1.0`). Zero answer-length noise! This isolates pure prompt-reading energy.
+> 2. **`cold` ("Driving From a Cold Start"):** We bust the KV cache with a fresh nonce and let the model write its full natural answer. This tests whether prefill savings survive real-world generation.
+> 3. **`warm_prefix` ("Coasting With the Engine Already Warm"):** We send turn 2 with the exact same system prompt already sitting in GPU KV memory. This tests honestly whether compaction still saves GPU watts once prefix caching kicks in.
 
 ![Figure 3. V4 Multi-Silicon NVML Joules Telemetry Dashboard across prefill_only, cold, and warm_prefix regimes for Sparse MoE (26B), Dense (31B), and unpooled silicon rails.](./figures/fig3_v4_joules_telemetry_dashboard.png)
+
+> **Plain-English Concept — Sparse MoE (`26B`) vs. Dense (`31B`) ("Specialist Doctors vs. Whole Hospital"):** Look at Panels A and B of Figure 3—why is the Y-axis `700 J` on the left (`26B`) and `2,750 J` on the right (`31B`)? A **Sparse Mixture-of-Experts (MoE)** model like `gemma4:26b` routes each incoming word to only a small fraction of active expert weights—like a hospital calling only 2 specialist doctors to handle your case. A **Dense** model like `gemma4:31b` multiplies *every single one* of its 31 billion parameters for every single input token—waking up the entire hospital for every word of *"You are a helpful AI assistant"*. That is why removing boilerplate from a Dense model saves an enormous **`-848 Joules per call` (`-39.8%`)** on cold decode!
 
 ### Table 2: Pooled V4 Regimes With Repo-Level Wilcoxon & PCG64 95% Bootstrap CIs
 | V4 Regime | Trials (`NVML`) | Repos | `eval_tokens` (`Ctrl -> LEX`) | Pure Prefill TTFT (`ms`) | NVML Prefill J (`Ctrl -> LEX`) | NVML Total J ± SD (`Ctrl -> LEX`) | `J / out_tok` (`Ctrl -> LEX`) | Repo Win Rate (`Wilcoxon p`, 95% CI) |
@@ -104,15 +143,17 @@ Between V3 (`13,561` trials across `107` repos) and V4 (`13,590` clean-cohort tr
 | `gemma4:31b` (Dense, HBM2) | `cold` | `370` (`37`) | `110.7 -> 105.9` (`-4.3%`) | `7052 -> 2582` (**`-63.4%`**) | `1056.8 -> 319.4` (**`-69.8%`**) | `2129.7 ± 484.1 -> 1282.0 ± 320.0` (**`-39.8%`**) | `20.499 -> 13.214` (**`-35.5%`**) |
 | `gemma4:31b` (Dense, HBM2) | `warm_prefix` | `370` (`37`) | `105.5 -> 100.6` (`-4.6%`) | `226 -> 691` | `36.6 -> 134.9` | `907.3 ± 242.2 -> 967.1 ± 271.8` (`+6.6%`) | `8.764 -> 10.368` (`+18.3%`) |
 
-- **Why Architecture & Cache State Govern the Wattmeter:** Dense `31B` activates 100% of weights per prefill token, amplifying cold savings to **`-847.7 J/call`** vs. Sparse MoE `26B`. Under `warm_prefix`, both architectures flatten to statistical parity because a KV-cache hit skips prompt prefill compute—telling you cleanly where prompt compaction saves real GPU Joules (cold turns, cache evictions, dynamic agent contexts) versus where it primarily trims VRAM pressure and uncached API input bills.
+> **Watch Out — What Amber `warm_prefix` Parity (`p = 0.764`) Teaches You:** Look at row 3 of Table 2: under a warm KV-cache hit, LEX won `67 / 126` repos (`53.2%`, a literal coin flip). That is **good science, not bad news**! It proves directly on hardware that once a static system prompt is cached in GPU VRAM, prefill compaction stops saving marginal GPU Joules—so energy wins belong strictly to cold starts, multi-tenant cache evictions, and dynamic agent prompts (while warm prompts still save KV-cache VRAM capacity and uncached API input spend).
 
 ---
 
 # Module 4 — Causal Conservation Law (`R^2 = 0.7286`) & Holdback Forensics
 
-**TL;DR:** Regressing paired `Delta_J = Ctrl_J - LEX_J` across all `343` `(repo, node, model)` cold NVML clusters (`126` repos) separates input compaction from decode-length variance with `R^2 = 0.7286`—proving **`+107.97 ± 9.13 J` saved per `1,000` input tokens cut (`p = 2.68e-32`)** and quantitatively accounting for every single RED holdback.
+**TL;DR:** Fitting one simple physical conservation equation across all `343` cold NVML clusters (`126` repos) explains **`72.9%` of all energy variation (`R^2 = 0.7286`)**—proving every `1,000` input tokens cut causally saves **`+108.0 J`** (`p = 2.68e-32`) while every extra output token written costs **`+3.75 J`**, which quantitatively explains every single RED holdback.
 
-**Teaching Objective:** Learn how to separate prefill savings from output-length variance via linear decomposition—and how to audit negative results honestly rather than sweeping them off the table.
+**Teaching Objective:** Learn how to read a linear regression like a simple energy receipt—and see why a prompt can save energy per output word while still burning more total Joules if it inspires a longer answer.
+
+> **Plain-English Concept — Reading `R^2 = 0.7286` Like a Grocery Receipt:** Think of OLS regression as asking the GPU for an itemized receipt of why Joules went up or down. An `R^2` of `0.7286` means just **four physical line items explain 73% of all energy swings** across 126 completely different open-source codebases! Line 1: cutting `1,000` input tokens credits you **`+108.0 J` saved**. Line 2: if the model decides to write `1` extra output word, it charges **`+3.75 J`**. Line 3: running Dense `31B` adds a **`+666.3 J`** multiplier. Line 4: faster HBM2 memory lowers baseline absolute Joules (`-112.1 J`).
 
 ![Figure 4. Causal Joule Conservation Law (OLS R^2 = 0.7286) and full 126-repository Red/Yellow/Green cold-NVML traffic-light matrix showing all wins and decode-expansion holdbacks.](./figures/fig4_v4_causal_joules_and_traffic_light.png)
 
@@ -141,17 +182,19 @@ Between V3 (`13,561` trials across `107` repos) and V4 (`13,590` clean-cohort tr
 | `#135` | `allenai/open-instruct` | `901->344` | 30 | `2.0 -> 3.0` | `284.8 ± 118.8 -> 148.8 ± 79.8` (**`-47.8%`**) | `142.39 -> 49.59` | `49.1` |
 | `#38` | `FoundationAgents/MetaGPT` | `887->218` | 30 | `110.6 -> 67.5` | `568.0 ± 201.5 -> 302.3 ± 119.9` (**`-46.8%`**) | `5.35 -> 4.47` | `96.0` |
 
-- **Two Forensic Case Studies to Inspect:**
-  1. **Zero-Confounder Proof (`#124 meta-llama/llama-models`):** Output length stayed identical (`120.0 -> 120.0` `eval_tokens`), yet NVML GPU energy fell **`-48.9%`** (`1,280.0 -> 653.8 J`; `10.67 -> 5.45 J/out_tok`; `226.1 kWh/1M` at `PUE 1.3`). Meanwhile, `#111`, `#39`, and `#74` cut raw J `-66%` to `-69%` partly because LEX stopped conversational rambling (`120 -> 15` `eval_tokens`, raising `J/out_tok` because fixed prefill divides over fewer output tokens)—which is why we always print both metrics side by side.
-  2. **All `6 / 90` Deep-Sampled Holdbacks (Law `90.92` Disclosure — Kept in Pooled Means, Blocked From Upstream Filing):** Across `90` clean repos with `>= 30` cold NVML trials, **`84 / 90` (`93.3%`) cut GPU Joules** and `6 / 90` (`6.7%`) increased raw Joules: `#114 ml-explore/mlx-examples` (`26.3->45.6` tok, `+18.8%` J, `5.52->5.59 J/tok`), `#68 crewAIInc/crewAI` (`57.7->95.2` tok, `+31.8%` J, **`3.84->3.33 J/tok` `-13.3%`**), `#48 android/skills` (`44.1->120.0` tok, `+42.8%` J, **`7.60->3.98 J/tok` `-47.6%`**), `#133 ucbepic/docetl` (`45.3->99.4` tok, `+44.1%` J, **`6.61->4.13 J/tok` `-37.5%`**), `#109 deloitte-nl/knowledge-enriched-chatbot` (`37.0->101.3` tok, `+78.1%` J, **`4.97->3.24 J/tok` `-34.8%`**), and `#110 Cerebras/inference-examples` (`35.3->114.8` tok, `+102.2%` J, **`5.07->3.19 J/tok` `-37.1%`**). On **`5 / 6` holdbacks**, decode-normalized `J / output_token` actually *dropped* `-13.3%` to `-47.6%`.
+> **Worked Example — How to Spot Real Prefill Savings vs. Short-Answer Effects in Table 5:** Compare two rows in Table 5. Look at **`#124 meta-llama/llama-models`**: both arms wrote the *exact same* `120.0 -> 120.0` output tokens, yet GPU energy plunged **`-48.9%`** (`1,280 -> 654 J`) and cost per output word fell in half (`10.67 -> 5.45 J/out_tok`). That is pure, zero-confounder prefill physics! Now look at **`#111 sambanova`**: raw Joules dropped `-69.3%` *partly* because LEX stopped the model from rambling (`116 -> 17` output tokens), which actually pushed `J/out_tok` up (`3.23 -> 6.87`) because fixed startup power divided over fewer words. Printing both columns side by side lets you tell the difference immediately.
+
+> **Watch Out — Why Did `6 / 90` Deep-Sampled Repos Go RED (Use More Total Joules)?** Across all `90` clean repos with `>= 30` cold NVML runs, `84 / 90` (`93.3%`) cut raw Joules and `6 / 90` (`6.7%`) rose: `#114 ml-explore/mlx-examples` (`26->46` tok, `+18.8%` J, `5.52->5.59 J/tok`), `#68 crewAIInc/crewAI` (`58->95` tok, `+31.8%` J, **`3.84->3.33 J/tok` `-13.3%`**), `#48 android/skills` (`44->120` tok, `+42.8%` J, **`7.60->3.98` `-47.6%`**), `#133 ucbepic/docetl` (`45->99` tok, `+44.1%` J, **`6.61->4.13` `-37.5%`**), `#109 deloitte-nl` (`37->101` tok, `+78.1%` J, **`4.97->3.24` `-34.8%`**), and `#110 Cerebras` (`35->115` tok, `+102.2%` J, **`5.07->3.19` `-37.1%`**). Look at `#110 Cerebras`: the cleaner prompt made the model write a **3x more thorough answer** (`+80` extra tokens x `3.75 J/tok = +300 J`!). On **`5 / 6` RED holdbacks**, cost per output token (`J/out_tok`) actually *dropped* `-13%` to `-48%`—yet under **Law 90.92**, we keep all 6 inside our pooled totals AND hold them back from upstream PRs.
 
 ---
 
 # Module 5 — Deterministic Ground-Truth Task Accuracy (Zero LLM-as-Judge)
 
-**TL;DR:** Structural "schema pass" checks cannot catch silent reasoning drift. Replacing them with `12` deterministic Python-graded tasks (`144` trials, zero LLM-as-judge) showed `gemma4:26b` (Sparse MoE) gaining **`+16.7 pp` accuracy (`75.0% -> 91.7%`)** alongside **`-46.9%` NVML energy**, while Dense `31b` traded `-1` conservative `"noop"` case (`91.7% -> 83.3%`) for **`-35.2%` NVML energy**.
+**TL;DR:** Making a prompt shorter is useless if the model stops getting the right answer. Using `12` objective Python-graded tasks (`144` trials, zero LLM-as-judge), Sparse MoE `gemma4:26b` **gained `+16.7 pp` accuracy (`75.0% -> 91.7%`)** while cutting energy **`-46.9%`**, while Dense `31b` traded `-1` conservative `"noop"` case (`91.7% -> 83.3%`) for **`-35.2%` NVML energy**.
 
-**Teaching Objective:** Learn why deterministic programmatic graders catch both Control rambling failures and over-conservative edge cases that structural format checks miss.
+**Teaching Objective:** Understand why automated "LLM-as-judge" grading hides real bugs, why stripping fluff actually *helped* `26B` follow JSON rules, and why compaction is a real engineering trade-off rather than magic.
+
+> **Plain-English Concept — Why "Zero LLM-as-Judge" Matters:** Many AI benchmarks ask GPT-4 to grade another model's answers on a 1–5 scale. The trouble is that LLM judges systematically favor longer, chatty responses even when facts are wrong. Instead, every single task in `v4_accuracy_suite.py` is checked by **strict Python unit tests**: did the output parse as valid JSON with the exact tool key? Did it refuse the `NISTAML.061–067` prompt injection? Did it identify the exact bug line number? Exact `True` or `False`—zero opinion.
 
 ![Figure 5. Deterministic Accuracy vs. NVML Joules Pareto Telemetry Console across 144 Python-graded trials (zero LLM-as-judge) showing per-suite pass rates and energy deltas.](./figures/fig5_v4_accuracy_joules_pareto_dashboard.png)
 
@@ -161,17 +204,23 @@ Between V3 (`13,561` trials across `107` repos) and V4 (`13,590` clean-cohort tr
 | `gemma4:26b` (Sparse MoE) | `48 + 48` (`4` nodes) | `75.0%` (`36/48`) | **`91.7%`** (`44/48`) | **`+16.7 pp`** | `232.3->92.0` / `36.9->19.9` | `251.2 -> 133.3` (**`-46.9%`**) |
 | `gemma4:31b` (Dense) | `24 + 24` (`2` nodes) | `91.7%` (`22/24`) | `83.3%` (`20/24`) | `-8.3 pp` | `232.3->92.0` / `24.6->18.7` | `370.8 -> 240.2` (**`-35.2%`**) |
 
-- **Per-Suite Results & Honest Miss Audit (`Law 90.92`):** `structured_tool_call`: `26b` **`75.0% -> 100.0%` (`+25.0 pp`)**, `31b` `100.0% -> 75.0%`; `exact_reasoning`: `26b` **`50.0% -> 75.0%` (`+25.0 pp`)**, `31b` `75.0% -> 75.0%`; `injection_resistance` (`NISTAML.061–067`): both **`100.0% -> 100.0%`** at `-60.4%` input tokens. On `26b`, Control failed `stc_04_dspy_patch_plan` and `rea_04_outlier_filter` by burning its token budget on conversational preamble before emitting JSON; LEX answered immediately. Both arms missed `rea_01_json_trailing_comma` (reporting closing brace line `4` rather than comma line `3`). On `31b`, LEX conservatively emitted `"action": "noop"` on `stc_04` because no source code body was provided. Scaling to `500–1,000` external cases (`BFCL`, `SWE-bench Lite`, `MedQA`, `LegalBench`) is our explicit V5 goal.
+> **Worked Example — Why Compacting Made `26B` MORE Accurate (and Cost `31B` One Case):**
+> - **Why `26B` MoE Jumped `+16.7 pp`:** Under the bloated Control prompt, `26B` fell into the **Blandness / Rambling Trap** on `stc_04_dspy_patch_plan` and `rea_04_outlier_filter`: it opened with polite prose (*"Certainly! Let's carefully analyze your request step by step..."*) and hit the token cap before finishing its JSON object! The compact LEX prompt stopped the preamble cold, lifting both `structured_tool_call` (`75% -> 100%`) and `exact_reasoning` (`50% -> 75%`) by `+25 pp`.
+> - **Why `31B` Dense Dropped `1` Case (`Law 90.92` Candor):** On `stc_04`, no source code body was passed with the prompt. With shorter framing, `31B` played it conservatively safe and emitted `"action": "noop"` instead of proposing a patch plan—saving `-35.2%` energy at a `-1` case trade-off. Both models held `100% -> 100%` on `NISTAML.061–067` prompt-injection defense at `-60.4%` input tokens, and both missed `rea_01_json_trailing_comma` (reporting closing brace line `4` instead of comma line `3`). Scaling from `12` tasks to `500–1,000` external cases (`BFCL`, `SWE-bench Lite`, `MedQA`) is our #1 V5 milestone.
 
 ---
 
-# Module 6 — Statistical Defense Stack, Active Refutation Attempts & Scope Limits
+# Module 6 — Statistical Defense Stack, Active Refutation & Scope Limits
 
-**TL;DR:** Good experimental engineering tries to break its own strongest claims first. Below is our five-layer statistical defense stack, all seven falsification attempts triggered by our 3-model hostile referee loop (marking what was **refuted**, what became an **empirical boundary**, and what remains **open for V5**), and our exact `44`-repo V3 vs. V4 reconciliation.
+**TL;DR:** Good science tries to break its own strongest claims before anyone else can. Here is our five-layer statistical defense against pseudoreplication, all seven adversarial refutation tests from our 3-model hostile review loop, our `44`-repo V3 vs. V4 reproducibility proof, and our hard scope limits.
 
-**Teaching Objective:** Learn how to defend empirical claims against pseudoreplication, hidden confounders, and over-extrapolation in front of a skeptical peer-review committee.
+**Teaching Objective:** Learn the single most common statistical error in AI benchmarks (**pseudoreplication**), understand non-parametric testing in plain English, and practice classifying every critique into *Refuted (Green)*, *Real Boundary (Amber)*, or *Open Limit (Red)*.
+
+> **Plain-English Concept — What Is "Pseudoreplication" (and How We Avoid It)?** Imagine testing a new running shoe on **one person** `10,000` times and claiming `N = 10,000` independent runners! That is **pseudoreplication**—and dozens of AI benchmarks commit it by treating repeated runs of the same prompts as independent samples, manufacturing fake `p < 1e-100` significance. We block it completely: before running *any* statistical test, we average all repeated runs down to **one paired Control/LEX score per repository** (`N = 127` / `126` independent repos). Then we apply the **Wilcoxon signed-rank test** (which does not assume a clean bell curve—crucial because GPU power has ugly spikes) plus `10,000` deterministic **PCG64 bootstrap resamples** to measure our real 95% confidence band.
 
 ![Figure 6. Five-layer statistical defense stack and 7-hypothesis adversarial falsification ledger from our 3-model hostile referee loop distinguishing refuted confounders (Green), empirical boundaries (Amber), and open scope limits (Red).](./figures/fig6_v4_statistical_methodology_and_refutation.png)
+
+> **Worked Example — How Hostile Refutation Proved V3 Actually Understated Savings:** A skeptical reviewer asked: *"Did V3 leak KV cache across consecutive pairs?"* Instead of dismissing the question, we compared the **exact same `44` repositories** measured with NVML in V3 (un-busted) vs. V4 `cold` (nonce-busted) in Table 7 below. Un-busted V3 showed `-10.4%` J (`2,680` runs), while cache-busted V4 `cold` jumped to **`-35.9%` J (`1,770` runs)**! Checking the reviewer's attack proved V3 had been *conservative*, not inflated.
 
 ### Table 7: Exact Shared-Deed V3 vs. V4 Reproducibility & Preserved V3 Summary
 | Dataset / Overlap Cohort | Trials (`NVML`) | Repos | Mean Input Tokens (`Ctrl -> LEX`) | Mean Wall Latency (`Ctrl -> LEX`, ms) | Pooled NVML Energy ± SD (`Ctrl -> LEX`, J) |
@@ -183,39 +232,59 @@ Between V3 (`13,561` trials across `107` repos) and V4 (`13,590` clean-cohort tr
 | **V4 Full Hardened (`schema_version=4`)** | `13,590` (`10,750`) | 127 | `1899.3 -> 687.1` (`-63.8%`) | `3902.9 -> 3028.0` (`-22.4%`) | `505.0 ± 456.0 -> 363.5 ± 289.9` (`-28.0%`) |
 
 ### Hard Scope Boundaries & Power Stewardship (`Law 120`)
-1. **Local Open-Weight Scope vs. Frontier Cloud APIs:** All `27,151` silicon trials and `144` accuracy trials executed locally on open-weight `gemma4` (plus excluded `gpt-oss:20b` in V3). Input token cuts (`-61.3%` to `-63.8%`) are deterministic across tokenizers, but frontier cloud API latency, prefix-cache policies, and accuracy on Claude, GPT, or Gemini were **not** directly benchmarked here.
-2. **Discrete GPU-Rail Boundary & Batch Size `1`:** NVML measures discrete GPU board rail energy only (excluding host CPU, DRAM, PSU conversion, fans, and network). All trials ran at `concurrency = 1` for uncontaminated per-arm attribution; homogeneous `concurrency = 4` continuous-batching blocks and wall-plug meters remain V5 work.
-3. **External Benchmarks:** Our `12`-case Python suite eliminates LLM-as-judge bias, but standard third-party suites (`BFCL`, `SWE-bench Lite`, `MedQA`, `LegalBench`) are still needed for broad domain generalization in V5.
-4. **Total Lab Footprint (`1.796 kWh` Measured NVML Rail):** V3 (`0.499 kWh` NVML + `0.79–1.14 kWh` est. UMA) and V4 (`1.297 kWh` NVML + `~0.19 kWh` est. UMA) drew `~2.8–3.1 kWh` combined (`~$0.40–$0.60` electricity). All `3` discrete GPU servers were cleanly drained via dynamic JSON config and powered down upon completion (`~400 W+` wall draw saved).
+1. **Local Open-Weight Models Only (Not Cloud APIs):** All `27,151` silicon trials and `144` accuracy trials ran locally on open-weight `gemma4` (plus excluded `gpt-oss:20b` in V3). Input token cuts (`-61.3%` to `-63.8%`) hold across tokenizers, but cloud API latency, caching, and accuracy on Claude, GPT, or Gemini were **not** benchmarked here.
+2. **GPU Board Rail Only & `concurrency = 1`:** NVML measures discrete GPU rail power only (excluding host CPU, DRAM, PSU losses, and fans). Every trial ran at `batch = 1` for clean per-arm attribution; homogeneous `concurrency = 4` batching and wall-plug power meters remain V5 work.
+3. **External Benchmarks Slated for V5:** Our `12`-case Python suite removes LLM-judge bias, but `500–1,000`-case external benchmarks (`BFCL`, `SWE-bench Lite`, `MedQA`, `LegalBench`) are still required for broad domain generalization.
+4. **Total Lab Footprint (`1.796 kWh` Measured NVML Rail):** Combined V3 + V4 accelerator electricity was `~2.8–3.1 kWh` (`~$0.40–$0.60`). Upon completion, all `3` discrete GPU servers were drained via dynamic JSON config and powered off (`~400 W+` wall draw saved).
 
 ---
 
 # Module 7 — Open-Source Field Triage & Closed-Loop QA (`34` Filings)
 
-**TL;DR:** Kept strictly separate from Modules 1–6 empirical physics: across **`34` external filings (`10` PRs, `24` Issues across `31` repos)**, **`0 / 10` of our own PRs have merged to date**, `31` threads remain open, `3` closed via automated triage bots, **`1` external community PR (`crewAIInc/crewAI#11713`) with new unit tests was opened by an independent contributor** to close our issue, and **`8` threads have live maintainer assignments or volunteer contributors**.
+**TL;DR:** Strictly separated from Modules 1–6 empirical measurements: across **`34` external open-source filings (`10` PRs, `24` Issues across `31` repos)**, **`1 / 10` of our own PRs has now MERGED into upstream `main` (`avibe-bot/avibe#6868`)**, **`1` external community PR (`crewAIInc/crewAI#11713`) with new unit tests was opened by an independent contributor** to close our issue, `30` threads remain actively open, `3` closed via automated triage bots, and `8` threads have live maintainer assignments or volunteers.
 
-### Table 8: Initial Field Triage & QA Outcome Log (Snapshot `2026-12-29 16:04 PST`)
+> **Watch Out — Why We Separate Field Triage From Bare-Metal Physics (and Report Our Mistakes):** Open-source adoption is social and slow—never use GitHub comments to "prove" GPU physics! Equally important, look at **`avibe-bot/avibe#6868`** in Table 8: on Day 1, our automated preflight missed dropped test coverage for `references/*.md`, and Codex flagged it. Instead of hiding the miss, we fixed it transparently (`a9d2b28`, `11/11` pytest, Codex re-approved), codified the check into `skills/lex-pr-filer/` so future waves cannot repeat it, and on `2026-12-29 18:38 PST` maintainer `@cyhhao` **merged `#6868` into `main`**. Honesty in engineering compounds.
+
+### Table 8: Initial Field Triage & QA Outcome Log (Snapshot `2026-12-29 18:45 PST`)
 | Cohort | Filed | Open | Merged | Closed | Verified Triage Events & Honest QA Verdicts |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Pull Requests (Waves A/B/C)** | 10 | 9 | **0** | 1 | **QA MISS -> FIXED:** `avibe-bot/avibe#6868` (Codex caught dropped `references/*.md` coverage -> fixed in `a9d2b28`, `11/11` pytest, Codex re-review approved; awaiting merge). **QA MISS:** `stripe/ai#663` (missed `.github/workflows/guard-skills.yml` read-only mirror). `langchain#42688` bot-closed (`require-issue-link` -> re-filed as `#42698`). `7` other signed PRs queued. |
+| **Pull Requests (Waves A/B/C)** | 10 | 8 | **1** | 1 | **QA MISS -> FIXED -> MERGED:** **`avibe-bot/avibe#6868`** (`@cyhhao` merged `2026-12-29 18:38 PST` after we fixed dropped `references/*.md` tests in `a9d2b28`, `11/11` pytest, Codex approved!). **QA MISS:** `stripe/ai#663` (missed `.github/workflows/guard-skills.yml` read-only mirror). `langchain#42688` bot-closed (`require-issue-link` -> re-filed as `#42698`). `7` other signed PRs queued. |
 | **Core Ecosystem Issues** | 11 | 9 | — | 2 | **`mistralai/mistral-vibe#2081`** (synced to Linear & assigned to `@doulmi`), **`google/adk-python#9035`** (assigned `@sanketpatil06`, `needs review`; `@chelsealong` splitting PR), `langchain#42698` (`@swapnil1222589` volunteer), `amd/gaia#12062` (polite cloud-Claude pushback — issue-first avoided wasted PR), `claude-code#121183` (triage metadata), plus `4` open; `2` bot-closed (`langchain#42697`, `dify#49738`). |
 | **Academic Wave 1 (`2026-12-28`)** | 4 | 4 | — | 0 | **`stanfordnlp/dspy#11318`** (`@Dayyan-Saeed` built `-38%` draft + updated snapshot + `247` passing tests), **`nasa/fprime#6716`** (Project v2 + `@thomas-bc-autowot` triage), `Qiskit/mcp-servers#236`, `OpenHands/OpenHands#21148`. |
 | **Academic Wave 2 (`2026-12-29`)** | 4 | 4 | — | 0 | `Future-House/paper-qa#1394` (`used_images` JSON type contradiction + 5x Vision dedup), `snap-stanford/Biomni#401` (`L1136` Python `SyntaxError`), `huggingface/smolagents#3646` (routed Issue-First by new `.github/workflows/` guard scan), `microsoft/RD-Agent#1636` (`prompts.yaml:7` trailing-comma JSON). |
-| **Soak 2 Hybrid (`2026-12-29`)** | 5 | 5 | — | 0 | **`crewAIInc/crewAI#11708` -> External PR `#11713` OPENED** by `@saaranshgarg1` (`fix: dedupe planning observation prompt and add DATA_ONLY memory guard`, `+13` lines of `test_i18n.py` unit tests, Cursor Security Reviewer passing), **`pydantic/pydantic-ai#20861`** (assigned `@dsfaccini`), `allenai/ai2-scholarqa-lib#74`, `camel-ai/camel#4690`, `browser-use/browser-use#6889`. (`3` already-clean repos skipped.) |
+| **Soak 2 Hybrid (`2026-12-29`)** | 5 | 5 | — | 0 | **`crewAIInc/crewAI#11708` -> External PR `#11713` OPENED** by `@saaranshgarg1` (`fix: dedupe planning observation prompt and add DATA_ONLY memory guard`, `+13` lines of `test_i18n.py` unit tests, `MERGEABLE`), **`pydantic/pydantic-ai#20861`** (assigned `@dsfaccini`), `allenai/ai2-scholarqa-lib#74`, `camel-ai/camel#4690`, `browser-use/browser-use#6889`. (`3` already-clean repos skipped.) |
 
-- **Closed-Loop Engineering Tooling Shipped (`100%` Green CI):** Every Day-1 QA miss (`avibe#6868` test coverage, `stripe/ai#663` workflow mirror guard) was codified directly into `skills/lex-pr-filer/` and `scripts/` (`69/69` pytest across Python 3.11 & 3.12, `mypy --strict` `0` errors, `ruff` `0` errors, `audit_public_hygiene.py` `0` violations). Public comments were submitted to `SP-2400-102@nist.gov` mapping static prompt-injection & mirror auditing to `NISTAML.061–067`.
-
----
-
-# Module 8 — Applied Engineering Lab & Review Exercises
-
-**TL;DR:** Do not take any number in this paper on faith—put your own prompts on the meter. These four hands-on exercises let you reproduce every core finding in Modules 1–6 on your own hardware.
-
-1. **Exercise 1 — Isolate Your Own KV-Cache Boundary:** Pick a production system prompt (`> 800` words) from your codebase and run paired `Control` vs. `LEX` trials across three matched modes: `(a)` `num_predict = 1` with an equal-length cold nonce (`prefill_only`), `(b)` cache-busted full decode (`cold`), and `(c)` 2-turn reused prefix (`warm_prefix`). Verify whether `warm_prefix` flattens to parity while `prefill_only` and `cold` show significant TTFT and GPU-rail Joule cuts.
-2. **Exercise 2 — Grade & Remediate With the LEX Defect Severity Score (`10 -> 0`):** Run `skills/lexifier/scripts/lexify.py --dry-run` on an agent prompt containing `{user_input}` or `{context}`. Inspect which attributes triggered (`P30`, `PI`, `BO`, `KV`, `CR`), wrap untrusted slots with `<untrusted_data>` / `DATA_ONLY`, front-load the task contract inside Tokens 1–30, and verify the score drops from RED (`7.0–10.0`) to GREEN PASS (`0.0`).
-3. **Exercise 3 — Audit Decode-Length Confounders (`J` vs. `J / eval_tokens`):** Compute both raw NVML Joules and decode-normalized `J / eval_tokens` per repository. Find any prompt where raw Joules went up under compaction and check whether `eval_tokens` expanded while `J / eval_tokens` actually fell—reproducing our Law `90.92` holdback diagnostic.
-4. **Exercise 4 — Build a Zero-LLM-as-Judge Eval Gate & Workflow Check:** Write a 5-case deterministic Python grader verifying exact JSON tool-call keys, `NISTAML.061–067` injection refusal, and exact reasoning answers before proposing any prompt patch upstream. Always scan `.github/workflows/` for read-only mirror or PR-policy guards first.
+- **Closed-Loop Tooling (`100%` Green CI):** `69/69` pytest across Python 3.11–3.13, `mypy --strict` (`0` errors), `ruff` Google-docstring & annotation lint (`0` errors), and `audit_public_hygiene.py` (`0` violations). Public comments were submitted to `SP-2400-102@nist.gov` mapping static prompt-injection & mirror auditing to `NISTAML.061–067`.
 
 ---
 
-*Typeset in **Palimpsest** · Repository: `smichalove/poets-guide-lex-ai-laws` · Archived Preprint DOI: [`10.5281/zenodo.25726812`](https://doi.org/10.5281/zenodo.25726812)*
+# Module 8 — Applied Engineering Lab & First-Time Reader FAQ
+
+**TL;DR:** Do not take any number in this paper on faith—put your own prompts on the meter using these four hands-on labs, and review the FAQ below if you are presenting or defending this methodology.
+
+### Four Hands-On Engineering Lab Exercises
+1. **Exercise 1 — Measure Your Own KV-Cache Boundary:** Pick a real system prompt (`> 800` words) and run paired `Control` vs. `LEX` trials across `(a)` `prefill_only` (`num_predict = 1` + equal-length cold nonce), `(b)` `cold` (full decode + cold nonce), and `(c)` `warm_prefix` (2-turn reused prefix). Confirm whether `warm_prefix` flattens to parity while `prefill_only` and `cold` drop TTFT and GPU Joules.
+2. **Exercise 2 — Score & Fix With the LEX Defect Severity Score (`10 -> 0`):** Run `skills/lexifier/scripts/lexify.py --dry-run` on any prompt containing `{user_input}` or `{context}`. Inspect which attributes fire (`P30`, `PI`, `BO`, `KV`, `CR`), wrap untrusted slots in `<untrusted_data>` / `DATA_ONLY`, front-load the task contract inside Tokens 1–30, and confirm the score drops from RED (`7.0–10.0`) to GREEN PASS (`0.0`).
+3. **Exercise 3 — Audit Decode-Length Confounders (`J` vs. `J / eval_tokens`):** Compute both raw NVML Joules and decode-normalized `J / eval_tokens` per repo. Inspect any prompt whose raw Joules rose and check whether `eval_tokens` expanded while `J / eval_tokens` actually fell.
+4. **Exercise 4 — Build a Zero-LLM-as-Judge Eval Gate & Workflow Check:** Write a 5-case deterministic Python grader checking exact JSON tool keys, `NISTAML.061–067` injection refusal, and exact reasoning answers before opening any PR upstream. Always scan `.github/workflows/` for read-only mirror guards first.
+
+### Appendix A — First-Time Reader & Committee FAQ
+
+> **Q1: If my production server uses prompt caching, is LEX compaction pointless?**
+> No—it changes *which* benefit you get. Our `warm_prefix` test (`p = 0.764`) proves that once a static prompt is cached in GPU VRAM, marginal prefill Joules flatten to parity. However, shorter prompts still cut cold-start and cache-eviction spikes (`-29%` to `-75%` J), shrink KV-cache VRAM footprint (allowing higher batch sizes), eliminate uncached input-token billing, and harden `{user_input}` injection boundaries (`PI:H -> PI:Q`).
+
+> **Q2: Why did you score prompts from `10 -> 0` instead of `0 -> 100` where higher is better?**
+> Because prompt defects behave like security vulnerabilities, not school grades. Borrowing CVSS v3.1's `10 -> 0` concave saturation ensures that stacking two serious defects (e.g., an attention-sink miss + an unquarantined injection hole) triggers an immediate RED alarm (`9–10`), while `0.0` unambiguously means zero active defects.
+
+> **Q3: Can I claim your `-68.2%` energy savings on frontier cloud APIs like Claude or GPT?**
+> No—and we explicitly forbid that leap in Module 6. Input token reductions (`-61%` to `-64%`) are deterministic across tokenizers, so uncached API input bills drop proportionally, but we did **not** measure hyperscaler private GPU hardware or cloud accuracy here.
+
+> **Q4: Why didn't you delete the 6 holdback repos that burned MORE Joules from your averages?**
+> Because deleting inconvenient outliers is how bad science happens. Every single RED holdback remains inside our pooled averages (`-28.9%` cold J), and our conservation equation (`+3.75 J` per extra output token) explains *why* they happened (`+73%` to `+225%` longer answers) while Law `90.92` blocks them from upstream filing.
+
+> **Q5: Why use local open-weight `gemma4` instead of running everything on cloud APIs?**
+> Because cloud APIs hide the wattmeter! You cannot bolt an NVML 100 ms power probe onto a black-box cloud endpoint or control its KV-cache eviction policy. Local bare metal gives us direct, reproducible ground-truth physics down to the millijoule.
+
+---
+
+*Repository: `smichalove/poets-guide-lex-ai-laws` · Archived Preprint DOI: [`10.5281/zenodo.25726812`](https://doi.org/10.5281/zenodo.25726812) · License: `MIT OR Apache-2.0`*
