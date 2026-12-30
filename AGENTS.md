@@ -34,6 +34,8 @@ Arbitrate, verify, sanitize, seal, and audit every repository edit, prompt, test
    - Every GitHub issue and PR opened by agents—both external 3rd-party Teach, Learn, Care reports AND internal self-revision tickets—MUST include an `## AGENTS.md` guardrail section that explicitly codifies the **Physical Energy Imperative (`Law 120`)**:
      - Treat hot-path prompt bloat as a measurable silicon-energy and latency defect (quantified in `J/call`, `kWh / 1M calls` at `1.2–1.5` datacenter PUE, and billed `Mtok / 1M calls`), not a cosmetic nit.
      - Enforce `<= 400` words and `>= 35%` KV-cache headroom on Layer-1 system prompts, front-load natural domain imperatives in Tokens `1–30`, and hoist deterministic rules out of prompt prose into code to cut quadratic prefill energy (`-15.9%` to `-77.5%` Joules) with zero behavioral drift.
+5. **Descriptive Human-Readable Filenames Moving Forward:**
+   - Name every newly committed paper, monograph PDF, standalone Markdown guide, and figure/infographic with a clear, self-explanatory human title reflecting its actual topic and audience (for example, `LEX_Prompting_Teaching_Guide_and_Lab_Report.pdf` or `Executive_Financial_Brief_MBA_CFO_View.png`) rather than cryptic internal run, timestamp, or daemon slugs. Preserve already-published paths only where needed to keep existing public URLs and citations unbroken.
 
 ---
 
