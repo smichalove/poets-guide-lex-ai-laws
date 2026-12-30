@@ -1512,8 +1512,151 @@ def build_fig7_financial_methodology_infographic(out_path: Path) -> None:
     _render_html_to_png(_wrap_html_doc(body, extra_css=extra_css), out_path, width=1180, height=610)
 
 
+def _svg_mba_before_after_invoice() -> str:
+    """Build Panel A SVG showing simple Before vs. After cloud bill bars per 1M calls.
+
+    Returns:
+        str: Embedded ``<svg>...</svg>`` markup comparing uncached input spend
+        before and after LEX compaction for Top-Tier and Standard frontier APIs.
+    """
+    sw, sh = 540, 200
+    pl, pr, pt = 148, 28, 12
+    cw = sw - pl - pr
+    max_v = 22000.0
+
+    def bx(usd: float) -> float:
+        """Convert USD amount into horizontal SVG bar pixels.
+
+        Args:
+            usd (float): Cloud input spend in USD per 1M calls.
+
+        Returns:
+            float: Pixel width scaled to ``max_v``.
+        """
+        return (max(0.0, min(max_v, usd)) / max_v) * cw
+
+    tiers = [
+        ("Top-Tier Frontier API", "$11.88 / 1M input", 18449.0, 7550.0, 10899.0),
+        ("Standard Frontier API", "$4.00 / 1M input", 6212.0, 2542.0, 3670.0),
+    ]
+    svg = [f'<svg width="{sw}" height="{sh}" viewBox="0 0 {sw} {sh}" xmlns="http://www.w3.org/2000/svg">']
+    for xv in (0, 5000, 10000, 15000, 20000):
+        xx = pl + bx(float(xv))
+        svg.append(f'<line x1="{xx:.1f}" y1="{pt}" x2="{xx:.1f}" y2="164" stroke="#ECEAE4" stroke-dasharray="3,3"/>')
+        lbl = f"${xv // 1000}k" if xv > 0 else "$0"
+        svg.append(f'<text x="{xx:.1f}" y="178" text-anchor="middle" font-size="9" fill="#555" font-family="DejaVu Sans Mono">{lbl}</text>')
+    svg.append(f'<line x1="{pl}" y1="{pt}" x2="{pl}" y2="164" stroke="#333" stroke-width="1.2"/>')
+
+    for idx, (name, rate, before_v, after_v, saved_v) in enumerate(tiers):
+        y0 = pt + idx * 78 + 6
+        svg.append(f'<text x="{pl - 10}" y="{y0 + 18}" text-anchor="end" font-size="10.2" font-weight="700" fill="#162B45">{html.escape(name)}</text>')
+        svg.append(f'<text x="{pl - 10}" y="{y0 + 32}" text-anchor="end" font-size="8.8" fill="#555" font-family="DejaVu Sans Mono">{html.escape(rate)}</text>')
+        bw = bx(before_v)
+        svg.append(f'<rect x="{pl}" y="{y0}" width="{bw:.1f}" height="21" rx="3" fill="#C62828" fill-opacity="0.82"/>')
+        svg.append(f'<text x="{pl + 7}" y="{y0 + 14}" font-size="8.8" font-weight="700" fill="#FFF">BEFORE</text>')
+        svg.append(f'<text x="{pl + bw + 6:.1f}" y="{y0 + 14.5}" font-size="9.6" font-weight="700" fill="#A61C1C" font-family="DejaVu Sans Mono">${before_v:,.0f}</text>')
+        aw = bx(after_v)
+        svg.append(f'<rect x="{pl}" y="{y0 + 26}" width="{aw:.1f}" height="21" rx="3" fill="#1B7F4B" fill-opacity="0.92"/>')
+        svg.append(f'<text x="{pl + 7}" y="{y0 + 40}" font-size="8.8" font-weight="700" fill="#FFF">LEX</text>')
+        svg.append(f'<text x="{pl + aw + 6:.1f}" y="{y0 + 40.5}" font-size="9.6" font-weight="700" fill="#14633A" font-family="DejaVu Sans Mono">${after_v:,.0f}  (Save ${saved_v:,.0f} · -59%)</text>')
+
+    svg.append(f'<text x="{pl + cw/2:.1f}" y="194" text-anchor="middle" font-size="9.2" font-weight="700" fill="#333">Uncached Cloud Input Spend per 1 Million AI Calls (USD)</text>')
+    svg.append("</svg>")
+    return "\n".join(svg)
+
+
+def build_fig8_financial_executive_mba_brief(out_path: Path) -> None:
+    """Render Figure 8: Simplified MBA / CFO Executive Financial Brief.
+
+    Translates Appendix B financial economics into plain business terms:
+    unit-cost reduction, before/after cloud invoices, cache-discounted payback
+    scenarios, and three CFO decision guardrails.
+
+    Args:
+        out_path (Path): Destination PNG path.
+    """
+    extra_css = (
+        ".kpi3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:10px; }\n"
+        ".kpi-box { border-radius:6px; padding:10px 12px; border:1.5px solid #CCC; background:#FFF; }\n"
+        ".kpi-tag { font-size:9px; font-weight:700; letter-spacing:0.4px; text-transform:uppercase; }\n"
+        ".kpi-big { font-size:21px; font-weight:700; margin:3px 0 3px 0; line-height:1.1; }\n"
+        ".kpi-sub { font-size:9.3px; color:#333; line-height:1.32; }\n"
+        ".scen-row { border-radius:5px; padding:8px 10px; margin-bottom:7px; border:1px solid #DDD; }\n"
+        ".scen-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }\n"
+        ".bar-track { height:8px; background:#E9E7E0; border-radius:4px; overflow:hidden; margin:4px 0; }\n"
+        ".bar-fill { height:100%; border-radius:4px; }\n"
+        ".cfo3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:9px; }"
+    )
+    kpis = (
+        '<div class="kpi3">'
+        '<div class="kpi-box" style="border-color:#1B7F4B;background:#F2FBF6;">'
+        '<div class="kpi-tag" style="color:#14633A;">1. Unit Cost Efficiency</div>'
+        '<div class="kpi-big" style="color:#14633A;">-59% Paid Input</div>'
+        '<div class="kpi-sub">Prompts shrink from <strong>1,553 -&gt; 636 tokens</strong> across 181 real repos — keeping the exact same frontier AI model and task quality.</div></div>'
+        '<div class="kpi-box" style="border-color:#162B45;background:#F4F6FA;">'
+        '<div class="kpi-tag" style="color:#162B45;">2. Annualized Cloud Impact (10M Calls/Mo)</div>'
+        '<div class="kpi-big" style="color:#162B45;">$440K – $1.31M / yr</div>'
+        '<div class="kpi-sub">Fresh uncached workflows ($3.7K–$10.9K / 1M calls). Drops honestly to <strong>$22K–$65K / yr</strong> if prompts are 100% cached.</div></div>'
+        '<div class="kpi-box" style="border-color:#C98A00;background:#FFFBEB;">'
+        '<div class="kpi-tag" style="color:#8A5E00;">3. Cloud Fee vs. Power Reality</div>'
+        '<div class="kpi-big" style="color:#8A5E00;">235x – 2,500x Power</div>'
+        '<div class="kpi-sub">Uncached cloud savings equal <strong>$28–$305 per kWh</strong> (vs. ~$0.12/kWh electricity): pure OpEx margin on cloud, extra GPU capacity on-prem.</div></div></div>'
+    )
+    scenarios = (
+        '<div class="scen-row" style="background:#F2FBF6;border-color:#1B7F4B;border-left:5px solid #1B7F4B;">'
+        '<div class="scen-top"><strong style="font-size:10.3px;color:#14633A;">1. Dynamic / Custom Workflows (0% Cache)</strong>'
+        '<span class="pill green">100% SAVINGS KEPT</span></div>'
+        '<div class="bar-track"><div class="bar-fill" style="width:100%;background:#1B7F4B;"></div></div>'
+        '<div style="font-size:9.1px;color:#222;"><strong>$3,670 – $10,899 saved / 1M calls</strong> · Best fit: custom doc review, RAG pipelines, ad-hoc agents. Immediate P&amp;L payback.</div></div>'
+        '<div class="scen-row" style="background:#FFFBEB;border-color:#C98A00;border-left:5px solid #C98A00;">'
+        '<div class="scen-top"><strong style="font-size:10.3px;color:#8A5E00;">2. Mixed Enterprise Apps (50% Cache)</strong>'
+        '<span class="pill yellow">52.5% SAVINGS KEPT</span></div>'
+        '<div class="bar-track"><div class="bar-fill" style="width:52.5%;background:#C98A00;"></div></div>'
+        '<div style="font-size:9.1px;color:#222;"><strong>$1,927 – $5,722 saved / 1M calls</strong> · Best fit: multi-turn copilots and blended workloads. Strong recurring margin gain.</div></div>'
+        '<div class="scen-row" style="background:#F4F6FA;border-color:#64748B;border-left:5px solid #475569;margin-bottom:0;">'
+        '<div class="scen-top"><strong style="font-size:10.3px;color:#334155;">3. Static High-Repeat Bots (95%–100% Cache)</strong>'
+        '<span class="pill slate">5% – 10% CASH KEPT</span></div>'
+        '<div class="bar-track"><div class="bar-fill" style="width:10%;background:#475569;"></div></div>'
+        '<div style="font-size:9.1px;color:#222;"><strong>$183 – $1,063 saved / 1M calls</strong> · Vendor 95% cache discounts shrink cash gains 20x, while accuracy, latency, and security wins remain.</div></div>'
+    )
+    panel_a_note = (
+        '<div style="margin-top:6px;background:#F4F6FA;border:1px solid #C5D0E0;border-radius:4px;padding:6px 10px;'
+        'font-size:9.2px;color:#162B45;line-height:1.35;">'
+        '<strong>Why not just buy a cheaper AI?</strong> Downgrading models risks accuracy and customer trust. '
+        'LEX cuts 59% of wasted prompt words first — keeping frontier intelligence at less than half the input bill.</div>'
+    )
+    cfo_checks = (
+        '<div class="cfo3">'
+        '<div style="background:#FDE8E8;border:1px solid #C62828;border-left:4px solid #C62828;border-radius:4px;padding:7px 9px;font-size:9.2px;line-height:1.35;">'
+        '<strong style="color:#A61C1C;">CFO CHECK 1 · WATCH THE 5x REPLY TRAP:</strong> AI vendors bill replies at <strong>5x</strong> input rates. Never ship a shorter prompt that makes the AI write longer answers — our audit automatically blocks those.</div>'
+        '<div style="background:#FEF4D6;border:1px solid #C98A00;border-left:4px solid #C98A00;border-radius:4px;padding:7px 9px;font-size:9.2px;line-height:1.35;">'
+        '<strong style="color:#8A5E00;">CFO CHECK 2 · DISCOUNT BY REAL CACHE RATE:</strong> Prompt caching cuts sticker savings up to <strong>20x</strong>. Multiply your vendor bill estimate by actual uncached traffic so finance never over-promises ROI.</div>'
+        '<div style="background:#E3F5EB;border:1px solid #1B7F4B;border-left:4px solid #1B7F4B;border-radius:4px;padding:7px 9px;font-size:9.2px;line-height:1.35;">'
+        '<strong style="color:#14633A;">CFO CHECK 3 · CLOUD = CASH · OWN GPUS = CAPACITY:</strong> On cloud APIs, savings drop straight to OpEx margin. On owned GPUs, cutting 29%–68% prefill energy defers hardware and power CapEx.</div></div>'
+    )
+    body = (
+        '<div class="hdr"><div class="hdr-title">Figure 8. Executive Financial Brief — The Business Case for Prompt Compaction (MBA / CFO View)</div>'
+        '<div class="hdr-sub">Plain-English ROI Guide · Zero Model Downgrade · Cache-Discounted Payback · Verified on 181 Production Repos</div></div>'
+        + kpis
+        + '<div class="grid2">'
+        + '<div class="card"><div class="card-title"><span>A. Cloud Invoice Impact (Per 1M Fresh AI Calls)</span>'
+        '<span class="pill green">-59.1% INPUT COST</span></div>'
+        + _svg_mba_before_after_invoice()
+        + panel_a_note
+        + '</div>'
+        + '<div class="card"><div class="card-title"><span>B. Cache Reality Check — Pick Your Operating Profile</span>'
+        '<span class="pill yellow">NO HYPE · HONEST ROI</span></div>'
+        + scenarios
+        + '</div></div>'
+        + cfo_checks
+        + '<div class="foot"><span>Executive Companion to Figure 7 (Engineering Economics &amp; Exchange-Rate Formulas) · Official 2026-12-30 Vertex AI Model Card Rates.</span>'
+        '<span class="mono">docs/FINANCIAL_METHODOLOGY_AND_EXCHANGE_RATE.md · MIT OR Apache-2.0</span></div>'
+    )
+    _render_html_to_png(_wrap_html_doc(body, extra_css=extra_css), out_path, width=1180, height=625)
+
+
 def main(argv: list[str] | None = None) -> int:
-    """CLI entrypoint generating all six committee-grade teaching dashboards.
+    """CLI entrypoint generating all committee-grade teaching dashboards.
 
     Args:
         argv (list[str] | None): Optional CLI argument vector.
@@ -1547,6 +1690,7 @@ def main(argv: list[str] | None = None) -> int:
         args.out_dir / "fig5_v4_accuracy_joules_pareto_dashboard.png",
         args.out_dir / "fig6_v4_statistical_methodology_and_refutation.png",
         args.out_dir / "fig7_financial_methodology_exchange_rate.png",
+        args.out_dir / "fig8_financial_executive_mba_brief.png",
     ]
     build_fig0_tldr_infographic(outputs[0])
     build_fig1_testing_methods_dataflow(outputs[1])
@@ -1556,6 +1700,7 @@ def main(argv: list[str] | None = None) -> int:
     build_fig5_accuracy_pareto_dashboard(args.pg_dsn, outputs[5])
     build_fig6_statistical_methodology_and_refutation(outputs[6])
     build_fig7_financial_methodology_infographic(outputs[7])
+    build_fig8_financial_executive_mba_brief(outputs[8])
     for path in outputs:
         print(f"BUILT_DASHBOARD: {path} ({path.stat().st_size:,} bytes)")
     return 0
