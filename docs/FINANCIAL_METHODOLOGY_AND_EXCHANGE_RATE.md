@@ -8,7 +8,13 @@ Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-
 
 **TL;DR:** This standalone methodology note explains—step by step, with zero hidden assumptions—how the LEX Prompting Teaching Monograph ([20-Page PDF](./labnotes/2026-12-28_10k_overnight_multi_silicon_soak_palimpsest.pdf) · [Markdown](./labnotes/2026-12-28_10k_overnight_multi_silicon_soak.md#appendix-b--financial-economics-tokens--attenuated-cloud-to-silicon-exchange-rate)) converts deterministic prompt-token reductions (`917.39` Gemini BPE tokens/call cut across `181` clean public repositories, verified within **`0.2%`** against live Vertex AI `usage_metadata`) into **cache-attenuated cloud input savings (`$3,669.55`–`$10,898.55` per `1M` calls cold -> `$183.48`–`$544.93` at `100%` `95%`-off cache hit)** and pairs them with bare-metal V4 NVML wattmeter runs (`PUE = 1.3`) to produce an exact, offline-reproducible **Cloud-to-Silicon Variable Exchange Rate (`$28.28`–`$304.70 / kWh_DC` cold -> `$1.41`–`$15.24 / kWh_DC` warm)**.
 
-![Figure 7. Financial Economics, tokens/$ and Attenuated Cloud-to-Silicon Exchange Rate across 0% to 100% cache-hit rates and V4 NVML silicon analogs.](./labnotes/figures/fig7_financial_methodology_exchange_rate.png)
+### Visual Summary — Two Views of the Same Verified Numbers
+
+- **Executive / MBA / CFO View (15-Second Boardroom Brief):**
+  ![Figure 8. Executive Financial Brief — The Business Case for Prompt Compaction (MBA / CFO View): -59% paid prompt input, before/after cloud invoices, cache-discounted operating profiles, and three CFO decision guardrails.](./labnotes/figures/fig8_financial_executive_mba_brief.png)
+
+- **Engineering / Economist View (Exact Attenuation Curve & `$/kWh_DC` Exchange Rate):**
+  ![Figure 7. Financial Economics, tokens/$ and Attenuated Cloud-to-Silicon Exchange Rate across 0% to 100% cache-hit rates and V4 NVML silicon analogs.](./labnotes/figures/fig7_financial_methodology_exchange_rate.png)
 
 > **Scope & Independence Disclaimer:** Standalone personal independent engineering research (`is_legal_framework = False`); not vendor pricing guidance and not endorsed by any employer. Every number in this document is reproducible offline in IEEE-754 double precision via `python3 scripts/compute_financial_appendix.py` (`75/75` pytest passing; `0` public-hygiene violations).
 
