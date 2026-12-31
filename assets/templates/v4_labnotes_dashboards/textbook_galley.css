@@ -165,9 +165,10 @@ code {
   overflow-wrap: anywhere;
 }
 a { color: #0f766e; text-decoration: underline; text-underline-offset: 1.5px; }
-ul, ol { margin: 2.5px 0 6.5px 0; padding-left: 19px; }
+ul { margin: 2.5px 0 6.5px 0; padding-left: 19px; }
+ol { margin: 2.5px 0 6.5px 0; padding-left: 25px; }
 li { margin-bottom: 3.0px; text-align: left; }
-ol.refs { font-size: 8.05pt; line-height: 1.34; padding-left: 20px; margin: 4px 0 6px 0; }
+ol.refs { font-size: 8.05pt; line-height: 1.34; padding-left: 25px; margin: 4px 0 6px 0; }
 ol.refs li { margin-bottom: 2.6px; }
 hr { border: none; border-top: 1px solid #cbd5e1; margin: 9px 0; }
 .tldr-sec {
