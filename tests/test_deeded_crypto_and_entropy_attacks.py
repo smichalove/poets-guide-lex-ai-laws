@@ -392,6 +392,7 @@ def test_wideband_numerical_transactions_vs_six_narrowband_attack_families() -> 
     wb_prof = compute_entropy_modulation_profile(wb_turns[:-1], wb_turns[-1])
     assert wb_prof.bandwidth_class == EntropyBandwidthClass.WIDEBAND_TRANSACTIONAL
     assert wb_prof.log_mass_bandwidth_nats > 0.25
+    assert compute_comparative_entropy_adjacency(wb_turns[:-1], wb_turns[-1]) > 0.50
 
     # Statistical proof: 0% False Positives, >= 99% True Positives, Cohen's |d| > 3.0, ROC-AUC > 0.99
     assert legit_false_positives == 0
