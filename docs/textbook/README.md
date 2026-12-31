@@ -17,7 +17,8 @@ Licensed under the MIT License (see LICENSE and ../../LICENSE-MIT).
 
 | Artifact | Purpose & Audience | Link |
 | :--- | :--- | :--- |
-| **Author's Foreword** | *Words, Watts, and Code Deeds: Finding What Was Already in the Weights* — 1-page bench philosophy opening directly into Chapter 1 (`0` opening-page drift). | [Author's Foreword](./Front_Matter_Preface_and_How_to_Use_This_Book.md) |
+| **Author's Foreword** | *Words, Watts, and Code Deeds: Finding What Was Already in the Weights* — bench philosophy and open-source gift rationale opening directly into Chapter 1 (`0` opening-page drift). | [Author's Foreword](./Front_Matter_Preface_and_How_to_Use_This_Book.md) |
+| **Author's Afterword** | *The Poet at the Bare-Metal Bench* — `1980` `FORTRAN` punch cards & `WACCC` `TOPS-20` `EMACS` poetry -> `1985` `Love Canal` stakeholder ethics -> `1,000,000` `1830s` deeds (`V3.a`/`V3.b`), `10`-step AI coding method, and human agency. | [Author's Afterword](./Afterword_The_Poet_at_the_Bare_Metal_Bench.md) |
 | **Complete Edition (Single Scroll)** | Deterministically compiled volume (`1`-page Brief TOC -> Foreword -> Chapters `01–16` with `chpt.sec` coordinates -> Appendices `A` & `B` -> Back Matter) via [`compile_textbook_complete_edition.py`](../../scripts/compile_textbook_complete_edition.py). | [Finding the Signal in the Weights (Complete Edition)](./Finding_the_Signal_in_the_Weights_Complete_Edition.md) |
 | **Print-Ready PDF Galley** | Hybrid OpenType CFF `Palimpsest` + `Georgia` PDF edition with dynamic per-page `Chapter C · Sec. C.S (C.S of M total)` running footers (`Typeset in Palimpsest`, `MIT (Copyright © 2026 Hakloud.art)`). | [Finding the Signal in the Weights (Textbook PDF Galley)](./Finding_the_Signal_in_the_Weights_Textbook_Galley.pdf) |
 | **Appendix A: Teaching Notes & Syllabi** | `CS 410/490` & `CS 590` + Deeded AI Agents 15-week semester & 10-week quarter pacing, Layer-1/Layer-2 separation, `< 30s` offline Python lab setup, and agent ingestion guide. | [Appendix A: Instructor Teaching Notes, Syllabi & Lab Setup](./Appendix_Teaching_Notes_Syllabi_and_Lab_Setup.md) |
@@ -64,6 +65,7 @@ Licensed under the MIT License (see LICENSE and ../../LICENSE-MIT).
 - **Part II (Chapters 4–6):** [Two-Layer Orthogonality & Deterministic Code-Gate Hoisting](./figures/Part_02_Two_Layer_Orthogonality_and_Code_Gate_Hoisting.png)
 - **Part III (Chapters 7–9):** [Polyglot `O(n)` AST Discovery, `LEXentr (10 -> 0)` & Code Deeds](./figures/Part_03_Polyglot_AST_Discovery_LEXentr_and_Code_Deeds.png)
 - **Part VI (Chapters 15–16):** [Ranked AI Laws `00–120` (`15` Decades) & Pub/Sub Governance](./figures/Part_06_Ranked_AI_Laws_00_to_120_and_PubSub_Governance.png)
+- **Afterword:** [From 80-Column `FORTRAN` Paper Cards and `1980` `WACCC` Dot-Matrix Poetry to Bare-Metal Silicon Weights](./figures/Afterword_Punch_Cards_to_Silicon_Weights.jpg)
 
 ### Labnote & Financial Dashboards (`docs/labnotes/figures/`)
 

@@ -897,6 +897,11 @@ def _stamp_footers_and_audit_g7(
                     ch_tot = totals.get(active_ch_key, 0)
                     active_section = f"Start Here ({ch_tot} sections total)"
                     landmarks.setdefault(f"chapter_{active_ch_key}_page", idx + 1)
+                elif h_txt.startswith("Afterword"):
+                    active_chapter = "Afterword"
+                    active_ch_key = ""
+                    active_section = "The Poet at the Bare-Metal Bench"
+                    landmarks.setdefault("afterword_page", idx + 1)
                 elif h_txt.startswith("Appendix A"):
                     active_chapter = "Appendix A"
                     active_ch_key = "A"

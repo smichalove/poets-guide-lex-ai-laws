@@ -29,6 +29,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TEXTBOOK_DIR = REPO_ROOT / "docs" / "textbook"
 DEFAULT_OUTPUT_NAME = "Finding_the_Signal_in_the_Weights_Complete_Edition.md"
 FRONT_MATTER_NAME = "Front_Matter_Preface_and_How_to_Use_This_Book.md"
+AFTERWORD_NAME = "Afterword_The_Poet_at_the_Bare_Metal_Bench.md"
 APPENDIX_A_NAME = "Appendix_Teaching_Notes_Syllabi_and_Lab_Setup.md"
 BACK_MATTER_NAME = "Back_Matter_Unified_Glossary_and_Bibliography.md"
 APPENDIX_B_TITLE = "Appendix B: Complete Detailed Table of Contents"
@@ -188,23 +189,24 @@ def _extract_first_h1(markdown_text: str, source_name: str) -> str:
 
 
 def _discover_sources(textbook_dir: Path) -> tuple[list[Path], Path]:
-    """Locate Front Matter, Chapters 01-16, Appendix A, and Back Matter in order.
+    """Locate Front Matter, Chapters 01-16, Afterword, Appendix A, and Back Matter.
 
     Args:
         textbook_dir (Path): Path to ``docs/textbook/``.
 
     Returns:
         tuple[list[Path], Path]: Pre-Appendix-B ordered paths (Front Matter,
-        Chapters 01-16, Appendix A) paired with the Back Matter path.
+        Chapters 01-16, Afterword, Appendix A) paired with the Back Matter path.
 
     Raises:
-        FileNotFoundError: If Front Matter, Appendix A, or Back Matter is missing.
+        FileNotFoundError: If Front Matter, Afterword, Appendix A, or Back Matter is missing.
         ValueError: If any chapter ``01`` through ``16`` does not resolve to one file.
     """
     front_path = textbook_dir / FRONT_MATTER_NAME
+    afterword_path = textbook_dir / AFTERWORD_NAME
     app_a_path = textbook_dir / APPENDIX_A_NAME
     back_path = textbook_dir / BACK_MATTER_NAME
-    for required in (front_path, app_a_path, back_path):
+    for required in (front_path, afterword_path, app_a_path, back_path):
         if not required.exists():
             raise FileNotFoundError(f"Missing required textbook file: {required}")
 
@@ -222,6 +224,7 @@ def _discover_sources(textbook_dir: Path) -> tuple[list[Path], Path]:
             )
         pre_app_b.append(matches[0])
 
+    pre_app_b.append(afterword_path)
     pre_app_b.append(app_a_path)
     return pre_app_b, back_path
 
@@ -354,9 +357,11 @@ def _format_brief_toc(
         lines.append(
             f"- {prefix}[{entry.h1_title}](#{entry.h1_slug}) *({len(entry.h2_entries) - 2} sections)*"
         )
-    app_a = pre_entries[17]
+    afterword = pre_entries[17]
+    app_a = pre_entries[18]
     lines.extend(
         [
+            f"- **Afterword:** [{afterword.h1_title}](#{afterword.h1_slug})",
             f"- **Appendix A:** [{app_a.h1_title}](#{app_a.h1_slug})",
             f"- **Appendix B:** [{APPENDIX_B_TITLE}](#{app_b_slug})",
             f"- **Back Matter:** [{back_entry.h1_title}](#{back_entry.h1_slug})",
