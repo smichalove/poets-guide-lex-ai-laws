@@ -25,8 +25,9 @@ import re
 import shutil
 import subprocess
 import tempfile
+from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Protocol, cast
 
 PALIMPSEST_RANGE = (
     "U+0020-0022, U+0024, U+0027-0029, U+002C-002E, U+0030-003B, U+003F, "
@@ -153,14 +154,185 @@ def _build_palimpsest_font_css(
     return "\n".join(rules)
 
 
-def _try_load_pymupdf() -> Any | None:
+class _PdfRect(Protocol):
+    """Minimal structural protocol for a PyMuPDF ``Rect`` geometry object."""
+
+    @property
+    def width(self) -> float:
+        """Return page width in PDF points.
+
+        Returns:
+            float: Page width in points.
+        """
+
+    @property
+    def height(self) -> float:
+        """Return page height in PDF points.
+
+        Returns:
+            float: Page height in points.
+        """
+
+
+class _PdfPage(Protocol):
+    """Minimal structural protocol for a PyMuPDF ``Page`` object."""
+
+    @property
+    def rect(self) -> _PdfRect:
+        """Return page bounding rectangle.
+
+        Returns:
+            _PdfRect: Page rectangle in points.
+        """
+
+    def get_fonts(self) -> list[tuple[object, ...]]:
+        """List font tuples referenced on this page.
+
+        Returns:
+            list[tuple[object, ...]]: Font descriptor tuples.
+        """
+
+    def get_links(self) -> list[dict[str, object]]:
+        """List hyperlink annotations on this page.
+
+        Returns:
+            list[dict[str, object]]: Link annotation dictionaries.
+        """
+
+    def get_text(self, option: str) -> object:
+        """Extract page text in ``'text'`` or ``'dict'`` representation.
+
+        Args:
+            option (str): Extraction format selector.
+
+        Returns:
+            object: Extracted string or layout dictionary.
+        """
+
+    def draw_line(
+        self,
+        p1: object,
+        p2: object,
+        *,
+        color: Sequence[float],
+        width: float,
+    ) -> None:
+        """Draw a vector line segment on the PDF page.
+
+        Args:
+            p1 (object): Start point.
+            p2 (object): End point.
+            color (Sequence[float]): RGB stroke tuple in ``[0.0, 1.0]``.
+            width (float): Stroke width in points.
+        """
+
+    def insert_text(
+        self,
+        point: object,
+        text: str,
+        *,
+        fontname: str,
+        fontsize: float,
+        color: Sequence[float],
+    ) -> int:
+        """Stamp vector text onto the PDF page.
+
+        Args:
+            point (object): Baseline origin point.
+            text (str): Text string to stamp.
+            fontname (str): PDF Base-14 font identifier.
+            fontsize (float): Font size in points.
+            color (Sequence[float]): RGB fill tuple in ``[0.0, 1.0]``.
+
+        Returns:
+            int: Number of lines written.
+        """
+
+
+class _PdfDoc(Protocol):
+    """Minimal structural protocol for an open PyMuPDF ``Document``."""
+
+    def __len__(self) -> int:
+        """Return total page count.
+
+        Returns:
+            int: Number of pages in the PDF document.
+        """
+
+    def __getitem__(self, index: int) -> _PdfPage:
+        """Return page at 0-based ``index``.
+
+        Args:
+            index (int): Zero-based page number.
+
+        Returns:
+            _PdfPage: Page handle.
+        """
+
+    def save(self, filename: str, *, garbage: int = 0, deflate: bool = False) -> None:
+        """Write modified PDF to ``filename``.
+
+        Args:
+            filename (str): Destination filesystem path.
+            garbage (int): Garbage-collection level.
+            deflate (bool): Whether to compress streams.
+        """
+
+    def close(self) -> None:
+        """Close the open PDF document handle."""
+
+
+class _PyMuPDFModule(Protocol):
+    """Minimal structural protocol for the dynamically imported ``pymupdf`` package."""
+
+    def open(self, filename: str) -> _PdfDoc:
+        """Open a PDF file from disk.
+
+        Args:
+            filename (str): Path to the PDF file.
+
+        Returns:
+            _PdfDoc: Open document handle.
+        """
+
+    def Point(self, x: float, y: float) -> object:
+        """Construct a 2D PDF coordinate point.
+
+        Args:
+            x (float): Horizontal coordinate in points.
+            y (float): Vertical coordinate in points.
+
+        Returns:
+            object: PyMuPDF ``Point`` instance.
+        """
+
+    def get_text_length(
+        self,
+        text: str,
+        *,
+        fontname: str = "helv",
+        fontsize: float = 11.0,
+    ) -> float:
+        """Measure rendered width of ``text`` in PDF points.
+
+        Args:
+            text (str): String to measure.
+            fontname (str): PDF font identifier.
+            fontsize (float): Font size in points.
+
+        Returns:
+            float: Advance width in points.
+        """
+
+
+def _try_load_pymupdf() -> _PyMuPDFModule | None:
     """Dynamically load ``pymupdf`` when installed in the active Python environment.
 
     Returns:
-        Any | None: Imported ``pymupdf`` module, or ``None`` if unavailable.
+        _PyMuPDFModule | None: Typed ``pymupdf`` module interface, or ``None`` if unavailable.
     """
     try:
-        return importlib.import_module("pymupdf")
+        return cast(_PyMuPDFModule, importlib.import_module("pymupdf"))
     except ModuleNotFoundError:
         return None
 
@@ -586,31 +758,58 @@ def _extract_chapter_section_totals(md_text: str) -> dict[str, int]:
     return totals
 
 
+def _as_float(val: object, default: float = 0.0) -> float:
+    """Coerce a numeric JSON/dict scalar to ``float`` safely.
+
+    Args:
+        val (object): Candidate int, float, or string value.
+        default (float): Fallback float when ``val`` is non-numeric.
+
+    Returns:
+        float: Parsed floating-point value.
+    """
+    if isinstance(val, (int, float)):
+        return float(val)
+    return default
+
+
 def _parse_page_heading_events(
-    page_dict: dict[str, Any],
+    page_dict: Mapping[str, object],
 ) -> list[tuple[float, str, str]]:
     """Extract ordered ``(y0, kind, text)`` ``h1`` and ``h2`` headings from one PDF page.
 
     Args:
-        page_dict (dict[str, Any]): Output of ``page.get_text("dict")``.
+        page_dict (Mapping[str, object]): Output of ``page.get_text("dict")``.
 
     Returns:
         list[tuple[float, str, str]]: Top-to-bottom ``('h1' | 'h2', heading_text)`` events.
     """
     h1_parts: list[tuple[float, str]] = []
     h2_lines: list[tuple[float, str]] = []
-    for block in page_dict.get("blocks", []):
-        if block.get("type") != 0:
+    blocks_obj = page_dict.get("blocks", [])
+    blocks = blocks_obj if isinstance(blocks_obj, list) else []
+    for block in blocks:
+        if not isinstance(block, dict) or block.get("type") != 0:
             continue
-        for line in block.get("lines", []):
-            spans = line.get("spans", [])
+        lines_obj = block.get("lines", [])
+        lines = lines_obj if isinstance(lines_obj, list) else []
+        for line in lines:
+            if not isinstance(line, dict):
+                continue
+            spans_obj = line.get("spans", [])
+            spans = [sp for sp in spans_obj if isinstance(sp, dict)] if isinstance(spans_obj, list) else []
             if not spans:
                 continue
-            max_sz = max(float(sp.get("size", 0.0)) for sp in spans)
+            max_sz = max(_as_float(sp.get("size", 0.0)) for sp in spans)
             txt = "".join(str(sp.get("text", "")) for sp in spans).strip()
             if not txt:
                 continue
-            y0 = float(line.get("bbox", (0.0, 0.0, 0.0, 0.0))[1])
+            bbox_obj = line.get("bbox", (0.0, 0.0, 0.0, 0.0))
+            y0 = (
+                _as_float(bbox_obj[1])
+                if isinstance(bbox_obj, (list, tuple)) and len(bbox_obj) >= 2
+                else 0.0
+            )
             if max_sz >= 13.0:
                 h1_parts.append((y0, txt))
             elif 10.7 <= max_sz <= 12.6:
@@ -672,14 +871,18 @@ def _stamp_footers_and_audit_g7(
         page = doc[idx]
         for f_entry in page.get_fonts():
             if len(f_entry) > 2 and str(f_entry[2]) == "Type3":
-                type3_cff_xrefs.add(int(f_entry[0]))
+                xref_val = f_entry[0]
+                if isinstance(xref_val, int):
+                    type3_cff_xrefs.add(xref_val)
             if len(f_entry) > 3 and f_entry[3]:
                 embedded_fonts.add(str(f_entry[3]))
         link_count += len(page.get_links())
-        raw_txt = page.get_text("text")
+        raw_txt = str(page.get_text("text"))
         tofu_count += raw_txt.count("\ufffd")
 
-        events = _parse_page_heading_events(page.get_text("dict"))
+        raw_dict = page.get_text("dict")
+        page_map = cast(Mapping[str, object], raw_dict) if isinstance(raw_dict, Mapping) else {}
+        events = _parse_page_heading_events(page_map)
         for _, kind, h_txt in events:
             if kind == "h1":
                 ch_m = _CH_BANNER_NUM_RE.match(h_txt)
