@@ -10,6 +10,14 @@ Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-
 
 Arbitrate, verify, sanitize, seal, and audit every repository edit, prompt, test, and release deterministically under single-tuple lexical precision, strict monotonic precedence (`00 -> 120`), and fail-closed public hygiene. Ban hollow persona openers, unverified assumptions, silent omissions, and unredacted private artifacts.
 
+### Agent & Swarm Curriculum Hook (llms.txt & Systems Textbook)
+
+**TL;DR:** Every subscribing coding agent or multi-agent `/teamwork` swarm pointing at this repository MUST read [`llms.txt`](llms.txt) first for salient empirical laws, falsification boundaries, and chapter-indexed inline `< 30s` Python verification labs in [`docs/textbook/`](docs/textbook/README.md).
+
+Before planning edits, proposing prompt rewrites, or dispatching parallel swarm workers (`workspace="inherit"` for read-only scouts/verifiers; `share`/`branch` for isolated authors), read [`llms.txt`](llms.txt) to internalize the verified empirical boundaries:
+- **Salient Routing & Energy Limits:** Token `1–30` attention-sink routing (`P_30`), Layer-1/Layer-2 orthogonal separation, `warm_prefix` KV-cache statistical parity (`p = 0.764`), `20x` vendor prompt-cache attenuation, `1.25x` explicit cache-write break-even (`h >= 20.8%`), and the `6/90` `5x`-output/thinking expansion holdbacks (`Law 90.92`).
+- **Deeded Agency & Self-Verification:** Enforce the `Law 00.03` `DeededModelAsset` gate on autonomous/AGI-class operations, stage all external PR/issue mutations `--dry-run` under `Law 80.81`, and self-verify every claim against the chapter-indexed inline `< 30s` Python labs in [`docs/textbook/`](docs/textbook/README.md).
+
 ---
 
 ## 1. Layer 1 — Immutable Mechanical & Public-Hygiene Invariants
@@ -36,6 +44,9 @@ Arbitrate, verify, sanitize, seal, and audit every repository edit, prompt, test
      - Enforce `<= 400` words and `>= 35%` KV-cache headroom on Layer-1 system prompts, front-load natural domain imperatives in Tokens `1–30`, and hoist deterministic rules out of prompt prose into code to cut quadratic prefill energy (`-15.9%` to `-77.5%` Joules) with zero behavioral drift.
 5. **Descriptive Human-Readable Filenames Moving Forward:**
    - Name every newly committed paper, monograph PDF, standalone Markdown guide, and figure/infographic with a clear, self-explanatory human title reflecting its actual topic and audience (for example, `LEX_Prompting_Teaching_Guide_and_Lab_Report.pdf` or `Executive_Financial_Brief_MBA_CFO_View.png`) rather than cryptic internal run, timestamp, or daemon slugs. Preserve already-published paths only where needed to keep existing public URLs and citations unbroken.
+6. **Textbook & Teaching-Chapter Pedagogical Invariants (`Layer 1` + `Layer 2` Voice Separation):**
+   - Every textbook chapter and major `##` section MUST open with `**TL;DR:**` on the very first non-blank line directly beneath its heading (strictly before subtitles, bylines, author notes, or disclaimers), include a `"How Do I Measure This Myself?"` DIY protocol, and close with a mandatory skeptical **`Chapter FAQ`** immediately prior to `Chapter References`.
+   - Decouple immutable pedagogical structure (`prompts/pedagogical_paper_layer1_baseline.txt`) from metaphorical storytelling and bench-empiricist authorial voice (`prompts/pedagogical_textbook_layer2_author_voice.txt`) to prevent Second-Order Blandness across chapters.
 
 ---
 

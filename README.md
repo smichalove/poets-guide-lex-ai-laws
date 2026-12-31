@@ -11,7 +11,9 @@ Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-
 **Repository:** `https://github.com/smichalove/poets-guide-lex-ai-laws`  
 **Python Package / CLI:** `lex-invariant-bench` (`lex-bench`)  
 **CERN / Zenodo Teaching Paper (Published DOI):** [`10.5281/zenodo.25726812`](https://doi.org/10.5281/zenodo.25726812) · **AI Guardianship Declaration:** [`10.5281/zenodo.25612406`](https://doi.org/10.5281/zenodo.25612406)  
-**Published Docs:** [`docs/papers/`](docs/papers/README.md) (21-page Teaching Paper PDF + reproducible builders) · [`docs/labnotes/`](docs/labnotes/README.md) (**20-page V3+V4 Illustrated Teaching Guide & Lab Report** — [Markdown](docs/labnotes/2026-12-28_10k_overnight_multi_silicon_soak.md) · [PDF](docs/labnotes/2026-12-28_10k_overnight_multi_silicon_soak_palimpsest.pdf) · [9 Infographics](docs/labnotes/figures/)) · **[Financial Economics & Cloud-to-Silicon Exchange Rate Methodology](docs/FINANCIAL_METHODOLOGY_AND_EXCHANGE_RATE.md)** ([Executive MBA/CFO Brief · Fig 8](docs/labnotes/figures/fig8_financial_executive_mba_brief.png) · [Engineering View · Fig 7](docs/labnotes/figures/fig7_financial_methodology_exchange_rate.png))  
+**Published Docs:**
+- **`docs/textbook/` — *Finding the Signal in the Weights* (6-Part, 16-Chapter Systems Textbook & Agent Curriculum, `MIT`, `Copyright © 2026 Hakloud.art`)** ([Chapter Index](docs/textbook/README.md) · [Complete Edition](docs/textbook/Finding_the_Signal_in_the_Weights_Complete_Edition.md) · [188-Page PDF Galley](docs/textbook/Finding_the_Signal_in_the_Weights_Textbook_Galley.pdf) · [`llms.txt` Agent Hook](llms.txt))
+- [`docs/papers/`](docs/papers/README.md) (21-page Teaching Paper PDF + reproducible builders) · [`docs/labnotes/`](docs/labnotes/README.md) (**20-page V3+V4 Illustrated Teaching Guide & Lab Report** — [Markdown](docs/labnotes/2026-12-28_10k_overnight_multi_silicon_soak.md) · [PDF](docs/labnotes/2026-12-28_10k_overnight_multi_silicon_soak_palimpsest.pdf) · [9 Infographics](docs/labnotes/figures/)) · **[Financial Economics & Cloud-to-Silicon Exchange Rate Methodology](docs/FINANCIAL_METHODOLOGY_AND_EXCHANGE_RATE.md)** ([Executive MBA/CFO Brief · Fig 8](docs/labnotes/figures/fig8_financial_executive_mba_brief.png) · [Engineering View · Fig 7](docs/labnotes/figures/fig7_financial_methodology_exchange_rate.png))  
 **YouTube Video Companion Series:** [AI Core Research — LEX Prompting Playlist](https://youtube.com/playlist?list=PLX-JrEfFrMEE)
 
 ![lex-invariant-bench architecture overview](assets/lex_invariant_bench_architecture.jpg)
@@ -274,6 +276,7 @@ poets-guide-lex-ai-laws/
 ├── ARCHITECTURE.md                     # Two-track invariance & custody blueprint
 ├── LICENSE-APACHE                      # Apache License 2.0
 ├── LICENSE-MIT                         # MIT License
+├── llms.txt                            # Root AI agent & /teamwork swarm discovery hook
 ├── pyproject.toml                      # Python >= 3.11, numpy; optional extras
 ├── assets/                             # Architecture graphic & externalized HTML/SVG paper templates
 │   ├── templates/declaration_of_human_agency/  # Declaration of Human Agency PDF templates + 3 SVGs
@@ -281,9 +284,10 @@ poets-guide-lex-ai-laws/
 ├── examples/                           # Runnable CLI arbitration JSON examples
 ├── cso_packs/
 │   └── lex_laws_scenarios_26/          # 26 sealed synthetic LEX Law scenarios
-├── docs/                               # Governance supplements, financial methodology guide & 20-page labnotes
+├── docs/                               # Governance supplements, financial guide, labnotes & textbook
 │   ├── FINANCIAL_METHODOLOGY_AND_EXCHANGE_RATE.md  # Standalone tokens/$ & Cloud-to-Silicon exchange rate guide
-│   └── labnotes/                       # 20-page V3+V4 Teaching Monograph (MD, PDF & 9 infographics)
+│   ├── labnotes/                       # 20-page V3+V4 Teaching Monograph (MD, PDF & 9 infographics)
+│   └── textbook/                       # Finding the Signal in the Weights (16-Ch Systems Textbook, MIT)
 ├── prompts/
 │   ├── lex_laws_system_prompt.txt      # External 00-120 canon prompt (SHA-256 sealed, immutable)
 │   ├── pedagogical_paper_layer1_baseline.txt  # Layer-1 pedagogical grounding baseline (LEXentr 0.00)

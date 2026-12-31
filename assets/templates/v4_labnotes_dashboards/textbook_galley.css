@@ -1,0 +1,348 @@
+/* Copyright © 2026 Hakloud.art
+ * SPDX-License-Identifier: MIT
+ */
+@page {
+  size: letter;
+  margin: 0.62in 0.65in 0.68in 0.65in;
+  @bottom-left {
+    content: "Finding the Signal in the Weights · Copyright © 2026 Hakloud.art · MIT License";
+    font-family: Georgia, 'Liberation Serif', serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-family: Georgia, 'Liberation Serif', serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+}
+@page :first {
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+* { box-sizing: border-box; }
+body {
+  font-family: Georgia, 'Liberation Serif', 'Times New Roman', serif;
+  font-synthesis: none;
+  font-size: 9.5pt;
+  line-height: 1.48;
+  color: #0f172a;
+  margin: 0;
+  padding: 0;
+}
+.hero {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 70%, #042f2e 100%);
+  color: #f8fafc;
+  padding: 20px 22px 16px 22px;
+  border-radius: 9px;
+  border-left: 6px solid #14b8a6;
+  margin-bottom: 12px;
+}
+.hero-kicker {
+  font-family: 'DejaVu Sans', 'Liberation Sans', sans-serif;
+  font-size: 7.8pt;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #5eead4;
+  margin-bottom: 6px;
+}
+.hero h1 {
+  font-size: 18.0pt;
+  line-height: 1.22;
+  margin: 0 0 8px 0;
+  color: #ffffff;
+  border: none;
+  padding: 0;
+}
+.hero-meta {
+  font-size: 8.2pt;
+  color: #cbd5e1;
+  border-top: 1px solid #334155;
+  padding-top: 8px;
+  line-height: 1.44;
+}
+.hero-meta a { color: #5eead4; text-decoration: none; }
+.hero-meta strong { color: #f8fafc; }
+.hero-meta code {
+  background: #1e293b;
+  color: #5eead4;
+  border: 1px solid #334155;
+  font-size: 7.6pt;
+}
+.ch-banner {
+  page-break-before: always;
+  break-before: page;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 11px 15px 10px 15px;
+  border-radius: 7px;
+  border-left: 5px solid #14b8a6;
+  margin: 0 0 9px 0;
+  break-after: avoid;
+}
+.ch-banner h1 {
+  font-size: 13.8pt;
+  line-height: 1.25;
+  margin: 0;
+  color: #ffffff;
+  border: none;
+  padding: 0;
+}
+h2 {
+  font-size: 11.4pt;
+  color: #0f766e;
+  border-bottom: 1.2px solid #cbd5e1;
+  padding-bottom: 2.5px;
+  margin: 13px 0 6px 0;
+  break-after: avoid;
+}
+h3 {
+  font-size: 9.9pt;
+  color: #1e293b;
+  margin: 10px 0 4px 0;
+  break-after: avoid;
+}
+h4 {
+  font-size: 9.3pt;
+  color: #334155;
+  margin: 8px 0 3px 0;
+  break-after: avoid;
+}
+p { margin: 0 0 6.8px 0; text-align: justify; }
+strong { color: #0f172a; }
+em { font-style: italic; }
+code {
+  font-family: 'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace;
+  font-size: 7.8pt;
+  background: #f1f5f9;
+  padding: 0.5px 3.5px;
+  border-radius: 3px;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+a { color: #0f766e; text-decoration: underline; text-underline-offset: 1.5px; }
+ul, ol { margin: 3px 0 7.5px 0; padding-left: 19px; }
+li { margin-bottom: 3.5px; text-align: left; }
+ol.refs { font-size: 8.1pt; line-height: 1.35; padding-left: 20px; margin: 4px 0 6px 0; }
+ol.refs li { margin-bottom: 2.8px; }
+hr { border: none; border-top: 1px solid #cbd5e1; margin: 10px 0; }
+.tldr-sec {
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-left: 4px solid #0d9488;
+  border-radius: 0 5px 5px 0;
+  padding: 6.5px 10.5px;
+  margin: 0 0 8px 0;
+  font-size: 8.75pt;
+  line-height: 1.4;
+  color: #134e4a;
+}
+.folklore-epigraph {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-left: 4px solid #b45309;
+  border-radius: 0 5px 5px 0;
+  padding: 6.5px 11px;
+  margin: 0 0 8.5px 0;
+  font-size: 8.85pt;
+  line-height: 1.43;
+  color: #451a03;
+}
+.folklore-epigraph strong { color: #78350f; }
+blockquote.box-concept {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-left: 4px solid #0369a1;
+  border-radius: 0 6px 6px 0;
+  padding: 7px 11px;
+  margin: 7.5px 0 8.5px 0;
+  font-size: 8.8pt;
+  line-height: 1.42;
+  color: #0c4a6e;
+}
+blockquote.box-example {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-left: 4px solid #059669;
+  border-radius: 0 6px 6px 0;
+  padding: 7px 11px;
+  margin: 7.5px 0 8.5px 0;
+  font-size: 8.8pt;
+  line-height: 1.42;
+  color: #064e3b;
+}
+blockquote.box-trap {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-left: 4px solid #d97706;
+  border-radius: 0 6px 6px 0;
+  padding: 7px 11px;
+  margin: 7.5px 0 8.5px 0;
+  font-size: 8.8pt;
+  line-height: 1.42;
+  color: #78350f;
+}
+blockquote.box-author {
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-left: 4px solid #0f766e;
+  border-radius: 0 6px 6px 0;
+  padding: 8px 12px;
+  margin: 8px 0 9px 0;
+  font-size: 9.0pt;
+  line-height: 1.44;
+  color: #134e4a;
+}
+blockquote.box-disclaimer {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 6.5px 10px;
+  margin: 7px 0 8px 0;
+  font-size: 8.2pt;
+  line-height: 1.38;
+  color: #475569;
+}
+.code-box {
+  margin: 7px 0 9px 0;
+  border: 1px solid #cbd5e1;
+  border-left: 3.5px solid #1e293b;
+  border-radius: 0 5px 5px 0;
+  background: #f8fafc;
+  overflow: hidden;
+}
+.code-hdr {
+  background: #e2e8f0;
+  color: #1e293b;
+  font-family: 'DejaVu Sans Mono', 'Liberation Mono', monospace;
+  font-size: 7.1pt;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 2.5px 8px;
+  border-bottom: 1px solid #cbd5e1;
+}
+.code-box pre {
+  margin: 0;
+  padding: 6.5px 9px;
+  font-family: 'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace;
+  font-size: 7.45pt;
+  line-height: 1.35;
+  color: #0f172a;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.code-box pre code {
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+}
+.flow-card {
+  margin: 8px 0 9px 0;
+  padding: 8px 11px;
+  border: 1px solid #99f6e4;
+  border-left: 4px solid #0d9488;
+  border-radius: 6px;
+  background: #f8fafc;
+  break-inside: avoid;
+}
+.flow-title {
+  font-family: 'DejaVu Sans', 'Liberation Sans', sans-serif;
+  font-size: 7.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #0f766e;
+  margin-bottom: 5px;
+}
+.flow-step {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: 'DejaVu Sans', 'Liberation Sans', sans-serif;
+  font-size: 8.0pt;
+  line-height: 1.34;
+  margin-bottom: 3.5px;
+}
+.flow-node {
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  padding: 2px 6px;
+  color: #0f172a;
+  font-weight: 600;
+}
+.flow-arr {
+  color: #0d9488;
+  font-family: 'DejaVu Sans Mono', monospace;
+  font-weight: 700;
+  white-space: nowrap;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: 7px 0 9px 0;
+  font-size: 7.55pt;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 4.5px 5.5px;
+  font-family: 'DejaVu Sans', 'Liberation Sans', sans-serif;
+  font-weight: 700;
+  text-align: left;
+}
+td {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 4px 5.5px;
+  vertical-align: top;
+}
+tbody tr:nth-child(even) td { background: #f8fafc; }
+td code, th code {
+  font-size: 7.0pt;
+  padding: 0 2px;
+  background: transparent;
+}
+th code { color: #5eead4; }
+figure.lab-fig {
+  margin: 8px 0 9px 0;
+  padding: 5px 5px 4px 5px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+figure.lab-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+}
+figure.lab-fig figcaption {
+  margin-top: 4px;
+  padding: 0 4px;
+  font-style: italic;
+  font-size: 7.8pt;
+  line-height: 1.3;
+  color: #475569;
+}
+.faq-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 3.5px solid #0f766e;
+  border-radius: 0 6px 6px 0;
+  padding: 6px 10px;
+  margin: 0 0 6px 0;
+  font-size: 8.65pt;
+  line-height: 1.4;
+  color: #1e293b;
+  break-inside: avoid;
+}

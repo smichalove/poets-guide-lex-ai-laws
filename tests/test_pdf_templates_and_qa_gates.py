@@ -183,15 +183,19 @@ def test_repo_python_docstrings_typing_spdx_and_no_inline_blobs() -> None:
 
 
 def test_repo_markdown_files_have_spdx_dual_license() -> None:
-    """Verify every tracked Markdown file in the repository includes the SPDX dual-license header."""
+    """Verify every tracked Markdown file carries its required SPDX license header."""
     skip_dirs = {".git", ".venv", "venv", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
     md_files = sorted(
         p for p in REPO_ROOT.rglob("*.md") if not (skip_dirs & set(p.parts))
     )
     assert len(md_files) >= 8
-    missing = [
-        str(p.relative_to(REPO_ROOT))
-        for p in md_files
-        if "SPDX-License-Identifier: MIT OR Apache-2.0" not in p.read_text(encoding="utf-8")
-    ]
+    missing: list[str] = []
+    for p in md_files:
+        rel = p.relative_to(REPO_ROOT).as_posix()
+        txt = p.read_text(encoding="utf-8")
+        if rel.startswith("docs/textbook/"):
+            if "SPDX-License-Identifier: MIT" not in txt or "Copyright © 2026 Hakloud.art" not in txt:
+                missing.append(rel)
+        elif "SPDX-License-Identifier: MIT OR Apache-2.0" not in txt:
+            missing.append(rel)
     assert not missing, f"Markdown files missing SPDX header: {missing}"
