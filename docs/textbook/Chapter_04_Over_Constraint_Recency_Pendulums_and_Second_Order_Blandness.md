@@ -53,7 +53,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 ---
 
-## 1. Formalizing the Second-Order Blandness Trap (`Var_t -> 0`)
+## 4.1 Formalizing the Second-Order Blandness Trap (`Var_t -> 0`) (4.1 of 8 total)
 
 **TL;DR:** Replacing low-entropy conversational prompts (`s_generic`) with a single rigid lexical system prompt `s_lex = (h_sys, a_global)` moves the model out of generalist chatbot defaults, but forces every output unit `Y_t` to project onto the fixed stylistic operator `a_global`, driving cross-unit stylistic variance toward zero (`Var_t(Style(Y_t) | h_sys, a_global) -> 0`).
 
@@ -80,7 +80,7 @@ Instead of rescuing expressive or analytical precision, global over-constraint s
 
 ---
 
-## 2. Quantifying Homogenization in Video Diffusion (`CSO-WAN-ALBUM-VEO-12`)
+## 4.2 Quantifying Homogenization in Video Diffusion (`CSO-WAN-ALBUM-VEO-12`) (4.2 of 8 total)
 
 **TL;DR:** Across paired 8-second `.mp4` renders in `CSO-WAN-ALBUM-VEO-12`, forcing a universal three-plane (`Foreground / Midground / Background`) `35mm` rule inside Stage 1 achieved `12/12` rubric compliance while pulling faces back **`2.2x–4.0x`**, cutting deep-shadow chiaroscuro by **`-21.4%`**, raising mirror symmetry to **`0.901`**, and jumping inter-beat prompt TF-IDF cosine similarity **`3.8x` (`0.181 -> 0.691`)**.
 
@@ -115,7 +115,7 @@ Inside [`src/lex_bench/invariance.py`](../../src/lex_bench/invariance.py), `Seco
 
 ---
 
-## 3. Prosodic Breath Collapse & Register Bleed in Book-Length Prose (`CSO-CEDAR-BLUFF-10CH`)
+## 4.3 Prosodic Breath Collapse & Register Bleed in Book-Length Prose (`CSO-CEDAR-BLUFF-10CH`) (4.3 of 8 total)
 
 **TL;DR:** Locking a single prosodic rupture rule (*"pair long movements against 3–7 word clinical staccato ruptures"*) into Layer 1 across a 10-chapter literary novel (`CSO-CEDAR-BLUFF-10CH`) compressed sentence-length IQR from **`20.28w` to `15.78w` (`-4.50w`, `p = 0.0273`)**, spiked `<= 8`-word fragments to **`28.3%` (`p = 0.0039`)**, echoed `"clinical"` **`4–7` times** across non-medical scenes, and misattributed character polarity.
 
@@ -130,7 +130,7 @@ Study II (`CSO-CEDAR-BLUFF-10CH`, `N = 10` chapters, `5,597` source narrative wo
 
 ---
 
-## 4. The Trailing-Exemplar Recency Pendulum (`RPRI`) & `< 5B` Edge Collapse
+## 4.4 The Trailing-Exemplar Recency Pendulum (`RPRI`) & `< 5B` Edge Collapse (4.4 of 8 total)
 
 **TL;DR:** On uncompacted `~2,780`-token multi-branch diagnostics (`CSO-RAINFOREST-TELEM-12`, Task B), `< 5B` Dense models do not degrade randomly—they phase-lock onto whichever few-shot exemplar sits last (`RPRI -> +1.0`), swinging between `11/12` false silence and `12/12` `"Critical sensor anomaly:"` cloning with **inverted arithmetic (`G7: 3/12, 0/12, 5/12`)**, while `~4B`-active Sparse MoEs (`26B-A4B`, `20B`-class) hold **`12/12` `G7`**.
 
@@ -176,7 +176,7 @@ That proves an architectural capacity law (`SecondOrderMetrics.k_param_capacity_
 
 ---
 
-## Chapter 4 Falsification Ledger
+## 4.5 Falsification Ledger (4.5 of 8 total)
 
 **TL;DR:** Testing our own second-order hypotheses against pixel telemetry, stylometry, and four model families refutes the myth that `100%` Stage-1 compliance equals downstream quality, confirms `~4B`-active Sparse MoE resistance as a routed-capacity floor, and bounds where `RPRI` measurements apply.
 
@@ -190,7 +190,7 @@ That proves an architectural capacity law (`SecondOrderMetrics.k_param_capacity_
 
 ---
 
-## Chapter 4 How Do I Measure This Myself?
+## 4.6 How Do I Measure This Myself? (4.6 of 8 total)
 
 **TL;DR:** Measure second-order collapse and recency mode-locking on any generated corpus or two-arm prompt test offline in four steps using `SecondOrderMetrics`, `RecencyPendulumIndex`, and `TelemetryHybridEvaluator`.
 
@@ -201,11 +201,11 @@ That proves an architectural capacity law (`SecondOrderMetrics.k_param_capacity_
 
 ---
 
-## Chapter 4 Hands-On Lab & Seminar Problem Set
+## 4.7 Hands-On Lab & Seminar Problem Set (4.7 of 8 total)
 
 **TL;DR:** Run a `< 10`-second offline Python lab exercising `SecondOrderMetrics`, `RecencyPendulumIndex`, `TelemetryHybridEvaluator`, and `InvarianceMatrix` from `src/lex_bench/`, then answer five seminar questions.
 
-### Lab 4.0 — Measure Homogenization, RPRI Pendulum Lock, and `G7` Math Inversion Offline (`< 10s`)
+### Lab 4.7 — Measure Homogenization, RPRI Pendulum Lock, and `G7` Math Inversion Offline (`< 10s`)
 
 Save or pipe the following Python snippet via `PYTHONPATH=src python3 - <<'EOF' ... EOF` from the repository root (`Python >= 3.11` + `NumPy`, zero GPUs, zero API keys):
 
@@ -307,7 +307,7 @@ print("Non-compacted InvarianceMatrix:", report.verdict.value, "agreement=", rep
 
 ---
 
-## Chapter FAQ
+## 4.8 Chapter FAQ (4.8 of 8 total)
 
 **TL;DR:** Direct answers to five skeptical questions about Second-Order Blandness, `RPRI`, `< 5B` capacity floors, and why prompt engineering cannot stop at Stage-1 rubric scores.
 

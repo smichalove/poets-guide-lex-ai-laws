@@ -54,7 +54,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 ---
 
-## 1. Three Stories From the Bench: How a Courthouse Vault, a Cinema Lens, and a Wattmeter Built One Theory
+## 1.1 Three Stories From the Bench: How a Courthouse Vault, a Cinema Lens, and a Wattmeter Built One Theory (1.1 of 7 total)
 
 **TL;DR:** LEX Prompting was not invented on a whiteboard—it emerged sequentially across three physical collisions with reality: (1) `316,641` nineteenth-century cursive land deeds exposing the **First-Order Blandness Trap**, (2) multimodal cinema plates and a 10-chapter novel exposing the **Second-Order Blandness Trap**, and (3) `27,151` hardware-instrumented silicon runs proving that bad prose burns real datacenter electricity.
 
@@ -87,7 +87,7 @@ The wattmeter settled the argument cleanly:
 
 ---
 
-## 2. What LEX Prompting Means for Industry: Four Roles, One Shared Meter
+## 1.2 What LEX Prompting Means for Industry: Four Roles, One Shared Meter (1.2 of 7 total)
 
 **TL;DR:** Prompt folklore fractures organizations because engineers optimize by trial-and-error vibes, security teams cannot audit free-text instructions, and finance teams are pitched uncached ROI hype; LEX Prompting gives **Staff Engineers, CISOs, CFOs, and Product/Governance Leaders** one deterministic, auditable engineering standard.
 
@@ -112,7 +112,7 @@ The wattmeter settled the argument cleanly:
 
 ---
 
-## 3. How This Textbook Is Organized: The Six-Part Engineering Roadmap
+## 1.3 How This Textbook Is Organized: The Six-Part Engineering Roadmap (1.3 of 7 total)
 
 **TL;DR:** This textbook takes you progressively from first principles of Transformer attention geometry and orthogonal two-layer design through static AST security scoring, bare-metal wattmeter physics, cache-attenuated FinOps economics, and ranked `00 -> 120` runtime AI governance—with every chapter executable offline on a student laptop.
 
@@ -139,7 +139,7 @@ flowchart LR
 
 ---
 
-## 4. Adversarial Falsification Ledger — Five Industry Objections Tested on the Meter
+## 1.4 Adversarial Falsification Ledger — Five Industry Objections Tested on the Meter (1.4 of 7 total)
 
 **TL;DR:** Before committing an engineering team or a university syllabus to LEX Prompting, examine the five sharpest industry objections—and see which ones bare-metal experiments refuted (`GREEN`), which ones define real operational boundaries (`AMBER`), and which ones remain open research limits (`RED`).
 
@@ -153,7 +153,7 @@ flowchart LR
 
 ---
 
-## 5. How Do I Measure This Myself? (The 15-Minute First-Day Industry Diagnostic)
+## 1.5 How Do I Measure This Myself? (The 15-Minute First-Day Industry Diagnostic) (1.5 of 7 total)
 
 **TL;DR:** Before reading Chapter 2, run a 15-minute, zero-cost diagnostic on your own codebase right now to measure what percentage of your production prompts suffer from Token `1–30` attention-sink pollution, unquarantined injection holes (`PI:H`), and avoidable token tax.
 
@@ -192,11 +192,11 @@ PYTHONPATH=src python3 -m lex_bench.cli arbitrate \
 
 ---
 
-## 6. Chapter 1 Hands-On Lab & Seminar Problem Set
+## 1.6 Hands-On Lab & Seminar Problem Set (1.6 of 7 total)
 
 **TL;DR:** Complete three `< 30`-second offline terminal exercises contrasting an unsteered prompt against a `LEXentr = 0.00` baseline, then work through five CS/Industry seminar questions preparing you for Chapter 2's financial and accuracy economics before Chapter 3's mathematical deep dive into Attention Sinks.
 
-### Lab 1.0 — Put Two Prompts on the Static Meter (`< 30 Seconds`, `100%` Offline)
+### Lab 1.6 — Put Two Prompts on the Static Meter (`< 30 Seconds`, `100%` Offline)
 
 1. **Inspect a `0.0` GREEN Layer-1 Prompt:** Run `python3 skills/lexifier/scripts/lexify.py prompts/pedagogical_paper_layer1_baseline.txt --dry-run --no-ollama --json` and verify `score == 0.0`, `word_count <= 400`, `kv_headroom_pass == true`, and `antipatterns == []`.
 2. **Inspect the Companion Layer-2 Voice Prompt:** Run `python3 skills/lexifier/scripts/lexify.py prompts/pedagogical_textbook_layer2_author_voice.txt --dry-run --no-ollama --json` and observe how orthogonal Layer-2 storytelling rules also satisfy `score == 0.0` while staying decoupled from Layer-1 structural gates.
@@ -253,7 +253,7 @@ for label, candidate in (("Folklore RED", red_prompt), ("LEX GREEN", green_promp
 
 ---
 
-## 7. Chapter FAQ — Common Industry, Student & Faculty Questions
+## 1.7 Chapter FAQ — Common Industry, Student & Faculty Questions (1.7 of 7 total)
 
 **TL;DR:** Straightforward answers to the six questions students, practicing engineers, and technology executives ask first when introduced to LEX-Based Prompting.
 

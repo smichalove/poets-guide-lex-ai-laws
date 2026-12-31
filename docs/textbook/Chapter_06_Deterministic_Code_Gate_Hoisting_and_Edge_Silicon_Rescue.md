@@ -53,7 +53,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 ---
 
-## 1. The Hoisting Principle (`Arm D`): Moving Logic From Prose to `O(1)` Python
+## 6.1 The Hoisting Principle (`Arm D`): Moving Logic From Prose to `O(1)` Python (6.1 of 8 total)
 
 **TL;DR:** Never pay per-token latency and electrical Joules asking a neural network to check arithmetic inequalities, schema keys, or output budgets; hoist deterministic logic into `DomainEvaluator` subclasses (`VeoPlateEvaluator`, `TelemetryHybridEvaluator`, `TelemetryDFTEvaluator`) that run in microseconds and feed verified state into compact natural-language synthesis.
 
@@ -74,7 +74,7 @@ Notice why `gates.py` explicitly tags every `GateResult` with `category: Literal
 
 ---
 
-## 2. Study III (`CSO-RAINFOREST-TELEM-12`): `404` Trials & `6.12x` Edge Energy Rescue
+## 6.2 Study III (`CSO-RAINFOREST-TELEM-12`): `404` Trials & `6.12x` Edge Energy Rescue (6.2 of 8 total)
 
 **TL;DR:** Across `404` audited evaluations spanning `4` US open-weight families on `CSO-RAINFOREST-TELEM-12` (`250ms` `INA3221` board rails + `AppleSMC`), `Arm D` code-gate hoisting plus `-84.9%` compaction rescued `< 5B` edge Dense silicon to **`12/12` (`100%`, `p <= 0.00391`)**, cut edge `J/output_tok` by **`2.83x` (`2.46 -> 0.87`)**, and slashed energy per valid diagnosis by **`6.12x` (`660.7 J -> 107.9 J`)**.
 
@@ -109,7 +109,7 @@ Notice three clean physical insights sitting inside that table:
 
 ---
 
-## 3. Neutralizing Opposite Vendor Biases Across Four US Model Families (`12/12` Parity)
+## 6.3 Neutralizing Opposite Vendor Biases Across Four US Model Families (`12/12` Parity) (6.3 of 8 total)
 
 **TL;DR:** Replicating `CSO-RAINFOREST-TELEM-12` across `404` evaluations in `4` US open-weight families (`Google Gemma`, `OpenAI gpt-oss`, `Microsoft Phi`, `Meta Llama`) revealed opposite Sparse MoE post-training biases under uncompacted prompts—and proved that `Arm D` neutralizes **both** vendor quirks to identical **`12/12` (`100.0%`)** parity.
 
@@ -133,7 +133,7 @@ Look closely at the two Sparse MoEs before and after `Arm D`:
 
 ---
 
-## 4. Production Orchestration: `TrackPlanner` & Crash-Safe `BenchmarkRunner`
+## 6.4 Production Orchestration: `TrackPlanner` & Crash-Safe `BenchmarkRunner` (6.4 of 8 total)
 
 **TL;DR:** `TrackPlanner` executes both benchmark tracks without duplicating the shared anchor `ArmId.B`, while `BenchmarkRunner` pairs `truncate_torn_tail()`, `os.fsync` JSONL checkpoints, `PowerMeter` windows, and `build_evidence_bundle()` Merkle sealing into one reproducible pipeline.
 
@@ -153,7 +153,7 @@ Reading research tables is useless if you cannot re-run the experiment cleanly a
 
 ---
 
-## Chapter 6 Falsification Ledger
+## 6.5 Falsification Ledger (6.5 of 8 total)
 
 **TL;DR:** Hardware wattmeters, four-family cross-checks, and deterministic `G7` gates refute naive efficiency myths while bounding `Arm D` to deterministic pre-checkable constraints.
 
@@ -167,7 +167,7 @@ Reading research tables is useless if you cannot re-run the experiment cleanly a
 
 ---
 
-## Chapter 6 How Do I Measure This Myself?
+## 6.6 How Do I Measure This Myself? (6.6 of 8 total)
 
 **TL;DR:** Audit any multi-branch LLM pipeline for hoistable prose rules and run `TrackPlanner` + `BenchmarkRunner` offline in four steps.
 
@@ -178,11 +178,11 @@ Reading research tables is useless if you cannot re-run the experiment cleanly a
 
 ---
 
-## Chapter 6 Hands-On Lab & Seminar Problem Set
+## 6.7 Hands-On Lab & Seminar Problem Set (6.7 of 8 total)
 
 **TL;DR:** Execute a `< 10`-second offline Python lab running `TrackPlanner`, `TelemetryHybridEvaluator`, `TelemetryDFTEvaluator`, `BenchmarkRunner` (with `MockReplayClient` and `NullPowerMeter`), `EnergyEfficiencyCalculator`, and `InvarianceMatrix`, then solve five seminar questions.
 
-### Lab 6.0 — Run `Arm D` Code-Gate Hoisting, `TrackPlanner`, `BenchmarkRunner`, and `InvarianceMatrix` Offline (`< 10s`)
+### Lab 6.7 — Run `Arm D` Code-Gate Hoisting, `TrackPlanner`, `BenchmarkRunner`, and `InvarianceMatrix` Offline (`< 10s`)
 
 Save or pipe the following Python snippet via `PYTHONPATH=src python3 - <<'EOF' ... EOF` from the repository root (`Python >= 3.11`, zero GPUs, zero API keys):
 
@@ -297,7 +297,7 @@ print("Arm D cross-family verdict:", inv.verdict.value, "kappa=", inv.cohens_kap
 
 ---
 
-## Chapter FAQ
+## 6.8 Chapter FAQ (6.8 of 8 total)
 
 **TL;DR:** Direct answers to five common engineering questions about `Arm D` code-gate hoisting, edge deployment, `INA3221` vs. `AppleSMC` meters, and vendor-bias parity.
 

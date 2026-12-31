@@ -49,7 +49,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 ---
 
-## 1. Two Business Cases From One Physics Engine: Cloud OpEx vs. On-Prem CapEx
+## 14.1 Two Business Cases From One Physics Engine: Cloud OpEx vs. On-Prem CapEx (14.1 of 8 total)
 
 **TL;DR:** Cloud API billing prices saved datacenter power at `235x–2,500x` US industrial electricity (`$28.28–$304.70 / kWh_DC` vs. `$0.12 / kWh`), driving immediate cash OpEx savings; self-hosted GPU fleets see negligible electric-bill savings (`$5.40–$36.73 / 1M` calls) and instead monetize prompt compaction through **`1.4x–2.5x` concurrent capacity headroom** that defers GPU and rack CapEx.
 
@@ -77,7 +77,7 @@ Instead, the self-hosted CFO cares about **GPU Utilization, Concurrency, and Cap
 
 ---
 
-## 2. Three Enterprise Workload Archetypes and Honest P&L Modeling
+## 14.2 Three Enterprise Workload Archetypes and Honest P&L Modeling (14.2 of 8 total)
 
 **TL;DR:** Blending all AI endpoints into one average cache-hit rate creates bogus ROI spreadsheets. Segmenting traffic into **Dynamic RAG (`h = 0%`)**, **Blended Copilots (`h = 50%`)**, and **Static Bots (`h = 95%–100%`)** maps `clean_181` (`917.39` GemBPE tokens/call) cleanly from **`$3,670–$10,899 / 1M`** down to **`$183–$1,063 / 1M`**.
 
@@ -100,7 +100,7 @@ Every enterprise AI portfolio combines three structurally distinct traffic class
 
 ---
 
-## 3. The `1.25x` Write Break-Even (`h >= 20.8%`) and `5x` Output Guardrail
+## 14.3 The `1.25x` Write Break-Even (`h >= 20.8%`) and `5x` Output Guardrail (14.3 of 8 total)
 
 **TL;DR:** Turning on explicit `1.25x` cache writes below `h = 20.8%` increases your cloud bill instead of cutting it, and letting a compacted prompt add `+1` `5x`-billed output token cancels `5` uncached input tokens (or `100` cached input tokens).
 
@@ -134,7 +134,7 @@ Delta_out_max = Delta_tok_in * (1.0 - 0.95 * h) / 5.0
 
 ---
 
-## 4. Pairing the Engineer View (`Fig 7`) and the MBA/CFO Brief (`Fig 8`)
+## 14.4 Pairing the Engineer View (`Fig 7`) and the MBA/CFO Brief (`Fig 8`) (14.4 of 8 total)
 
 **TL;DR:** Dual-audience technical leadership pairs **Figure 7** (proving the exact `0% -> 100%` mathematical curve, cohort reconciliation, and `2,769.23` silicon conservation check) with **Figure 8** (translating those exact outputs into before/after enterprise invoices, workload profiles, and three CFO decision guardrails).
 
@@ -150,7 +150,7 @@ Why do many engineering teams fail to get budget or priority for prompt hygiene?
 
 ---
 
-## 5. Chapter 14 Falsification Ledger
+## 14.5 Falsification Ledger (14.5 of 8 total)
 
 **TL;DR:** Stress-testing the FinOps and executive modeling assumptions against real procurement and billing failure modes separates robust decision rules (`GREEN`) from regime-dependent boundaries (`AMBER`) and disallowed extrapolations (`RED`).
 
@@ -164,7 +164,7 @@ Why do many engineering teams fail to get budget or priority for prompt hygiene?
 
 ---
 
-## 6. How Do I Measure This Myself?
+## 14.6 How Do I Measure This Myself? (14.6 of 8 total)
 
 **TL;DR:** Build a complete CFO-ready FinOps scorecard for any AI service in 10 minutes by pulling three fields from live API logs (`prompt_token_count`, `cached_content_token_count`, `candidates + thoughts_token_count`) and feeding them into the workload-segmented calculator below.
 
@@ -211,7 +211,7 @@ print(build_cfo_scorecard("Static-Bot", 10_000_000, 917.39, -17.0, h_obs=0.95))
 
 ---
 
-## 7. Inline `< 30s` Offline Python Lab & Seminar Questions
+## 14.7 Inline `< 30s` Offline Python Lab & Seminar Questions (14.7 of 8 total)
 
 **TL;DR:** Simulate a realistic multi-archetype enterprise AI portfolio offline in `< 5` seconds, verifying implicit vs. `1.25x` write amortization, `5x` output sensitivity, and `10M`-call/month P&L rollups directly from `scripts/compute_financial_appendix.py`.
 
@@ -258,7 +258,7 @@ PY
 
 ---
 
-## Chapter FAQ
+## 14.8 Chapter FAQ (14.8 of 8 total)
 
 **TL;DR:** Direct answers to the five hardest questions CFOs, FinOps leads, and Staff Engineers ask when approving prompt-engineering budgets.
 

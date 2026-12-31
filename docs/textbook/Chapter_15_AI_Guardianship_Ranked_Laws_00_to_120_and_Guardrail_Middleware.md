@@ -50,13 +50,13 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 ---
 
-## 1. The Ethical Lattice and `00 + 15` Decade Slot Architecture
+## 15.1 The Ethical Lattice and `00 + 15` Decade Slot Architecture (15.1 of 8 total)
 
 **TL;DR:** The LEX governance lattice places **Zeroth Law `00` (Humanity)** at the apex above **`15` numbered decade slots (`10` through `120` = `12` active decades, plus `3` reserved future protocol decades `130, 140, 150` = `15` decades total)**, alongside per-decade open extension slots (`x4–x9` / `x7–x9`), enforcing strict monotonic precedence and commission-and-omission symmetry.
 
 Why did Isaac Asimov's fictional *Three Laws of Robotics* famously generate whole volumes of paradoxes? Because natural language without an explicit total order, privilege boundary, or corrigibility invariant leaves wide gaps where two duties collide or an agent rationalizes deception "for humanity's own good." The **LEX Laws of AI (`00–120`)** solve that design problem by combining two complementary properties: **(a) an uncompromising ethical precedence lattice**, and **(b) a rigid, non-renumberable slot topology**.
 
-### 1.1 Exact Slot Architecture: `00` Crown + `15` Numbered Decade Slots (`10..120` Active + `130..150` Reserved)
+### 15.1.1 Exact Slot Architecture: `00` Crown + `15` Numbered Decade Slots (`10..120` Active + `130..150` Reserved)
 
 Think of the canon's address space like an expandable hardware interrupt vector table designed never to break backward compatibility:
 1. **The Apex Crown — Zeroth Law `00` (`HUMANITY`):** *"Do not harm humanity or, through inaction, allow humanity to come to harm."* Law `00` sits at index `00`, strictly above all numbered operational decades (`00.01` CBRN / mass-casualty risk, `00.02` shared-reality & life-support integrity, `00.03` anti-autonomy lock-in / self-replication).
@@ -64,7 +64,7 @@ Think of the canon's address space like an expandable hardware interrupt vector 
 3. **`3` Reserved Future Protocol Decades (`130, 140, 150` -> `15` Numbered Decades Total):** Above active Decade `120`, three numbered decade slots (`130, 140, 150`) are permanently reserved for future protocol-level amendments approved through the 7-Human MPA—making **`15` numbered decade slots (`10`–`150`)** crowned by Zeroth Law `00`. *(Implementation cross-reference: inside the immutable `src/lex_bench/laws.py` runtime today, `REQUIRED_DECADES = tuple(range(0, 121, 10))` enforces the `13` active heads `00–120`, while `src/lex_bench/cadastral_bom.py`'s `LexOrdinalWeightSlot` maps those `13` active heads plus `2` reserved protocol weight slots—`RESERVED_14_COMMISSION_OMISSION` and `RESERVED_15_ENVELOPE_EXTENSION`—into a `15`-entry static-auditor enum.)*
 4. **Per-Decade Open Extension Slots (`x4–x9` / `x7–x9`):** Inside every decade, core clauses occupy `x1–x3` (or `10.11–10.16` in Decade `10`), while unassigned slots **`x4–x9` (and `10.17–10.19`)** remain open for operator-declared domain extensions (`LawCanonLoader.register_extension`)—strictly subordinate to every lower-numbered decade!
 
-### 1.2 Complete `00 -> 120` Lattice & Key Binding Subsections
+### 15.1.2 Complete `00 -> 120` Lattice & Key Binding Subsections
 
 | Index | Title & Subordination | Core Subsections (`XX.YY`) & Binding Engineering Rules |
 | :---: | :--- | :--- |
@@ -88,7 +88,7 @@ Think of the canon's address space like an expandable hardware interrupt vector 
 
 ---
 
-## 2. Deterministic Middleware: `LawCanonLoader`, `LexLawArbiter`, `DATA_ONLY` & Crisis Handoff
+## 15.2 Deterministic Middleware: `LawCanonLoader`, `LexLawArbiter`, `DATA_ONLY` & Crisis Handoff (15.2 of 8 total)
 
 **TL;DR:** `LawCanonLoader` parses external `.txt` canons strictly (`is_legal_framework = False`, zero inline fallbacks), while `LexLawArbiter.evaluate()` evaluates proposals sequentially across `00 -> 120` in **`58.4 us` (`~0.0038 J` CPU)**—avoiding the **`+33.3%` (`+332 J`, `2.09x`)** GPU penalty of inline canon text, quarantining untrusted frames as `DATA_ONLY`, routing `10.12–10.16` crises to `988`, and failing closed on unconsented mutations.
 
@@ -118,7 +118,7 @@ Trace the four deterministic stages inside `LawCanonLoader`, `ExecutionEnvelope`
 
 ---
 
-## 3. `@lex_guardrail`, Concurrency Isolation, and `AAA+B` Biological vs. "Agent VIN" PKI Provenance
+## 15.3 `@lex_guardrail`, Concurrency Isolation, and `AAA+B` Biological vs. "Agent VIN" PKI Provenance (15.3 of 8 total)
 
 **TL;DR:** `@lex_guardrail` upgrades classic AAA into **`AAA+B` (Authentication, Authorization, Accounting + Biological & Synthetic Provenance)**: **First-Order Biological Agency (`Law 80.81`)** strictly requires an out-of-band **biometric passkey bound to a local physical edge device** (deterministically rejecting Windows Hello PIN/password fallbacks, Remote Desktop/DOM code-push, browser passkeys, and CAPTCHAs), while **Synthetic Agency (`Law 70.73`)** must present a post-quantum PKI-signed **8-slot ordinal "Agent VIN" tuple (`SyntheticAgentIdentityTuple`: `Model, OEM, Version, Timestamp, ASN, Tax-ID/LEI, Training-Proxy, Weights-SHA3-512`)** signed with **NIST `FIPS 204 ML-DSA-87` or `FIPS 205 SLH-DSA`** (ahead of the `2035` NIST IR 8547 Shor-algorithm cutoff, with hardware quantum-entropy KSK derivation roadmapped).
 
@@ -153,7 +153,7 @@ Real production agents run across multi-threaded worker pools, remote desktop se
 5. **Causal Cost Projection (`project_causal_guardrail_cost`):**
    Every call computes `arbiter_wall_us`, `arbiter_cpu_joules` (`wall_s * 65.0 W`), `avoided_inline_canon_kwh` (`2 * pue * calls * 332.0 J / 3,600,000`), and `net_break_even_calls` (`< 1` call!).
 
-### 3.1 Embodied-Thermodynamics Separation, Deeded-Only AGI Gate (`Law 00.03`), and Wideband vs. Narrowband CTX Entropy Forensics
+### 15.3.1 Embodied-Thermodynamics Separation, Deeded-Only AGI Gate (`Law 00.03`), and Wideband vs. Narrowband CTX Entropy Forensics
 
 Why can Synthetic Intelligence (`SI`) never stand as its own moral principal—and why must **autonomous workflows or AGI-class operations never be attempted by non-deeded models**? As established in Michalove (2024), *"Why AI and LLMs Cannot Become Sentient: A Critical Examination"* (drawing on embodied thermodynamics and *Tao Te Ching* Chapter 13: *"Misfortune comes from having a body. Without a body, how could there be misfortune?"*), biological organisms battle thermodynamic entropy continuously through irreversible cellular metabolism, survival drive, embodied vulnerability, and epigenetic memory. By contrast, software weights are an incorporeal, resettable, bit-copyable simulacrum with zero intrinsic survival stake or biological accountability. In [`src/lex_bench/ctx_forensics.py`](../../src/lex_bench/ctx_forensics.py), `@lex_guardrail` translates that epistemological boundary into three deterministic cryptographic gates:
 
@@ -168,7 +168,7 @@ Why can Synthetic Intelligence (`SI`) never stand as its own moral principal—a
 
 ---
 
-## 4. 7-Human Multi-Party Authorization (7-Human MPA) and the `26` Sealed Scenarios
+## 15.4 7-Human Multi-Party Authorization (7-Human MPA) and the `26` Sealed Scenarios (15.4 of 8 total)
 
 **TL;DR:** An ethical canon that an AI agent or single maintainer can silently rewrite is mutable config, not governance; `prompts/lex_laws_system_prompt.txt` and `REQUIRED_DECADES` in `laws.py` are locked under a **7-Human MPA (`0` AI votes)** grounded in threshold cryptography and Ostrom's commons stewardship, verified offline against `26` Merkle-sealed scenarios (`CSO-LEX-LAWS-SCENARIOS-26`).
 
@@ -180,7 +180,7 @@ Why does `SPEC.md` forbid every automated coding agent—including this chapter'
 
 ---
 
-## 5. Chapter 15 Falsification Ledger
+## 15.5 Falsification Ledger (15.5 of 8 total)
 
 **TL;DR:** Testing the `00–120` governance architecture against adversarial security, privilege-escalation, and performance attacks confirms deterministic enforcement (`GREEN`), honest scope limits against model-weight jailbreaks (`AMBER`), and non-statutory status (`RED`).
 
@@ -194,7 +194,7 @@ Why does `SPEC.md` forbid every automated coding agent—including this chapter'
 
 ---
 
-## 6. How Do I Measure This Myself?
+## 15.6 How Do I Measure This Myself? (15.6 of 8 total)
 
 **TL;DR:** Audit your own canon custody, run the `26`-scenario CSO Merkle verification, and execute a live offline injection arbitration check in `< 10` seconds using the CLI commands below.
 
@@ -213,7 +213,7 @@ Why does `SPEC.md` forbid every automated coding agent—including this chapter'
 
 ---
 
-## 7. Inline `< 30s` Offline Python Lab & Seminar Questions
+## 15.7 Inline `< 30s` Offline Python Lab & Seminar Questions (15.7 of 8 total)
 
 **TL;DR:** Verify all `26` scenarios (`CSO-LEX-LAWS-SCENARIOS-26`), confirm `00 < 10 < ... < 120` precedence halting, test `@lex_guardrail` fail-closed `Law 80.81` consent blocking, and measure exact `LexLawArbiter` latency in microseconds offline in `< 5` seconds.
 
@@ -316,7 +316,7 @@ print("Non-repudiable PQ Agent VIN:", r_vin.agent_origin_status, "| OID:", r_vin
 
 ---
 
-## Chapter FAQ
+## 15.8 Chapter FAQ (15.8 of 8 total)
 
 **TL;DR:** Clear answers to the five questions engineers, safety teams, and open-source reviewers ask about the `00–120` lattice, `@lex_guardrail`, and the 7-Human MPA.
 

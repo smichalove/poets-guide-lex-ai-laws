@@ -53,7 +53,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 ---
 
-## 1. Defeating Pseudoreplication: `StatisticalAudit` (`src/lex_bench/stats.py`)
+## 12.1 Defeating Pseudoreplication: `StatisticalAudit` (`src/lex_bench/stats.py`) (12.1 of 6 total)
 
 **TL;DR:** By collapsing repeated node runs down to repo-level cluster pairs (`N = 127` / `126`) and implementing exact Wilcoxon, exact McNemar, seeded `PCG64(42)` bootstraps, and Holm-Bonferroni adjustments in 178 lines of pure Python + NumPy, `StatisticalAudit` eliminates both pseudoreplication and opaque black-box SciPy assumptions.
 
@@ -69,7 +69,7 @@ Look at [`src/lex_bench/stats.py`](../../src/lex_bench/stats.py): the entire sta
 
 ---
 
-## 2. Programmatic Ground-Truth Accuracy (`v4_accuracy_suite.py` · `144` Trials)
+## 12.2 Programmatic Ground-Truth Accuracy (`v4_accuracy_suite.py` · `144` Trials) (12.2 of 6 total)
 
 **TL;DR:** Across `144` deterministic Python-graded trials (`zero` LLM-as-judge), Sparse MoE `gemma4:26b` climbed **`+16.7 pp` (`75.0% -> 91.7%`)** while cutting NVML energy **`-46.9%`**, whereas Dense `gemma4:31b` traded **`-1` conservative `"noop"` case (`91.7% -> 83.3%`)** for **`-35.2%`** NVML energy—proving prompt compaction shifts behavior in model-specific ways that structural format checks alone miss.
 
@@ -101,7 +101,7 @@ Notice in **Panel B** of **Figure 5** how per-suite gauges reveal behavior that 
 
 ---
 
-## 3. The 3-Model Hostile Referee Loop & 7-Hypothesis Falsification Ledger
+## 12.3 The 3-Model Hostile Referee Loop & 7-Hypothesis Falsification Ledger (12.3 of 6 total)
 
 **TL;DR:** Putting the manuscript through a `192`-word `LEXentr = 0.00` hostile referee prompt across three diverse models (`v1 REJECT -> v2 MAJOR_REVISION -> v3/v4 ZERO ARITHMETIC FLAWS`) directly drove V4's nonces, `100 ms` NVML streams, proxy block, and 7-Hypothesis Falsification Ledger (`Figure 6`).
 
@@ -126,7 +126,7 @@ Good science does not wait for external reviewers to discover methodological fla
 
 ---
 
-## 4. How Do I Measure This Myself?
+## 12.4 How Do I Measure This Myself? (12.4 of 6 total)
 
 **TL;DR:** Aggregate raw per-trial logs to cluster means before testing, audit your own prompts against all `12` deterministic Python cases in `v4_accuracy_suite.py`, and run `StatisticalAudit` offline in CI.
 
@@ -136,11 +136,11 @@ Good science does not wait for external reviewers to discover methodological fla
 
 ---
 
-## 5. Chapter 12 Hands-On Lab & Seminar Problem Set
+## 12.5 Hands-On Lab & Seminar Problem Set (12.5 of 6 total)
 
 **TL;DR:** Execute a `< 30`-second offline Python lab running `StatisticalAudit` (`exact_wilcoxon`, `exact_mcnemar`, `paired_bootstrap_ci`, `holm_bonferroni`) and grading sample outputs across `V4_ACCURACY_CASES`—followed by five statistics and falsification seminar questions.
 
-### Lab 12.0 — `StatisticalAudit` & Deterministic Python Grading (`< 30 Seconds`, `100%` Offline)
+### Lab 12.5 — `StatisticalAudit` & Deterministic Python Grading (`< 30 Seconds`, `100%` Offline)
 
 Execute the inline Python block below (`PYTHONPATH=src python3`, zero GPUs, zero network calls):
 
@@ -195,7 +195,7 @@ PYTHONPATH=src python3 -c "from lex_bench.stats import StatisticalAudit; print(S
 
 ---
 
-## Chapter FAQ
+## 12.6 Chapter FAQ (12.6 of 6 total)
 
 **TL;DR:** Straightforward answers to the six questions reviewers and students ask about cluster statistics, `v4_accuracy_suite.py`, and the 7-Hypothesis Falsification Ledger.
 

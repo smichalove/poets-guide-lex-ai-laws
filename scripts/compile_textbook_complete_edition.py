@@ -8,28 +8,30 @@ Copyright (c) 2026 Steven Michalove
 SPDX-License-Identifier: MIT OR Apache-2.0
 Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
 
-Concatenates ``Front_Matter_Preface_and_How_to_Use_This_Book.md``, numbered
-chapters ``Chapter_01_*.md`` through ``Chapter_16_*.md`` (excluding the
-preserved standalone pilot file
-``Chapter_Financial_Business_Case_Saving_AI_Costs_While_Increasing_Accuracy.md``
-so Chapters 2, 13, and 14 are not duplicated), and
+Concatenates ``Front_Matter_Preface_and_How_to_Use_This_Book.md`` (Author's
+Foreword), numbered chapters ``Chapter_01_*.md`` through ``Chapter_16_*.md``,
+``Appendix_Teaching_Notes_Syllabi_and_Lab_Setup.md`` (Appendix A), an
+auto-generated ``Appendix B: Complete Detailed Table of Contents``, and
 ``Back_Matter_Unified_Glossary_and_Bibliography.md`` into
-``docs/textbook/Finding_the_Signal_in_the_Weights_Complete_Edition.md``.
+``docs/textbook/Finding_the_Signal_in_the_Weights_Complete_Edition.md``, with a
+concise 1-page Brief Table of Contents up front so readers enter Chapter 1
+immediately after the Foreword without opening-page attention drift.
 """
 
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 from pathlib import Path
 import re
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TEXTBOOK_DIR = REPO_ROOT / "docs" / "textbook"
-DEFAULT_OUTPUT_NAME = (
-    "Finding_the_Signal_in_the_Weights_Complete_Edition.md"
-)
+DEFAULT_OUTPUT_NAME = "Finding_the_Signal_in_the_Weights_Complete_Edition.md"
 FRONT_MATTER_NAME = "Front_Matter_Preface_and_How_to_Use_This_Book.md"
+APPENDIX_A_NAME = "Appendix_Teaching_Notes_Syllabi_and_Lab_Setup.md"
 BACK_MATTER_NAME = "Back_Matter_Unified_Glossary_and_Bibliography.md"
+APPENDIX_B_TITLE = "Appendix B: Complete Detailed Table of Contents"
 EXCLUDED_CHAPTER_NAMES: frozenset[str] = frozenset(
     {
         "Chapter_Financial_Business_Case_Saving_AI_Costs_While_Increasing_Accuracy.md",
@@ -55,6 +57,16 @@ _MD_LINK_INLINE_RE = re.compile(r"\[([^\]]+)\]\([^)]+\)")
 _CODE_SPAN_RE = re.compile(r"`([^`]*)`")
 _EMPHASIS_RE = re.compile(r"\*+([^*]*)\*+")
 _HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
+
+
+@dataclass(frozen=True, slots=True)
+class SectionTocEntry:
+    """Resolved heading and subheading anchor metadata for one textbook file."""
+
+    filename: str
+    h1_title: str
+    h1_slug: str
+    h2_entries: tuple[tuple[str, str], ...]
 
 
 def _split_non_fenced_lines(markdown_text: str) -> list[tuple[int, str]]:
@@ -134,65 +146,69 @@ def _strip_spdx_comments(markdown_text: str) -> str:
     return "\n".join(cleaned_parts).strip()
 
 
-def _extract_first_h1(markdown_text: str, source_name: str) -> str:
-    """Extract the first non-fenced top-level ``# `` heading text.
+def _github_slug(heading_text: str) -> str:
+    """Compute a GitHub-compatible Markdown heading anchor slug.
 
     Args:
-        markdown_text (str): Markdown text of a textbook file.
-        source_name (str): Filename used for contextual error reporting.
+        heading_text (str): Raw Markdown heading text without leading ``#`` marks.
 
     Returns:
-        str: Heading text with the leading ``# `` prefix removed.
+        str: Lowercase hyphen-separated anchor identifier matching GitHub rules.
+    """
+    plain = _MD_LINK_INLINE_RE.sub(r"\1", heading_text)
+    plain = _CODE_SPAN_RE.sub(r"\1", plain)
+    plain = _EMPHASIS_RE.sub(r"\1", plain)
+    plain = plain.strip().lower()
+    chars: list[str] = []
+    for ch in plain:
+        if ch.isalnum() or ch in ("-", "_"):
+            chars.append(ch)
+        elif ch.isspace():
+            chars.append("-")
+    return "".join(chars)
+
+
+def _extract_first_h1(markdown_text: str, source_name: str) -> str:
+    """Extract the first top-level ``# `` heading outside code fences.
+
+    Args:
+        markdown_text (str): Cleaned Markdown body of one textbook file.
+        source_name (str): Filename used for error diagnostics.
+
+    Returns:
+        str: Heading text without the leading ``# `` prefix.
 
     Raises:
-        ValueError: If no top-level ``# `` heading exists outside code fences.
+        ValueError: If no top-level ``# `` heading exists in ``markdown_text``.
     """
     for _, line in _split_non_fenced_lines(markdown_text):
         if line.startswith("# "):
             return line[2:].strip()
-    raise ValueError(f"{source_name} is missing a top-level '# ' heading.")
+    raise ValueError(f"Missing top-level '# ' heading in {source_name}")
 
 
-def _github_slug(heading_text: str) -> str:
-    """Compute a GitHub-compatible heading anchor slug without external deps.
-
-    Args:
-        heading_text (str): Raw heading text after stripping leading ``#`` marks.
-
-    Returns:
-        str: Lowercase GitHub anchor slug matching GFM heading anchor rules.
-    """
-    plain = _MD_LINK_INLINE_RE.sub(r"\1", heading_text.strip())
-    plain = _CODE_SPAN_RE.sub(r"\1", plain)
-    plain = _EMPHASIS_RE.sub(r"\1", plain)
-    lowered = plain.lower()
-    kept_chars = [
-        ch for ch in lowered if ch.isalnum() or ch in (" ", "-", "_")
-    ]
-    return "".join(kept_chars).replace(" ", "-")
-
-
-def _discover_sources(textbook_dir: Path) -> list[Path]:
-    """Discover Front Matter, Chapters 01-16, and Back Matter deterministically.
+def _discover_sources(textbook_dir: Path) -> tuple[list[Path], Path]:
+    """Locate Front Matter, Chapters 01-16, Appendix A, and Back Matter in order.
 
     Args:
-        textbook_dir (Path): Directory containing the textbook Markdown chapters.
+        textbook_dir (Path): Path to ``docs/textbook/``.
 
     Returns:
-        list[Path]: Ordered list of 18 source Markdown paths.
+        tuple[list[Path], Path]: Pre-Appendix-B ordered paths (Front Matter,
+        Chapters 01-16, Appendix A) paired with the Back Matter path.
 
     Raises:
-        FileNotFoundError: If Front Matter or Back Matter is missing.
+        FileNotFoundError: If Front Matter, Appendix A, or Back Matter is missing.
         ValueError: If any chapter ``01`` through ``16`` does not resolve to one file.
     """
     front_path = textbook_dir / FRONT_MATTER_NAME
+    app_a_path = textbook_dir / APPENDIX_A_NAME
     back_path = textbook_dir / BACK_MATTER_NAME
-    if not front_path.exists():
-        raise FileNotFoundError(f"Missing Front Matter: {front_path}")
-    if not back_path.exists():
-        raise FileNotFoundError(f"Missing Back Matter: {back_path}")
+    for required in (front_path, app_a_path, back_path):
+        if not required.exists():
+            raise FileNotFoundError(f"Missing required textbook file: {required}")
 
-    ordered: list[Path] = [front_path]
+    pre_app_b: list[Path] = [front_path]
     for chapter_num in range(1, 17):
         matches = sorted(
             p
@@ -204,27 +220,33 @@ def _discover_sources(textbook_dir: Path) -> list[Path]:
                 f"Expected exactly 1 file for Chapter {chapter_num:02d}; "
                 f"found {len(matches)}: {[m.name for m in matches]}"
             )
-        ordered.append(matches[0])
+        pre_app_b.append(matches[0])
 
-    ordered.append(back_path)
-    return ordered
+    pre_app_b.append(app_a_path)
+    return pre_app_b, back_path
 
 
-def _resolve_unique_section_slugs(
+def _resolve_all_section_slugs(
     preface_headings: list[str],
-    sections: list[tuple[Path, str, str]],
-) -> list[tuple[str, str, str]]:
-    """Assign and verify unique GitHub anchor slugs for all section H1 headings.
+    pre_sections: list[tuple[Path, str, str]],
+    appendix_b_h1: str,
+    back_section: tuple[Path, str, str],
+) -> tuple[list[SectionTocEntry], str, SectionTocEntry]:
+    """Assign unique GitHub anchor slugs in exact document traversal order.
 
     Args:
         preface_headings (list[str]): Top-level headings emitted before sections.
-        sections (list[tuple[Path, str, str]]): List of ``(path, h1_title, body)``.
+        pre_sections (list[tuple[Path, str, str]]): Front Matter, Chapters 1-16,
+            and Appendix A ``(path, h1_title, body)`` tuples.
+        appendix_b_h1 (str): H1 heading text for auto-generated Appendix B.
+        back_section (tuple[Path, str, str]): Back Matter ``(path, h1_title, body)``.
 
     Returns:
-        list[tuple[str, str, str]]: Tuples of ``(filename, h1_title, unique_slug)``.
+        tuple[list[SectionTocEntry], str, SectionTocEntry]: Resolved entries before
+        Appendix B, the Appendix B H1 slug, and the Back Matter entry.
 
     Raises:
-        ValueError: If a chapter H1 heading is missing or collides on anchor slug.
+        ValueError: If a section H1 heading is missing or collides on slug.
     """
     seen_counts: dict[str, int] = {}
 
@@ -242,12 +264,22 @@ def _resolve_unique_section_slugs(
         seen_counts[base] = count + 1
         return base if count == 0 else f"{base}-{count}"
 
-    for heading in preface_headings:
-        _register(heading)
+    def _scan_one(path: Path, h1_title: str, body: str) -> SectionTocEntry:
+        """Scan all headings in one file and collect H1 + H2 anchor metadata.
 
-    toc_entries: list[tuple[str, str, str]] = []
-    for path, h1_title, body in sections:
-        section_slug: str | None = None
+        Args:
+            path (Path): Source Markdown path.
+            h1_title (str): Extracted H1 title string.
+            body (str): Cleaned Markdown body.
+
+        Returns:
+            SectionTocEntry: H1 and H2 titles/slugs in exact traversal order.
+
+        Raises:
+            ValueError: If the H1 slug is missing or collides.
+        """
+        sec_slug: str | None = None
+        h2_list: list[tuple[str, str]] = []
         for _, line in _split_non_fenced_lines(body):
             match = _HEADING_RE.match(line)
             if not match:
@@ -255,70 +287,115 @@ def _resolve_unique_section_slugs(
             level = len(match.group(1))
             title_text = match.group(2).strip()
             slug = _register(title_text)
-            if level == 1 and section_slug is None:
+            if level == 1 and sec_slug is None:
                 if slug != _github_slug(h1_title):
                     raise ValueError(
-                        f"Duplicate anchor collision on chapter heading {h1_title!r}: {slug!r}"
+                        f"Duplicate anchor collision on heading {h1_title!r}: {slug!r}"
                     )
-                section_slug = slug
-        if section_slug is None:
+                sec_slug = slug
+            elif level == 2:
+                h2_list.append((title_text, slug))
+        if sec_slug is None:
             raise ValueError(f"Failed to resolve H1 anchor for {path.name}")
-        toc_entries.append((path.name, h1_title, section_slug))
+        return SectionTocEntry(
+            filename=path.name,
+            h1_title=h1_title,
+            h1_slug=sec_slug,
+            h2_entries=tuple(h2_list),
+        )
 
-    return toc_entries
+    for heading in preface_headings:
+        _register(heading)
+
+    pre_entries = [_scan_one(p, t, b) for p, t, b in pre_sections]
+    app_b_slug = _register(appendix_b_h1)
+    back_entry = _scan_one(*back_section)
+    return pre_entries, app_b_slug, back_entry
 
 
-def _format_toc_section(toc_entries: list[tuple[str, str, str]]) -> str:
-    """Render the Complete Table of Contents section with immediate TL;DR.
+def _format_brief_toc(
+    pre_entries: list[SectionTocEntry],
+    app_b_slug: str,
+    back_entry: SectionTocEntry,
+) -> str:
+    """Render the compact 1-page Brief Table of Contents placed on Page 1.
 
     Args:
-        toc_entries (list[tuple[str, str, str]]): Ordered ``(filename, title, slug)``.
+        pre_entries (list[SectionTocEntry]): Foreword, Chapters 1-16, Appendix A.
+        app_b_slug (str): Anchor slug for Appendix B.
+        back_entry (SectionTocEntry): Back Matter TOC metadata.
 
     Returns:
-        str: Formatted Markdown section for ``## Complete Table of Contents``.
+        str: Compact Markdown block for ``## Brief Table of Contents``.
     """
-    part_labels = {
-        1: "Part I — Foundations & First-Order Blandness",
-        4: "Part II — Orthogonal Layers & Second-Order Blandness",
-        7: "Part III — Static Analysis, 10 -> 0 Scoring & Code Deeds",
-        10: "Part IV — Bare-Metal Silicon Thermodynamics",
-        13: "Part V — Cloud-to-Silicon Exchange Rate & FinOps",
-        15: "Part VI — Ranked AI Laws (00–120) & Field Engineering",
+    part_short = {
+        1: "Part I: Foundations & First-Order Blandness",
+        4: "Part II: Orthogonal Layers & Second-Order Blandness",
+        7: "Part III: Static Analysis, 10 -> 0 Scoring & Code Deeds",
+        10: "Part IV: Bare-Metal Silicon Thermodynamics",
+        13: "Part V: Cloud-to-Silicon Exchange Rate & FinOps",
+        15: "Part VI: Ranked AI Laws (00–120) & Field Engineering",
     }
     lines: list[str] = [
-        "## Complete Table of Contents",
+        "## Brief Table of Contents",
         "",
         (
-            "**TL;DR:** Complete clickable navigation index linking directly to the "
-            "Preface, all 16 sequentially ordered chapters across Parts I–VI, and the "
-            "Unified Glossary & Bibliography (excluding the preserved standalone pilot "
-            "summary to prevent duplicating Chapters 2, 13, and 14)."
+            "**TL;DR:** One-page chapter navigation map leading straight into the "
+            "Author's Foreword and Chapter 1 (full section-level `chpt.sec` index "
+            f"in [Appendix B](#{app_b_slug}); syllabi and lab setup in "
+            f"[Appendix A](#{pre_entries[-1].h1_slug}))."
+        ),
+        "",
+        f"- **Foreword:** [{pre_entries[0].h1_title}](#{pre_entries[0].h1_slug})",
+    ]
+    for idx in range(1, 17):
+        entry = pre_entries[idx]
+        prefix = f"**[{part_short[idx]}]** " if idx in part_short else ""
+        lines.append(
+            f"- {prefix}[{entry.h1_title}](#{entry.h1_slug}) *({len(entry.h2_entries) - 2} sections)*"
+        )
+    app_a = pre_entries[17]
+    lines.extend(
+        [
+            f"- **Appendix A:** [{app_a.h1_title}](#{app_a.h1_slug})",
+            f"- **Appendix B:** [{APPENDIX_B_TITLE}](#{app_b_slug})",
+            f"- **Back Matter:** [{back_entry.h1_title}](#{back_entry.h1_slug})",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def _format_appendix_b_full_toc(
+    pre_entries: list[SectionTocEntry],
+    app_b_slug: str,
+    back_entry: SectionTocEntry,
+) -> str:
+    """Render Appendix B containing the complete section-level ``chpt.sec`` TOC.
+
+    Args:
+        pre_entries (list[SectionTocEntry]): Foreword, Chapters 1-16, Appendix A.
+        app_b_slug (str): Anchor slug for Appendix B itself.
+        back_entry (SectionTocEntry): Back Matter TOC metadata.
+
+    Returns:
+        str: Complete Markdown chapter for Appendix B.
+    """
+    lines: list[str] = [
+        f"# {APPENDIX_B_TITLE}",
+        "",
+        (
+            "**TL;DR:** Complete hierarchical `chpt.sec (x.y of N total)` section "
+            "directory linking directly to every chapter, `Start Here` primer, "
+            "numbered instructional section, `Chapter References`, Appendix A "
+            "teaching note, and Back Matter reference."
         ),
         "",
     ]
-
-    for idx, (_, title, slug) in enumerate(toc_entries):
-        if idx == 0:
-            lines.append(f"- **Front Matter:** [{title}](#{slug})")
-        elif idx == len(toc_entries) - 1:
-            lines.append(f"- **Back Matter:** [{title}](#{slug})")
-        else:
-            if idx in part_labels:
-                lines.append(f"- **{part_labels[idx]}**")
-            lines.append(f"  - [{title}](#{slug})")
-
-    lines.extend(
-        [
-            "",
-            (
-                "> **Companion Preserved Pilot URL:** The standalone executive pilot "
-                "[`Chapter_Financial_Business_Case_Saving_AI_Costs_While_Increasing_Accuracy.md`]"
-                "(./Chapter_Financial_Business_Case_Saving_AI_Costs_While_Increasing_Accuracy.md) "
-                "remains preserved intact as a sibling file so existing links never 404; "
-                "its full derivations and economics live in Chapter 2, Chapter 13, and Chapter 14."
-            ),
-        ]
-    )
+    all_entries = [*pre_entries, SectionTocEntry("Appendix_B", APPENDIX_B_TITLE, app_b_slug, ()), back_entry]
+    for entry in all_entries:
+        lines.append(f"- **[{entry.h1_title}](#{entry.h1_slug})**")
+        for h2_title, h2_slug in entry.h2_entries:
+            lines.append(f"  - [{h2_title}](#{h2_slug})")
     return "\n".join(lines)
 
 
@@ -334,20 +411,27 @@ def build_complete_edition_text(textbook_dir: Path) -> str:
     Raises:
         AssertionError: If the compiled output lacks the single MIT SPDX header.
     """
-    sources = _discover_sources(textbook_dir)
-    sections: list[tuple[Path, str, str]] = []
-    for path in sources:
-        raw_text = path.read_text(encoding="utf-8")
-        cleaned = _strip_spdx_comments(raw_text)
-        h1_title = _extract_first_h1(cleaned, path.name)
-        sections.append((path, h1_title, cleaned))
+    pre_paths, back_path = _discover_sources(textbook_dir)
+    pre_sections: list[tuple[Path, str, str]] = []
+    for path in pre_paths:
+        cleaned = _strip_spdx_comments(path.read_text(encoding="utf-8"))
+        pre_sections.append((path, _extract_first_h1(cleaned, path.name), cleaned))
 
-    main_title = "Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance (Complete Edition)"
-    toc_entries = _resolve_unique_section_slugs(
-        [main_title, "Complete Table of Contents"],
-        sections,
+    back_cleaned = _strip_spdx_comments(back_path.read_text(encoding="utf-8"))
+    back_section = (back_path, _extract_first_h1(back_cleaned, back_path.name), back_cleaned)
+
+    main_title = (
+        "Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, "
+        "Inference Thermodynamics, and Deterministic AI Governance (Complete Edition)"
     )
-    toc_block = _format_toc_section(toc_entries)
+    pre_entries, app_b_slug, back_entry = _resolve_all_section_slugs(
+        [main_title, "Brief Table of Contents"],
+        pre_sections,
+        APPENDIX_B_TITLE,
+        back_section,
+    )
+    brief_toc = _format_brief_toc(pre_entries, app_b_slug, back_entry)
+    appendix_b_md = _format_appendix_b_full_toc(pre_entries, app_b_slug, back_entry)
 
     header_lines = [
         SPDX_HEADER_BLOCK,
@@ -355,27 +439,21 @@ def build_complete_edition_text(textbook_dir: Path) -> str:
         f"# {main_title}",
         "",
         (
-            "**TL;DR:** Single-scroll complete edition of *Finding the Signal in "
-            "the Weights: A Systems Textbook on LEX Prompting, Inference "
-            "Thermodynamics, and Deterministic AI Governance*, deterministically "
-            "compiled from the Preface, Chapters 1–16 across all 6 Parts, and the "
-            "Unified Glossary & Bibliography (`is_legal_framework = False`, "
-            "`MIT`)."
+            "**TL;DR:** Complete 6-Part, 16-Chapter edition of *Finding the Signal "
+            "in the Weights*, opening directly with a 1-page Brief Table of Contents "
+            "and the Author's Foreword before entering Chapter 1, with instructor "
+            "syllabi in Appendix A and the full section-level `chpt.sec` directory "
+            "in Appendix B (`is_legal_framework = False`, `MIT`, `Copyright © 2026 Hakloud.art`)."
         ),
         "",
-        (
-            "**Volume Scope:** 6 Parts · 16 Chapters · Offline `< 30s` Python Labs · "
-            "2x-DPI Infographics · **Source Index:** [`README.md`](./README.md)"
-        ),
-        "",
-        "---",
-        "",
-        toc_block,
+        brief_toc,
     ]
 
     compiled_chunks = ["\n".join(header_lines)]
-    for _, _, body in sections:
+    for _, _, body in pre_sections:
         compiled_chunks.append("\n---\n\n" + body)
+    compiled_chunks.append("\n---\n\n" + appendix_b_md)
+    compiled_chunks.append("\n---\n\n" + back_section[2])
 
     output_text = "\n".join(compiled_chunks).rstrip() + "\n"
     non_fenced_output = "\n".join(

@@ -53,7 +53,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 ---
 
-## 1. Orthogonal Separation: `Layer1HygieneSpec` vs. `Layer2IntentPayload`
+## 5.1 Orthogonal Separation: `Layer1HygieneSpec` vs. `Layer2IntentPayload` (5.1 of 8 total)
 
 **TL;DR:** `TwoLayerComposer` physically isolates **immutable, content-neutral Layer-1 mechanical hygiene** (loaded strictly from external `.txt` files and checked against `forbidden_global_operators`) from **beat-scoped Layer-2 intent** (filtered through an explicit column `allowlist` and hashed into deterministic `SHA-256` pairs).
 
@@ -77,7 +77,7 @@ Inside [`src/lex_bench/layers.py`](../../src/lex_bench/layers.py), `TwoLayerComp
 
 ---
 
-## 2. Single-Tuple Lexical Compaction (`SingleTupleCompactor` & Study I `Arm C`)
+## 5.2 Single-Tuple Lexical Compaction (`SingleTupleCompactor` & Study I `Arm C`) (5.2 of 8 total)
 
 **TL;DR:** Compressing Study I's verbose `655`-word multi-rule specification into a `382`-word single-register cinematography tuple (`Arm C`: `-41.7%` system words, `-32.3%` total prompt tokens) lifted Sparse `26B-A4B` Stage-1 compliance from `0/12` (`Arm A`) and `11/12` (`Arm B`) to **`12/12` (`100.0%`, exact Wilcoxon `p = 0.00049`)** while preserving `~87%` free KV-cache headroom on `8192`-token windows.
 
@@ -107,7 +107,7 @@ Notice the subtle triumph on Sparse `26B-A4B`: **compacting `655` system words d
 
 ---
 
-## 3. Syntagmatic Adjacency Invariance & Study II (`66` Spans, `CSO-CEDAR-BLUFF-10CH`)
+## 5.3 Syntagmatic Adjacency Invariance & Study II (`66` Spans, `CSO-CEDAR-BLUFF-10CH`) (5.3 of 8 total)
 
 **TL;DR:** Voice lives in high-PMI multi-word collocations and line-break tensions (`PMI(w_i ; w_{i+1})`), not isolated unigram word bags; keeping **`66` poetic and song-lyric spans intact** inside Two-Layer beat-scoped envelopes excised **`-80.0%` of AI cliches (`p = 0.0078`)**, recovered **`+7.45` breath IQR words (`p = 0.0156`)**, and retained **`72/72` (`100.0%`) factual invariants**.
 
@@ -141,7 +141,7 @@ Look at what Layer-2 orthogonal separation accomplished between `v1` and `v4`:
 
 ---
 
-## 4. `ThirdOrderDeCrutcher` & The Book-Length Orthography Boundary
+## 5.4 `ThirdOrderDeCrutcher` & The Book-Length Orthography Boundary (5.4 of 8 total)
 
 **TL;DR:** Parallel stateless generation creates **Third-Order Crutch Clustering** (`hum=9x`, `oak=6x`, `amber=4x`, plus foreign metadata bleed), caught deterministically by `ThirdOrderDeCrutcher.audit_corpus()`; meanwhile, scaling from `~155`-word video plates to a `6,800`-word print book exposes the **Book-Length Orthography Boundary (`31B` Dense `0.00%` vs. `26B-A4B` `~0.08%`)**.
 
@@ -166,7 +166,7 @@ Study II also uncovered a subtle hardware-allocation law separating macro stylom
 
 ---
 
-## Chapter 5 Falsification Ledger
+## 5.5 Falsification Ledger (5.5 of 8 total)
 
 **TL;DR:** Empirical falsification across Studies I and II proves that Two-Layer Decomposition and intact syntagmatic spans beat bag-of-words style lists and single-layer prompts, while bounding `26B-A4B` MoE's orthographic ceiling and `ThirdOrderDeCrutcher`'s post-hoc scope.
 
@@ -180,7 +180,7 @@ Study II also uncovered a subtle hardware-allocation law separating macro stylom
 
 ---
 
-## Chapter 5 How Do I Measure This Myself?
+## 5.6 How Do I Measure This Myself? (5.6 of 8 total)
 
 **TL;DR:** Enforce Two-Layer separation, Single-Tuple budgets, and Third-Order corpus caps on any prompt pipeline in four deterministic offline steps.
 
@@ -191,11 +191,11 @@ Study II also uncovered a subtle hardware-allocation law separating macro stylom
 
 ---
 
-## Chapter 5 Hands-On Lab & Seminar Problem Set
+## 5.7 Hands-On Lab & Seminar Problem Set (5.7 of 8 total)
 
 **TL;DR:** Run a `< 10`-second offline Python lab exercising `TwoLayerComposer`, `SingleTupleCompactor`, and `ThirdOrderDeCrutcher` against the repository's real [`prompts/veo_layer1_compact.txt`](../../prompts/veo_layer1_compact.txt), [`prompts/prose_layer1_hygiene.txt`](../../prompts/prose_layer1_hygiene.txt), and [`prompts/prose_layer2_user.txt`](../../prompts/prose_layer2_user.txt) files, then answer five seminar questions.
 
-### Lab 5.0 — Compile Two-Layer Prompts, Enforce Allowlists, and Catch Third-Order Crutches Offline (`< 10s`)
+### Lab 5.7 — Compile Two-Layer Prompts, Enforce Allowlists, and Catch Third-Order Crutches Offline (`< 10s`)
 
 Save or pipe the following Python snippet via `PYTHONPATH=src python3 - <<'EOF' ... EOF` from the repository root (`Python >= 3.11`, zero GPUs, zero API keys):
 
@@ -309,7 +309,7 @@ print("Cross-register echoes (non-Ch.5):", decrutch.cross_register_echoes)
 
 ---
 
-## Chapter FAQ
+## 5.8 Chapter FAQ (5.8 of 8 total)
 
 **TL;DR:** Straightforward answers to five common questions about Two-Layer budgets, `PMI` span selection, foreign-column stripping, and `26B` vs. `31B` deployment.
 

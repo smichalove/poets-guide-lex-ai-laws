@@ -51,7 +51,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 ---
 
-## 1. Breaking the Cost-vs-Accuracy Tradeoff: Why Removing Noise Raises Intelligence
+## 2.1 Breaking the Cost-vs-Accuracy Tradeoff: Why Removing Noise Raises Intelligence (2.1 of 7 total)
 
 **TL;DR:** Downgrading from a frontier model to a micro-model cuts unit cost by sacrificing reasoning capacity; removing conversational prompt bloat cuts input cost (`-59.1%`) *and* output rambling (`-46.1%`) while rescuing Sparse MoE routing (`+16.7 pp`) and edge arithmetic (`12/12` at `6.12x` lower Joules).
 
@@ -87,7 +87,7 @@ Why does deleting tokens improve accuracy on the exact same neural weights? Thre
 
 ---
 
-## 2. Reconciling `clean_181` & Verifying Cloud Billing Within `0.2%`
+## 2.2 Reconciling `clean_181` & Verifying Cloud Billing Within `0.2%` (2.2 of 7 total)
 
 **TL;DR:** Before pricing a single saved token, every filter from `202` audited prompts down to the `181`-repository primary cohort (`-917.39` deterministic Gemini BPE tokens/call, `-59.07%`) and `127` V4 hardware-soaked repos is audited with zero silent drops, and verified within **`0.2%`** (`-1,357` vs. `-1,354`) against live Vertex AI `usage_metadata.prompt_token_count`.
 
@@ -111,7 +111,7 @@ Why measure Gemini BPE instead of relying solely on the `1.33x` word-count heuri
 
 ---
 
-## 3. `tokens/$`, `20x` Cache Attenuation & `1.25x` Explicit Cache-Write Break-Even
+## 2.3 `tokens/$`, `20x` Cache Attenuation & `1.25x` Explicit Cache-Write Break-Even (2.3 of 7 total)
 
 **TL;DR:** Prompt caching discounts repeated prefix reads by `95%`, turning `$1.00` on `Gemini 4 Carbon` Standard from `250,000` tokens (`tokens/$`) into `5,000,000` tokens—attenuating input dollar savings by **`20x`** across `h: 0% -> 100%` (`$3,669.55 -> $183.48 / 1M` on `clean_181`), while `1.25x` explicit cache-write surcharges break even against uncached billing only once `h >= 20.8%`.
 
@@ -156,7 +156,7 @@ Below `h = 20.8%` (such as one-shot dynamic RAG or single-turn batch ingestion),
 
 ---
 
-## 4. The `5x` Output & Thinking-Token Trap (`6 / 90` RED Holdbacks)
+## 2.4 The `5x` Output & Thinking-Token Trap (`6 / 90` RED Holdbacks) (2.4 of 7 total)
 
 **TL;DR:** Because output and hidden thinking tokens cost **`5x`** uncached input (`100x` cached input!), trimming `17` output tokens of polite preamble yields a huge bonus win (`+$340 / 1M` on Carbon Standard)—whereas `6 / 90` (`6.7%`) over-compacted prompts expanded decode `+73%` to `+225%` (`+3.75 J/tok`, `p = 3.13e-38`) and are quarantined under `Law 90.92`.
 
@@ -175,7 +175,7 @@ Under **`Law 90.92`**, all `6 / 90` decode-expanding prompts remain **inside** o
 
 ---
 
-## 5. Falsification Ledger — Five Challenges to the Financial & Accuracy Business Case
+## 2.5 Falsification Ledger — Five Challenges to the Financial & Accuracy Business Case (2.5 of 7 total)
 
 **TL;DR:** Testing the five sharpest objections from CFOs, FinOps leads, and ML referees divides claims cleanly into **Refuted (`GREEN`)**, **Measured Boundary (`AMBER`)**, and **Hard Scope Limit (`RED`)**.
 
@@ -189,7 +189,7 @@ Under **`Law 90.92`**, all `6 / 90` decode-expanding prompts remain **inside** o
 
 ---
 
-## 6. How Do I Measure This Myself? (A 5-Step Protocol for Your Own Codebase, Cloud Bills & GPUs)
+## 2.6 How Do I Measure This Myself? (A 5-Step Protocol for Your Own Codebase, Cloud Bills & GPUs) (2.6 of 7 total)
 
 **TL;DR:** Measure your own repository's prompt waste, true cloud cache-hit rate `h`, `5x` output/thinking delta, and deterministic Python pass rate offline in minutes—without trusting any external benchmark table on faith.
 
@@ -260,7 +260,7 @@ print("LEX grade:    ", grade_case_output(sql_case, lex_good))
 
 ---
 
-## 7. Chapter FAQ — Skeptical Engineering, CFO & Committee Questions
+## 2.7 Chapter FAQ — Skeptical Engineering, CFO & Committee Questions (2.7 of 7 total)
 
 **TL;DR:** Direct answers to the six financial, statistical, and billing questions raised most often during architecture and budget reviews.
 

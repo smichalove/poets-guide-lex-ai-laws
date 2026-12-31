@@ -49,7 +49,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 ---
 
-## 1. Declarative `AGENTS.md` Publish/Subscribe Contracts and `Law 120`
+## 16.1 Declarative `AGENTS.md` Publish/Subscribe Contracts and `Law 120` (16.1 of 8 total)
 
 **TL;DR:** Instead of patrolling every developer commit with a centralized prompt police bot, **Publish/Subscribe (`Pub/Sub`) Governance** publishes a concise, machine-readable `AGENTS.md` rule block at the repository root—binding subscribing coding agents to Token `1–30` adjacency, `<= 400`-word Layer-1 ceilings, `DATA_ONLY` quarantine, `LEXentr` (`100 -> 0`) dry-runs, and the **`Law 120` Physical Energy Imperative**.
 
@@ -68,19 +68,19 @@ That turns `AGENTS.md` into a **declarative Publish/Subscribe (`Pub/Sub`) bus**:
 
 ---
 
-## 2. `Law 80.81` Staging and Step 0 Upstream Policy Gates (`skills/lex-pr-filer/`)
+## 16.2 `Law 80.81` Staging and Step 0 Upstream Policy Gates (`skills/lex-pr-filer/`) (16.2 of 8 total)
 
 **TL;DR:** [`skills/lex-pr-filer/scripts/lex_pr_filer.py`](../../skills/lex-pr-filer/scripts/lex_pr_filer.py) enforces `Law 80.81` (dry-run default; never runs `gh pr create` autonomously), runs deterministic **Step 0 repo-policy, workflow-guard, and test-reference scans** (`BLOCK_NO_EXTERNAL_PRS`, `HOLD_ISSUE_FIRST_REQUIRED`, `HOLD_SECURITY_ADVISORY`, `READY_WITH_REPO_GATES`), and gates every bundle under `Law 90.92` (`HOLD_BACK_NO_ENERGY_WIN`).
 
 Inspect the exact deterministic state machine executed by `assess_pr_bundle()` in `lex_pr_filer.py` (`2,438` lines of pure Python `3.10+` stdlib with zero third-party dependencies):
 
-### 2.1 Fail-Closed Custody, `LEXentr`, and `Law 90.92` Energy Holdback
+### 16.2.1 Fail-Closed Custody, `LEXentr`, and `Law 90.92` Energy Holdback
 
 1. **Bitwise Anchor & Ratio Custody (`verify_custody`):** Confirms `words_after < words_before` (for prompts `> 30` words), `passes_single_tuple_law == True`, zero robotic fallback headers (`"TASK: ... | MODE:"`), `100%` retention of `{var}`, `{{var}}`, `<<ANCHOR>>`, `${var}`, `$ARGUMENTS`, YAML frontmatter keys, XML tags, and parser labels (`FINAL ANSWER:`, `SOURCES:`, `Thought:`, `Action:`, `Observation:`) across `proposed` + optional `--companion-file`, and `retention >= 0.14` (default floor for `>= 120`-word prompts).
 2. **`LEXentr` + `NISTAML.061–067` + `CycloneDX-LEX-CodeDeed` PR-SBOM (`build_pr_sbom`):** Computes exact CVSS v3.1 `10x` before/after scores (`100.00 -> 0.00`), maps defects to `NISTAML.061–067`, anonymizes hardware into Silicon-Family classes (`anonymize_silicon_class`), and seals `original`, `compacted`, `patch`, and composite `bom_sha3_512` using `SHA3-512`.
 3. **`Law 90.92` Truth-in-Code Energy Holdback (`check_energy_holdback`):** Whenever `--witness-json` supplies bare-metal NVML runs and `avg(lex_j) >= avg(ctrl_j)` (such as the **`6 / 90` (`6.7%`)** deep-sampled V4 cold repos where `eval_tokens` expanded `+73%` to `+225%`: `mlx-examples`, `crewAI`, `android/skills`, `docetl`, `deloitte-nl`, `Cerebras`), `readiness` automatically flips to **`HOLD_BACK_NO_ENERGY_WIN`**—blocking upstream PR filing unless `--allow-positive-joules` is passed explicitly for local debugging.
 
-### 2.2 Step 0 Upstream Repository Policy & Pre-Flight QA Gate (`inspect_repo_policy_docs`)
+### 16.2.2 Step 0 Upstream Repository Policy & Pre-Flight QA Gate (`inspect_repo_policy_docs`)
 
 Before `--write-bundle` emits a review packet, Step 0 audits `CONTRIBUTING.md`, `PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/*`, `.github/workflows/*.yml`, `AGENTS.md`, `CLAUDE.md`, `SECURITY.md`, `README.md#Contributing`, and `tests/` / `test/` (`find_referenced_test_files`), routing deterministically to one of four verdicts:
 
@@ -96,7 +96,7 @@ Before `--write-bundle` emits a review packet, Step 0 audits `CONTRIBUTING.md`, 
 
 ---
 
-## 3. Empirical Separation & Field Lessons From `34` Live Open-Source Filings
+## 16.3 Empirical Separation & Field Lessons From `34` Live Open-Source Filings (16.3 of 8 total)
 
 **TL;DR:** Across `34` live external filings (`10` PRs, `24` Issues across `31` repos), `avibe-bot/avibe#6868` fixed a Day-1 test miss and **merged into `main`**, `crewAIInc/crewAI#11713` drew an **independent external community PR with `+13` unit-test lines**, and `stripe/ai#663` taught us to automate `.github/workflows/` mirror-guard scanning—while we strictly separate social GitHub adoption from bare-metal wattmeter physics.
 
@@ -120,7 +120,7 @@ Notice two deep engineering truths inside Table 3:
 
 ---
 
-## 4. Week 15 End-to-End Course Capstone: From Folklore Prompt to Sealed PR Bundle
+## 16.4 Week 15 End-to-End Course Capstone: From Folklore Prompt to Sealed PR Bundle (16.4 of 8 total)
 
 **TL;DR:** Unify Parts I–VI in one end-to-end capstone workflow—auditing a target prompt with `lexify.py`, decomposing Layer 1/Layer 2 + `DATA_ONLY` + `gates.py` hoisting, sealing a `CodeDeedBOM` (`LEXentr 100 -> 0`), verifying `00–120` `@lex_guardrail` + `compute_financial_appendix.py`, and staging a Step 0 `Law 80.81` bundle via `lex_pr_filer.py`.
 
@@ -137,7 +137,7 @@ Every concept taught across Chapters 1 through 16 snaps together into a single s
 
 ---
 
-## 5. Chapter 16 Falsification Ledger
+## 16.5 Falsification Ledger (16.5 of 8 total)
 
 **TL;DR:** Field deployment across live repositories exposed real edge cases (`stripe/ai#663`, `avibe#6868`, `6/90` energy regressions); below is how deterministic gates now handle every failure mode.
 
@@ -151,7 +151,7 @@ Every concept taught across Chapters 1 through 16 snaps together into a single s
 
 ---
 
-## 6. How Do I Measure This Myself?
+## 16.6 How Do I Measure This Myself? (16.6 of 8 total)
 
 **TL;DR:** Test Step 0 policy gating, `Law 90.92` energy holdbacks, `CycloneDX-LEX-CodeDeed` PR-SBOM generation, and zero-leak public hygiene offline on a temporary checkout in under 15 seconds without touching any external GitHub repository.
 
@@ -170,7 +170,7 @@ python3 scripts/audit_public_hygiene.py
 
 ---
 
-## 7. Inline `< 30s` Offline Python Lab & Seminar Questions
+## 16.7 Inline `< 30s` Offline Python Lab & Seminar Questions (16.7 of 8 total)
 
 **TL;DR:** Run the end-to-end `lex_pr_filer` assessment lab below completely offline in memory/`tempfile.TemporaryDirectory` (`< 5` seconds) to watch Step 0 workflow-guard detection (`BLOCK_NO_EXTERNAL_PRS`), `Law 90.92` energy holdbacks (`HOLD_BACK_NO_ENERGY_WIN`), and a `READY_TO_FILE` `CycloneDX-LEX-CodeDeed` PR-SBOM fire deterministically.
 
@@ -239,7 +239,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ---
 
-## Chapter FAQ
+## 16.8 Chapter FAQ (16.8 of 8 total)
 
 **TL;DR:** Straight answers to the five questions open-source maintainers, students, and engineering managers ask about `AGENTS.md` Pub/Sub governance, `lex_pr_filer.py`, and field PR etiquette.
 

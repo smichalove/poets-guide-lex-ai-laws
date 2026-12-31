@@ -315,9 +315,10 @@ def test_textbook_markdown_immediate_tldr_and_required_sections() -> None:
 
 
 def test_textbook_completeness_and_complete_edition_sync() -> None:
-    """Verify all 16 chapters, MIT Hakloud.art licensing, llms.txt links, and sync."""
+    """Verify all 16 chapters, chpt.sec numbering, Appendices A & B, MIT Hakloud.art licensing, and sync."""
     required_files = (
         TEXTBOOK_DIR / "Front_Matter_Preface_and_How_to_Use_This_Book.md",
+        TEXTBOOK_DIR / "Appendix_Teaching_Notes_Syllabi_and_Lab_Setup.md",
         TEXTBOOK_DIR / "Chapter_Financial_Business_Case_Saving_AI_Costs_While_Increasing_Accuracy.md",
         TEXTBOOK_DIR / "Back_Matter_Unified_Glossary_and_Bibliography.md",
         TEXTBOOK_DIR / "README.md",
@@ -369,12 +370,37 @@ def test_textbook_completeness_and_complete_edition_sync() -> None:
             f"Expected exactly 1 file matching Chapter_{chapter_num:02d}_*.md; found {len(matches)}"
         )
         chapter_paths.append(matches[0])
+        ch_nf = "\n".join(
+            line for _, line in _split_non_fenced_lines(matches[0].read_text(encoding="utf-8"))
+        )
+        sec_coords = re.findall(
+            rf"^##\s+{chapter_num}\.(\d+)\s+.+?\({chapter_num}\.(\d+)\s+of\s+(\d+)\s+total\)\s*$",
+            ch_nf,
+            re.MULTILINE,
+        )
+        assert len(sec_coords) >= 4, (
+            f"{matches[0].name} missing hierarchical chpt.sec '(x.y of N total)' headings"
+        )
+        expected_total = len(sec_coords)
+        for idx_sec, (s1, s2, tot_str) in enumerate(sec_coords, start=1):
+            assert int(s1) == idx_sec and int(s2) == idx_sec and int(tot_str) == expected_total, (
+                f"{matches[0].name} broken chpt.sec coordinate: {(s1, s2, tot_str)} vs {idx_sec}/{expected_total}"
+            )
 
     complete_path = (
         TEXTBOOK_DIR / "Finding_the_Signal_in_the_Weights_Complete_Edition.md"
     )
     complete_text = complete_path.read_text(encoding="utf-8")
     complete_non_fenced = "\n".join(line for _, line in _split_non_fenced_lines(complete_text))
+    assert "## Brief Table of Contents" in complete_non_fenced, (
+        "Complete Edition missing 1-page '## Brief Table of Contents'"
+    )
+    assert "# Appendix A: Instructor Teaching Notes" in complete_non_fenced, (
+        "Complete Edition missing Appendix A teaching notes"
+    )
+    assert "# Appendix B: Complete Detailed Table of Contents" in complete_non_fenced, (
+        "Complete Edition missing Appendix B complete detailed TOC"
+    )
 
     last_pos = -1
     for ch_path in chapter_paths:

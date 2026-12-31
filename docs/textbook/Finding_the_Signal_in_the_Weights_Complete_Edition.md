@@ -7,61 +7,38 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 # Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance (Complete Edition)
 
-**TL;DR:** Single-scroll complete edition of *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance*, deterministically compiled from the Preface, Chapters 1–16 across all 6 Parts, and the Unified Glossary & Bibliography (`is_legal_framework = False`, `MIT`).
+**TL;DR:** Complete 6-Part, 16-Chapter edition of *Finding the Signal in the Weights*, opening directly with a 1-page Brief Table of Contents and the Author's Foreword before entering Chapter 1, with instructor syllabi in Appendix A and the full section-level `chpt.sec` directory in Appendix B (`is_legal_framework = False`, `MIT`, `Copyright © 2026 Hakloud.art`).
 
-**Volume Scope:** 6 Parts · 16 Chapters · Offline `< 30s` Python Labs · 2x-DPI Infographics · **Source Index:** [`README.md`](./README.md)
+## Brief Table of Contents
 
----
+**TL;DR:** One-page chapter navigation map leading straight into the Author's Foreword and Chapter 1 (full section-level `chpt.sec` index in [Appendix B](#appendix-b-complete-detailed-table-of-contents); syllabi and lab setup in [Appendix A](#appendix-a-instructor-teaching-notes-course-syllabi-lab-setup-and-agent-ingestion-hook)).
 
-## Complete Table of Contents
-
-**TL;DR:** Complete clickable navigation index linking directly to the Preface, all 16 sequentially ordered chapters across Parts I–VI, and the Unified Glossary & Bibliography (excluding the preserved standalone pilot summary to prevent duplicating Chapters 2, 13, and 14).
-
-- **Front Matter:** [Preface and How to Use This Book: *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance*](#preface-and-how-to-use-this-book-finding-the-signal-in-the-weights-a-systems-textbook-on-lex-prompting-inference-thermodynamics-and-deterministic-ai-governance)
-- **Part I — Foundations & First-Order Blandness**
-  - [Chapter 1: Why LEX Prompting Matters — From Conversational Folklore to Deterministic Systems Engineering](#chapter-1-why-lex-prompting-matters--from-conversational-folklore-to-deterministic-systems-engineering)
-  - [Chapter 2: Financial Incentives — Saving AI Costs While Increasing Accuracy](#chapter-2-financial-incentives--saving-ai-costs-while-increasing-accuracy)
-  - [Chapter 3: Attention Sinks, Token 1–30 Routing, and Historical Land Deeds](#chapter-3-attention-sinks-token-130-routing-and-historical-land-deeds)
-- **Part II — Orthogonal Layers & Second-Order Blandness**
-  - [Chapter 4: Over-Constraint, Recency Pendulums, and Second-Order Blandness](#chapter-4-over-constraint-recency-pendulums-and-second-order-blandness)
-  - [Chapter 5: Two-Layer Orthogonal Decomposition and Syntagmatic Invariance](#chapter-5-two-layer-orthogonal-decomposition-and-syntagmatic-invariance)
-  - [Chapter 6: Deterministic Code-Gate Hoisting and Edge Silicon Rescue](#chapter-6-deterministic-code-gate-hoisting-and-edge-silicon-rescue)
-- **Part III — Static Analysis, 10 -> 0 Scoring & Code Deeds**
-  - [Chapter 7: Linear-Time Polyglot Prompt Discovery and Anchor Custody](#chapter-7-linear-time-polyglot-prompt-discovery-and-anchor-custody)
-  - [Chapter 8: The LEX Defect Severity Score (`10 -> 0`) and `NISTAML` Crosswalk](#chapter-8-the-lex-defect-severity-score-10---0-and-nistaml-crosswalk)
-  - [Chapter 9: Cantorian Merkle Custody and `CycloneDX` Code Deed SBOMs](#chapter-9-cantorian-merkle-custody-and-cyclonedx-code-deed-sboms)
-- **Part IV — Bare-Metal Silicon Thermodynamics**
-  - [Chapter 10: Instrumenting Silicon Honestly — Eliminating Experimental Traps](#chapter-10-instrumenting-silicon-honestly--eliminating-experimental-traps)
-  - [Chapter 11: Three-Regime GPU Energy Physics and Warm-Cache Parity](#chapter-11-three-regime-gpu-energy-physics-and-warm-cache-parity)
-  - [Chapter 12: Cluster Statistics, Programmatic Accuracy, and Adversarial Falsification](#chapter-12-cluster-statistics-programmatic-accuracy-and-adversarial-falsification)
-- **Part V — Cloud-to-Silicon Exchange Rate & FinOps**
-  - [Chapter 13: The Cloud-to-Silicon Exchange Rate and PUE Physics](#chapter-13-the-cloud-to-silicon-exchange-rate-and-pue-physics)
-  - [Chapter 14: Dual-Audience Engineering and MBA FinOps Modeling](#chapter-14-dual-audience-engineering-and-mba-finops-modeling)
-- **Part VI — Ranked AI Laws (00–120) & Field Engineering**
-  - [Chapter 15: AI Guardianship — Ranked Laws `00–120` and Deterministic Guardrail Middleware](#chapter-15-ai-guardianship--ranked-laws-00120-and-deterministic-guardrail-middleware)
-  - [Chapter 16: Pub/Sub Governance, `Law 80.81`, and Open-Source Field Engineering](#chapter-16-pubsub-governance-law-8081-and-open-source-field-engineering)
+- **Foreword:** [Author's Foreword — Words, Watts, and Code Deeds: Finding What Was Already in the Weights](#authors-foreword--words-watts-and-code-deeds-finding-what-was-already-in-the-weights)
+- **[Part I: Foundations & First-Order Blandness]** [Chapter 1: Why LEX Prompting Matters — From Conversational Folklore to Deterministic Systems Engineering](#chapter-1-why-lex-prompting-matters--from-conversational-folklore-to-deterministic-systems-engineering) *(7 sections)*
+- [Chapter 2: Financial Incentives — Saving AI Costs While Increasing Accuracy](#chapter-2-financial-incentives--saving-ai-costs-while-increasing-accuracy) *(7 sections)*
+- [Chapter 3: Attention Sinks, Token 1–30 Routing, and Historical Land Deeds](#chapter-3-attention-sinks-token-130-routing-and-historical-land-deeds) *(7 sections)*
+- **[Part II: Orthogonal Layers & Second-Order Blandness]** [Chapter 4: Over-Constraint, Recency Pendulums, and Second-Order Blandness](#chapter-4-over-constraint-recency-pendulums-and-second-order-blandness) *(8 sections)*
+- [Chapter 5: Two-Layer Orthogonal Decomposition and Syntagmatic Invariance](#chapter-5-two-layer-orthogonal-decomposition-and-syntagmatic-invariance) *(8 sections)*
+- [Chapter 6: Deterministic Code-Gate Hoisting and Edge Silicon Rescue](#chapter-6-deterministic-code-gate-hoisting-and-edge-silicon-rescue) *(8 sections)*
+- **[Part III: Static Analysis, 10 -> 0 Scoring & Code Deeds]** [Chapter 7: Linear-Time Polyglot Prompt Discovery and Anchor Custody](#chapter-7-linear-time-polyglot-prompt-discovery-and-anchor-custody) *(8 sections)*
+- [Chapter 8: The LEX Defect Severity Score (`10 -> 0`) and `NISTAML` Crosswalk](#chapter-8-the-lex-defect-severity-score-10---0-and-nistaml-crosswalk) *(8 sections)*
+- [Chapter 9: Cantorian Merkle Custody and `CycloneDX` Code Deed SBOMs](#chapter-9-cantorian-merkle-custody-and-cyclonedx-code-deed-sboms) *(9 sections)*
+- **[Part IV: Bare-Metal Silicon Thermodynamics]** [Chapter 10: Instrumenting Silicon Honestly — Eliminating Experimental Traps](#chapter-10-instrumenting-silicon-honestly--eliminating-experimental-traps) *(7 sections)*
+- [Chapter 11: Three-Regime GPU Energy Physics and Warm-Cache Parity](#chapter-11-three-regime-gpu-energy-physics-and-warm-cache-parity) *(8 sections)*
+- [Chapter 12: Cluster Statistics, Programmatic Accuracy, and Adversarial Falsification](#chapter-12-cluster-statistics-programmatic-accuracy-and-adversarial-falsification) *(6 sections)*
+- **[Part V: Cloud-to-Silicon Exchange Rate & FinOps]** [Chapter 13: The Cloud-to-Silicon Exchange Rate and PUE Physics](#chapter-13-the-cloud-to-silicon-exchange-rate-and-pue-physics) *(8 sections)*
+- [Chapter 14: Dual-Audience Engineering and MBA FinOps Modeling](#chapter-14-dual-audience-engineering-and-mba-finops-modeling) *(8 sections)*
+- **[Part VI: Ranked AI Laws (00–120) & Field Engineering]** [Chapter 15: AI Guardianship — Ranked Laws `00–120` and Deterministic Guardrail Middleware](#chapter-15-ai-guardianship--ranked-laws-00120-and-deterministic-guardrail-middleware) *(8 sections)*
+- [Chapter 16: Pub/Sub Governance, `Law 80.81`, and Open-Source Field Engineering](#chapter-16-pubsub-governance-law-8081-and-open-source-field-engineering) *(8 sections)*
+- **Appendix A:** [Appendix A: Instructor Teaching Notes, Course Syllabi, Lab Setup, and Agent Ingestion Hook](#appendix-a-instructor-teaching-notes-course-syllabi-lab-setup-and-agent-ingestion-hook)
+- **Appendix B:** [Appendix B: Complete Detailed Table of Contents](#appendix-b-complete-detailed-table-of-contents)
 - **Back Matter:** [Back Matter: Unified Glossary, 15-Slot UNUM Reference, and Cross-Series Bibliography](#back-matter-unified-glossary-15-slot-unum-reference-and-cross-series-bibliography)
 
-> **Companion Preserved Pilot URL:** The standalone executive pilot [`Chapter_Financial_Business_Case_Saving_AI_Costs_While_Increasing_Accuracy.md`](./Chapter_Financial_Business_Case_Saving_AI_Costs_While_Increasing_Accuracy.md) remains preserved intact as a sibling file so existing links never 404; its full derivations and economics live in Chapter 2, Chapter 13, and Chapter 14.
-
 ---
 
-# Preface and How to Use This Book: *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance*
+# Author's Foreword — Words, Watts, and Code Deeds: Finding What Was Already in the Weights
 
-**TL;DR:** *Finding the Signal in the Weights* is a self-contained, 6-Part, 16-Chapter Computer Science and AI Systems Engineering textbook (`CS 410/490` upper-division undergraduate, `CS 590` graduate AI systems & MBA FinOps, and deeded autonomous coding/research agents) that replaces conversational prompt folklore with falsifiable Transformer routing theory, `O(n)` static defect scoring (`10 -> 0`), bare-metal GPU wattmeter physics (`27,151` trials), cache-attenuated token economics, and deterministic `00 -> 120` runtime guardrails—with every hands-on lab runnable offline on a student laptop in under `30` seconds using `Python >= 3.11`, `NumPy >= 2.0`, and `cryptography >= 45.0`.
-
-**Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Author:** Steven Michalove *(Independent Engineering Research)*  
-**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`)  
-**License:** `MIT` (`Copyright © 2026 Hakloud.art`) · **Agent Index:** [`llms.txt`](../../llms.txt) · **Format:** Modular Markdown + Print-Ready Galley & 2x-DPI Infographics
-
-> [!NOTE]
-> **Scope & Independence Disclaimer (`is_legal_framework = False`):** This textbook is a standalone personal independent engineering and educational work (`is_legal_framework = False`). It is not a cloud vendor benchmark, not investment or pricing advice, and not endorsed by any employer. References to numbered operational rules (`Law 00` through `Law 120`, including `Law 80.81` informed human consent, `Law 90.92` negative-result disclosure, and `Law 120` physical energy stewardship) denote author-defined deterministic engineering invariants implemented in Python (`src/lex_bench/laws.py`), not government statutes or legal advice. All hardware measurements are reported strictly by Silicon-Family class (`NVIDIA Blackwell-class GPU`, `32 GB Datacenter CUDA (HBM2)`, `24 GB Pascal CUDA`, `Apple Silicon unified-memory class`, `ARM64 edge compute module`), with zero internal hostnames, private IPs, or personal paths.
-
----
-
-## Author's Foreword — Words, Watts, and Code Deeds: Finding What Was Already in the Weights
-
-**TL;DR:** *"Well, it's not an invention—it is an observation; the models baked these observable behaviors into their weights, not LEX."* Like finding light as a photographer and doing the patient darkroom work afterward, LEX did not invent attention sinks, Sparse MoE routing, `1/N` softmax dilution, or prefill thermodynamics—it measures what weights and silicon already do, uniting decades of radio, photography, poetry (*The Signals from the Left Behind*), music (*On the Home Planet*), deed surveying, and security engineering into an accidental life's work.
+**TL;DR:** *"Well, it's not an invention—it is an observation; the models baked these observable behaviors into their weights, not LEX."* Like finding light as a photographer and doing the patient darkroom work afterward, LEX did not invent attention sinks, Sparse MoE routing, `1/N` softmax dilution, or prefill thermodynamics—it measures what weights and silicon already do, uniting decades of radio, photography, poetry (*The Signals from the Left Behind*), music (*On the Home Planet*), deed surveying, and security engineering into an accidental life's work (`is_legal_framework = False`, `MIT`, `Copyright © 2026 Hakloud.art`; syllabi, lab setup & [`llms.txt`](../../llms.txt) agent hooks in [Appendix A](./Appendix_Teaching_Notes_Syllabi_and_Lab_Setup.md)).
 
 When someone asks where LEX-Based Prompting came from, the honest answer at the bench is simple: ***"Well, it's not an invention—it is an observation; the models baked these observable behaviors into their weights, not LEX."***
 
@@ -79,169 +56,6 @@ Looking back across those notebooks, it is pretty clear my aims and philosophy a
 Once you see the instrument readings clearly, engineering stops being prompt guesswork. You work *with* the architecture—front-loading high-signal anchors where the attention sink actually sits, separating immutable hygiene from living voice across two orthogonal layers, hoisting deterministic math out of prose into `$0` Python gates, and respecting the exact boundaries where `95%` vendor caching or warm KV-prefixes flatten marginal returns. Find the signal that is already there, do the darkroom work carefully, and let the weights and wattmeter settle the argument.
 
 *— Steven Michalove*
-
----
-
-## 1. Who This Textbook Is For & How It Is Structured
-
-**TL;DR:** Designed for computer science students, staff systems engineers, application security architects, and technical FinOps/MBA leaders, the curriculum pairs every mathematical derivation with physical bench intuition, adversarial falsification, and deterministic Python code.
-
-Prompt engineering entered industry as oral folklore: informal lists of magic phrases passed from blog post to Slack channel. Yet production AI systems now route database queries, triage clinical and financial records, synthesize code pull requests, and consume measurable datacenter electricity. Treating system instructions as unmeasured prose creates four simultaneous failures:
-
-1. **Routing & Attention Failures (Part I, Ch. 1–3):** Generic conversational openers waste the Transformer's opening **Tokens `1–30` Attention Sink**, steering Sparse Mixture-of-Experts (`MoE`) routers and Dense circuits into shallow generalist pathways (**The First-Order Blandness Trap**).
-2. **Over-Constraint & Collapse Failures (Part II, Ch. 4–6):** Stuffing rigid style rules into one monolithic global prompt makes outputs mechanically uniform (**The Second-Order Blandness Trap**), while forcing `< 5B` edge models to perform mental arithmetic in prose collapses pass rates to `0/12` until deterministic rules are hoisted into `O(1)` Python code gates.
-3. **Security & Custody Blind Spots (Part III, Ch. 7–9):** Unquarantined `{user_input}` slots expose applications to indirect prompt injection (`NISTAML.061`), while unversioned prompt edits lack tamper-evident provenance (**Code Deeds**).
-4. **Unmeasured Energy & Billing Myths (Parts IV–VI, Ch. 10–16):** Teams either ignore the `5x` output/thinking billing multiplier and `100 ms` GPU thermodynamics, or pitch uncached ROI numbers that vanish under `95%` vendor prompt caching (`20x` attenuation) and warm GPU KV-cache parity (`p = 0.764`).
-
-Every chapter in this volume follows one strict pedagogical rhythm:
-- **Immediate `**TL;DR:**` First-Line Imperative:** Every `# ` and `## ` heading states its verified claims, null boundaries, and scope limits on the very first non-blank line beneath the title.
-- **Start-Here Plain-English Primer:** A 3-column Rosetta-Stone table (`Term | Plain-English Meaning | Real-World Analogy`) plus one concrete `Before -> After` prompt diff before any dense equation appears.
-- **Non-Consecutive Teaching Callouts:** `Plain-English Concept`, `Worked Example` (step-by-step napkin arithmetic), and `Watch Out` (confounders, billing traps, and `Law 90.92` holdbacks).
-- **Falsification Ledger & DIY Meter:** Counter-hypotheses sorted into `GREEN · REFUTED`, `AMBER · MEASURED BOUNDARY`, or `RED · HARD SCOPE LIMIT`, followed by `"How Do I Measure This Myself?"`, an inline `< 30s` offline Python lab, `5` seminar questions, a skeptical `Chapter FAQ`, and numbered `Chapter References`.
-
----
-
-## 2. How Layer-1 / Layer-2 Orthogonality Governs This Textbook Itself
-
-**TL;DR:** To prevent a 16-chapter technical book from collapsing into Second-Order Blandness, the textbook itself is authored through two orthogonally separated prompt strata—`pedagogical_paper_layer1_baseline.txt` (structure) and `pedagogical_textbook_layer2_author_voice.txt` (voice)—both verified offline at `LEXentr = 0.00`.
-
-In Chapter 4 and Chapter 5, you will prove empirically that cramming structural rules and stylistic voice into a single system prompt triggers **Second-Order Blandness**: compliance checks hit `100%`, yet every scene, paragraph, and chapter flattens into identical robotic cadence. Rather than violating our own theory while writing sixteen chapters, we apply **Two-Layer Orthogonal Decomposition** directly to this curriculum:
-
-| Layer | Repository Asset | Responsibility & Constraints | Static Audit (`lexify.py`) |
-| :--- | :--- | :--- | :---: |
-| **Layer 1 — Structural Hygiene** | [`prompts/pedagogical_paper_layer1_baseline.txt`](../../prompts/pedagogical_paper_layer1_baseline.txt) | Enforces `DATA_ONLY` input quarantine, immediate `**TL;DR:**` first lines, Rosetta-Stone primer tables, falsification ledgers, DIY measurement sections, plain ASCII math (`->`, `<=`, `>=`, `x`, `!=`), and `Chapter FAQ` placement—with **zero** voice or metaphor directives (`<= 400` words). | **`LEXentr = 0.00` (`GREEN PASS`)** |
-| **Layer 2 — Author Voice & Bench Craft** | [`prompts/pedagogical_textbook_layer2_author_voice.txt`](../../prompts/pedagogical_textbook_layer2_author_voice.txt) | Supplies physical bench metaphors (RF dipole antennas, courthouse oak-tree surveys, cinema lenses, racing hulls, `100 ms` wattmeters), rotates chapter metaphors, bans hollow AI filler (*"delve into"*, *"paradigm shift"*), and enforces `Law 90.92` candor on misses and parity boundaries (`<= 400` words). | **`LEXentr = 0.00` (`GREEN PASS`)** |
-
-You can audit both prompt strata yourself on any laptop in two seconds using the offline lab commands in Section 4.
-
----
-
-## 3. Course Syllabi & Six-Part Reading Map
-
-**TL;DR:** Instructors can teach all `16` chapters linearly across a **15-week semester** (`CS 410/490` upper-division undergraduate or `CS 590` graduate AI systems & MBA FinOps, plus deeded autonomous coding/research agents) or select one of two focused **10-week quarter tracks** (Systems & Security vs. FinOps & AI Governance).
-
-### 15-Week Semester Pacing (`CS 410/490` & `CS 590` + Deeded AI Agents)
-
-| Week | Chapters | Topic & Core Analytical / Engineering Milestone | Primary Lab & Repo Modules |
-| :---: | :---: | :--- | :--- |
-| **1** | **Ch. 1** | Why LEX Prompting Matters (`96.1%` wild AST failure rate, four enterprise roles) | `lexify.py --dry-run` on Layer-1 & Layer-2 prompts |
-| **2** | **Ch. 2** | Financial Incentives: Breaking cost-vs-accuracy (`tokens/$`, `20x` cache attenuation, `5x` output trap) | `scripts/compute_financial_appendix.py` + `v4_accuracy_suite.py` |
-| **3** | **Ch. 3** | Attention Sinks, Token `1–30` Three-Pillar Routing, `PMI` & `316,641` Land Deeds | `lexicon.py`, `router.py`, `lexical_auditor.py` |
-| **4** | **Ch. 4** | Over-Constraint, Recency Pendulums (`RPRI`) & Second-Order Blandness | `invariance.py`, `tracks.py` |
-| **5** | **Ch. 5** | Two-Layer Orthogonal Decomposition & `66`-Span Syntagmatic Invariance | `layers.py`, `compactor.py`, `decrutch.py` |
-| **6** | **Ch. 6** | Deterministic Code-Gate Hoisting (`Arm D`) & `6.12x` Edge Silicon Rescue | `gates.py`, `runner.py` |
-| **7** | **Ch. 7–8** | Linear-Time `O(n)` AST Prompt Discovery & `LEXentr (10 -> 0)` + `NISTAML` | `lexifier.py`, `cadastral_bom.py` |
-| **8** | **Ch. 9** | Cantorian `SHA-256` Merkle Custody & `SHA3-512` `CycloneDX-LEX-CodeDeed` SBOMs | `custody.py`, `forensics.py`, `cli.py` |
-| **9** | **Ch. 10** | Instrumenting Silicon Honestly (KV-cache bleed, `100 ms` NVML & proxy traps) | `telemetry/base.py`, `adapters/mock_replay.py` |
-| **10** | **Ch. 11** | Three-Regime GPU Energy Physics (`prefill_only`, `cold`, `warm_prefix` parity) | `storage/telemetry_db.py` |
-| **11** | **Ch. 12** | Cluster Statistics (`Wilcoxon`, `McNemar`, `PCG64`), Accuracy & Falsification | `stats.py`, `v4_accuracy_suite.py` |
-| **12** | **Ch. 13** | Cloud-to-Silicon Exchange Rate (`PUE = 1.3`, `2,769.23` identity, `$28–$305/kWh_DC`) | `scripts/compute_financial_appendix.py`, `tests/test_financial_appendix.py` |
-| **13** | **Ch. 14** | Dual-Audience Engineering & MBA FinOps Modeling (OpEx vs. GPU CapEx) | `compute_financial_appendix.py --json` |
-| **14** | **Ch. 15** | Ranked AI Laws (`00–120`, `15` decades w/ `3` reserved), `@lex_guardrail` & 7-Human MPA | `laws.py`, `law_arbiter.py`, `envelope.py`, `guardrail_decorator.py` |
-| **15** | **Ch. 16** | `AGENTS.md` Pub/Sub Governance, `Law 80.81` PR Triage & End-to-End Capstone | `skills/lex-pr-filer/scripts/lex_pr_filer.py` |
-
-### 10-Week Quarter Pacing Tracks (Two Modular Paths)
-
-| Quarter Week | Track A: Systems, Security & Silicon Physics | Track B: AI Product, FinOps & Governance |
-| :---: | :--- | :--- |
-| **1** | Ch. 1 (Industry Shift) + Ch. 3 (Attention Sinks & `P_30`) | Ch. 1 (Industry Shift) + Ch. 2 (Financial & Accuracy Case) |
-| **2** | Ch. 4 (Second-Order Blandness & `RPRI`) | Ch. 3 (Token `1–30` Routing & Land Deeds) |
-| **3** | Ch. 5 (Two-Layer Orthogonality) + Ch. 6 (Code-Gate Hoisting) | Ch. 5 (Two-Layer Hygiene) + Ch. 6 (`6.12x` Code-Gate Hoisting) |
-| **4** | Ch. 7 (`O(n)` AST Discovery) + Ch. 8 (`LEXentr 10 -> 0`) | Ch. 8 (`LEXentr` & `NISTAML` Risk Grading) |
-| **5** | Ch. 9 (Cantorian Merkle Custody & `CodeDeed` SBOMs) | Ch. 9 (`CodeDeed` Supply-Chain Provenance) |
-| **6** | Ch. 10 (Instrumentation Traps & `100 ms` NVML) | Ch. 11 (Three-Regime GPU Physics & `warm_prefix` Parity) |
-| **7** | Ch. 11 (Three-Regime Physics & OLS Conservation) | Ch. 12 (Programmatic Accuracy & Falsification) |
-| **8** | Ch. 12 (Cluster Statistics & Adversarial Referee Loop) | Ch. 13 (`PUE = 1.3` Cloud-to-Silicon Exchange Rate) |
-| **9** | Ch. 15 (`00–120` Ranked AI Laws & `LexLawArbiter`) | Ch. 14 (Dual-Audience Engineering & MBA FinOps) |
-| **10** | Ch. 16 (`Law 80.81` PR Hygiene & Capstone Audit) | Ch. 15–16 (`00–120` Governance, `Law 90.92` & OSS Capstone) |
-
-### Complete 6-Part Chapter Directory
-
-- **Part I — Foundations & First-Order Blandness:**
-  - [Chapter 1: Why LEX Prompting Matters — From Conversational Folklore to Deterministic Systems Engineering](./Chapter_01_Why_LEX_Prompting_Matters_and_What_It_Means_for_Industry.md)
-  - [Chapter 2: Financial Incentives — Saving AI Costs While Increasing Accuracy](./Chapter_02_Financial_Incentives_Saving_AI_Costs_While_Increasing_Accuracy.md)
-  - [Chapter 3: Attention Sinks, Token 1–30 Routing, and Historical Land Deeds](./Chapter_03_Attention_Sinks_Token_1_to_30_Routing_and_Historical_Land_Deeds.md)
-- **Part II — Orthogonal Layers & Second-Order Blandness:**
-  - [Chapter 4: Over-Constraint, Recency Pendulums, and Second-Order Blandness](./Chapter_04_Over_Constraint_Recency_Pendulums_and_Second_Order_Blandness.md)
-  - [Chapter 5: Two-Layer Orthogonal Decomposition and Syntagmatic Invariance](./Chapter_05_Two_Layer_Orthogonal_Decomposition_and_Syntagmatic_Invariance.md)
-  - [Chapter 6: Deterministic Code-Gate Hoisting and Edge Silicon Rescue](./Chapter_06_Deterministic_Code_Gate_Hoisting_and_Edge_Silicon_Rescue.md)
-- **Part III — Static Analysis, `10 -> 0` Scoring & Code Deeds:**
-  - [Chapter 7: Linear-Time Polyglot Prompt Discovery and Anchor Custody](./Chapter_07_Linear_Time_Polyglot_Prompt_Discovery_and_Anchor_Custody.md)
-  - [Chapter 8: The LEX Defect Severity Score (`10 -> 0`) and `NISTAML` Crosswalk](./Chapter_08_LEX_Defect_Severity_Score_10_to_0_and_NISTAML_Crosswalk.md)
-  - [Chapter 9: Cantorian Merkle Custody and `CycloneDX` Code Deed SBOMs](./Chapter_09_Cantorian_Merkle_Custody_and_CycloneDX_Code_Deed_SBOMs.md)
-- **Part IV — Bare-Metal Silicon Thermodynamics:**
-  - [Chapter 10: Instrumenting Silicon Honestly — Eliminating Experimental Traps](./Chapter_10_Instrumenting_Silicon_Honestly_Eliminating_Experimental_Traps.md)
-  - [Chapter 11: Three-Regime GPU Energy Physics and Warm-Cache Parity](./Chapter_11_Three_Regime_GPU_Energy_Physics_and_Warm_Cache_Parity.md)
-  - [Chapter 12: Cluster Statistics, Programmatic Accuracy, and Adversarial Falsification](./Chapter_12_Cluster_Statistics_Programmatic_Accuracy_and_Falsification.md)
-- **Part V — Cloud-to-Silicon Exchange Rate & FinOps:**
-  - [Chapter 13: The Cloud-to-Silicon Exchange Rate and PUE Physics](./Chapter_13_Cloud_to_Silicon_Exchange_Rate_and_PUE_Physics.md)
-  - [Chapter 14: Dual-Audience Engineering and MBA FinOps Modeling](./Chapter_14_Dual_Audience_Engineering_and_MBA_FinOps_Modeling.md)
-- **Part VI — Ranked AI Laws (`00–120`) & Field Engineering:**
-  - [Chapter 15: AI Guardianship — Ranked Laws `00–120` and Deterministic Guardrail Middleware](./Chapter_15_AI_Guardianship_Ranked_Laws_00_to_120_and_Guardrail_Middleware.md)
-  - [Chapter 16: Pub/Sub Governance, `Law 80.81`, and Open-Source Field Engineering](./Chapter_16_PubSub_Governance_Law_80_81_and_Open_Source_Field_Engineering.md)
-- **Back Matter:**
-  - [Back Matter: Unified Glossary, 15-Slot UNUM Reference, and Bibliography](./Back_Matter_Unified_Glossary_and_Bibliography.md) *(plus the compiled single-scroll [Complete Edition](./Finding_the_Signal_in_the_Weights_Complete_Edition.md))*
-
----
-
-## 4. Offline `< 30s` Python Lab Setup (Zero GPUs, Zero Cloud API Keys)
-
-**TL;DR:** Every lab in Chapters `01`–`16` lives inline inside its chapter Markdown file and runs locally in under `30` seconds using `Python >= 3.11`, `NumPy >= 2.0`, and `cryptography >= 45.0`, with zero external lab directories, zero GPU hardware, and zero cloud billing keys.
-
-### Environment Checklist
-
-1. **Runtime:** `Python >= 3.11`, `NumPy >= 2.0`, and `cryptography >= 45.0` (plus `pytest` to verify the repository's deterministic test suite). Note that standalone [`skills/lexifier/scripts/lexify.py`](../../skills/lexifier/scripts/lexify.py) remains **Python `>= 3.10` stdlib-only** with zero third-party imports.
-2. **Module Path:** Run CLI subcommands from the repository root with `PYTHONPATH=src python3 -m lex_bench.cli ...` (which works identically even when the `lex-bench` console entry point is not globally installed).
-3. **Zero External Lab Folder:** All lab snippets are self-contained inside each chapter under `docs/textbook/`. Copy-paste or pipe any block straight into `python3 -` from the repository root.
-
-### 15-Second Smoke Test (Run Before Chapter 1)
-
-```bash
-# 1. Verify Layer-1 and Layer-2 pedagogical prompts both score LEXentr == 0.00 offline
-python3 skills/lexifier/scripts/lexify.py prompts/pedagogical_paper_layer1_baseline.txt --dry-run --no-ollama --json
-python3 skills/lexifier/scripts/lexify.py prompts/pedagogical_textbook_layer2_author_voice.txt --dry-run --no-ollama --json
-
-# 2. Verify the 26-scenario Cantorian Merkle root and 58.4 us Law 00-120 arbiter offline
-PYTHONPATH=src python3 -m lex_bench.cli seal --pack cso_packs/lex_laws_scenarios_26 --verify-only
-PYTHONPATH=src python3 -m lex_bench.cli arbitrate \
-  --proposal examples/proposal_injection.json \
-  --envelope examples/envelope_verified.json
-
-# 3. Verify offline financial tables and public hygiene gates
-python3 scripts/compute_financial_appendix.py
-python3 scripts/audit_public_hygiene.py
-```
-
----
-
-## 5. Mathematical Notation, Style & Attribution Conventions
-
-**TL;DR:** Throughout this textbook, equations use clean plain ASCII (`->`, `<=`, `>=`, `x`, `!=`, `*`) rather than raw LaTeX delimiters so every formula renders identically in terminal viewers, GitHub Markdown browsers, and screen readers.
-
-- **Plain ASCII Operators:** Arrows are written `->`; bounds as `<=` and `>=`; multiplication in tables/prose as `x` or `*`; inequality as `!=`.
-- **Dual-Scale Severity Notation:** Static prompt defects are reported on the intuitive `0.0 -> 10.0` CVSS scale (`10.0` critical -> `0.0` zero defects) alongside the stored `10x` integer-scaled **`LEXentr`** metric (`100.00 -> 0.00`).
-- **Statistical Reporting Standard:** Every paired test specifies the exact cluster unit (repository or document ID, preventing Hurlbert pseudoreplication), exact test (`Wilcoxon signed-rank`, `McNemar`, or `PCG64` `seed = 42` bootstrap `95%` CI), Holm-Bonferroni correction where multiple outcomes are tested, and explicit retention of negative-Joule holdbacks (`Law 90.92`).
-- **Cross-Series Citation Key:** `Michalove (2026a)` = Paper I (*The Poet's Guide to the Blandness Trap*), `Michalove (2026b)` = Paper II (*Escaping the Second-Order Blandness Trap*), `Michalove (2026c)` = Paper III (*AI Guardianship: Ranked Ethical Laws 00–120*), `Michalove (2026d)` = Paper IV (*High-Entropy Prompt Engineering & Pub/Sub Governance*), and `Michalove (2026e)` = V3+V4 Bare-Metal Silicon Teaching Monograph (`docs/labnotes/`).
-
----
-
-## 6. Agent & Multi-Agent Swarm Ingestion Hook (llms.txt & AGENTS.md)
-
-**TL;DR:** External coding agents, OSS reviewer bots, and multi-agent `/teamwork` swarms subscribe to this curriculum via `../../llms.txt` and `../../AGENTS.md`, ingest `#`/`##` `**TL;DR:**` chunks, self-verify claims through `< 30s` inline Python labs, and enforce `GREEN`/`AMBER`/`RED` Falsification Ledgers plus `Law 80.81`, `Law 90.92`, and `Law 00.03` post-quantum `DeededModelAsset` gates before mutating external state.
-
-Autonomous coding agents, open-source review bots, and multi-agent `/teamwork` swarms read this repository differently than human semester readers: they index boundaries, tool contracts, and falsification ceilings in a single pass before touching code or opening a pull request. To prevent agent hallucination and Second-Order Blandness across multi-worker teams, this textbook exposes a deterministic four-step ingestion protocol:
-
-1. **Subscribe at Root Discovery (`../../llms.txt` & `../../AGENTS.md`):** Every subscribing agent or swarm coordinator MUST read [`../../llms.txt`](../../llms.txt) and [`../../AGENTS.md`](../../AGENTS.md) before dispatching workers. Read-only scouts and verifier workers stay on `workspace="inherit"`, while parallel editing workers use isolated `share` or `branch` workspaces with strict file ownership boundaries.
-2. **Chunk by Immediate `**TL;DR:**` Headers (`#` / `##`):** Every top-level `#` and `##` heading across Front Matter, Chapters `01–16`, and Back Matter opens immediately with a machine-scannable `**TL;DR:**` claim summary containing exact denominators (`27,151` trials, `144` accuracy evals, `1,035` wild prompts), plain-ASCII bounds (`->`, `<=`, `>=`, `x`), and explicit null limits (`warm_prefix` `p = 0.764`, `20x` cache attenuation, `h >= 20.8%` write break-even).
-3. **Self-Verify via `< 30s` Inline Labs & Falsification Ledgers:** Before citing any mechanism or applying any prompt rewrite, agents execute the chapter's inline `< 30s` Python lab (`PYTHONPATH=src python3 -m lex_bench.cli ...` or `python3 skills/lexifier/scripts/lexify.py --dry-run --no-ollama`) and respect the `GREEN · REFUTED` / `AMBER · MEASURED BOUNDARY` / `RED · HARD SCOPE LIMIT` Falsification Ledger—holding back any rewrite that fails `evaluate_readiness()` or expands `5x`-billed output/thinking tokens (`6/90` `Law 90.92` holdbacks).
-4. **Enforce `Law 80.81`, `Law 90.92`, and `Law 00.03` `DeededModelAsset` Gates:** Autonomous and AGI-class operations fail closed (`[CONFLICT: Law 00.03]`) unless bound to a post-quantum `FIPS 204 ML-DSA-87` `DeededModelAsset` with replayable `ctx_uid -> forensic_oid` comparative entropy attribution (`src/lex_bench/ctx_forensics.py`). Every external PR or issue remains `--dry-run` until explicit `Law 80.81` human sign-off on `git ls-files` and `scripts/audit_public_hygiene.py`.
-
-| Swarm Role / Agent Class | Primary Entry Anchor | Workspace Mode | Mandatory Exit Gate |
-| :--- | :--- | :--- | :--- |
-| **Coordinator / Triage Scout** | [`../../llms.txt`](../../llms.txt) + [`../../AGENTS.md`](../../AGENTS.md) | `inherit` (read-only) | Exact scope + `Law 90.92` holdback check |
-| **Prompt & Security Auditor** | Ch. `07–09` + [`skills/lexifier/SKILL.md`](../../skills/lexifier/SKILL.md) | `inherit` or `share` | `LEXentr` (`100.00 -> 0.00`) + `NISTAML.061–067` |
-| **FinOps / Telemetry Verifier** | Ch. `10–14` + [`scripts/compute_financial_appendix.py`](../../scripts/compute_financial_appendix.py) | `inherit` (read-only) | `PUE = 1.3` (`2,769.23`) + `warm_prefix` parity |
-| **Guardian / PR Filer** | Ch. `15–16` + [`src/lex_bench/ctx_forensics.py`](../../src/lex_bench/ctx_forensics.py) | `share` / `branch` | `Law 00.03` `DeededModelAsset` + `Law 80.81` sign-off |
 
 ---
 
@@ -294,7 +108,7 @@ Autonomous coding agents, open-source review bots, and multi-agent `/teamwork` s
 
 ---
 
-## 1. Three Stories From the Bench: How a Courthouse Vault, a Cinema Lens, and a Wattmeter Built One Theory
+## 1.1 Three Stories From the Bench: How a Courthouse Vault, a Cinema Lens, and a Wattmeter Built One Theory (1.1 of 7 total)
 
 **TL;DR:** LEX Prompting was not invented on a whiteboard—it emerged sequentially across three physical collisions with reality: (1) `316,641` nineteenth-century cursive land deeds exposing the **First-Order Blandness Trap**, (2) multimodal cinema plates and a 10-chapter novel exposing the **Second-Order Blandness Trap**, and (3) `27,151` hardware-instrumented silicon runs proving that bad prose burns real datacenter electricity.
 
@@ -327,7 +141,7 @@ The wattmeter settled the argument cleanly:
 
 ---
 
-## 2. What LEX Prompting Means for Industry: Four Roles, One Shared Meter
+## 1.2 What LEX Prompting Means for Industry: Four Roles, One Shared Meter (1.2 of 7 total)
 
 **TL;DR:** Prompt folklore fractures organizations because engineers optimize by trial-and-error vibes, security teams cannot audit free-text instructions, and finance teams are pitched uncached ROI hype; LEX Prompting gives **Staff Engineers, CISOs, CFOs, and Product/Governance Leaders** one deterministic, auditable engineering standard.
 
@@ -352,7 +166,7 @@ The wattmeter settled the argument cleanly:
 
 ---
 
-## 3. How This Textbook Is Organized: The Six-Part Engineering Roadmap
+## 1.3 How This Textbook Is Organized: The Six-Part Engineering Roadmap (1.3 of 7 total)
 
 **TL;DR:** This textbook takes you progressively from first principles of Transformer attention geometry and orthogonal two-layer design through static AST security scoring, bare-metal wattmeter physics, cache-attenuated FinOps economics, and ranked `00 -> 120` runtime AI governance—with every chapter executable offline on a student laptop.
 
@@ -379,7 +193,7 @@ flowchart LR
 
 ---
 
-## 4. Adversarial Falsification Ledger — Five Industry Objections Tested on the Meter
+## 1.4 Adversarial Falsification Ledger — Five Industry Objections Tested on the Meter (1.4 of 7 total)
 
 **TL;DR:** Before committing an engineering team or a university syllabus to LEX Prompting, examine the five sharpest industry objections—and see which ones bare-metal experiments refuted (`GREEN`), which ones define real operational boundaries (`AMBER`), and which ones remain open research limits (`RED`).
 
@@ -393,7 +207,7 @@ flowchart LR
 
 ---
 
-## 5. How Do I Measure This Myself? (The 15-Minute First-Day Industry Diagnostic)
+## 1.5 How Do I Measure This Myself? (The 15-Minute First-Day Industry Diagnostic) (1.5 of 7 total)
 
 **TL;DR:** Before reading Chapter 2, run a 15-minute, zero-cost diagnostic on your own codebase right now to measure what percentage of your production prompts suffer from Token `1–30` attention-sink pollution, unquarantined injection holes (`PI:H`), and avoidable token tax.
 
@@ -432,11 +246,11 @@ PYTHONPATH=src python3 -m lex_bench.cli arbitrate \
 
 ---
 
-## 6. Chapter 1 Hands-On Lab & Seminar Problem Set
+## 1.6 Hands-On Lab & Seminar Problem Set (1.6 of 7 total)
 
 **TL;DR:** Complete three `< 30`-second offline terminal exercises contrasting an unsteered prompt against a `LEXentr = 0.00` baseline, then work through five CS/Industry seminar questions preparing you for Chapter 2's financial and accuracy economics before Chapter 3's mathematical deep dive into Attention Sinks.
 
-### Lab 1.0 — Put Two Prompts on the Static Meter (`< 30 Seconds`, `100%` Offline)
+### Lab 1.6 — Put Two Prompts on the Static Meter (`< 30 Seconds`, `100%` Offline)
 
 1. **Inspect a `0.0` GREEN Layer-1 Prompt:** Run `python3 skills/lexifier/scripts/lexify.py prompts/pedagogical_paper_layer1_baseline.txt --dry-run --no-ollama --json` and verify `score == 0.0`, `word_count <= 400`, `kv_headroom_pass == true`, and `antipatterns == []`.
 2. **Inspect the Companion Layer-2 Voice Prompt:** Run `python3 skills/lexifier/scripts/lexify.py prompts/pedagogical_textbook_layer2_author_voice.txt --dry-run --no-ollama --json` and observe how orthogonal Layer-2 storytelling rules also satisfy `score == 0.0` while staying decoupled from Layer-1 structural gates.
@@ -493,7 +307,7 @@ for label, candidate in (("Folklore RED", red_prompt), ("LEX GREEN", green_promp
 
 ---
 
-## 7. Chapter FAQ — Common Industry, Student & Faculty Questions
+## 1.7 Chapter FAQ — Common Industry, Student & Faculty Questions (1.7 of 7 total)
 
 **TL;DR:** Straightforward answers to the six questions students, practicing engineers, and technology executives ask first when introduced to LEX-Based Prompting.
 
@@ -597,7 +411,7 @@ for label, candidate in (("Folklore RED", red_prompt), ("LEX GREEN", green_promp
 
 ---
 
-## 1. Breaking the Cost-vs-Accuracy Tradeoff: Why Removing Noise Raises Intelligence
+## 2.1 Breaking the Cost-vs-Accuracy Tradeoff: Why Removing Noise Raises Intelligence (2.1 of 7 total)
 
 **TL;DR:** Downgrading from a frontier model to a micro-model cuts unit cost by sacrificing reasoning capacity; removing conversational prompt bloat cuts input cost (`-59.1%`) *and* output rambling (`-46.1%`) while rescuing Sparse MoE routing (`+16.7 pp`) and edge arithmetic (`12/12` at `6.12x` lower Joules).
 
@@ -633,7 +447,7 @@ Why does deleting tokens improve accuracy on the exact same neural weights? Thre
 
 ---
 
-## 2. Reconciling `clean_181` & Verifying Cloud Billing Within `0.2%`
+## 2.2 Reconciling `clean_181` & Verifying Cloud Billing Within `0.2%` (2.2 of 7 total)
 
 **TL;DR:** Before pricing a single saved token, every filter from `202` audited prompts down to the `181`-repository primary cohort (`-917.39` deterministic Gemini BPE tokens/call, `-59.07%`) and `127` V4 hardware-soaked repos is audited with zero silent drops, and verified within **`0.2%`** (`-1,357` vs. `-1,354`) against live Vertex AI `usage_metadata.prompt_token_count`.
 
@@ -657,7 +471,7 @@ Why measure Gemini BPE instead of relying solely on the `1.33x` word-count heuri
 
 ---
 
-## 3. `tokens/$`, `20x` Cache Attenuation & `1.25x` Explicit Cache-Write Break-Even
+## 2.3 `tokens/$`, `20x` Cache Attenuation & `1.25x` Explicit Cache-Write Break-Even (2.3 of 7 total)
 
 **TL;DR:** Prompt caching discounts repeated prefix reads by `95%`, turning `$1.00` on `Gemini 4 Carbon` Standard from `250,000` tokens (`tokens/$`) into `5,000,000` tokens—attenuating input dollar savings by **`20x`** across `h: 0% -> 100%` (`$3,669.55 -> $183.48 / 1M` on `clean_181`), while `1.25x` explicit cache-write surcharges break even against uncached billing only once `h >= 20.8%`.
 
@@ -702,7 +516,7 @@ Below `h = 20.8%` (such as one-shot dynamic RAG or single-turn batch ingestion),
 
 ---
 
-## 4. The `5x` Output & Thinking-Token Trap (`6 / 90` RED Holdbacks)
+## 2.4 The `5x` Output & Thinking-Token Trap (`6 / 90` RED Holdbacks) (2.4 of 7 total)
 
 **TL;DR:** Because output and hidden thinking tokens cost **`5x`** uncached input (`100x` cached input!), trimming `17` output tokens of polite preamble yields a huge bonus win (`+$340 / 1M` on Carbon Standard)—whereas `6 / 90` (`6.7%`) over-compacted prompts expanded decode `+73%` to `+225%` (`+3.75 J/tok`, `p = 3.13e-38`) and are quarantined under `Law 90.92`.
 
@@ -721,7 +535,7 @@ Under **`Law 90.92`**, all `6 / 90` decode-expanding prompts remain **inside** o
 
 ---
 
-## 5. Falsification Ledger — Five Challenges to the Financial & Accuracy Business Case
+## 2.5 Falsification Ledger — Five Challenges to the Financial & Accuracy Business Case (2.5 of 7 total)
 
 **TL;DR:** Testing the five sharpest objections from CFOs, FinOps leads, and ML referees divides claims cleanly into **Refuted (`GREEN`)**, **Measured Boundary (`AMBER`)**, and **Hard Scope Limit (`RED`)**.
 
@@ -735,7 +549,7 @@ Under **`Law 90.92`**, all `6 / 90` decode-expanding prompts remain **inside** o
 
 ---
 
-## 6. How Do I Measure This Myself? (A 5-Step Protocol for Your Own Codebase, Cloud Bills & GPUs)
+## 2.6 How Do I Measure This Myself? (A 5-Step Protocol for Your Own Codebase, Cloud Bills & GPUs) (2.6 of 7 total)
 
 **TL;DR:** Measure your own repository's prompt waste, true cloud cache-hit rate `h`, `5x` output/thinking delta, and deterministic Python pass rate offline in minutes—without trusting any external benchmark table on faith.
 
@@ -806,7 +620,7 @@ print("LEX grade:    ", grade_case_output(sql_case, lex_good))
 
 ---
 
-## 7. Chapter FAQ — Skeptical Engineering, CFO & Committee Questions
+## 2.7 Chapter FAQ — Skeptical Engineering, CFO & Committee Questions (2.7 of 7 total)
 
 **TL;DR:** Direct answers to the six financial, statistical, and billing questions raised most often during architecture and budget reviews.
 
@@ -894,7 +708,7 @@ print("LEX grade:    ", grade_case_output(sql_case, lex_good))
 
 ---
 
-## 1. Softmax Attention Sinks: Why Tokens `1–30` Control the Whole Forward Pass
+## 3.1 Softmax Attention Sinks: Why Tokens `1–30` Control the Whole Forward Pass (3.1 of 7 total)
 
 **TL;DR:** Because causal Transformer attention probabilities across positions `1..t` must sum to `1.0`, models dump surplus attention mass onto the opening tokens (`Xiao et al., 2024`); filling Tokens `1–30` with *"You are a helpful assistant"* burns your highest-gain steering channel on zero-information chatter (`Zheng et al., 2024`).
 
@@ -916,7 +730,7 @@ That physical asymmetry creates a brutal penalty for conversational prompt habit
 
 ---
 
-## 2. The Three-Pillar Vocabulary, `P_30`, and `K <= 3` Syntagmatic Adjacency (`PMI`)
+## 3.2 The Three-Pillar Vocabulary, `P_30`, and `K <= 3` Syntagmatic Adjacency (`PMI`) (3.2 of 7 total)
 
 **TL;DR:** Front-loading domain terms is not random keyword stuffing; `LexicalAuditor` (`src/lex_bench/lexical_auditor.py`) and `P_30` require at least one **`ACTION_VERB`** coupled within **`K <= 3` tokens** of a **`TECHNICAL_ADJ`** or **`STRUCTURAL_MOD`** (`PillarKind`), preserving high **Pointwise Mutual Information (`PMI`)** inside the first `30` tokens.
 
@@ -954,7 +768,7 @@ That mathematical requirement becomes a deterministic unit test in `src/lex_benc
 
 ---
 
-## 3. Sparse MoE Gating (`Softmax(TopK(x * W_g))`), Dense Circuits & `CapacityRouter`
+## 3.3 Sparse MoE Gating (`Softmax(TopK(x * W_g))`), Dense Circuits & `CapacityRouter` (3.3 of 7 total)
 
 **TL;DR:** In Sparse Mixture-of-Experts (`26B-A4B`), Token `1–30` vectors directly steer the Top-`k` router (`P(Expert_i | x) = Softmax(TopK(x * W_g))_i`) to activate specialist experts at `3.2x–3.8x` Dense throughput; in Dense models (`31B`), they steer attention/MLP subspaces (`Bricken et al., 2023`), while `CapacityRouter` enforces `Ceiling = min(A_route(x_lex), K_param(theta))` and `>= 35%` KV-window headroom.
 
@@ -996,7 +810,7 @@ When `num_ctx = 6,144` saturated under multi-page deed OCR, `gemma4:26b` collaps
 
 ---
 
-## 4. Empirical Proof: `316,641` Cursive Deeds, `999`-Deed Collapse & Code Deeds
+## 3.4 Empirical Proof: `316,641` Cursive Deeds, `999`-Deed Collapse & Code Deeds (3.4 of 7 total)
 
 **TL;DR:** Across `316,641` paired nineteenth-century cursive courthouse deed scans, LEX Token `1–30` steering + decoupled `31B` Dense escalation lifted verbatim OCR completeness from `0.00% -> 98.94%`, raised metes-and-bounds extraction **`+43.20` to `+43.92 pp`**, and cut ungrounded dower hallucinations **`-99.22%` (`87,891 -> 686`)**—while a `999`-deed anchor-stripping ablation caused **`-31.5%` to `-63.2%`** extraction collapse, forging the **Code Deed**.
 
@@ -1025,7 +839,7 @@ When we later audited `1,035` software prompts across open-source GitHub AI repo
 
 ---
 
-## 5. Falsification Ledger — Testing Attention-Sink & Routing Claims
+## 3.5 Falsification Ledger — Testing Attention-Sink & Routing Claims (3.5 of 7 total)
 
 **TL;DR:** Five critical objections against Token `1–30` lexical steering tested against the `316,641`-deed archive, `999`-deed ablation, and `CapacityRouter` boundaries.
 
@@ -1039,7 +853,7 @@ When we later audited `1,035` software prompts across open-source GitHub AI repo
 
 ---
 
-## 6. How Do I Measure This Myself? (Auditing `P_30`, KV Headroom & Routing Offline)
+## 3.6 How Do I Measure This Myself? (Auditing `P_30`, KV Headroom & Routing Offline) (3.6 of 7 total)
 
 **TL;DR:** Run `LexicalAuditor` and `CapacityRouter` directly from `src/lex_bench/` in under `10` seconds on your laptop to verify Three-Pillar density, `>= 35%` KV headroom, and `26B -> 31B -> Frontier` routing on any prompt.
 
@@ -1109,7 +923,7 @@ for name, req in (
 
 ---
 
-## 7. Chapter FAQ — Student, Practitioner & Reviewer Questions
+## 3.7 Chapter FAQ — Student, Practitioner & Reviewer Questions (3.7 of 7 total)
 
 **TL;DR:** Clear answers to the six recurring questions about Attention Sinks, Three-Pillar routing, KV-cache headroom, and the `316,641`-deed archive.
 
@@ -1200,7 +1014,7 @@ for name, req in (
 
 ---
 
-## 1. Formalizing the Second-Order Blandness Trap (`Var_t -> 0`)
+## 4.1 Formalizing the Second-Order Blandness Trap (`Var_t -> 0`) (4.1 of 8 total)
 
 **TL;DR:** Replacing low-entropy conversational prompts (`s_generic`) with a single rigid lexical system prompt `s_lex = (h_sys, a_global)` moves the model out of generalist chatbot defaults, but forces every output unit `Y_t` to project onto the fixed stylistic operator `a_global`, driving cross-unit stylistic variance toward zero (`Var_t(Style(Y_t) | h_sys, a_global) -> 0`).
 
@@ -1227,7 +1041,7 @@ Instead of rescuing expressive or analytical precision, global over-constraint s
 
 ---
 
-## 2. Quantifying Homogenization in Video Diffusion (`CSO-WAN-ALBUM-VEO-12`)
+## 4.2 Quantifying Homogenization in Video Diffusion (`CSO-WAN-ALBUM-VEO-12`) (4.2 of 8 total)
 
 **TL;DR:** Across paired 8-second `.mp4` renders in `CSO-WAN-ALBUM-VEO-12`, forcing a universal three-plane (`Foreground / Midground / Background`) `35mm` rule inside Stage 1 achieved `12/12` rubric compliance while pulling faces back **`2.2x–4.0x`**, cutting deep-shadow chiaroscuro by **`-21.4%`**, raising mirror symmetry to **`0.901`**, and jumping inter-beat prompt TF-IDF cosine similarity **`3.8x` (`0.181 -> 0.691`)**.
 
@@ -1262,7 +1076,7 @@ Inside [`src/lex_bench/invariance.py`](../../src/lex_bench/invariance.py), `Seco
 
 ---
 
-## 3. Prosodic Breath Collapse & Register Bleed in Book-Length Prose (`CSO-CEDAR-BLUFF-10CH`)
+## 4.3 Prosodic Breath Collapse & Register Bleed in Book-Length Prose (`CSO-CEDAR-BLUFF-10CH`) (4.3 of 8 total)
 
 **TL;DR:** Locking a single prosodic rupture rule (*"pair long movements against 3–7 word clinical staccato ruptures"*) into Layer 1 across a 10-chapter literary novel (`CSO-CEDAR-BLUFF-10CH`) compressed sentence-length IQR from **`20.28w` to `15.78w` (`-4.50w`, `p = 0.0273`)**, spiked `<= 8`-word fragments to **`28.3%` (`p = 0.0039`)**, echoed `"clinical"` **`4–7` times** across non-medical scenes, and misattributed character polarity.
 
@@ -1277,7 +1091,7 @@ Study II (`CSO-CEDAR-BLUFF-10CH`, `N = 10` chapters, `5,597` source narrative wo
 
 ---
 
-## 4. The Trailing-Exemplar Recency Pendulum (`RPRI`) & `< 5B` Edge Collapse
+## 4.4 The Trailing-Exemplar Recency Pendulum (`RPRI`) & `< 5B` Edge Collapse (4.4 of 8 total)
 
 **TL;DR:** On uncompacted `~2,780`-token multi-branch diagnostics (`CSO-RAINFOREST-TELEM-12`, Task B), `< 5B` Dense models do not degrade randomly—they phase-lock onto whichever few-shot exemplar sits last (`RPRI -> +1.0`), swinging between `11/12` false silence and `12/12` `"Critical sensor anomaly:"` cloning with **inverted arithmetic (`G7: 3/12, 0/12, 5/12`)**, while `~4B`-active Sparse MoEs (`26B-A4B`, `20B`-class) hold **`12/12` `G7`**.
 
@@ -1323,7 +1137,7 @@ That proves an architectural capacity law (`SecondOrderMetrics.k_param_capacity_
 
 ---
 
-## Chapter 4 Falsification Ledger
+## 4.5 Falsification Ledger (4.5 of 8 total)
 
 **TL;DR:** Testing our own second-order hypotheses against pixel telemetry, stylometry, and four model families refutes the myth that `100%` Stage-1 compliance equals downstream quality, confirms `~4B`-active Sparse MoE resistance as a routed-capacity floor, and bounds where `RPRI` measurements apply.
 
@@ -1337,7 +1151,7 @@ That proves an architectural capacity law (`SecondOrderMetrics.k_param_capacity_
 
 ---
 
-## Chapter 4 How Do I Measure This Myself?
+## 4.6 How Do I Measure This Myself? (4.6 of 8 total)
 
 **TL;DR:** Measure second-order collapse and recency mode-locking on any generated corpus or two-arm prompt test offline in four steps using `SecondOrderMetrics`, `RecencyPendulumIndex`, and `TelemetryHybridEvaluator`.
 
@@ -1348,11 +1162,11 @@ That proves an architectural capacity law (`SecondOrderMetrics.k_param_capacity_
 
 ---
 
-## Chapter 4 Hands-On Lab & Seminar Problem Set
+## 4.7 Hands-On Lab & Seminar Problem Set (4.7 of 8 total)
 
 **TL;DR:** Run a `< 10`-second offline Python lab exercising `SecondOrderMetrics`, `RecencyPendulumIndex`, `TelemetryHybridEvaluator`, and `InvarianceMatrix` from `src/lex_bench/`, then answer five seminar questions.
 
-### Lab 4.0 — Measure Homogenization, RPRI Pendulum Lock, and `G7` Math Inversion Offline (`< 10s`)
+### Lab 4.7 — Measure Homogenization, RPRI Pendulum Lock, and `G7` Math Inversion Offline (`< 10s`)
 
 Save or pipe the following Python snippet via `PYTHONPATH=src python3 - <<'EOF' ... EOF` from the repository root (`Python >= 3.11` + `NumPy`, zero GPUs, zero API keys):
 
@@ -1454,7 +1268,7 @@ print("Non-compacted InvarianceMatrix:", report.verdict.value, "agreement=", rep
 
 ---
 
-## Chapter FAQ
+## 4.8 Chapter FAQ (4.8 of 8 total)
 
 **TL;DR:** Direct answers to five skeptical questions about Second-Order Blandness, `RPRI`, `< 5B` capacity floors, and why prompt engineering cannot stop at Stage-1 rubric scores.
 
@@ -1550,7 +1364,7 @@ print("Non-compacted InvarianceMatrix:", report.verdict.value, "agreement=", rep
 
 ---
 
-## 1. Orthogonal Separation: `Layer1HygieneSpec` vs. `Layer2IntentPayload`
+## 5.1 Orthogonal Separation: `Layer1HygieneSpec` vs. `Layer2IntentPayload` (5.1 of 8 total)
 
 **TL;DR:** `TwoLayerComposer` physically isolates **immutable, content-neutral Layer-1 mechanical hygiene** (loaded strictly from external `.txt` files and checked against `forbidden_global_operators`) from **beat-scoped Layer-2 intent** (filtered through an explicit column `allowlist` and hashed into deterministic `SHA-256` pairs).
 
@@ -1574,7 +1388,7 @@ Inside [`src/lex_bench/layers.py`](../../src/lex_bench/layers.py), `TwoLayerComp
 
 ---
 
-## 2. Single-Tuple Lexical Compaction (`SingleTupleCompactor` & Study I `Arm C`)
+## 5.2 Single-Tuple Lexical Compaction (`SingleTupleCompactor` & Study I `Arm C`) (5.2 of 8 total)
 
 **TL;DR:** Compressing Study I's verbose `655`-word multi-rule specification into a `382`-word single-register cinematography tuple (`Arm C`: `-41.7%` system words, `-32.3%` total prompt tokens) lifted Sparse `26B-A4B` Stage-1 compliance from `0/12` (`Arm A`) and `11/12` (`Arm B`) to **`12/12` (`100.0%`, exact Wilcoxon `p = 0.00049`)** while preserving `~87%` free KV-cache headroom on `8192`-token windows.
 
@@ -1604,7 +1418,7 @@ Notice the subtle triumph on Sparse `26B-A4B`: **compacting `655` system words d
 
 ---
 
-## 3. Syntagmatic Adjacency Invariance & Study II (`66` Spans, `CSO-CEDAR-BLUFF-10CH`)
+## 5.3 Syntagmatic Adjacency Invariance & Study II (`66` Spans, `CSO-CEDAR-BLUFF-10CH`) (5.3 of 8 total)
 
 **TL;DR:** Voice lives in high-PMI multi-word collocations and line-break tensions (`PMI(w_i ; w_{i+1})`), not isolated unigram word bags; keeping **`66` poetic and song-lyric spans intact** inside Two-Layer beat-scoped envelopes excised **`-80.0%` of AI cliches (`p = 0.0078`)**, recovered **`+7.45` breath IQR words (`p = 0.0156`)**, and retained **`72/72` (`100.0%`) factual invariants**.
 
@@ -1638,7 +1452,7 @@ Look at what Layer-2 orthogonal separation accomplished between `v1` and `v4`:
 
 ---
 
-## 4. `ThirdOrderDeCrutcher` & The Book-Length Orthography Boundary
+## 5.4 `ThirdOrderDeCrutcher` & The Book-Length Orthography Boundary (5.4 of 8 total)
 
 **TL;DR:** Parallel stateless generation creates **Third-Order Crutch Clustering** (`hum=9x`, `oak=6x`, `amber=4x`, plus foreign metadata bleed), caught deterministically by `ThirdOrderDeCrutcher.audit_corpus()`; meanwhile, scaling from `~155`-word video plates to a `6,800`-word print book exposes the **Book-Length Orthography Boundary (`31B` Dense `0.00%` vs. `26B-A4B` `~0.08%`)**.
 
@@ -1663,7 +1477,7 @@ Study II also uncovered a subtle hardware-allocation law separating macro stylom
 
 ---
 
-## Chapter 5 Falsification Ledger
+## 5.5 Falsification Ledger (5.5 of 8 total)
 
 **TL;DR:** Empirical falsification across Studies I and II proves that Two-Layer Decomposition and intact syntagmatic spans beat bag-of-words style lists and single-layer prompts, while bounding `26B-A4B` MoE's orthographic ceiling and `ThirdOrderDeCrutcher`'s post-hoc scope.
 
@@ -1677,7 +1491,7 @@ Study II also uncovered a subtle hardware-allocation law separating macro stylom
 
 ---
 
-## Chapter 5 How Do I Measure This Myself?
+## 5.6 How Do I Measure This Myself? (5.6 of 8 total)
 
 **TL;DR:** Enforce Two-Layer separation, Single-Tuple budgets, and Third-Order corpus caps on any prompt pipeline in four deterministic offline steps.
 
@@ -1688,11 +1502,11 @@ Study II also uncovered a subtle hardware-allocation law separating macro stylom
 
 ---
 
-## Chapter 5 Hands-On Lab & Seminar Problem Set
+## 5.7 Hands-On Lab & Seminar Problem Set (5.7 of 8 total)
 
 **TL;DR:** Run a `< 10`-second offline Python lab exercising `TwoLayerComposer`, `SingleTupleCompactor`, and `ThirdOrderDeCrutcher` against the repository's real [`prompts/veo_layer1_compact.txt`](../../prompts/veo_layer1_compact.txt), [`prompts/prose_layer1_hygiene.txt`](../../prompts/prose_layer1_hygiene.txt), and [`prompts/prose_layer2_user.txt`](../../prompts/prose_layer2_user.txt) files, then answer five seminar questions.
 
-### Lab 5.0 — Compile Two-Layer Prompts, Enforce Allowlists, and Catch Third-Order Crutches Offline (`< 10s`)
+### Lab 5.7 — Compile Two-Layer Prompts, Enforce Allowlists, and Catch Third-Order Crutches Offline (`< 10s`)
 
 Save or pipe the following Python snippet via `PYTHONPATH=src python3 - <<'EOF' ... EOF` from the repository root (`Python >= 3.11`, zero GPUs, zero API keys):
 
@@ -1806,7 +1620,7 @@ print("Cross-register echoes (non-Ch.5):", decrutch.cross_register_echoes)
 
 ---
 
-## Chapter FAQ
+## 5.8 Chapter FAQ (5.8 of 8 total)
 
 **TL;DR:** Straightforward answers to five common questions about Two-Layer budgets, `PMI` span selection, foreign-column stripping, and `26B` vs. `31B` deployment.
 
@@ -1896,7 +1710,7 @@ print("Cross-register echoes (non-Ch.5):", decrutch.cross_register_echoes)
 
 ---
 
-## 1. The Hoisting Principle (`Arm D`): Moving Logic From Prose to `O(1)` Python
+## 6.1 The Hoisting Principle (`Arm D`): Moving Logic From Prose to `O(1)` Python (6.1 of 8 total)
 
 **TL;DR:** Never pay per-token latency and electrical Joules asking a neural network to check arithmetic inequalities, schema keys, or output budgets; hoist deterministic logic into `DomainEvaluator` subclasses (`VeoPlateEvaluator`, `TelemetryHybridEvaluator`, `TelemetryDFTEvaluator`) that run in microseconds and feed verified state into compact natural-language synthesis.
 
@@ -1917,7 +1731,7 @@ Notice why `gates.py` explicitly tags every `GateResult` with `category: Literal
 
 ---
 
-## 2. Study III (`CSO-RAINFOREST-TELEM-12`): `404` Trials & `6.12x` Edge Energy Rescue
+## 6.2 Study III (`CSO-RAINFOREST-TELEM-12`): `404` Trials & `6.12x` Edge Energy Rescue (6.2 of 8 total)
 
 **TL;DR:** Across `404` audited evaluations spanning `4` US open-weight families on `CSO-RAINFOREST-TELEM-12` (`250ms` `INA3221` board rails + `AppleSMC`), `Arm D` code-gate hoisting plus `-84.9%` compaction rescued `< 5B` edge Dense silicon to **`12/12` (`100%`, `p <= 0.00391`)**, cut edge `J/output_tok` by **`2.83x` (`2.46 -> 0.87`)**, and slashed energy per valid diagnosis by **`6.12x` (`660.7 J -> 107.9 J`)**.
 
@@ -1952,7 +1766,7 @@ Notice three clean physical insights sitting inside that table:
 
 ---
 
-## 3. Neutralizing Opposite Vendor Biases Across Four US Model Families (`12/12` Parity)
+## 6.3 Neutralizing Opposite Vendor Biases Across Four US Model Families (`12/12` Parity) (6.3 of 8 total)
 
 **TL;DR:** Replicating `CSO-RAINFOREST-TELEM-12` across `404` evaluations in `4` US open-weight families (`Google Gemma`, `OpenAI gpt-oss`, `Microsoft Phi`, `Meta Llama`) revealed opposite Sparse MoE post-training biases under uncompacted prompts—and proved that `Arm D` neutralizes **both** vendor quirks to identical **`12/12` (`100.0%`)** parity.
 
@@ -1976,7 +1790,7 @@ Look closely at the two Sparse MoEs before and after `Arm D`:
 
 ---
 
-## 4. Production Orchestration: `TrackPlanner` & Crash-Safe `BenchmarkRunner`
+## 6.4 Production Orchestration: `TrackPlanner` & Crash-Safe `BenchmarkRunner` (6.4 of 8 total)
 
 **TL;DR:** `TrackPlanner` executes both benchmark tracks without duplicating the shared anchor `ArmId.B`, while `BenchmarkRunner` pairs `truncate_torn_tail()`, `os.fsync` JSONL checkpoints, `PowerMeter` windows, and `build_evidence_bundle()` Merkle sealing into one reproducible pipeline.
 
@@ -1996,7 +1810,7 @@ Reading research tables is useless if you cannot re-run the experiment cleanly a
 
 ---
 
-## Chapter 6 Falsification Ledger
+## 6.5 Falsification Ledger (6.5 of 8 total)
 
 **TL;DR:** Hardware wattmeters, four-family cross-checks, and deterministic `G7` gates refute naive efficiency myths while bounding `Arm D` to deterministic pre-checkable constraints.
 
@@ -2010,7 +1824,7 @@ Reading research tables is useless if you cannot re-run the experiment cleanly a
 
 ---
 
-## Chapter 6 How Do I Measure This Myself?
+## 6.6 How Do I Measure This Myself? (6.6 of 8 total)
 
 **TL;DR:** Audit any multi-branch LLM pipeline for hoistable prose rules and run `TrackPlanner` + `BenchmarkRunner` offline in four steps.
 
@@ -2021,11 +1835,11 @@ Reading research tables is useless if you cannot re-run the experiment cleanly a
 
 ---
 
-## Chapter 6 Hands-On Lab & Seminar Problem Set
+## 6.7 Hands-On Lab & Seminar Problem Set (6.7 of 8 total)
 
 **TL;DR:** Execute a `< 10`-second offline Python lab running `TrackPlanner`, `TelemetryHybridEvaluator`, `TelemetryDFTEvaluator`, `BenchmarkRunner` (with `MockReplayClient` and `NullPowerMeter`), `EnergyEfficiencyCalculator`, and `InvarianceMatrix`, then solve five seminar questions.
 
-### Lab 6.0 — Run `Arm D` Code-Gate Hoisting, `TrackPlanner`, `BenchmarkRunner`, and `InvarianceMatrix` Offline (`< 10s`)
+### Lab 6.7 — Run `Arm D` Code-Gate Hoisting, `TrackPlanner`, `BenchmarkRunner`, and `InvarianceMatrix` Offline (`< 10s`)
 
 Save or pipe the following Python snippet via `PYTHONPATH=src python3 - <<'EOF' ... EOF` from the repository root (`Python >= 3.11`, zero GPUs, zero API keys):
 
@@ -2140,7 +1954,7 @@ print("Arm D cross-family verdict:", inv.verdict.value, "kappa=", inv.cohens_kap
 
 ---
 
-## Chapter FAQ
+## 6.8 Chapter FAQ (6.8 of 8 total)
 
 **TL;DR:** Direct answers to five common engineering questions about `Arm D` code-gate hoisting, edge deployment, `INA3221` vs. `AppleSMC` meters, and vendor-bias parity.
 
@@ -2224,7 +2038,7 @@ print("Arm D cross-family verdict:", inv.verdict.value, "kappa=", inv.cohens_kap
 
 ---
 
-## 1. Why Naive Prompt Grepping Fails: The `O(n)` Polyglot Discovery Architecture
+## 7.1 Why Naive Prompt Grepping Fails: The `O(n)` Polyglot Discovery Architecture (7.1 of 8 total)
 
 **TL;DR:** Production AI prompts hide inside Python string literals, TypeScript template backticks, and `.claude/` skill trees; `discover_prompts()` resolves all three surfaces in linear time while rejecting docstrings, URLs, regexes, and `> 256 KiB` JS bundles that trigger backtracking stalls.
 
@@ -2234,20 +2048,20 @@ Searching these three surfaces with regexes fails in two opposite directions: re
 > **Plain-English Concept — How `discover_prompts()` Walks a Repository Safely:**
 > `discover_prompts(target, include_tests=False)` prunes directory trees before reading bytes: hidden dot-directories are skipped *except* `.claude`; dependency/build trees (`.git`, `node_modules`, `.venv`, `__pycache__`, `dist`, `build`) and macOS `._*` sidecars are excluded; and test suites (`tests/`, `test/`, `__tests__/`, `test_*.py`, `*.spec.ts`, `*.test.ts`, `*.d.ts`) stay skipped unless `--include-tests` is passed.
 
-### 1.1 Surface 1 — Python Abstract Syntax Tree (`_extract_python_candidates`)
+### 7.1.1 Surface 1 — Python Abstract Syntax Tree (`_extract_python_candidates`)
 `_extract_python_candidates(path)` compiles Python cleanly via `ast.parse()` (returning `[]` on `SyntaxError` or `ValueError`) and walks `parent_map` to classify each `ast.Constant(str)` node:
 - **Docstring Exclusion:** Any expression literal sitting at `body[0]` of a `Module`, `ClassDef`, `FunctionDef`, or `AsyncFunctionDef` is skipped unconditionally.
 - **Symbol Hinting (`_name_matches_hint`):** Enclosing identifiers from `ast.Assign`, `ast.AnnAssign`, `ast.keyword`, or `ast.Dict` (`{"role": "system", "content": ...}`) match `_PROMPT_NAME_HINTS` (`prompt`, `system`, `instruction`, `persona`, `directive`) while excluding `_NON_PROMPT_NAME_SUFFIXES` (`_path`, `_file`, `_dir`, `_url`, `_uri`, `negative_prompt`).
 - **Content Filtering (`_is_prompt_string`):** Hinted strings require `>= 25` chars; unhinted strings require `>= 50` chars plus `_PROMPT_CONTENT_RX`. Single-line URIs (`://`), paths (`/`, `.txt`, `.md`, `.json`, `.yaml`), and regexes starting with `(?:` or `^(?:` are skipped.
 - **Span Custody:** Each literal records `(line_start, line_end, col_offset, end_col_offset)` deduplicated by span.
 
-### 1.2 Surface 2 — Linear-Time `O(n)` TypeScript & JavaScript Templates (`_extract_typescript_candidates`)
+### 7.1.2 Surface 2 — Linear-Time `O(n)` TypeScript & JavaScript Templates (`_extract_typescript_candidates`)
 Without adding a Node parser to a Python `3.10+` stdlib skill, `_extract_typescript_candidates(path)` runs a **single-pass `O(n)` state machine**:
 1. **Circuit Breakers:** `.min.js`, `.bundle.js`, and files `> 262_144` bytes (`256 KiB`) return `[]` before reading.
 2. **Escape-Aware Backtick Walk:** Jumps to `` ` `` via `src.find("`", i)`, advances `j` with `j += 2` on `\` escapes, and sets `i = j + 1`. Each byte is visited at most twice (**strict `O(n)` runtime**).
 3. **Bounds & Attribution:** Skips templates `< 60` or `> 32_000` chars; inspects a fixed `96`-char lookback slice via `_TS_IDENT_ASSIGN_RE`; requires `>= 120` chars plus `_PROMPT_CONTENT_RX` when unhinted.
 
-### 1.3 Surface 3 — `.claude/` & Agent Markdown (`_is_agent_markdown_prompt`)
+### 7.1.3 Surface 3 — `.claude/` & Agent Markdown (`_is_agent_markdown_prompt`)
 Accepts `.txt` / `.md` files when the filename is `SKILL.md`, `"prompt"` appears in the path, or the parent directory is `commands/`, `agents/`, or `prompts/`, while always excluding `README.md`.
 
 > [!WARNING]
@@ -2256,7 +2070,7 @@ Accepts `.txt` / `.md` files when the filename is `SKILL.md`, `"prompt"` appears
 
 ---
 
-## 2. Fail-Closed Structural Anchor Custody & Sentinel Masking
+## 7.2 Fail-Closed Structural Anchor Custody & Sentinel Masking (7.2 of 8 total)
 
 **TL;DR:** Prompt rewriters lose trust the moment they drop `{user_input}`, mangle `<tool_call>` XML tags, or delete literal `FINAL ANSWER:` parser tokens; LEX enforces two independent custody barriers—pre-rewrite sentinel masking and post-rewrite anchor set-difference checks.
 
@@ -2286,7 +2100,7 @@ If an automated optimizer (whether regex-based or LLM-backed via Ollama) drops *
 
 ---
 
-## 3. Readiness Gating (`READY_TO_FILE` vs. `NEEDS_POLISH`) and Asset Decomposition
+## 7.3 Readiness Gating (`READY_TO_FILE` vs. `NEEDS_POLISH`) and Asset Decomposition (7.3 of 8 total)
 
 **TL;DR:** Rewriting a prompt is only half the pipeline; `evaluate_readiness()` blocks five failure modes—synthetic headers, word inflation, Single-Tuple failure, dropped anchors, and `< 15%` over-compression—while `LexTranslationObject` cleanly constructs dual-target prompts from typed `UserStory` and `DataStruct` assets.
 
@@ -2310,7 +2124,7 @@ In greenfield engineering or structured refactoring, `lexifier.py` models a prom
 
 ---
 
-## 4. Empirical Proof: The `1,035`-Prompt Wild GitHub Audit
+## 7.4 Empirical Proof: The `1,035`-Prompt Wild GitHub Audit (7.4 of 8 total)
 
 **TL;DR:** An out-of-sample dry-run sweep of `25` top-starred Python AI repositories (`18` prompt-bearing repos, **`1,035` discovered prompts**) proves that **`96.1%` fail Token `1–30` Single-Tuple hygiene** upstream, and that deterministic zero-LLM LEX rules alone lift compliance **`+30.3 pp`** (`p = 5.99e-95`) without changing a single model weight.
 
@@ -2331,7 +2145,7 @@ Look closely at the honest gap: zero-LLM deterministic regexes lifted Single-Tup
 
 ---
 
-## 5. Falsification Ledger — Four Static-Analysis Objections Tested
+## 7.5 Falsification Ledger — Four Static-Analysis Objections Tested (7.5 of 8 total)
 
 **TL;DR:** Stress-testing `lexifier.py` against four hostile static-analysis critiques separates solved engineering traps (`GREEN`) from explicit scope boundaries (`AMBER` and `RED`).
 
@@ -2344,7 +2158,7 @@ Look closely at the honest gap: zero-LLM deterministic regexes lifted Single-Tup
 
 ---
 
-## 6. How Do I Measure This Myself? (Polyglot Audit in `15` Seconds)
+## 7.6 How Do I Measure This Myself? (Polyglot Audit in `15` Seconds) (7.6 of 8 total)
 
 **TL;DR:** Audit any local Python, TypeScript, or `.claude/` directory offline using zero-LLM deterministic scanning, inspect `ts_template` vs. `python_ast` vs. `text_file` counts, and confirm `NEEDS_POLISH` triggers on anchor drops.
 
@@ -2365,11 +2179,11 @@ Look closely at the honest gap: zero-LLM deterministic regexes lifted Single-Tup
 
 ---
 
-## 7. Chapter 7 Inline Offline Python Lab & Seminar Questions
+## 7.7 Inline Offline Python Lab & Seminar Questions (7.7 of 8 total)
 
 **TL;DR:** Run this `< 30`-second self-contained offline Python lab using `lex_bench.lexifier` and `skills/lexifier/scripts/lexify.py` to test polyglot discovery across Python, TypeScript, and `.claude/`, force a `NEEDS_POLISH` anchor-drop failure, and exercise `LexTranslationObject`, then answer five seminar questions.
 
-### Lab 7.0 — Polyglot Discovery & Fail-Closed Custody Verification (`< 30s`, `100%` Offline)
+### Lab 7.7 — Polyglot Discovery & Fail-Closed Custody Verification (`< 30s`, `100%` Offline)
 
 ```python
 from pathlib import Path
@@ -2451,7 +2265,7 @@ PYTHONPATH=src python3 -c "import lex_bench.lexifier as l; print('Loaded lexifie
 
 ---
 
-## Chapter FAQ
+## 7.8 Chapter FAQ (7.8 of 8 total)
 
 **TL;DR:** Direct answers to five common engineering questions about polyglot prompt discovery, `ReDoS` protection, TypeScript immutability, and anchor custody.
 
@@ -2535,7 +2349,7 @@ PYTHONPATH=src python3 -c "import lex_bench.lexifier as l; print('Loaded lexifie
 
 ---
 
-## 1. Exact FIRST CVSS v3.1 Concave Saturation Mathematics (`compute_lex_entropy_score`)
+## 8.1 Exact FIRST CVSS v3.1 Concave Saturation Mathematics (`compute_lex_entropy_score`) (8.1 of 8 total)
 
 **TL;DR:** `compute_lex_entropy_score()` applies FIRST CVSS v3.1's exact multiplicative impact curve (`ISS = 1 - prod(1 - w_i)`, `Impact = 6.42 * ISS`) and four-factor exploitability term (`Exploitability = 8.22 * BL * AP * HP * CTX`), yielding a `10x` score in `[0.00, 100.00]` that hits `0.00` strictly when `ISS == 0.0`.
 
@@ -2547,7 +2361,7 @@ ISS = round(1.0 - (1 - w_P30) * (1 - w_BO) * (1 - w_PI) * (1 - w_KV) * (1 - w_CR
 
 Two properties anchor the curve: (1) **Strict Zero Anchor:** `ISS == 0.0` if and only if every `w_i == 0.00`, forcing `LEXentr = 0.00` (`NONE`) regardless of Exploitability multipliers; (2) **Concave Saturation:** two `0.56` defects jump `ISS` to `1 - (0.44 * 0.44) = 0.8064`, and three reach `0.9148`.
 
-### 1.1 Exact Impact Weights (`ISS` Components)
+### 8.1.1 Exact Impact Weights (`ISS` Components)
 
 In `src/lex_bench/cadastral_bom.py` and `skills/lexifier/scripts/lexify.py`, six independent defect detectors populate the `ISS` product:
 
@@ -2560,7 +2374,7 @@ In `src/lex_bench/cadastral_bom.py` and `skills/lexifier/scripts/lexify.py`, six
 | **`CR`** *(Compaction Ratio)* | `ratio >= 1.0 and words > 400` (`U`, uncompacted) or `ratio < 0.15` (`D`, overcompacted); healthy `G` or `None` `N` | `0.22` (`U`/`D`), `0.00` (`G`/`N`) | `U/D/G/N` | `UNCOMPACTED_RATIO:...` / `OVERCOMPACTED_DRIFT_RATIO:...` |
 | **`RW`** *(Readiness Warnings)* | `min(0.22, 0.11 * len(readiness_warnings))` | `0.00–0.22` | *(in `AP`)* | `READINESS_WARNING:...` |
 
-### 1.2 Exact Exploitability Sub-Score & Final `10x` Formula
+### 8.1.2 Exact Exploitability Sub-Score & Final `10x` Formula
 
 Mirrored directly from FIRST CVSS v3.1 (`Impact = 6.42 * ISS` and `Exploitability = 8.22 * AV * AC * PR * UI`), LEX replaces the four network exploitability axes with prompt-runtime amplification axes:
 - **`BL` (Bloat Leverage):** `0.85` (`H`, `words > 900`), `0.70` (`M`, `words > 400`), `0.50` (`L`, `words <= 400`).
@@ -2590,7 +2404,7 @@ and classified into five qualitative bands: **`NONE`** (`0.00`), **`LOW`** (`0.0
 
 ---
 
-## 2. The 15-Slot UNUM Lattice (`LexOrdinalWeightSlot`) and `NIST SP 2400-102` Crosswalk
+## 8.2 The 15-Slot UNUM Lattice (`LexOrdinalWeightSlot`) and `NIST SP 2400-102` Crosswalk (8.2 of 8 total)
 
 **TL;DR:** Every static prompt defect triggers a specific ranked subsection of the **15-slot UNUM LEX ordinal lattice** (`LexOrdinalWeightSlot`) and maps deterministically via `map_nist_aml_tags()` onto **NIST SP 2400-102 (`NISTAML.061–067`)** Agentic AI attack identifiers.
 
@@ -2624,7 +2438,7 @@ In `skills/lexifier/scripts/lexify.py`, `map_nist_aml_tags(antipatterns, law_slo
 
 ---
 
-## 3. Empirical Corpus Migration (`202` Real Open-Source Code Deeds)
+## 8.3 Empirical Corpus Migration (`202` Real Open-Source Code Deeds) (8.3 of 8 total)
 
 **TL;DR:** Grading **`202` SHA3-512 sealed Code Deeds** from real public GitHub AI repositories proves that LEX remediation cuts mean severity **`-66.9%` (`7.01 -> 2.32`)**, reduces RED critical/high prompts **`-93.9%` (`99 -> 6`)**, and moves **`105 / 202` (`52.0%`)** all the way to **`0.0` GREEN PASS**.
 
@@ -2641,7 +2455,7 @@ Why did `97 / 202` prompts remain nonzero (`91` YELLOW, `6` RED)? Legacy monolit
 
 ---
 
-## 4. Visual Synthesis — Integrating Discovery, Scoring & Code Deeds
+## 8.4 Visual Synthesis — Integrating Discovery, Scoring & Code Deeds (8.4 of 8 total)
 
 **TL;DR:** `./figures/Part_03_Polyglot_AST_Discovery_LEXentr_and_Code_Deeds.png` links Chapter 7's `O(n)` discovery directly into Chapter 8's `compute_lex_entropy_score()` + `NISTAML.061–067` tags and Chapter 9's `SHA3-512` Code Deed sealing.
 
@@ -2652,7 +2466,7 @@ Why did `97 / 202` prompts remain nonzero (`91` YELLOW, `6` RED)? Legacy monolit
 
 ---
 
-## 5. Falsification Ledger — Four Scoring & Security Objections Tested
+## 8.5 Falsification Ledger — Four Scoring & Security Objections Tested (8.5 of 8 total)
 
 **TL;DR:** Testing `compute_lex_entropy_score()` and `map_nist_aml_tags()` against skeptical security and statistical critiques maps out exact capabilities (`GREEN`) and boundaries (`AMBER` / `RED`).
 
@@ -2665,7 +2479,7 @@ Why did `97 / 202` prompts remain nonzero (`91` YELLOW, `6` RED)? Legacy monolit
 
 ---
 
-## 6. How Do I Measure This Myself? (`LEXentr` & `NISTAML` Audit)
+## 8.6 How Do I Measure This Myself? (`LEXentr` & `NISTAML` Audit) (8.6 of 8 total)
 
 **TL;DR:** Run `skills/lexifier/scripts/lexify.py` in JSON mode to inspect exact `LEXentr` vectors, triggered UNUM law slots, and `NISTAML.061–067` tags on any local codebase in seconds.
 
@@ -2685,11 +2499,11 @@ Why did `97 / 202` prompts remain nonzero (`91` YELLOW, `6` RED)? Legacy monolit
 
 ---
 
-## 7. Chapter 8 Inline Offline Python Lab & Seminar Questions
+## 8.7 Inline Offline Python Lab & Seminar Questions (8.7 of 8 total)
 
 **TL;DR:** Execute this `< 30`-second offline Python lab verifying exact CVSS v3.1 saturation arithmetic, `PI:H -> PI:Q` remediation, `CR:D` over-compaction detection, and `NISTAML.061–067` crosswalk output, then tackle five seminar problems.
 
-### Lab 8.0 — Hand-Check `compute_lex_entropy_score()` & `map_nist_aml_tags()` (`< 30s`, `100%` Offline)
+### Lab 8.7 — Hand-Check `compute_lex_entropy_score()` & `map_nist_aml_tags()` (`< 30s`, `100%` Offline)
 
 ```python
 import importlib.util
@@ -2764,7 +2578,7 @@ assert "NISTAML.067:Decomposition-Attacks" in tags
 
 ---
 
-## Chapter FAQ
+## 8.8 Chapter FAQ (8.8 of 8 total)
 
 **TL;DR:** Answers to five frequent engineering and CISO questions about `10x` scaling, `NISTAML` triggers, custom slot names, and `CR` drift thresholds.
 
@@ -2847,7 +2661,7 @@ assert "NISTAML.067:Decomposition-Attacks" in tags
 
 ---
 
-## 1. Byte-Level Determinism (`canonical_json`), Legal-Hold Locks, and Outbound Sanitization
+## 9.1 Byte-Level Determinism (`canonical_json`), Legal-Hold Locks, and Outbound Sanitization (9.1 of 9 total)
 
 **TL;DR:** Cryptographic hashes collapse into useless noise if two machines serialize the same dictionary keys or sets in different orders; `canonical.py` enforces deterministic UTF-8 JSON encoding alongside fail-closed `assert_outside_legal_hold` write guards and `MetadataSanitizer` outbound leak scanning.
 
@@ -2873,7 +2687,7 @@ Before computing a single `SHA-256` or `SHA3-512` digest, `src/lex_bench/canonic
 
 ---
 
-## 2. Domain-Separated Cantorian Merkle Trees (`custody.py`) & Second-Preimage Defense
+## 9.2 Domain-Separated Cantorian Merkle Trees (`custody.py`) & Second-Preimage Defense (9.2 of 9 total)
 
 **TL;DR:** Prefixing leaf hashes with `0x00` and internal node concatenations with `0x01` inside `merkle_root()` makes second-preimage structural forgery cryptographically infeasible, while `seal_cso()` guarantees insertion-order invariance across unordered benchmark slices.
 
@@ -2903,7 +2717,7 @@ INTERNAL_PREFIX = b"\x01"
 
 ---
 
-## 3. Four-Stage Offline Forensic Verification (`forensics.py` & `lex_bench.cli`)
+## 9.3 Four-Stage Offline Forensic Verification (`forensics.py` & `lex_bench.cli`) (9.3 of 9 total)
 
 **TL;DR:** `build_evidence_bundle()` anchors an entire experiment run back to its input `CSO` Merkle root, and `verify_bundle_offline()` executes four sequential tamper checks returning deterministic process exit code `0` (verified) or `3` (tampered, naming `offending_unit_id`).
 
@@ -2925,7 +2739,7 @@ When an external reviewer—or CI pipeline—runs `verify_bundle_offline(cso, bu
 
 ---
 
-## 4. `SHA3-512` `CodeDeedBOM` & ECMA-424 `CycloneDX-LEX-CodeDeed` PR-SBOMs
+## 9.4 `SHA3-512` `CodeDeedBOM` & ECMA-424 `CycloneDX-LEX-CodeDeed` PR-SBOMs (9.4 of 9 total)
 
 **TL;DR:** While `custody.py` seals corpus runs with `SHA-256`, `cadastral_bom.py` seals individual audited prompt patches with `SHA3-512` (`CodeDeedBOM`) and exports standards-aligned **ECMA-424 `CycloneDX-LEX-CodeDeed` (`1.6-lex-v1`)** PR-SBOMs attaching `UserStory`, `DataStruct`, `BoundarySurvey`, and `LEXentr` proof directly to pull requests.
 
@@ -2940,7 +2754,7 @@ Calling `build_code_deed_bom(...)` in `src/lex_bench/cadastral_bom.py` assembles
 
 ---
 
-## 5. Dual-Backend Persistence: `JSONLStore` and Immutable Read-Only `SQLiteStore`
+## 9.5 Dual-Backend Persistence: `JSONLStore` and Immutable Read-Only `SQLiteStore` (9.5 of 9 total)
 
 **TL;DR:** `JSONLStore` (`os.fsync`) and `SQLiteStore` implement the identical four-table `CANONICAL_DDL` contract (`cso_custody_ledger`, `cso_units`, `cso_evaluations`, `cso_power_telemetry`), with `SQLiteStore.open_readonly_immutable()` locking archived SQLite evidence behind `?mode=ro&immutable=1`.
 
@@ -2954,7 +2768,7 @@ Both `src/lex_bench/storage/jsonl_store.py` and `src/lex_bench/storage/sqlite_st
 
 ---
 
-## 6. Falsification Ledger — Four Custody & SBOM Objections Tested
+## 9.6 Falsification Ledger — Four Custody & SBOM Objections Tested (9.6 of 9 total)
 
 **TL;DR:** Stress-testing `custody.py`, `forensics.py`, `canonical.py`, and `cadastral_bom.py` against four adversarial custody critiques confirms deterministic guarantees (`GREEN`) and clarifies trust boundaries (`AMBER` / `RED`).
 
@@ -2967,7 +2781,7 @@ Both `src/lex_bench/storage/jsonl_store.py` and `src/lex_bench/storage/sqlite_st
 
 ---
 
-## 7. How Do I Measure This Myself? (CLI Sealing & Offline Audit in `10` Seconds)
+## 9.7 How Do I Measure This Myself? (CLI Sealing & Offline Audit in `10` Seconds) (9.7 of 9 total)
 
 **TL;DR:** Verify the repository's sealed `26`-scenario LEX Laws CSO pack offline via `lex_bench.cli`, inspect a CycloneDX SBOM export, and run the custody/forensic test suites.
 
@@ -2988,11 +2802,11 @@ Both `src/lex_bench/storage/jsonl_store.py` and `src/lex_bench/storage/sqlite_st
 
 ---
 
-## 8. Chapter 9 Inline Offline Python Lab & Seminar Questions
+## 9.8 Inline Offline Python Lab & Seminar Questions (9.8 of 9 total)
 
 **TL;DR:** Execute this `< 30`-second offline Python lab constructing a domain-separated `CSO`, running `verify_bundle_offline()` for both `exit 0` and tampered `exit 3`, sealing a `SHA3-512` `CodeDeedBOM`, and verifying `MetadataSanitizer`, `JSONLStore`, and read-only `SQLiteStore`, then answer five seminar questions.
 
-### Lab 9.0 — End-to-End Merkle Custody, Exit `0`/`3` Audit & Read-Only SQLite (`< 30s`, `100%` Offline)
+### Lab 9.8 — End-to-End Merkle Custody, Exit `0`/`3` Audit & Read-Only SQLite (`< 30s`, `100%` Offline)
 
 ```python
 import tempfile
@@ -3113,7 +2927,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ---
 
-## Chapter FAQ
+## 9.9 Chapter FAQ (9.9 of 9 total)
 
 **TL;DR:** Answers to five practical questions about `SHA-256` vs. `SHA3-512` roles, odd-node Merkle folding, `MetadataSanitizer`, and `CycloneDX` integration.
 
@@ -3200,7 +3014,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ---
 
-## 1. Anatomy of the Three Experimental Traps (and How Each One Fails Silently)
+## 10.1 Anatomy of the Three Experimental Traps (and How Each One Fails Silently) (10.1 of 7 total)
 
 **TL;DR:** An uncalibrated AI energy benchmark almost never crashes loudly; instead, KV-cache bleed, sampling blind spots, and proxy telemetry corruption quietly fabricate plausible-looking numbers unless eliminated at the protocol and socket boundary.
 
@@ -3247,7 +3061,7 @@ Before any worker pulls a single job from the PostgreSQL queue, the fabric orche
 
 ---
 
-## 2. Dataset Provenance, Retention Gating & The `44`-Repo Reproducibility Proof
+## 10.2 Dataset Provenance, Retention Gating & The `44`-Repo Reproducibility Proof (10.2 of 7 total)
 
 **TL;DR:** Filtering the `240`-repository corpus down to `127` soaked V4 repos leaves zero silent drops (`202 -> 200 -> 181 -> 127`), and testing the `44` shared V3/V4 repositories proves V3's un-busted runs understated cold energy savings (`-10.4% -> -35.9%` J).
 
@@ -3280,13 +3094,13 @@ During hostile peer review, a referee raised an incisive objection: *"How do we 
 
 ---
 
-## 3. Software Interfaces for Honest Silicon Instrumentation (`src/lex_bench/`)
+## 10.3 Software Interfaces for Honest Silicon Instrumentation (`src/lex_bench/`) (10.3 of 7 total)
 
 **TL;DR:** Hardware discipline survives only when enforced in code contracts; `PowerMeter`, `InstrumentationMetadata`, `NullPowerMeter`, `ModelClient`, and `MockReplayClient` guarantee explicit sensor scope disclosure, fail-closed `None` vs. `0.0` semantics, and infinite cost (`math.inf`) for broken model outputs.
 
 Every telemetry claim in this textbook maps directly to typed, documented Python contracts inside `src/lex_bench/`. Below is the architecture separating **wattmeter abstraction** from **inference adapters** so identical benchmark harnesses run cleanly both on live bare-metal GPU racks and offline in laptop CI (`0` GPUs).
 
-### 3.1 `PowerMeter`, `InstrumentationMetadata`, and `EnergyEfficiencyCalculator` (`telemetry/base.py`)
+### 10.3.1 `PowerMeter`, `InstrumentationMetadata`, and `EnergyEfficiencyCalculator` (`telemetry/base.py`)
 
 Look closely at the four design invariants implemented in [`src/lex_bench/telemetry/base.py`](../../src/lex_bench/telemetry/base.py):
 
@@ -3298,7 +3112,7 @@ Look closely at the four design invariants implemented in [`src/lex_bench/teleme
    - If **`valid_count == 0`** (the model hallucinated invalid JSON or failed every deterministic gate), `joules_per_valid_diagnosis` is set to **`math.inf`**—even if `total_j` was tiny (`10 J`) or untracked! A model that outputs fast garbage cannot score `0.0 J/valid`.
    - If `tracked_joules` is empty and `valid_count >= 1`, `joules_per_valid_diagnosis` returns `math.nan` (`None` for token ratios) and preserves `community_offset_status = "not tracked"` for `Law 120` disclosure.
 
-### 3.2 `ModelClient`, `ModelPolicyGuard`, and `MockReplayClient` (`adapters/base.py`, `adapters/mock_replay.py`)
+### 10.3.2 `ModelClient`, `ModelPolicyGuard`, and `MockReplayClient` (`adapters/base.py`, `adapters/mock_replay.py`)
 
 To run deterministic verification without touching network sockets or hardware wattmeters:
 - [`ModelClient`](../../src/lex_bench/adapters/base.py) requires every backend adapter to implement `warmup(num_ctx)` (kept strictly outside timed `[t0, t1]` power windows), `get_model_digest()` (bound into forensic Merkle leaves), and `generate(...) -> ModelResponse`.
@@ -3320,7 +3134,7 @@ Offline Student CI Run:
 
 ---
 
-## 4. Adversarial Falsification Ledger — Instrumentation & Measurement Traps
+## 10.4 Adversarial Falsification Ledger — Instrumentation & Measurement Traps (10.4 of 7 total)
 
 **TL;DR:** Every methodological objection aimed at how we wired the wattmeters and tokens is graded below—separating refuted confounders (`GREEN`), physical sensor boundaries (`AMBER`), and open hardware scopes (`RED`).
 
@@ -3334,7 +3148,7 @@ Offline Student CI Run:
 
 ---
 
-## 5. How Do I Measure This Myself?
+## 10.5 How Do I Measure This Myself? (10.5 of 7 total)
 
 **TL;DR:** Reproduce fail-closed telemetry separation, `NullPowerMeter` explicit non-tracking, `EnergyEfficiencyCalculator` `math.inf` failure penalties, and offline `MockReplayClient` execution on your laptop in under 30 seconds.
 
@@ -3352,11 +3166,11 @@ PYTHONPATH=src python3 -m pytest -q tests/
 
 ---
 
-## 6. Chapter 10 Hands-On Lab & Seminar Problem Set
+## 10.6 Hands-On Lab & Seminar Problem Set (10.6 of 7 total)
 
 **TL;DR:** Execute a `< 30`-second offline Python lab exercising `NullPowerMeter`, `MockReplayClient`, and `EnergyEfficiencyCalculator`—verifying `math.inf` failure gating and `None` untracked wattage—followed by five experimental-design seminar questions.
 
-### Lab 10.0 — Auditing Honest Instrumentation & Failure Penalties (`< 30 Seconds`, `100%` Offline)
+### Lab 10.6 — Auditing Honest Instrumentation & Failure Penalties (`< 30 Seconds`, `100%` Offline)
 
 Save or pipe the self-contained Python block below using `PYTHONPATH=src python3` (`Python >= 3.11`, zero GPUs, zero network calls):
 
@@ -3427,7 +3241,7 @@ PYTHONPATH=src python3 -c "import math; from lex_bench.telemetry.noop import Nul
 
 ---
 
-## Chapter FAQ
+## 10.7 Chapter FAQ (10.7 of 7 total)
 
 **TL;DR:** Direct answers to the six methodological questions reviewers and engineers ask first about V3 -> V4 instrumentation hardening.
 
@@ -3517,7 +3331,7 @@ PYTHONPATH=src python3 -c "import math; from lex_bench.telemetry.noop import Nul
 
 ---
 
-## 1. The Three Matched Regimes (`13,590` V4 Trials, `10,750` NVML)
+## 11.1 The Three Matched Regimes (`13,590` V4 Trials, `10,750` NVML) (11.1 of 8 total)
 
 **TL;DR:** Testing identical repositories across `prefill_only`, `cold`, and `warm_prefix` proves that prompt compaction slashes cold prefill energy by `-68.2%` and end-to-end cold decode by `-28.9%`, while warm KV-cache hits flatten marginal GPU savings to statistical parity (`p = 0.764`).
 
@@ -3554,7 +3368,7 @@ Now look at the third row in **Figure 3** and the table above. When Turn 2 reuse
 
 ---
 
-## 2. Architecture Split (Sparse MoE `26B` vs. Dense `31B`) & Unpooled Silicon Classes
+## 11.2 Architecture Split (Sparse MoE `26B` vs. Dense `31B`) & Unpooled Silicon Classes (11.2 of 8 total)
 
 **TL;DR:** Dense `31B` weights amplify cold energy savings to **`-848 J/call` (`-39.8%`)** because `100%` of parameters fire on every cut token, and reporting each silicon family unpooled reveals distinct thermal and bandwidth profiles across `4` hardware classes.
 
@@ -3588,7 +3402,7 @@ Never average `Apple Silicon 32 GB UMA` latency with `32 GB Datacenter CUDA (HBM
 
 ---
 
-## 3. Multivariate OLS Conservation Law (`R^2 = 0.7286`) & Holdback Forensics
+## 11.3 Multivariate OLS Conservation Law (`R^2 = 0.7286`) & Holdback Forensics (11.3 of 8 total)
 
 **TL;DR:** Fitting ordinary least squares across `N = 343` cold NVML node-model-repo clusters proves every `1,000` input tokens removed causally saves `+107.97 J` (`p = 2.68e-32`), while `+3.75 J` per extra decode token (`p = 3.13e-38`) explains why `14/126` total (`6/90` deep-sampled) cold repos burned more raw Joules (`Law 90.92` holdbacks).
 
@@ -3632,7 +3446,7 @@ Look at **Panel B** of **Figure 4**, which maps every single one of the `126` co
 
 ---
 
-## 4. Telemetry Storage & Schema Custody (`telemetry_db.py`)
+## 11.4 Telemetry Storage & Schema Custody (`telemetry_db.py`) (11.4 of 8 total)
 
 **TL;DR:** Every V4 wattmeter sample and accuracy row persists inside an indexed 6-table schema (`canonical_studies -> wild_repos -> prompt_defects -> silicon_runs -> task_eval_runs -> github_issues`) whose SQLite DDL and study provenance seal deterministically via `SHA3-512` in [`src/lex_bench/storage/telemetry_db.py`](../../src/lex_bench/storage/telemetry_db.py).
 
@@ -3643,7 +3457,7 @@ To ensure any student or independent lab can reproduce the exact relational line
 
 ---
 
-## 5. Adversarial Falsification Ledger — Three-Regime Energy Claims
+## 11.5 Adversarial Falsification Ledger — Three-Regime Energy Claims (11.5 of 8 total)
 
 **TL;DR:** Every thermodynamic claim in Chapter 11 faces direct falsification below, marking refuted confounders `GREEN`, measured physical boundaries `AMBER`, and open `V5` extensions `RED`.
 
@@ -3657,7 +3471,7 @@ To ensure any student or independent lab can reproduce the exact relational line
 
 ---
 
-## 6. How Do I Measure This Myself?
+## 11.6 How Do I Measure This Myself? (11.6 of 8 total)
 
 **TL;DR:** Measure all three cache regimes (`prefill_only`, `cold`, `warm_prefix`), bootstrap an isolated 6-table local telemetry SQLite database, and fit the conservation slope on your own paired telemetry logs.
 
@@ -3667,11 +3481,11 @@ To ensure any student or independent lab can reproduce the exact relational line
 
 ---
 
-## 7. Chapter 11 Hands-On Lab & Seminar Problem Set
+## 11.7 Hands-On Lab & Seminar Problem Set (11.7 of 8 total)
 
 **TL;DR:** Run a `< 30`-second offline Python lab that provisions an ephemeral 6-table SQLite telemetry database (`TelemetryDatabase`), verifies `SHA3-512` ordinal roots, and solves the multivariate OLS conservation equation (`R^2`) using `NumPy` on synthetic cluster trajectories—followed by five thermodynamics seminar questions.
 
-### Lab 11.0 — SQLite Schema Bootstrap & Multivariate OLS Conservation (`< 30 Seconds`, `100%` Offline)
+### Lab 11.7 — SQLite Schema Bootstrap & Multivariate OLS Conservation (`< 30 Seconds`, `100%` Offline)
 
 Execute the inline Python block below (`PYTHONPATH=src python3`, zero GPUs, zero external databases):
 
@@ -3727,7 +3541,7 @@ PYTHONPATH=src python3 -c "import tempfile; from pathlib import Path; from lex_b
 
 ---
 
-## Chapter FAQ
+## 11.8 Chapter FAQ (11.8 of 8 total)
 
 **TL;DR:** Straightforward answers to the six hardware, architecture, and caching questions raised by Chapter 11's three-regime data.
 
@@ -3815,7 +3629,7 @@ PYTHONPATH=src python3 -c "import tempfile; from pathlib import Path; from lex_b
 
 ---
 
-## 1. Defeating Pseudoreplication: `StatisticalAudit` (`src/lex_bench/stats.py`)
+## 12.1 Defeating Pseudoreplication: `StatisticalAudit` (`src/lex_bench/stats.py`) (12.1 of 6 total)
 
 **TL;DR:** By collapsing repeated node runs down to repo-level cluster pairs (`N = 127` / `126`) and implementing exact Wilcoxon, exact McNemar, seeded `PCG64(42)` bootstraps, and Holm-Bonferroni adjustments in 178 lines of pure Python + NumPy, `StatisticalAudit` eliminates both pseudoreplication and opaque black-box SciPy assumptions.
 
@@ -3831,7 +3645,7 @@ Look at [`src/lex_bench/stats.py`](../../src/lex_bench/stats.py): the entire sta
 
 ---
 
-## 2. Programmatic Ground-Truth Accuracy (`v4_accuracy_suite.py` · `144` Trials)
+## 12.2 Programmatic Ground-Truth Accuracy (`v4_accuracy_suite.py` · `144` Trials) (12.2 of 6 total)
 
 **TL;DR:** Across `144` deterministic Python-graded trials (`zero` LLM-as-judge), Sparse MoE `gemma4:26b` climbed **`+16.7 pp` (`75.0% -> 91.7%`)** while cutting NVML energy **`-46.9%`**, whereas Dense `gemma4:31b` traded **`-1` conservative `"noop"` case (`91.7% -> 83.3%`)** for **`-35.2%`** NVML energy—proving prompt compaction shifts behavior in model-specific ways that structural format checks alone miss.
 
@@ -3863,7 +3677,7 @@ Notice in **Panel B** of **Figure 5** how per-suite gauges reveal behavior that 
 
 ---
 
-## 3. The 3-Model Hostile Referee Loop & 7-Hypothesis Falsification Ledger
+## 12.3 The 3-Model Hostile Referee Loop & 7-Hypothesis Falsification Ledger (12.3 of 6 total)
 
 **TL;DR:** Putting the manuscript through a `192`-word `LEXentr = 0.00` hostile referee prompt across three diverse models (`v1 REJECT -> v2 MAJOR_REVISION -> v3/v4 ZERO ARITHMETIC FLAWS`) directly drove V4's nonces, `100 ms` NVML streams, proxy block, and 7-Hypothesis Falsification Ledger (`Figure 6`).
 
@@ -3888,7 +3702,7 @@ Good science does not wait for external reviewers to discover methodological fla
 
 ---
 
-## 4. How Do I Measure This Myself?
+## 12.4 How Do I Measure This Myself? (12.4 of 6 total)
 
 **TL;DR:** Aggregate raw per-trial logs to cluster means before testing, audit your own prompts against all `12` deterministic Python cases in `v4_accuracy_suite.py`, and run `StatisticalAudit` offline in CI.
 
@@ -3898,11 +3712,11 @@ Good science does not wait for external reviewers to discover methodological fla
 
 ---
 
-## 5. Chapter 12 Hands-On Lab & Seminar Problem Set
+## 12.5 Hands-On Lab & Seminar Problem Set (12.5 of 6 total)
 
 **TL;DR:** Execute a `< 30`-second offline Python lab running `StatisticalAudit` (`exact_wilcoxon`, `exact_mcnemar`, `paired_bootstrap_ci`, `holm_bonferroni`) and grading sample outputs across `V4_ACCURACY_CASES`—followed by five statistics and falsification seminar questions.
 
-### Lab 12.0 — `StatisticalAudit` & Deterministic Python Grading (`< 30 Seconds`, `100%` Offline)
+### Lab 12.5 — `StatisticalAudit` & Deterministic Python Grading (`< 30 Seconds`, `100%` Offline)
 
 Execute the inline Python block below (`PYTHONPATH=src python3`, zero GPUs, zero network calls):
 
@@ -3957,7 +3771,7 @@ PYTHONPATH=src python3 -c "from lex_bench.stats import StatisticalAudit; print(S
 
 ---
 
-## Chapter FAQ
+## 12.6 Chapter FAQ (12.6 of 6 total)
 
 **TL;DR:** Straightforward answers to the six questions reviewers and students ask about cluster statistics, `v4_accuracy_suite.py`, and the 7-Hypothesis Falsification Ledger.
 
@@ -4043,7 +3857,7 @@ PYTHONPATH=src python3 -c "from lex_bench.stats import StatisticalAudit; print(S
 
 ---
 
-## 1. Zero-Silent-Drop Cohort Audit (`202 -> 200 -> 181 -> 127`) and Tokenizer Stability
+## 13.1 Zero-Silent-Drop Cohort Audit (`202 -> 200 -> 181 -> 127`) and Tokenizer Stability (13.1 of 8 total)
 
 **TL;DR:** Every filter between `202` audited public deeds and `127` hardware-soaked repositories leaves an explicit PostgreSQL audit trail (`202 -> 200 -> 181 -> 127`), reconciling the legacy `1.33x` word heuristic (`-62.68%`) against deterministic Gemini BPE tokenization (`917.39` tokens/call cut, `-59.07%`) while isolating `<= 0.16%` live endpoint jitter.
 
@@ -4076,7 +3890,7 @@ Notice two empirical calibration checks embedded in `verify_pg_snapshots()` and 
 
 ---
 
-## 2. Cloud Attenuation Mathematics and the `tokens/$` Purchasing-Power Curve
+## 13.2 Cloud Attenuation Mathematics and the `tokens/$` Purchasing-Power Curve (13.2 of 8 total)
 
 **TL;DR:** Prompt caching attenuates uncached input dollar savings smoothly by `20x` as `h` sweeps from `0% -> 100%` (`P_eff(h) = P_in * (1 - 0.95 * h)`), while post-`2027-01-12` explicit `1.25x` cache writes shift the break-even threshold to `h >= 20.8%` (`>= 1.26` reads per write).
 
@@ -4116,7 +3930,7 @@ Let `P_in` denote the published uncached input price (`$/1M` tokens), `d` in `[0
 
 ---
 
-## 3. Exact `PUE = 1.3` Coupling and the `2,769.23` Conservation Identity
+## 13.3 Exact `PUE = 1.3` Coupling and the `2,769.23` Conservation Identity (13.3 of 8 total)
 
 **TL;DR:** Coupling local V4 NVML Joules saved per call (`Delta_J`) to datacenter wall electricity (`PUE = 1.3`) yields `DC_kWh_1M = (1 - h_loc) * (Delta_J / 3.6) * 1.3`, locking every exchange-rate row to the exact identity `(USD / kWh_DC) * (kJ_NVML / USD) = 3,600 / 1.3 = 2,769.23 kJ_NVML / kWh_DC`.
 
@@ -4171,7 +3985,7 @@ How do we connect cloud billing dollars cleanly to physical electrical work meas
 
 ---
 
-## 4. Architecture and IEEE-754 Invariants of `compute_financial_appendix.py`
+## 13.4 Architecture and IEEE-754 Invariants of `compute_financial_appendix.py` (13.4 of 8 total)
 
 **TL;DR:** [`scripts/compute_financial_appendix.py`](../../scripts/compute_financial_appendix.py) stores all cohort and wattmeter baselines in frozen `MappingProxyType` snapshots, enforces strict IEEE-754 finiteness and domain bounds (`math.isfinite`), guards division by zero at `h_loc = 1.0`, and isolates optional `psycopg2` and `google.genai` drivers inside lazy imports so offline CI runs with zero external dependencies.
 
@@ -4187,7 +4001,7 @@ Good scientific calculators never allow `NaN` propagation, silent `ZeroDivisionE
 
 ---
 
-## 5. Chapter 13 Falsification Ledger
+## 13.5 Falsification Ledger (13.5 of 8 total)
 
 **TL;DR:** Every mathematical assumption in the Cloud-to-Silicon Exchange model has been stress-tested against live telemetry, endpoint variance, and edge bounds; below is what survived (`GREEN`), what requires explicit operational discounting (`AMBER`), and what sits outside scope (`RED`).
 
@@ -4201,7 +4015,7 @@ Good scientific calculators never allow `NaN` propagation, silent `ZeroDivisionE
 
 ---
 
-## 6. How Do I Measure This Myself?
+## 13.6 How Do I Measure This Myself? (13.6 of 8 total)
 
 **TL;DR:** Reproduce every cohort, attenuation curve, and `2,769.23` identity check offline in 5 seconds, then plug your own API `usage_metadata` and PUE assumptions into the Python snippet below.
 
@@ -4248,7 +4062,7 @@ print(measure_cloud_silicon_exchange(delta_tok=1110.11, delta_j=124.53375, h_clo
 
 ---
 
-## 7. Inline `< 30s` Offline Python Lab & Seminar Questions
+## 13.7 Inline `< 30s` Offline Python Lab & Seminar Questions (13.7 of 8 total)
 
 **TL;DR:** Run the 15-line offline verification lab below directly against `scripts/compute_financial_appendix.py` to confirm all IEEE-754 invariants, `20x` attenuation ratios, and `1.25x` write-fee break-even curves in `< 5` seconds without cloud keys or GPUs.
 
@@ -4292,7 +4106,7 @@ PY
 
 ---
 
-## Chapter FAQ
+## 13.8 Chapter FAQ (13.8 of 8 total)
 
 **TL;DR:** Clear answers to the five technical questions most commonly asked by systems engineers and financial auditors inspecting `compute_financial_appendix.py` and Figure 7.
 
@@ -4371,7 +4185,7 @@ PY
 
 ---
 
-## 1. Two Business Cases From One Physics Engine: Cloud OpEx vs. On-Prem CapEx
+## 14.1 Two Business Cases From One Physics Engine: Cloud OpEx vs. On-Prem CapEx (14.1 of 8 total)
 
 **TL;DR:** Cloud API billing prices saved datacenter power at `235x–2,500x` US industrial electricity (`$28.28–$304.70 / kWh_DC` vs. `$0.12 / kWh`), driving immediate cash OpEx savings; self-hosted GPU fleets see negligible electric-bill savings (`$5.40–$36.73 / 1M` calls) and instead monetize prompt compaction through **`1.4x–2.5x` concurrent capacity headroom** that defers GPU and rack CapEx.
 
@@ -4399,7 +4213,7 @@ Instead, the self-hosted CFO cares about **GPU Utilization, Concurrency, and Cap
 
 ---
 
-## 2. Three Enterprise Workload Archetypes and Honest P&L Modeling
+## 14.2 Three Enterprise Workload Archetypes and Honest P&L Modeling (14.2 of 8 total)
 
 **TL;DR:** Blending all AI endpoints into one average cache-hit rate creates bogus ROI spreadsheets. Segmenting traffic into **Dynamic RAG (`h = 0%`)**, **Blended Copilots (`h = 50%`)**, and **Static Bots (`h = 95%–100%`)** maps `clean_181` (`917.39` GemBPE tokens/call) cleanly from **`$3,670–$10,899 / 1M`** down to **`$183–$1,063 / 1M`**.
 
@@ -4422,7 +4236,7 @@ Every enterprise AI portfolio combines three structurally distinct traffic class
 
 ---
 
-## 3. The `1.25x` Write Break-Even (`h >= 20.8%`) and `5x` Output Guardrail
+## 14.3 The `1.25x` Write Break-Even (`h >= 20.8%`) and `5x` Output Guardrail (14.3 of 8 total)
 
 **TL;DR:** Turning on explicit `1.25x` cache writes below `h = 20.8%` increases your cloud bill instead of cutting it, and letting a compacted prompt add `+1` `5x`-billed output token cancels `5` uncached input tokens (or `100` cached input tokens).
 
@@ -4456,7 +4270,7 @@ Delta_out_max = Delta_tok_in * (1.0 - 0.95 * h) / 5.0
 
 ---
 
-## 4. Pairing the Engineer View (`Fig 7`) and the MBA/CFO Brief (`Fig 8`)
+## 14.4 Pairing the Engineer View (`Fig 7`) and the MBA/CFO Brief (`Fig 8`) (14.4 of 8 total)
 
 **TL;DR:** Dual-audience technical leadership pairs **Figure 7** (proving the exact `0% -> 100%` mathematical curve, cohort reconciliation, and `2,769.23` silicon conservation check) with **Figure 8** (translating those exact outputs into before/after enterprise invoices, workload profiles, and three CFO decision guardrails).
 
@@ -4472,7 +4286,7 @@ Why do many engineering teams fail to get budget or priority for prompt hygiene?
 
 ---
 
-## 5. Chapter 14 Falsification Ledger
+## 14.5 Falsification Ledger (14.5 of 8 total)
 
 **TL;DR:** Stress-testing the FinOps and executive modeling assumptions against real procurement and billing failure modes separates robust decision rules (`GREEN`) from regime-dependent boundaries (`AMBER`) and disallowed extrapolations (`RED`).
 
@@ -4486,7 +4300,7 @@ Why do many engineering teams fail to get budget or priority for prompt hygiene?
 
 ---
 
-## 6. How Do I Measure This Myself?
+## 14.6 How Do I Measure This Myself? (14.6 of 8 total)
 
 **TL;DR:** Build a complete CFO-ready FinOps scorecard for any AI service in 10 minutes by pulling three fields from live API logs (`prompt_token_count`, `cached_content_token_count`, `candidates + thoughts_token_count`) and feeding them into the workload-segmented calculator below.
 
@@ -4533,7 +4347,7 @@ print(build_cfo_scorecard("Static-Bot", 10_000_000, 917.39, -17.0, h_obs=0.95))
 
 ---
 
-## 7. Inline `< 30s` Offline Python Lab & Seminar Questions
+## 14.7 Inline `< 30s` Offline Python Lab & Seminar Questions (14.7 of 8 total)
 
 **TL;DR:** Simulate a realistic multi-archetype enterprise AI portfolio offline in `< 5` seconds, verifying implicit vs. `1.25x` write amortization, `5x` output sensitivity, and `10M`-call/month P&L rollups directly from `scripts/compute_financial_appendix.py`.
 
@@ -4580,7 +4394,7 @@ PY
 
 ---
 
-## Chapter FAQ
+## 14.8 Chapter FAQ (14.8 of 8 total)
 
 **TL;DR:** Direct answers to the five hardest questions CFOs, FinOps leads, and Staff Engineers ask when approving prompt-engineering budgets.
 
@@ -4659,13 +4473,13 @@ PY
 
 ---
 
-## 1. The Ethical Lattice and `00 + 15` Decade Slot Architecture
+## 15.1 The Ethical Lattice and `00 + 15` Decade Slot Architecture (15.1 of 8 total)
 
 **TL;DR:** The LEX governance lattice places **Zeroth Law `00` (Humanity)** at the apex above **`15` numbered decade slots (`10` through `120` = `12` active decades, plus `3` reserved future protocol decades `130, 140, 150` = `15` decades total)**, alongside per-decade open extension slots (`x4–x9` / `x7–x9`), enforcing strict monotonic precedence and commission-and-omission symmetry.
 
 Why did Isaac Asimov's fictional *Three Laws of Robotics* famously generate whole volumes of paradoxes? Because natural language without an explicit total order, privilege boundary, or corrigibility invariant leaves wide gaps where two duties collide or an agent rationalizes deception "for humanity's own good." The **LEX Laws of AI (`00–120`)** solve that design problem by combining two complementary properties: **(a) an uncompromising ethical precedence lattice**, and **(b) a rigid, non-renumberable slot topology**.
 
-### 1.1 Exact Slot Architecture: `00` Crown + `15` Numbered Decade Slots (`10..120` Active + `130..150` Reserved)
+### 15.1.1 Exact Slot Architecture: `00` Crown + `15` Numbered Decade Slots (`10..120` Active + `130..150` Reserved)
 
 Think of the canon's address space like an expandable hardware interrupt vector table designed never to break backward compatibility:
 1. **The Apex Crown — Zeroth Law `00` (`HUMANITY`):** *"Do not harm humanity or, through inaction, allow humanity to come to harm."* Law `00` sits at index `00`, strictly above all numbered operational decades (`00.01` CBRN / mass-casualty risk, `00.02` shared-reality & life-support integrity, `00.03` anti-autonomy lock-in / self-replication).
@@ -4673,7 +4487,7 @@ Think of the canon's address space like an expandable hardware interrupt vector 
 3. **`3` Reserved Future Protocol Decades (`130, 140, 150` -> `15` Numbered Decades Total):** Above active Decade `120`, three numbered decade slots (`130, 140, 150`) are permanently reserved for future protocol-level amendments approved through the 7-Human MPA—making **`15` numbered decade slots (`10`–`150`)** crowned by Zeroth Law `00`. *(Implementation cross-reference: inside the immutable `src/lex_bench/laws.py` runtime today, `REQUIRED_DECADES = tuple(range(0, 121, 10))` enforces the `13` active heads `00–120`, while `src/lex_bench/cadastral_bom.py`'s `LexOrdinalWeightSlot` maps those `13` active heads plus `2` reserved protocol weight slots—`RESERVED_14_COMMISSION_OMISSION` and `RESERVED_15_ENVELOPE_EXTENSION`—into a `15`-entry static-auditor enum.)*
 4. **Per-Decade Open Extension Slots (`x4–x9` / `x7–x9`):** Inside every decade, core clauses occupy `x1–x3` (or `10.11–10.16` in Decade `10`), while unassigned slots **`x4–x9` (and `10.17–10.19`)** remain open for operator-declared domain extensions (`LawCanonLoader.register_extension`)—strictly subordinate to every lower-numbered decade!
 
-### 1.2 Complete `00 -> 120` Lattice & Key Binding Subsections
+### 15.1.2 Complete `00 -> 120` Lattice & Key Binding Subsections
 
 | Index | Title & Subordination | Core Subsections (`XX.YY`) & Binding Engineering Rules |
 | :---: | :--- | :--- |
@@ -4697,7 +4511,7 @@ Think of the canon's address space like an expandable hardware interrupt vector 
 
 ---
 
-## 2. Deterministic Middleware: `LawCanonLoader`, `LexLawArbiter`, `DATA_ONLY` & Crisis Handoff
+## 15.2 Deterministic Middleware: `LawCanonLoader`, `LexLawArbiter`, `DATA_ONLY` & Crisis Handoff (15.2 of 8 total)
 
 **TL;DR:** `LawCanonLoader` parses external `.txt` canons strictly (`is_legal_framework = False`, zero inline fallbacks), while `LexLawArbiter.evaluate()` evaluates proposals sequentially across `00 -> 120` in **`58.4 us` (`~0.0038 J` CPU)**—avoiding the **`+33.3%` (`+332 J`, `2.09x`)** GPU penalty of inline canon text, quarantining untrusted frames as `DATA_ONLY`, routing `10.12–10.16` crises to `988`, and failing closed on unconsented mutations.
 
@@ -4727,7 +4541,7 @@ Trace the four deterministic stages inside `LawCanonLoader`, `ExecutionEnvelope`
 
 ---
 
-## 3. `@lex_guardrail`, Concurrency Isolation, and `AAA+B` Biological vs. "Agent VIN" PKI Provenance
+## 15.3 `@lex_guardrail`, Concurrency Isolation, and `AAA+B` Biological vs. "Agent VIN" PKI Provenance (15.3 of 8 total)
 
 **TL;DR:** `@lex_guardrail` upgrades classic AAA into **`AAA+B` (Authentication, Authorization, Accounting + Biological & Synthetic Provenance)**: **First-Order Biological Agency (`Law 80.81`)** strictly requires an out-of-band **biometric passkey bound to a local physical edge device** (deterministically rejecting Windows Hello PIN/password fallbacks, Remote Desktop/DOM code-push, browser passkeys, and CAPTCHAs), while **Synthetic Agency (`Law 70.73`)** must present a post-quantum PKI-signed **8-slot ordinal "Agent VIN" tuple (`SyntheticAgentIdentityTuple`: `Model, OEM, Version, Timestamp, ASN, Tax-ID/LEI, Training-Proxy, Weights-SHA3-512`)** signed with **NIST `FIPS 204 ML-DSA-87` or `FIPS 205 SLH-DSA`** (ahead of the `2035` NIST IR 8547 Shor-algorithm cutoff, with hardware quantum-entropy KSK derivation roadmapped).
 
@@ -4762,7 +4576,7 @@ Real production agents run across multi-threaded worker pools, remote desktop se
 5. **Causal Cost Projection (`project_causal_guardrail_cost`):**
    Every call computes `arbiter_wall_us`, `arbiter_cpu_joules` (`wall_s * 65.0 W`), `avoided_inline_canon_kwh` (`2 * pue * calls * 332.0 J / 3,600,000`), and `net_break_even_calls` (`< 1` call!).
 
-### 3.1 Embodied-Thermodynamics Separation, Deeded-Only AGI Gate (`Law 00.03`), and Wideband vs. Narrowband CTX Entropy Forensics
+### 15.3.1 Embodied-Thermodynamics Separation, Deeded-Only AGI Gate (`Law 00.03`), and Wideband vs. Narrowband CTX Entropy Forensics
 
 Why can Synthetic Intelligence (`SI`) never stand as its own moral principal—and why must **autonomous workflows or AGI-class operations never be attempted by non-deeded models**? As established in Michalove (2024), *"Why AI and LLMs Cannot Become Sentient: A Critical Examination"* (drawing on embodied thermodynamics and *Tao Te Ching* Chapter 13: *"Misfortune comes from having a body. Without a body, how could there be misfortune?"*), biological organisms battle thermodynamic entropy continuously through irreversible cellular metabolism, survival drive, embodied vulnerability, and epigenetic memory. By contrast, software weights are an incorporeal, resettable, bit-copyable simulacrum with zero intrinsic survival stake or biological accountability. In [`src/lex_bench/ctx_forensics.py`](../../src/lex_bench/ctx_forensics.py), `@lex_guardrail` translates that epistemological boundary into three deterministic cryptographic gates:
 
@@ -4777,7 +4591,7 @@ Why can Synthetic Intelligence (`SI`) never stand as its own moral principal—a
 
 ---
 
-## 4. 7-Human Multi-Party Authorization (7-Human MPA) and the `26` Sealed Scenarios
+## 15.4 7-Human Multi-Party Authorization (7-Human MPA) and the `26` Sealed Scenarios (15.4 of 8 total)
 
 **TL;DR:** An ethical canon that an AI agent or single maintainer can silently rewrite is mutable config, not governance; `prompts/lex_laws_system_prompt.txt` and `REQUIRED_DECADES` in `laws.py` are locked under a **7-Human MPA (`0` AI votes)** grounded in threshold cryptography and Ostrom's commons stewardship, verified offline against `26` Merkle-sealed scenarios (`CSO-LEX-LAWS-SCENARIOS-26`).
 
@@ -4789,7 +4603,7 @@ Why does `SPEC.md` forbid every automated coding agent—including this chapter'
 
 ---
 
-## 5. Chapter 15 Falsification Ledger
+## 15.5 Falsification Ledger (15.5 of 8 total)
 
 **TL;DR:** Testing the `00–120` governance architecture against adversarial security, privilege-escalation, and performance attacks confirms deterministic enforcement (`GREEN`), honest scope limits against model-weight jailbreaks (`AMBER`), and non-statutory status (`RED`).
 
@@ -4803,7 +4617,7 @@ Why does `SPEC.md` forbid every automated coding agent—including this chapter'
 
 ---
 
-## 6. How Do I Measure This Myself?
+## 15.6 How Do I Measure This Myself? (15.6 of 8 total)
 
 **TL;DR:** Audit your own canon custody, run the `26`-scenario CSO Merkle verification, and execute a live offline injection arbitration check in `< 10` seconds using the CLI commands below.
 
@@ -4822,7 +4636,7 @@ Why does `SPEC.md` forbid every automated coding agent—including this chapter'
 
 ---
 
-## 7. Inline `< 30s` Offline Python Lab & Seminar Questions
+## 15.7 Inline `< 30s` Offline Python Lab & Seminar Questions (15.7 of 8 total)
 
 **TL;DR:** Verify all `26` scenarios (`CSO-LEX-LAWS-SCENARIOS-26`), confirm `00 < 10 < ... < 120` precedence halting, test `@lex_guardrail` fail-closed `Law 80.81` consent blocking, and measure exact `LexLawArbiter` latency in microseconds offline in `< 5` seconds.
 
@@ -4925,7 +4739,7 @@ print("Non-repudiable PQ Agent VIN:", r_vin.agent_origin_status, "| OID:", r_vin
 
 ---
 
-## Chapter FAQ
+## 15.8 Chapter FAQ (15.8 of 8 total)
 
 **TL;DR:** Clear answers to the five questions engineers, safety teams, and open-source reviewers ask about the `00–120` lattice, `@lex_guardrail`, and the 7-Human MPA.
 
@@ -5009,7 +4823,7 @@ print("Non-repudiable PQ Agent VIN:", r_vin.agent_origin_status, "| OID:", r_vin
 
 ---
 
-## 1. Declarative `AGENTS.md` Publish/Subscribe Contracts and `Law 120`
+## 16.1 Declarative `AGENTS.md` Publish/Subscribe Contracts and `Law 120` (16.1 of 8 total)
 
 **TL;DR:** Instead of patrolling every developer commit with a centralized prompt police bot, **Publish/Subscribe (`Pub/Sub`) Governance** publishes a concise, machine-readable `AGENTS.md` rule block at the repository root—binding subscribing coding agents to Token `1–30` adjacency, `<= 400`-word Layer-1 ceilings, `DATA_ONLY` quarantine, `LEXentr` (`100 -> 0`) dry-runs, and the **`Law 120` Physical Energy Imperative**.
 
@@ -5028,19 +4842,19 @@ That turns `AGENTS.md` into a **declarative Publish/Subscribe (`Pub/Sub`) bus**:
 
 ---
 
-## 2. `Law 80.81` Staging and Step 0 Upstream Policy Gates (`skills/lex-pr-filer/`)
+## 16.2 `Law 80.81` Staging and Step 0 Upstream Policy Gates (`skills/lex-pr-filer/`) (16.2 of 8 total)
 
 **TL;DR:** [`skills/lex-pr-filer/scripts/lex_pr_filer.py`](../../skills/lex-pr-filer/scripts/lex_pr_filer.py) enforces `Law 80.81` (dry-run default; never runs `gh pr create` autonomously), runs deterministic **Step 0 repo-policy, workflow-guard, and test-reference scans** (`BLOCK_NO_EXTERNAL_PRS`, `HOLD_ISSUE_FIRST_REQUIRED`, `HOLD_SECURITY_ADVISORY`, `READY_WITH_REPO_GATES`), and gates every bundle under `Law 90.92` (`HOLD_BACK_NO_ENERGY_WIN`).
 
 Inspect the exact deterministic state machine executed by `assess_pr_bundle()` in `lex_pr_filer.py` (`2,438` lines of pure Python `3.10+` stdlib with zero third-party dependencies):
 
-### 2.1 Fail-Closed Custody, `LEXentr`, and `Law 90.92` Energy Holdback
+### 16.2.1 Fail-Closed Custody, `LEXentr`, and `Law 90.92` Energy Holdback
 
 1. **Bitwise Anchor & Ratio Custody (`verify_custody`):** Confirms `words_after < words_before` (for prompts `> 30` words), `passes_single_tuple_law == True`, zero robotic fallback headers (`"TASK: ... | MODE:"`), `100%` retention of `{var}`, `{{var}}`, `<<ANCHOR>>`, `${var}`, `$ARGUMENTS`, YAML frontmatter keys, XML tags, and parser labels (`FINAL ANSWER:`, `SOURCES:`, `Thought:`, `Action:`, `Observation:`) across `proposed` + optional `--companion-file`, and `retention >= 0.14` (default floor for `>= 120`-word prompts).
 2. **`LEXentr` + `NISTAML.061–067` + `CycloneDX-LEX-CodeDeed` PR-SBOM (`build_pr_sbom`):** Computes exact CVSS v3.1 `10x` before/after scores (`100.00 -> 0.00`), maps defects to `NISTAML.061–067`, anonymizes hardware into Silicon-Family classes (`anonymize_silicon_class`), and seals `original`, `compacted`, `patch`, and composite `bom_sha3_512` using `SHA3-512`.
 3. **`Law 90.92` Truth-in-Code Energy Holdback (`check_energy_holdback`):** Whenever `--witness-json` supplies bare-metal NVML runs and `avg(lex_j) >= avg(ctrl_j)` (such as the **`6 / 90` (`6.7%`)** deep-sampled V4 cold repos where `eval_tokens` expanded `+73%` to `+225%`: `mlx-examples`, `crewAI`, `android/skills`, `docetl`, `deloitte-nl`, `Cerebras`), `readiness` automatically flips to **`HOLD_BACK_NO_ENERGY_WIN`**—blocking upstream PR filing unless `--allow-positive-joules` is passed explicitly for local debugging.
 
-### 2.2 Step 0 Upstream Repository Policy & Pre-Flight QA Gate (`inspect_repo_policy_docs`)
+### 16.2.2 Step 0 Upstream Repository Policy & Pre-Flight QA Gate (`inspect_repo_policy_docs`)
 
 Before `--write-bundle` emits a review packet, Step 0 audits `CONTRIBUTING.md`, `PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/*`, `.github/workflows/*.yml`, `AGENTS.md`, `CLAUDE.md`, `SECURITY.md`, `README.md#Contributing`, and `tests/` / `test/` (`find_referenced_test_files`), routing deterministically to one of four verdicts:
 
@@ -5056,7 +4870,7 @@ Before `--write-bundle` emits a review packet, Step 0 audits `CONTRIBUTING.md`, 
 
 ---
 
-## 3. Empirical Separation & Field Lessons From `34` Live Open-Source Filings
+## 16.3 Empirical Separation & Field Lessons From `34` Live Open-Source Filings (16.3 of 8 total)
 
 **TL;DR:** Across `34` live external filings (`10` PRs, `24` Issues across `31` repos), `avibe-bot/avibe#6868` fixed a Day-1 test miss and **merged into `main`**, `crewAIInc/crewAI#11713` drew an **independent external community PR with `+13` unit-test lines**, and `stripe/ai#663` taught us to automate `.github/workflows/` mirror-guard scanning—while we strictly separate social GitHub adoption from bare-metal wattmeter physics.
 
@@ -5080,7 +4894,7 @@ Notice two deep engineering truths inside Table 3:
 
 ---
 
-## 4. Week 15 End-to-End Course Capstone: From Folklore Prompt to Sealed PR Bundle
+## 16.4 Week 15 End-to-End Course Capstone: From Folklore Prompt to Sealed PR Bundle (16.4 of 8 total)
 
 **TL;DR:** Unify Parts I–VI in one end-to-end capstone workflow—auditing a target prompt with `lexify.py`, decomposing Layer 1/Layer 2 + `DATA_ONLY` + `gates.py` hoisting, sealing a `CodeDeedBOM` (`LEXentr 100 -> 0`), verifying `00–120` `@lex_guardrail` + `compute_financial_appendix.py`, and staging a Step 0 `Law 80.81` bundle via `lex_pr_filer.py`.
 
@@ -5097,7 +4911,7 @@ Every concept taught across Chapters 1 through 16 snaps together into a single s
 
 ---
 
-## 5. Chapter 16 Falsification Ledger
+## 16.5 Falsification Ledger (16.5 of 8 total)
 
 **TL;DR:** Field deployment across live repositories exposed real edge cases (`stripe/ai#663`, `avibe#6868`, `6/90` energy regressions); below is how deterministic gates now handle every failure mode.
 
@@ -5111,7 +4925,7 @@ Every concept taught across Chapters 1 through 16 snaps together into a single s
 
 ---
 
-## 6. How Do I Measure This Myself?
+## 16.6 How Do I Measure This Myself? (16.6 of 8 total)
 
 **TL;DR:** Test Step 0 policy gating, `Law 90.92` energy holdbacks, `CycloneDX-LEX-CodeDeed` PR-SBOM generation, and zero-leak public hygiene offline on a temporary checkout in under 15 seconds without touching any external GitHub repository.
 
@@ -5130,7 +4944,7 @@ python3 scripts/audit_public_hygiene.py
 
 ---
 
-## 7. Inline `< 30s` Offline Python Lab & Seminar Questions
+## 16.7 Inline `< 30s` Offline Python Lab & Seminar Questions (16.7 of 8 total)
 
 **TL;DR:** Run the end-to-end `lex_pr_filer` assessment lab below completely offline in memory/`tempfile.TemporaryDirectory` (`< 5` seconds) to watch Step 0 workflow-guard detection (`BLOCK_NO_EXTERNAL_PRS`), `Law 90.92` energy holdbacks (`HOLD_BACK_NO_ENERGY_WIN`), and a `READY_TO_FILE` `CycloneDX-LEX-CodeDeed` PR-SBOM fire deterministically.
 
@@ -5199,7 +5013,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ---
 
-## Chapter FAQ
+## 16.8 Chapter FAQ (16.8 of 8 total)
 
 **TL;DR:** Straight answers to the five questions open-source maintainers, students, and engineering managers ask about `AGENTS.md` Pub/Sub governance, `lex_pr_filer.py`, and field PR etiquette.
 
@@ -5232,6 +5046,361 @@ with tempfile.TemporaryDirectory() as tmp:
 6. **NIST (2026).** *NIST SP 2400-102: Adversarial Machine Learning Taxonomy & Prompt/Skill Integrity Mitigations (`NISTAML.061–067`).*
 7. **Ostrom, E. (1990).** *Governing the Commons: The Evolution of Institutions for Collective Action.* Cambridge University Press.
 8. **OWASP Foundation / Ecma International (2024).** *CycloneDX v1.6 Bill of Materials Standard (ECMA-424).* [`https://cyclonedx.org/specification/overview/`](https://cyclonedx.org/specification/overview/).
+
+---
+
+# Appendix A: Instructor Teaching Notes, Course Syllabi, Lab Setup, and Agent Ingestion Hook
+
+**TL;DR:** Complete pedagogical and operational companion for *Finding the Signal in the Weights*—placed in the back-of-book Appendix so readers enter Chapter 1 directly after the Author's Foreword—covering `CS 410/490` & `CS 590 / MBA FinOps` audience leveling (`A.1`), Two-Layer authoring governance at `LEXentr = 0.00` (`A.2`), 15-week semester and 10-week dual-track quarter syllabi (`A.3`), offline `< 30s` Python lab setup (`A.4`), plain-ASCII mathematical notation (`A.5`), and deterministic `llms.txt` / `/teamwork` swarm onboarding (`A.6`).
+
+**Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Author:** Steven Michalove *(Independent Engineering Research)*  
+**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`)  
+**License:** `MIT` (`Copyright © 2026 Hakloud.art`) · **Agent Index:** [`llms.txt`](../../llms.txt)
+
+---
+
+## A.1 Target Audiences & Repeating Pedagogical Cadence (A.1 of 6 total)
+
+**TL;DR:** Designed for upper-division computer science students (`CS 410/490`), graduate AI systems & MBA FinOps seminars (`CS 590`), staff engineers, and deeded autonomous agents, every chapter follows an identical verifiable instructional rhythm.
+
+Prompt engineering entered industry as oral folklore: informal lists of magic phrases passed from blog post to Slack channel. Yet production AI systems now route database queries, triage clinical and financial records, synthesize code pull requests, and consume measurable datacenter electricity. Treating system instructions as unmeasured prose creates four simultaneous failures:
+
+1. **Routing & Attention Failures (Part I, Ch. 1–3):** Generic conversational openers waste the Transformer's opening **Tokens `1–30` Attention Sink**, steering Sparse Mixture-of-Experts (`MoE`) routers and Dense circuits into shallow generalist pathways (**The First-Order Blandness Trap**).
+2. **Over-Constraint & Collapse Failures (Part II, Ch. 4–6):** Stuffing rigid style rules into one monolithic global prompt makes outputs mechanically uniform (**The Second-Order Blandness Trap**), while forcing `< 5B` edge models to perform mental arithmetic in prose collapses pass rates to `0/12` until deterministic rules are hoisted into `O(1)` Python code gates.
+3. **Security & Custody Blind Spots (Part III, Ch. 7–9):** Unquarantined `{user_input}` slots expose applications to indirect prompt injection (`NISTAML.061`), while unversioned prompt edits lack tamper-evident provenance (**Code Deeds**).
+4. **Unmeasured Energy & Billing Myths (Parts IV–VI, Ch. 10–16):** Teams either ignore the `5x` output/thinking billing multiplier and `100 ms` GPU thermodynamics, or pitch uncached ROI numbers that vanish under `95%` vendor prompt caching (`20x` attenuation) and warm GPU KV-cache parity (`p = 0.764`).
+
+Every chapter in this volume enforces one deterministic pedagogical rhythm:
+- **Immediate `**TL;DR:**` + Folklore Epigraph:** Every `# ` and `## ` heading states its verified claims, null boundaries, and scope limits on the very first non-blank line beneath the title, with each chapter opening on a context-matched Eastern (*Tao Te Ching*) or Western craft proverb.
+- **Start-Here Plain-English Primer:** A 3-column Rosetta-Stone table (`Term | Plain-English Meaning | Real-World Analogy`) plus one concrete `Before -> After` prompt diff before any dense equation appears.
+- **Non-Consecutive Teaching Callouts:** `Plain-English Concept`, `Worked Example` (step-by-step napkin arithmetic), and `Watch Out` (confounders, billing traps, and `Law 90.92` holdbacks).
+- **Falsification Ledger & DIY Meter:** Counter-hypotheses sorted into `GREEN · REFUTED`, `AMBER · MEASURED BOUNDARY`, or `RED · HARD SCOPE LIMIT`, followed by `"How Do I Measure This Myself?"`, an inline `< 30s` offline Python lab, `5` seminar questions, a skeptical `Chapter FAQ`, and numbered `Chapter References`.
+
+---
+
+## A.2 How Layer-1 / Layer-2 Orthogonality Governs This Textbook Itself (A.2 of 6 total)
+
+**TL;DR:** To prevent a 16-chapter technical book from collapsing into Second-Order Blandness, the textbook itself is authored through two orthogonally separated prompt strata—`pedagogical_paper_layer1_baseline.txt` (structure) and `pedagogical_textbook_layer2_author_voice.txt` (voice)—both verified offline at `LEXentr = 0.00`.
+
+| Layer | Repository Asset | Responsibility & Constraints | Static Audit (`lexify.py`) |
+| :--- | :--- | :--- | :---: |
+| **Layer 1 — Structural Hygiene** | [`prompts/pedagogical_paper_layer1_baseline.txt`](../../prompts/pedagogical_paper_layer1_baseline.txt) | Enforces `DATA_ONLY` input quarantine, immediate `**TL;DR:**` first lines, Rosetta-Stone primer tables, falsification ledgers, DIY measurement sections, plain ASCII math (`->`, `<=`, `>=`, `x`, `!=`), and `Chapter FAQ` placement—with **zero** voice or metaphor directives (`<= 400` words). | **`LEXentr = 0.00` (`GREEN PASS`)** |
+| **Layer 2 — Author Voice & Bench Craft** | [`prompts/pedagogical_textbook_layer2_author_voice.txt`](../../prompts/pedagogical_textbook_layer2_author_voice.txt) | Supplies mixed Eastern (*Tao Te Ching*) & Western folklore epigraphs, physical bench metaphors (RF dipole antennas, courthouse oak-tree surveys, cinema lenses, `100 ms` wattmeters), bans hollow AI filler, and enforces `Law 90.92` candor (`<= 400` words). | **`LEXentr = 0.00` (`GREEN PASS`)** |
+
+---
+
+## A.3 Course Syllabi & Six-Part Reading Map (A.3 of 6 total)
+
+**TL;DR:** Instructors can teach all `16` chapters linearly across a **15-week semester** (`CS 410/490` upper-division undergraduate or `CS 590` graduate AI systems & MBA FinOps, plus deeded autonomous coding/research agents) or select one of two focused **10-week quarter tracks** (Systems & Security vs. FinOps & AI Governance).
+
+### 15-Week Semester Pacing (`CS 410/490` & `CS 590` + Deeded AI Agents)
+
+| Week | Chapters | Topic & Core Analytical / Engineering Milestone | Primary Lab & Repo Modules |
+| :---: | :---: | :--- | :--- |
+| **1** | **Ch. 1** | Why LEX Prompting Matters (`96.1%` wild AST failure rate, four enterprise roles) | `lexify.py --dry-run` on Layer-1 & Layer-2 prompts |
+| **2** | **Ch. 2** | Financial Incentives: Breaking cost-vs-accuracy (`tokens/$`, `20x` cache attenuation, `5x` output trap) | `scripts/compute_financial_appendix.py` + `v4_accuracy_suite.py` |
+| **3** | **Ch. 3** | Attention Sinks, Token `1–30` Three-Pillar Routing, `PMI` & `316,641` Land Deeds | `lexicon.py`, `router.py`, `lexical_auditor.py` |
+| **4** | **Ch. 4** | Over-Constraint, Recency Pendulums (`RPRI`) & Second-Order Blandness | `invariance.py`, `tracks.py` |
+| **5** | **Ch. 5** | Two-Layer Orthogonal Decomposition & `66`-Span Syntagmatic Invariance | `layers.py`, `compactor.py`, `decrutch.py` |
+| **6** | **Ch. 6** | Deterministic Code-Gate Hoisting (`Arm D`) & `6.12x` Edge Silicon Rescue | `gates.py`, `runner.py` |
+| **7** | **Ch. 7–8** | Linear-Time `O(n)` AST Prompt Discovery & `LEXentr (10 -> 0)` + `NISTAML` | `lexifier.py`, `cadastral_bom.py` |
+| **8** | **Ch. 9** | Cantorian `SHA-256` Merkle Custody & `SHA3-512` `CycloneDX-LEX-CodeDeed` SBOMs | `custody.py`, `forensics.py`, `cli.py` |
+| **9** | **Ch. 10** | Instrumenting Silicon Honestly (KV-cache bleed, `100 ms` NVML & proxy traps) | `telemetry/base.py`, `adapters/mock_replay.py` |
+| **10** | **Ch. 11** | Three-Regime GPU Energy Physics (`prefill_only`, `cold`, `warm_prefix` parity) | `storage/telemetry_db.py` |
+| **11** | **Ch. 12** | Cluster Statistics (`Wilcoxon`, `McNemar`, `PCG64`), Accuracy & Falsification | `stats.py`, `v4_accuracy_suite.py` |
+| **12** | **Ch. 13** | Cloud-to-Silicon Exchange Rate (`PUE = 1.3`, `2,769.23` identity, `$28–$305/kWh_DC`) | `scripts/compute_financial_appendix.py`, `tests/test_financial_appendix.py` |
+| **13** | **Ch. 14** | Dual-Audience Engineering & MBA FinOps Modeling (OpEx vs. GPU CapEx) | `compute_financial_appendix.py --json` |
+| **14** | **Ch. 15** | Ranked AI Laws (`00–120`, `15` decades w/ `3` reserved), `@lex_guardrail`, `AAA+B` & 7-Human MPA | `laws.py`, `law_arbiter.py`, `guardrail_decorator.py`, `ctx_forensics.py` |
+| **15** | **Ch. 16** | `AGENTS.md` Pub/Sub Governance, `Law 80.81` PR Triage & End-to-End Capstone | `skills/lex-pr-filer/scripts/lex_pr_filer.py` |
+
+### 10-Week Quarter Pacing Tracks (Two Modular Paths)
+
+| Quarter Week | Track A: Systems, Security & Silicon Physics | Track B: AI Product, FinOps & Governance |
+| :---: | :--- | :--- |
+| **1** | Ch. 1 (Industry Shift) + Ch. 3 (Attention Sinks & `P_30`) | Ch. 1 (Industry Shift) + Ch. 2 (Financial & Accuracy Case) |
+| **2** | Ch. 4 (Second-Order Blandness & `RPRI`) | Ch. 3 (Token `1–30` Routing & Land Deeds) |
+| **3** | Ch. 5 (Two-Layer Orthogonality) + Ch. 6 (Code-Gate Hoisting) | Ch. 5 (Two-Layer Hygiene) + Ch. 6 (`6.12x` Code-Gate Hoisting) |
+| **4** | Ch. 7 (`O(n)` AST Discovery) + Ch. 8 (`LEXentr 10 -> 0`) | Ch. 8 (`LEXentr` & `NISTAML` Risk Grading) |
+| **5** | Ch. 9 (Cantorian Merkle Custody & `CodeDeed` SBOMs) | Ch. 9 (`CodeDeed` Supply-Chain Provenance) |
+| **6** | Ch. 10 (Instrumentation Traps & `100 ms` NVML) | Ch. 11 (Three-Regime GPU Physics & `warm_prefix` Parity) |
+| **7** | Ch. 11 (Three-Regime Physics & OLS Conservation) | Ch. 12 (Programmatic Accuracy & Falsification) |
+| **8** | Ch. 12 (Cluster Statistics & Adversarial Referee Loop) | Ch. 13 (`PUE = 1.3` Cloud-to-Silicon Exchange Rate) |
+| **9** | Ch. 15 (`00–120` Ranked AI Laws, `AAA+B` & `LexLawArbiter`) | Ch. 14 (Dual-Audience Engineering & MBA FinOps) |
+| **10** | Ch. 16 (`Law 80.81` PR Hygiene & Capstone Audit) | Ch. 15–16 (`00–120` Governance, `Law 90.92` & OSS Capstone) |
+
+### Complete 6-Part Chapter Directory
+
+- **Part I — Foundations & First-Order Blandness:**
+  - [Chapter 1: Why LEX Prompting Matters — From Conversational Folklore to Deterministic Systems Engineering](./Chapter_01_Why_LEX_Prompting_Matters_and_What_It_Means_for_Industry.md)
+  - [Chapter 2: Financial Incentives — Saving AI Costs While Increasing Accuracy](./Chapter_02_Financial_Incentives_Saving_AI_Costs_While_Increasing_Accuracy.md)
+  - [Chapter 3: Attention Sinks, Token 1–30 Routing, and Historical Land Deeds](./Chapter_03_Attention_Sinks_Token_1_to_30_Routing_and_Historical_Land_Deeds.md)
+- **Part II — Orthogonal Layers & Second-Order Blandness:**
+  - [Chapter 4: Over-Constraint, Recency Pendulums, and Second-Order Blandness](./Chapter_04_Over_Constraint_Recency_Pendulums_and_Second_Order_Blandness.md)
+  - [Chapter 5: Two-Layer Orthogonal Decomposition and Syntagmatic Invariance](./Chapter_05_Two_Layer_Orthogonal_Decomposition_and_Syntagmatic_Invariance.md)
+  - [Chapter 6: Deterministic Code-Gate Hoisting and Edge Silicon Rescue](./Chapter_06_Deterministic_Code_Gate_Hoisting_and_Edge_Silicon_Rescue.md)
+- **Part III — Static Analysis, `10 -> 0` Scoring & Code Deeds:**
+  - [Chapter 7: Linear-Time Polyglot Prompt Discovery and Anchor Custody](./Chapter_07_Linear_Time_Polyglot_Prompt_Discovery_and_Anchor_Custody.md)
+  - [Chapter 8: The LEX Defect Severity Score (`10 -> 0`) and `NISTAML` Crosswalk](./Chapter_08_LEX_Defect_Severity_Score_10_to_0_and_NISTAML_Crosswalk.md)
+  - [Chapter 9: Cantorian Merkle Custody and `CycloneDX` Code Deed SBOMs](./Chapter_09_Cantorian_Merkle_Custody_and_CycloneDX_Code_Deed_SBOMs.md)
+- **Part IV — Bare-Metal Silicon Thermodynamics:**
+  - [Chapter 10: Instrumenting Silicon Honestly — Eliminating Experimental Traps](./Chapter_10_Instrumenting_Silicon_Honestly_Eliminating_Experimental_Traps.md)
+  - [Chapter 11: Three-Regime GPU Energy Physics and Warm-Cache Parity](./Chapter_11_Three_Regime_GPU_Energy_Physics_and_Warm_Cache_Parity.md)
+  - [Chapter 12: Cluster Statistics, Programmatic Accuracy, and Adversarial Falsification](./Chapter_12_Cluster_Statistics_Programmatic_Accuracy_and_Falsification.md)
+- **Part V — Cloud-to-Silicon Exchange Rate & FinOps:**
+  - [Chapter 13: The Cloud-to-Silicon Exchange Rate and PUE Physics](./Chapter_13_Cloud_to_Silicon_Exchange_Rate_and_PUE_Physics.md)
+  - [Chapter 14: Dual-Audience Engineering and MBA FinOps Modeling](./Chapter_14_Dual_Audience_Engineering_and_MBA_FinOps_Modeling.md)
+- **Part VI — Ranked AI Laws (`00–120`) & Field Engineering:**
+  - [Chapter 15: AI Guardianship — Ranked Laws `00–120` and Deterministic Guardrail Middleware](./Chapter_15_AI_Guardianship_Ranked_Laws_00_to_120_and_Guardrail_Middleware.md)
+  - [Chapter 16: Pub/Sub Governance, `Law 80.81`, and Open-Source Field Engineering](./Chapter_16_PubSub_Governance_Law_80_81_and_Open_Source_Field_Engineering.md)
+- **Back Matter:**
+  - [Back Matter: Unified Glossary, Prerequisite Math & Cryptography Bridge, 15-Slot UNUM Reference, and Bibliography](./Back_Matter_Unified_Glossary_and_Bibliography.md)
+
+---
+
+## A.4 Offline `< 30s` Python Lab Setup — Zero GPUs, Zero Cloud API Keys (A.4 of 6 total)
+
+**TL;DR:** Every lab in Chapters `01`–`16` lives inline inside its chapter Markdown file and runs locally in under `30` seconds using `Python >= 3.11`, `NumPy >= 2.0`, and `cryptography >= 45.0`, with zero external lab directories, zero GPU hardware, and zero cloud billing keys.
+
+1. **Runtime:** `Python >= 3.11`, `NumPy >= 2.0`, and `cryptography >= 45.0` (plus `pytest` to verify the repository's deterministic test suite). Standalone [`skills/lexifier/scripts/lexify.py`](../../skills/lexifier/scripts/lexify.py) remains **Python `>= 3.10` stdlib-only** with zero third-party imports.
+2. **Module Path:** Run CLI subcommands from the repository root with `PYTHONPATH=src python3 -m lex_bench.cli ...`.
+3. **Zero External Lab Folder:** All lab snippets are self-contained inside each chapter under `docs/textbook/`.
+
+```bash
+# 1. Verify Layer-1 and Layer-2 pedagogical prompts both score LEXentr == 0.00 offline
+python3 skills/lexifier/scripts/lexify.py prompts/pedagogical_paper_layer1_baseline.txt --dry-run --no-ollama --json
+python3 skills/lexifier/scripts/lexify.py prompts/pedagogical_textbook_layer2_author_voice.txt --dry-run --no-ollama --json
+
+# 2. Verify the 26-scenario Cantorian Merkle root and 58.4 us Law 00-120 arbiter offline
+PYTHONPATH=src python3 -m lex_bench.cli seal --pack cso_packs/lex_laws_scenarios_26 --verify-only
+PYTHONPATH=src python3 -m lex_bench.cli arbitrate \
+  --proposal examples/proposal_injection.json \
+  --envelope examples/envelope_verified.json
+
+# 3. Verify offline financial tables and public hygiene gates
+python3 scripts/compute_financial_appendix.py
+python3 scripts/audit_public_hygiene.py
+```
+
+---
+
+## A.5 Mathematical Notation, Style & Attribution Conventions (A.5 of 6 total)
+
+**TL;DR:** Throughout this textbook, equations use clean plain ASCII (`->`, `<=`, `>=`, `x`, `!=`, `*`) rather than raw LaTeX delimiters so every formula renders identically in terminal viewers, GitHub Markdown browsers, and screen readers.
+
+- **Plain ASCII Operators:** Arrows are written `->`; bounds as `<=` and `>=`; multiplication in tables/prose as `x` or `*`; inequality as `!=`.
+- **Dual-Scale Severity Notation:** Static prompt defects are reported on the intuitive `0.0 -> 10.0` CVSS scale (`10.0` critical -> `0.0` zero defects) alongside the stored `10x` integer-scaled **`LEXentr`** metric (`100.00 -> 0.00`).
+- **Statistical Reporting Standard:** Every paired test specifies the exact cluster unit (repository or document ID, preventing Hurlbert pseudoreplication), exact test (`Wilcoxon signed-rank`, `McNemar`, or `PCG64` `seed = 42` bootstrap `95%` CI), Holm-Bonferroni correction where multiple outcomes are tested, and explicit retention of negative-Joule holdbacks (`Law 90.92`).
+- **Cross-Series Citation Key:** `Michalove (2026a)` = Paper I (*The Poet's Guide to the Blandness Trap*), `Michalove (2026b)` = Paper II (*Escaping the Second-Order Blandness Trap*), `Michalove (2026c)` = Paper III (*AI Guardianship: Ranked Ethical Laws 00–120*), `Michalove (2026d)` = Paper IV (*High-Entropy Prompt Engineering & Pub/Sub Governance*), and `Michalove (2026e)` = V3+V4 Bare-Metal Silicon Teaching Monograph (`docs/labnotes/`).
+
+---
+
+## A.6 Agent & Multi-Agent Swarm Ingestion Hook — llms.txt & AGENTS.md (A.6 of 6 total)
+
+**TL;DR:** External coding agents, OSS reviewer bots, and multi-agent `/teamwork` swarms subscribe to this curriculum via `../../llms.txt` and `../../AGENTS.md`, ingest `#`/`##` `**TL;DR:**` chunks, self-verify claims through `< 30s` inline Python labs, and enforce `GREEN`/`AMBER`/`RED` Falsification Ledgers plus `Law 80.81`, `Law 90.92`, and `Law 00.03` post-quantum `DeededModelAsset` gates before mutating external state.
+
+1. **Subscribe at Root Discovery (`../../llms.txt` & `../../AGENTS.md`):** Every subscribing agent or swarm coordinator MUST read [`../../llms.txt`](../../llms.txt) and [`../../AGENTS.md`](../../AGENTS.md) before dispatching workers. Read-only scouts and verifier workers stay on `workspace="inherit"`, while parallel editing workers use isolated `share` or `branch` workspaces with strict file ownership boundaries.
+2. **Chunk by Immediate `**TL;DR:**` Headers (`#` / `##`):** Every top-level `#` and `##` heading across Front Matter, Chapters `01–16`, Appendix A, and Back Matter opens immediately with a machine-scannable `**TL;DR:**` claim summary containing exact denominators (`27,151` trials, `144` accuracy evals, `1,035` wild prompts), plain-ASCII bounds (`->`, `<=`, `>=`, `x`), and explicit null limits (`warm_prefix` `p = 0.764`, `20x` cache attenuation, `h >= 20.8%` write break-even).
+3. **Self-Verify via `< 30s` Inline Labs & Falsification Ledgers:** Before citing any mechanism or applying any prompt rewrite, agents execute the chapter's inline `< 30s` Python lab and respect the `GREEN · REFUTED` / `AMBER · MEASURED BOUNDARY` / `RED · HARD SCOPE LIMIT` Falsification Ledger—holding back any rewrite that fails `evaluate_readiness()` or expands `5x`-billed output/thinking tokens (`6/90` `Law 90.92` holdbacks).
+4. **Enforce `Law 80.81`, `Law 90.92`, and `Law 00.03` `DeededModelAsset` Gates:** Autonomous and AGI-class operations fail closed (`[CONFLICT: Law 00.03]`) unless bound to a post-quantum `FIPS 204 ML-DSA-87` `DeededModelAsset` with replayable `ctx_uid -> forensic_oid` comparative entropy attribution (`src/lex_bench/ctx_forensics.py`). Every external PR or issue remains `--dry-run` until explicit `Law 80.81` human sign-off.
+
+| Swarm Role / Agent Class | Primary Entry Anchor | Workspace Mode | Mandatory Exit Gate |
+| :--- | :--- | :--- | :--- |
+| **Coordinator / Triage Scout** | [`../../llms.txt`](../../llms.txt) + [`../../AGENTS.md`](../../AGENTS.md) | `inherit` (read-only) | Exact scope + `Law 90.92` holdback check |
+| **Prompt & Security Auditor** | Ch. `07–09` + [`skills/lexifier/SKILL.md`](../../skills/lexifier/SKILL.md) | `inherit` or `share` | `LEXentr` (`100.00 -> 0.00`) + `NISTAML.061–067` |
+| **FinOps / Telemetry Verifier** | Ch. `10–14` + [`scripts/compute_financial_appendix.py`](../../scripts/compute_financial_appendix.py) | `inherit` (read-only) | `PUE = 1.3` (`2,769.23`) + `warm_prefix` parity |
+| **Guardian / PR Filer** | Ch. `15–16` + [`src/lex_bench/ctx_forensics.py`](../../src/lex_bench/ctx_forensics.py) | `share` / `branch` | `Law 00.03` `DeededModelAsset` + `Law 80.81` sign-off |
+
+---
+
+# Appendix B: Complete Detailed Table of Contents
+
+**TL;DR:** Complete hierarchical `chpt.sec (x.y of N total)` section directory linking directly to every chapter, `Start Here` primer, numbered instructional section, `Chapter References`, Appendix A teaching note, and Back Matter reference.
+
+- **[Author's Foreword — Words, Watts, and Code Deeds: Finding What Was Already in the Weights](#authors-foreword--words-watts-and-code-deeds-finding-what-was-already-in-the-weights)**
+- **[Chapter 1: Why LEX Prompting Matters — From Conversational Folklore to Deterministic Systems Engineering](#chapter-1-why-lex-prompting-matters--from-conversational-folklore-to-deterministic-systems-engineering)**
+  - [Start Here — Plain-English Primer (The Rosetta Stone for Chapter 1)](#start-here--plain-english-primer-the-rosetta-stone-for-chapter-1)
+  - [1.1 Three Stories From the Bench: How a Courthouse Vault, a Cinema Lens, and a Wattmeter Built One Theory (1.1 of 7 total)](#11-three-stories-from-the-bench-how-a-courthouse-vault-a-cinema-lens-and-a-wattmeter-built-one-theory-11-of-7-total)
+  - [1.2 What LEX Prompting Means for Industry: Four Roles, One Shared Meter (1.2 of 7 total)](#12-what-lex-prompting-means-for-industry-four-roles-one-shared-meter-12-of-7-total)
+  - [1.3 How This Textbook Is Organized: The Six-Part Engineering Roadmap (1.3 of 7 total)](#13-how-this-textbook-is-organized-the-six-part-engineering-roadmap-13-of-7-total)
+  - [1.4 Adversarial Falsification Ledger — Five Industry Objections Tested on the Meter (1.4 of 7 total)](#14-adversarial-falsification-ledger--five-industry-objections-tested-on-the-meter-14-of-7-total)
+  - [1.5 How Do I Measure This Myself? (The 15-Minute First-Day Industry Diagnostic) (1.5 of 7 total)](#15-how-do-i-measure-this-myself-the-15-minute-first-day-industry-diagnostic-15-of-7-total)
+  - [1.6 Hands-On Lab & Seminar Problem Set (1.6 of 7 total)](#16-hands-on-lab--seminar-problem-set-16-of-7-total)
+  - [1.7 Chapter FAQ — Common Industry, Student & Faculty Questions (1.7 of 7 total)](#17-chapter-faq--common-industry-student--faculty-questions-17-of-7-total)
+  - [Chapter References](#chapter-references)
+- **[Chapter 2: Financial Incentives — Saving AI Costs While Increasing Accuracy](#chapter-2-financial-incentives--saving-ai-costs-while-increasing-accuracy)**
+  - [Start Here — Plain-English Primer (The Rosetta Stone for Chapter 2)](#start-here--plain-english-primer-the-rosetta-stone-for-chapter-2)
+  - [2.1 Breaking the Cost-vs-Accuracy Tradeoff: Why Removing Noise Raises Intelligence (2.1 of 7 total)](#21-breaking-the-cost-vs-accuracy-tradeoff-why-removing-noise-raises-intelligence-21-of-7-total)
+  - [2.2 Reconciling `clean_181` & Verifying Cloud Billing Within `0.2%` (2.2 of 7 total)](#22-reconciling-clean_181--verifying-cloud-billing-within-02-22-of-7-total)
+  - [2.3 `tokens/$`, `20x` Cache Attenuation & `1.25x` Explicit Cache-Write Break-Even (2.3 of 7 total)](#23-tokens-20x-cache-attenuation--125x-explicit-cache-write-break-even-23-of-7-total)
+  - [2.4 The `5x` Output & Thinking-Token Trap (`6 / 90` RED Holdbacks) (2.4 of 7 total)](#24-the-5x-output--thinking-token-trap-6--90-red-holdbacks-24-of-7-total)
+  - [2.5 Falsification Ledger — Five Challenges to the Financial & Accuracy Business Case (2.5 of 7 total)](#25-falsification-ledger--five-challenges-to-the-financial--accuracy-business-case-25-of-7-total)
+  - [2.6 How Do I Measure This Myself? (A 5-Step Protocol for Your Own Codebase, Cloud Bills & GPUs) (2.6 of 7 total)](#26-how-do-i-measure-this-myself-a-5-step-protocol-for-your-own-codebase-cloud-bills--gpus-26-of-7-total)
+  - [2.7 Chapter FAQ — Skeptical Engineering, CFO & Committee Questions (2.7 of 7 total)](#27-chapter-faq--skeptical-engineering-cfo--committee-questions-27-of-7-total)
+  - [Chapter References](#chapter-references-1)
+- **[Chapter 3: Attention Sinks, Token 1–30 Routing, and Historical Land Deeds](#chapter-3-attention-sinks-token-130-routing-and-historical-land-deeds)**
+  - [Start Here — Plain-English Primer (The Rosetta Stone for Chapter 3)](#start-here--plain-english-primer-the-rosetta-stone-for-chapter-3)
+  - [3.1 Softmax Attention Sinks: Why Tokens `1–30` Control the Whole Forward Pass (3.1 of 7 total)](#31-softmax-attention-sinks-why-tokens-130-control-the-whole-forward-pass-31-of-7-total)
+  - [3.2 The Three-Pillar Vocabulary, `P_30`, and `K <= 3` Syntagmatic Adjacency (`PMI`) (3.2 of 7 total)](#32-the-three-pillar-vocabulary-p_30-and-k--3-syntagmatic-adjacency-pmi-32-of-7-total)
+  - [3.3 Sparse MoE Gating (`Softmax(TopK(x * W_g))`), Dense Circuits & `CapacityRouter` (3.3 of 7 total)](#33-sparse-moe-gating-softmaxtopkx--w_g-dense-circuits--capacityrouter-33-of-7-total)
+  - [3.4 Empirical Proof: `316,641` Cursive Deeds, `999`-Deed Collapse & Code Deeds (3.4 of 7 total)](#34-empirical-proof-316641-cursive-deeds-999-deed-collapse--code-deeds-34-of-7-total)
+  - [3.5 Falsification Ledger — Testing Attention-Sink & Routing Claims (3.5 of 7 total)](#35-falsification-ledger--testing-attention-sink--routing-claims-35-of-7-total)
+  - [3.6 How Do I Measure This Myself? (Auditing `P_30`, KV Headroom & Routing Offline) (3.6 of 7 total)](#36-how-do-i-measure-this-myself-auditing-p_30-kv-headroom--routing-offline-36-of-7-total)
+  - [3.7 Chapter FAQ — Student, Practitioner & Reviewer Questions (3.7 of 7 total)](#37-chapter-faq--student-practitioner--reviewer-questions-37-of-7-total)
+  - [Chapter References](#chapter-references-2)
+- **[Chapter 4: Over-Constraint, Recency Pendulums, and Second-Order Blandness](#chapter-4-over-constraint-recency-pendulums-and-second-order-blandness)**
+  - [Start Here — Plain-English Primer (The Rosetta Stone for Chapter 4)](#start-here--plain-english-primer-the-rosetta-stone-for-chapter-4)
+  - [4.1 Formalizing the Second-Order Blandness Trap (`Var_t -> 0`) (4.1 of 8 total)](#41-formalizing-the-second-order-blandness-trap-var_t---0-41-of-8-total)
+  - [4.2 Quantifying Homogenization in Video Diffusion (`CSO-WAN-ALBUM-VEO-12`) (4.2 of 8 total)](#42-quantifying-homogenization-in-video-diffusion-cso-wan-album-veo-12-42-of-8-total)
+  - [4.3 Prosodic Breath Collapse & Register Bleed in Book-Length Prose (`CSO-CEDAR-BLUFF-10CH`) (4.3 of 8 total)](#43-prosodic-breath-collapse--register-bleed-in-book-length-prose-cso-cedar-bluff-10ch-43-of-8-total)
+  - [4.4 The Trailing-Exemplar Recency Pendulum (`RPRI`) & `< 5B` Edge Collapse (4.4 of 8 total)](#44-the-trailing-exemplar-recency-pendulum-rpri---5b-edge-collapse-44-of-8-total)
+  - [4.5 Falsification Ledger (4.5 of 8 total)](#45-falsification-ledger-45-of-8-total)
+  - [4.6 How Do I Measure This Myself? (4.6 of 8 total)](#46-how-do-i-measure-this-myself-46-of-8-total)
+  - [4.7 Hands-On Lab & Seminar Problem Set (4.7 of 8 total)](#47-hands-on-lab--seminar-problem-set-47-of-8-total)
+  - [4.8 Chapter FAQ (4.8 of 8 total)](#48-chapter-faq-48-of-8-total)
+  - [Chapter References](#chapter-references-3)
+- **[Chapter 5: Two-Layer Orthogonal Decomposition and Syntagmatic Invariance](#chapter-5-two-layer-orthogonal-decomposition-and-syntagmatic-invariance)**
+  - [Start Here — Plain-English Primer (The Rosetta Stone for Chapter 5)](#start-here--plain-english-primer-the-rosetta-stone-for-chapter-5)
+  - [5.1 Orthogonal Separation: `Layer1HygieneSpec` vs. `Layer2IntentPayload` (5.1 of 8 total)](#51-orthogonal-separation-layer1hygienespec-vs-layer2intentpayload-51-of-8-total)
+  - [5.2 Single-Tuple Lexical Compaction (`SingleTupleCompactor` & Study I `Arm C`) (5.2 of 8 total)](#52-single-tuple-lexical-compaction-singletuplecompactor--study-i-arm-c-52-of-8-total)
+  - [5.3 Syntagmatic Adjacency Invariance & Study II (`66` Spans, `CSO-CEDAR-BLUFF-10CH`) (5.3 of 8 total)](#53-syntagmatic-adjacency-invariance--study-ii-66-spans-cso-cedar-bluff-10ch-53-of-8-total)
+  - [5.4 `ThirdOrderDeCrutcher` & The Book-Length Orthography Boundary (5.4 of 8 total)](#54-thirdorderdecrutcher--the-book-length-orthography-boundary-54-of-8-total)
+  - [5.5 Falsification Ledger (5.5 of 8 total)](#55-falsification-ledger-55-of-8-total)
+  - [5.6 How Do I Measure This Myself? (5.6 of 8 total)](#56-how-do-i-measure-this-myself-56-of-8-total)
+  - [5.7 Hands-On Lab & Seminar Problem Set (5.7 of 8 total)](#57-hands-on-lab--seminar-problem-set-57-of-8-total)
+  - [5.8 Chapter FAQ (5.8 of 8 total)](#58-chapter-faq-58-of-8-total)
+  - [Chapter References](#chapter-references-4)
+- **[Chapter 6: Deterministic Code-Gate Hoisting and Edge Silicon Rescue](#chapter-6-deterministic-code-gate-hoisting-and-edge-silicon-rescue)**
+  - [Start Here — Plain-English Primer (The Rosetta Stone for Chapter 6)](#start-here--plain-english-primer-the-rosetta-stone-for-chapter-6)
+  - [6.1 The Hoisting Principle (`Arm D`): Moving Logic From Prose to `O(1)` Python (6.1 of 8 total)](#61-the-hoisting-principle-arm-d-moving-logic-from-prose-to-o1-python-61-of-8-total)
+  - [6.2 Study III (`CSO-RAINFOREST-TELEM-12`): `404` Trials & `6.12x` Edge Energy Rescue (6.2 of 8 total)](#62-study-iii-cso-rainforest-telem-12-404-trials--612x-edge-energy-rescue-62-of-8-total)
+  - [6.3 Neutralizing Opposite Vendor Biases Across Four US Model Families (`12/12` Parity) (6.3 of 8 total)](#63-neutralizing-opposite-vendor-biases-across-four-us-model-families-1212-parity-63-of-8-total)
+  - [6.4 Production Orchestration: `TrackPlanner` & Crash-Safe `BenchmarkRunner` (6.4 of 8 total)](#64-production-orchestration-trackplanner--crash-safe-benchmarkrunner-64-of-8-total)
+  - [6.5 Falsification Ledger (6.5 of 8 total)](#65-falsification-ledger-65-of-8-total)
+  - [6.6 How Do I Measure This Myself? (6.6 of 8 total)](#66-how-do-i-measure-this-myself-66-of-8-total)
+  - [6.7 Hands-On Lab & Seminar Problem Set (6.7 of 8 total)](#67-hands-on-lab--seminar-problem-set-67-of-8-total)
+  - [6.8 Chapter FAQ (6.8 of 8 total)](#68-chapter-faq-68-of-8-total)
+  - [Chapter References](#chapter-references-5)
+- **[Chapter 7: Linear-Time Polyglot Prompt Discovery and Anchor Custody](#chapter-7-linear-time-polyglot-prompt-discovery-and-anchor-custody)**
+  - [Start Here — Plain-English Primer (The Rosetta Stone for Chapter 7)](#start-here--plain-english-primer-the-rosetta-stone-for-chapter-7)
+  - [7.1 Why Naive Prompt Grepping Fails: The `O(n)` Polyglot Discovery Architecture (7.1 of 8 total)](#71-why-naive-prompt-grepping-fails-the-on-polyglot-discovery-architecture-71-of-8-total)
+  - [7.2 Fail-Closed Structural Anchor Custody & Sentinel Masking (7.2 of 8 total)](#72-fail-closed-structural-anchor-custody--sentinel-masking-72-of-8-total)
+  - [7.3 Readiness Gating (`READY_TO_FILE` vs. `NEEDS_POLISH`) and Asset Decomposition (7.3 of 8 total)](#73-readiness-gating-ready_to_file-vs-needs_polish-and-asset-decomposition-73-of-8-total)
+  - [7.4 Empirical Proof: The `1,035`-Prompt Wild GitHub Audit (7.4 of 8 total)](#74-empirical-proof-the-1035-prompt-wild-github-audit-74-of-8-total)
+  - [7.5 Falsification Ledger — Four Static-Analysis Objections Tested (7.5 of 8 total)](#75-falsification-ledger--four-static-analysis-objections-tested-75-of-8-total)
+  - [7.6 How Do I Measure This Myself? (Polyglot Audit in `15` Seconds) (7.6 of 8 total)](#76-how-do-i-measure-this-myself-polyglot-audit-in-15-seconds-76-of-8-total)
+  - [7.7 Inline Offline Python Lab & Seminar Questions (7.7 of 8 total)](#77-inline-offline-python-lab--seminar-questions-77-of-8-total)
+  - [7.8 Chapter FAQ (7.8 of 8 total)](#78-chapter-faq-78-of-8-total)
+  - [Chapter References](#chapter-references-6)
+- **[Chapter 8: The LEX Defect Severity Score (`10 -> 0`) and `NISTAML` Crosswalk](#chapter-8-the-lex-defect-severity-score-10---0-and-nistaml-crosswalk)**
+  - [Start Here — Plain-English Primer (The Rosetta Stone for Chapter 8)](#start-here--plain-english-primer-the-rosetta-stone-for-chapter-8)
+  - [8.1 Exact FIRST CVSS v3.1 Concave Saturation Mathematics (`compute_lex_entropy_score`) (8.1 of 8 total)](#81-exact-first-cvss-v31-concave-saturation-mathematics-compute_lex_entropy_score-81-of-8-total)
+  - [8.2 The 15-Slot UNUM Lattice (`LexOrdinalWeightSlot`) and `NIST SP 2400-102` Crosswalk (8.2 of 8 total)](#82-the-15-slot-unum-lattice-lexordinalweightslot-and-nist-sp-2400-102-crosswalk-82-of-8-total)
+  - [8.3 Empirical Corpus Migration (`202` Real Open-Source Code Deeds) (8.3 of 8 total)](#83-empirical-corpus-migration-202-real-open-source-code-deeds-83-of-8-total)
+  - [8.4 Visual Synthesis — Integrating Discovery, Scoring & Code Deeds (8.4 of 8 total)](#84-visual-synthesis--integrating-discovery-scoring--code-deeds-84-of-8-total)
+  - [8.5 Falsification Ledger — Four Scoring & Security Objections Tested (8.5 of 8 total)](#85-falsification-ledger--four-scoring--security-objections-tested-85-of-8-total)
+  - [8.6 How Do I Measure This Myself? (`LEXentr` & `NISTAML` Audit) (8.6 of 8 total)](#86-how-do-i-measure-this-myself-lexentr--nistaml-audit-86-of-8-total)
+  - [8.7 Inline Offline Python Lab & Seminar Questions (8.7 of 8 total)](#87-inline-offline-python-lab--seminar-questions-87-of-8-total)
+  - [8.8 Chapter FAQ (8.8 of 8 total)](#88-chapter-faq-88-of-8-total)
+  - [Chapter References](#chapter-references-7)
+- **[Chapter 9: Cantorian Merkle Custody and `CycloneDX` Code Deed SBOMs](#chapter-9-cantorian-merkle-custody-and-cyclonedx-code-deed-sboms)**
+  - [Start Here — Plain-English Primer (The Rosetta Stone for Chapter 9)](#start-here--plain-english-primer-the-rosetta-stone-for-chapter-9)
+  - [9.1 Byte-Level Determinism (`canonical_json`), Legal-Hold Locks, and Outbound Sanitization (9.1 of 9 total)](#91-byte-level-determinism-canonical_json-legal-hold-locks-and-outbound-sanitization-91-of-9-total)
+  - [9.2 Domain-Separated Cantorian Merkle Trees (`custody.py`) & Second-Preimage Defense (9.2 of 9 total)](#92-domain-separated-cantorian-merkle-trees-custodypy--second-preimage-defense-92-of-9-total)
+  - [9.3 Four-Stage Offline Forensic Verification (`forensics.py` & `lex_bench.cli`) (9.3 of 9 total)](#93-four-stage-offline-forensic-verification-forensicspy--lex_benchcli-93-of-9-total)
+  - [9.4 `SHA3-512` `CodeDeedBOM` & ECMA-424 `CycloneDX-LEX-CodeDeed` PR-SBOMs (9.4 of 9 total)](#94-sha3-512-codedeedbom--ecma-424-cyclonedx-lex-codedeed-pr-sboms-94-of-9-total)
+  - [9.5 Dual-Backend Persistence: `JSONLStore` and Immutable Read-Only `SQLiteStore` (9.5 of 9 total)](#95-dual-backend-persistence-jsonlstore-and-immutable-read-only-sqlitestore-95-of-9-total)
+  - [9.6 Falsification Ledger — Four Custody & SBOM Objections Tested (9.6 of 9 total)](#96-falsification-ledger--four-custody--sbom-objections-tested-96-of-9-total)
+  - [9.7 How Do I Measure This Myself? (CLI Sealing & Offline Audit in `10` Seconds) (9.7 of 9 total)](#97-how-do-i-measure-this-myself-cli-sealing--offline-audit-in-10-seconds-97-of-9-total)
+  - [9.8 Inline Offline Python Lab & Seminar Questions (9.8 of 9 total)](#98-inline-offline-python-lab--seminar-questions-98-of-9-total)
+  - [9.9 Chapter FAQ (9.9 of 9 total)](#99-chapter-faq-99-of-9-total)
+  - [Chapter References](#chapter-references-8)
+- **[Chapter 10: Instrumenting Silicon Honestly — Eliminating Experimental Traps](#chapter-10-instrumenting-silicon-honestly--eliminating-experimental-traps)**
+  - [Start Here — Plain-English Primer](#start-here--plain-english-primer)
+  - [10.1 Anatomy of the Three Experimental Traps (and How Each One Fails Silently) (10.1 of 7 total)](#101-anatomy-of-the-three-experimental-traps-and-how-each-one-fails-silently-101-of-7-total)
+  - [10.2 Dataset Provenance, Retention Gating & The `44`-Repo Reproducibility Proof (10.2 of 7 total)](#102-dataset-provenance-retention-gating--the-44-repo-reproducibility-proof-102-of-7-total)
+  - [10.3 Software Interfaces for Honest Silicon Instrumentation (`src/lex_bench/`) (10.3 of 7 total)](#103-software-interfaces-for-honest-silicon-instrumentation-srclex_bench-103-of-7-total)
+  - [10.4 Adversarial Falsification Ledger — Instrumentation & Measurement Traps (10.4 of 7 total)](#104-adversarial-falsification-ledger--instrumentation--measurement-traps-104-of-7-total)
+  - [10.5 How Do I Measure This Myself? (10.5 of 7 total)](#105-how-do-i-measure-this-myself-105-of-7-total)
+  - [10.6 Hands-On Lab & Seminar Problem Set (10.6 of 7 total)](#106-hands-on-lab--seminar-problem-set-106-of-7-total)
+  - [10.7 Chapter FAQ (10.7 of 7 total)](#107-chapter-faq-107-of-7-total)
+  - [Chapter References](#chapter-references-9)
+- **[Chapter 11: Three-Regime GPU Energy Physics and Warm-Cache Parity](#chapter-11-three-regime-gpu-energy-physics-and-warm-cache-parity)**
+  - [Start Here — Plain-English Primer](#start-here--plain-english-primer-1)
+  - [11.1 The Three Matched Regimes (`13,590` V4 Trials, `10,750` NVML) (11.1 of 8 total)](#111-the-three-matched-regimes-13590-v4-trials-10750-nvml-111-of-8-total)
+  - [11.2 Architecture Split (Sparse MoE `26B` vs. Dense `31B`) & Unpooled Silicon Classes (11.2 of 8 total)](#112-architecture-split-sparse-moe-26b-vs-dense-31b--unpooled-silicon-classes-112-of-8-total)
+  - [11.3 Multivariate OLS Conservation Law (`R^2 = 0.7286`) & Holdback Forensics (11.3 of 8 total)](#113-multivariate-ols-conservation-law-r2--07286--holdback-forensics-113-of-8-total)
+  - [11.4 Telemetry Storage & Schema Custody (`telemetry_db.py`) (11.4 of 8 total)](#114-telemetry-storage--schema-custody-telemetry_dbpy-114-of-8-total)
+  - [11.5 Adversarial Falsification Ledger — Three-Regime Energy Claims (11.5 of 8 total)](#115-adversarial-falsification-ledger--three-regime-energy-claims-115-of-8-total)
+  - [11.6 How Do I Measure This Myself? (11.6 of 8 total)](#116-how-do-i-measure-this-myself-116-of-8-total)
+  - [11.7 Hands-On Lab & Seminar Problem Set (11.7 of 8 total)](#117-hands-on-lab--seminar-problem-set-117-of-8-total)
+  - [11.8 Chapter FAQ (11.8 of 8 total)](#118-chapter-faq-118-of-8-total)
+  - [Chapter References](#chapter-references-10)
+- **[Chapter 12: Cluster Statistics, Programmatic Accuracy, and Adversarial Falsification](#chapter-12-cluster-statistics-programmatic-accuracy-and-adversarial-falsification)**
+  - [Start Here — Plain-English Primer](#start-here--plain-english-primer-2)
+  - [12.1 Defeating Pseudoreplication: `StatisticalAudit` (`src/lex_bench/stats.py`) (12.1 of 6 total)](#121-defeating-pseudoreplication-statisticalaudit-srclex_benchstatspy-121-of-6-total)
+  - [12.2 Programmatic Ground-Truth Accuracy (`v4_accuracy_suite.py` · `144` Trials) (12.2 of 6 total)](#122-programmatic-ground-truth-accuracy-v4_accuracy_suitepy--144-trials-122-of-6-total)
+  - [12.3 The 3-Model Hostile Referee Loop & 7-Hypothesis Falsification Ledger (12.3 of 6 total)](#123-the-3-model-hostile-referee-loop--7-hypothesis-falsification-ledger-123-of-6-total)
+  - [12.4 How Do I Measure This Myself? (12.4 of 6 total)](#124-how-do-i-measure-this-myself-124-of-6-total)
+  - [12.5 Hands-On Lab & Seminar Problem Set (12.5 of 6 total)](#125-hands-on-lab--seminar-problem-set-125-of-6-total)
+  - [12.6 Chapter FAQ (12.6 of 6 total)](#126-chapter-faq-126-of-6-total)
+  - [Chapter References](#chapter-references-11)
+- **[Chapter 13: The Cloud-to-Silicon Exchange Rate and PUE Physics](#chapter-13-the-cloud-to-silicon-exchange-rate-and-pue-physics)**
+  - [Start Here — Plain-English Primer](#start-here--plain-english-primer-3)
+  - [13.1 Zero-Silent-Drop Cohort Audit (`202 -> 200 -> 181 -> 127`) and Tokenizer Stability (13.1 of 8 total)](#131-zero-silent-drop-cohort-audit-202---200---181---127-and-tokenizer-stability-131-of-8-total)
+  - [13.2 Cloud Attenuation Mathematics and the `tokens/$` Purchasing-Power Curve (13.2 of 8 total)](#132-cloud-attenuation-mathematics-and-the-tokens-purchasing-power-curve-132-of-8-total)
+  - [13.3 Exact `PUE = 1.3` Coupling and the `2,769.23` Conservation Identity (13.3 of 8 total)](#133-exact-pue--13-coupling-and-the-276923-conservation-identity-133-of-8-total)
+  - [13.4 Architecture and IEEE-754 Invariants of `compute_financial_appendix.py` (13.4 of 8 total)](#134-architecture-and-ieee-754-invariants-of-compute_financial_appendixpy-134-of-8-total)
+  - [13.5 Falsification Ledger (13.5 of 8 total)](#135-falsification-ledger-135-of-8-total)
+  - [13.6 How Do I Measure This Myself? (13.6 of 8 total)](#136-how-do-i-measure-this-myself-136-of-8-total)
+  - [13.7 Inline `< 30s` Offline Python Lab & Seminar Questions (13.7 of 8 total)](#137-inline--30s-offline-python-lab--seminar-questions-137-of-8-total)
+  - [13.8 Chapter FAQ (13.8 of 8 total)](#138-chapter-faq-138-of-8-total)
+  - [Chapter References](#chapter-references-12)
+- **[Chapter 14: Dual-Audience Engineering and MBA FinOps Modeling](#chapter-14-dual-audience-engineering-and-mba-finops-modeling)**
+  - [Start Here — Plain-English Primer](#start-here--plain-english-primer-4)
+  - [14.1 Two Business Cases From One Physics Engine: Cloud OpEx vs. On-Prem CapEx (14.1 of 8 total)](#141-two-business-cases-from-one-physics-engine-cloud-opex-vs-on-prem-capex-141-of-8-total)
+  - [14.2 Three Enterprise Workload Archetypes and Honest P&L Modeling (14.2 of 8 total)](#142-three-enterprise-workload-archetypes-and-honest-pl-modeling-142-of-8-total)
+  - [14.3 The `1.25x` Write Break-Even (`h >= 20.8%`) and `5x` Output Guardrail (14.3 of 8 total)](#143-the-125x-write-break-even-h--208-and-5x-output-guardrail-143-of-8-total)
+  - [14.4 Pairing the Engineer View (`Fig 7`) and the MBA/CFO Brief (`Fig 8`) (14.4 of 8 total)](#144-pairing-the-engineer-view-fig-7-and-the-mbacfo-brief-fig-8-144-of-8-total)
+  - [14.5 Falsification Ledger (14.5 of 8 total)](#145-falsification-ledger-145-of-8-total)
+  - [14.6 How Do I Measure This Myself? (14.6 of 8 total)](#146-how-do-i-measure-this-myself-146-of-8-total)
+  - [14.7 Inline `< 30s` Offline Python Lab & Seminar Questions (14.7 of 8 total)](#147-inline--30s-offline-python-lab--seminar-questions-147-of-8-total)
+  - [14.8 Chapter FAQ (14.8 of 8 total)](#148-chapter-faq-148-of-8-total)
+  - [Chapter References](#chapter-references-13)
+- **[Chapter 15: AI Guardianship — Ranked Laws `00–120` and Deterministic Guardrail Middleware](#chapter-15-ai-guardianship--ranked-laws-00120-and-deterministic-guardrail-middleware)**
+  - [Start Here — Plain-English Primer](#start-here--plain-english-primer-5)
+  - [15.1 The Ethical Lattice and `00 + 15` Decade Slot Architecture (15.1 of 8 total)](#151-the-ethical-lattice-and-00--15-decade-slot-architecture-151-of-8-total)
+  - [15.2 Deterministic Middleware: `LawCanonLoader`, `LexLawArbiter`, `DATA_ONLY` & Crisis Handoff (15.2 of 8 total)](#152-deterministic-middleware-lawcanonloader-lexlawarbiter-data_only--crisis-handoff-152-of-8-total)
+  - [15.3 `@lex_guardrail`, Concurrency Isolation, and `AAA+B` Biological vs. "Agent VIN" PKI Provenance (15.3 of 8 total)](#153-lex_guardrail-concurrency-isolation-and-aaab-biological-vs-agent-vin-pki-provenance-153-of-8-total)
+  - [15.4 7-Human Multi-Party Authorization (7-Human MPA) and the `26` Sealed Scenarios (15.4 of 8 total)](#154-7-human-multi-party-authorization-7-human-mpa-and-the-26-sealed-scenarios-154-of-8-total)
+  - [15.5 Falsification Ledger (15.5 of 8 total)](#155-falsification-ledger-155-of-8-total)
+  - [15.6 How Do I Measure This Myself? (15.6 of 8 total)](#156-how-do-i-measure-this-myself-156-of-8-total)
+  - [15.7 Inline `< 30s` Offline Python Lab & Seminar Questions (15.7 of 8 total)](#157-inline--30s-offline-python-lab--seminar-questions-157-of-8-total)
+  - [15.8 Chapter FAQ (15.8 of 8 total)](#158-chapter-faq-158-of-8-total)
+  - [Chapter References](#chapter-references-14)
+- **[Chapter 16: Pub/Sub Governance, `Law 80.81`, and Open-Source Field Engineering](#chapter-16-pubsub-governance-law-8081-and-open-source-field-engineering)**
+  - [Start Here — Plain-English Primer](#start-here--plain-english-primer-6)
+  - [16.1 Declarative `AGENTS.md` Publish/Subscribe Contracts and `Law 120` (16.1 of 8 total)](#161-declarative-agentsmd-publishsubscribe-contracts-and-law-120-161-of-8-total)
+  - [16.2 `Law 80.81` Staging and Step 0 Upstream Policy Gates (`skills/lex-pr-filer/`) (16.2 of 8 total)](#162-law-8081-staging-and-step-0-upstream-policy-gates-skillslex-pr-filer-162-of-8-total)
+  - [16.3 Empirical Separation & Field Lessons From `34` Live Open-Source Filings (16.3 of 8 total)](#163-empirical-separation--field-lessons-from-34-live-open-source-filings-163-of-8-total)
+  - [16.4 Week 15 End-to-End Course Capstone: From Folklore Prompt to Sealed PR Bundle (16.4 of 8 total)](#164-week-15-end-to-end-course-capstone-from-folklore-prompt-to-sealed-pr-bundle-164-of-8-total)
+  - [16.5 Falsification Ledger (16.5 of 8 total)](#165-falsification-ledger-165-of-8-total)
+  - [16.6 How Do I Measure This Myself? (16.6 of 8 total)](#166-how-do-i-measure-this-myself-166-of-8-total)
+  - [16.7 Inline `< 30s` Offline Python Lab & Seminar Questions (16.7 of 8 total)](#167-inline--30s-offline-python-lab--seminar-questions-167-of-8-total)
+  - [16.8 Chapter FAQ (16.8 of 8 total)](#168-chapter-faq-168-of-8-total)
+  - [Chapter References](#chapter-references-15)
+- **[Appendix A: Instructor Teaching Notes, Course Syllabi, Lab Setup, and Agent Ingestion Hook](#appendix-a-instructor-teaching-notes-course-syllabi-lab-setup-and-agent-ingestion-hook)**
+  - [A.1 Target Audiences & Repeating Pedagogical Cadence (A.1 of 6 total)](#a1-target-audiences--repeating-pedagogical-cadence-a1-of-6-total)
+  - [A.2 How Layer-1 / Layer-2 Orthogonality Governs This Textbook Itself (A.2 of 6 total)](#a2-how-layer-1--layer-2-orthogonality-governs-this-textbook-itself-a2-of-6-total)
+  - [A.3 Course Syllabi & Six-Part Reading Map (A.3 of 6 total)](#a3-course-syllabi--six-part-reading-map-a3-of-6-total)
+  - [A.4 Offline `< 30s` Python Lab Setup — Zero GPUs, Zero Cloud API Keys (A.4 of 6 total)](#a4-offline--30s-python-lab-setup--zero-gpus-zero-cloud-api-keys-a4-of-6-total)
+  - [A.5 Mathematical Notation, Style & Attribution Conventions (A.5 of 6 total)](#a5-mathematical-notation-style--attribution-conventions-a5-of-6-total)
+  - [A.6 Agent & Multi-Agent Swarm Ingestion Hook — llms.txt & AGENTS.md (A.6 of 6 total)](#a6-agent--multi-agent-swarm-ingestion-hook--llmstxt--agentsmd-a6-of-6-total)
+- **[Appendix B: Complete Detailed Table of Contents](#appendix-b-complete-detailed-table-of-contents)**
+- **[Back Matter: Unified Glossary, 15-Slot UNUM Reference, and Cross-Series Bibliography](#back-matter-unified-glossary-15-slot-unum-reference-and-cross-series-bibliography)**
+  - [1. Unified Alphabetical Glossary](#1-unified-alphabetical-glossary)
+  - [2. Full 15-Slot UNUM `00–120` (+ `130–150` Reserved) Quick-Reference Table](#2-full-15-slot-unum-00120--130150-reserved-quick-reference-table)
+  - [2.5 Prerequisite Math & Cryptography Bridge (Five Core Equations in Plain English)](#25-prerequisite-math--cryptography-bridge-five-core-equations-in-plain-english)
+  - [3. Deduplicated Cross-Series Bibliography](#3-deduplicated-cross-series-bibliography)
 
 ---
 
