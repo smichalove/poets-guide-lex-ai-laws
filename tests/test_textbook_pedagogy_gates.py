@@ -318,6 +318,8 @@ def test_textbook_completeness_and_complete_edition_sync() -> None:
     """Verify all 16 chapters, chpt.sec numbering, Appendices A & B, MIT Hakloud.art licensing, and sync."""
     required_files = (
         TEXTBOOK_DIR / "Front_Matter_Preface_and_How_to_Use_This_Book.md",
+        TEXTBOOK_DIR / "Afterword_The_Poet_at_the_Bare_Metal_Bench.md",
+        TEXTBOOK_DIR / "figures" / "Afterword_Punch_Cards_to_Silicon_Weights.jpg",
         TEXTBOOK_DIR / "Appendix_Teaching_Notes_Syllabi_and_Lab_Setup.md",
         TEXTBOOK_DIR / "Chapter_Financial_Business_Case_Saving_AI_Costs_While_Increasing_Accuracy.md",
         TEXTBOOK_DIR / "Back_Matter_Unified_Glossary_and_Bibliography.md",
@@ -394,6 +396,9 @@ def test_textbook_completeness_and_complete_edition_sync() -> None:
     complete_non_fenced = "\n".join(line for _, line in _split_non_fenced_lines(complete_text))
     assert "## Brief Table of Contents" in complete_non_fenced, (
         "Complete Edition missing 1-page '## Brief Table of Contents'"
+    )
+    assert "# Afterword — The Poet at the Bare-Metal Bench" in complete_non_fenced, (
+        "Complete Edition missing Author's Afterword"
     )
     assert "# Appendix A: Instructor Teaching Notes" in complete_non_fenced, (
         "Complete Edition missing Appendix A teaching notes"
