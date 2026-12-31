@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 FORBIDDEN_DIRS = {"research"}
 FORBIDDEN_EXTENSIONS = {".pdf", ".db", ".sqlite", ".pem", ".key", ".enc", ".pickle"}
-ALLOWED_PDF_PREFIXES = ("docs/labnotes/", "docs/papers/")
+ALLOWED_PDF_PREFIXES = ("docs/labnotes/", "docs/papers/", "docs/textbook/")
 
 # Keep regexes generic and self-safe (no personal identifiers embedded in this public script)
 CHECKS: list[tuple[str, re.Pattern[str]]] = [
