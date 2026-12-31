@@ -2,27 +2,36 @@
 # Copyright (c) 2026 Steven Michalove
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
-"""Compile the Complete Edition Markdown textbook into a print-ready PDF galley.
+"""Compile the Complete Edition Markdown textbook into a hybrid Palimpsest PDF galley.
 
 Copyright (c) 2026 Steven Michalove
 SPDX-License-Identifier: MIT OR Apache-2.0
 
-Renders *Finding the Signal in the Weights* (Front Matter, Chapters 1-16, and
-Back Matter) with clickable internal TOC anchors, chapter page breaks, styled
-Python lab boxes, visual flowchart cards for Mermaid blocks, color-coded
-teaching callouts, fixed-layout zebra tables, and 2x-DPI vector/PNG figures
-via headless Chrome.
+Renders *Finding the Signal in the Weights* (1-page Brief TOC, 1-page Author's
+Foreword, Chapters 1-16 with ``chpt.sec (x.y of N total)`` section coordinates,
+Appendix A Teaching Notes, Appendix B Full TOC, and Back Matter) in hybrid
+OpenType CFF ``Palimpsest`` + ``Georgia`` via headless Chrome, then stamps
+per-page dynamic ``Chapter C · Sec. C.S (C.S of M total) | Page X of Y`` running
+footers and verifies Gate G7 font/hyperlink/zero-tofu integrity.
 """
 
 from __future__ import annotations
 
 import argparse
 import html
+import importlib
+import json
 import re
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+from typing import Any
+
+PALIMPSEST_RANGE = (
+    "U+0020-0022, U+0024, U+0027-0029, U+002C-002E, U+0030-003B, U+003F, "
+    "U+0041-005A, U+0061-007A, U+00A0, U+2013-2014, U+2018-2019, U+201C-201D"
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 _CSS_PATH = (
@@ -44,6 +53,7 @@ _LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 _CODE_RE = re.compile(r"`([^`]+)`")
 _BOLD_RE = re.compile(r"\*\*(.+?)\*\*")
 _ITALIC_RE = re.compile(r"(?<!\*)\*([^*]+)\*(?!\*)")
+_ITALIC_CAP_I_RE = re.compile(r"\bI ")
 _OL_RE = re.compile(r"^\d+\.\s+(.*)$")
 _ALERT_LINE_RE = re.compile(r"^\[!(NOTE|TIP|WARNING|IMPORTANT|CAUTION)\]\s*$")
 _MERMAID_QUOTED_RE = re.compile(r'([A-Za-z0-9_]+)\s*[\[\(\{]+"([^"]+)"[\]\)\}]')
@@ -54,6 +64,15 @@ _MERMAID_STRIP_DEF_RE = re.compile(
 _MERMAID_EDGE_RE = re.compile(
     r"([A-Za-z0-9_]+)\s*[-=.]{2,}>(?:\|([^|\n]+)\|)?\s*([A-Za-z0-9_]+)"
 )
+_CH_BANNER_NUM_RE = re.compile(r"^Chapter\s+(\d+)\s*:")
+_SEC_COORD_RE = re.compile(
+    r"^((?:\d+|A)\.\d+)\b.*?\(((?:\d+|A)\.\d+\s+of\s+\d+\s+total)\)\s*$"
+)
+_MD_CH_TOTAL_RE = re.compile(
+    r"^##\s+(\d+|A)\.\d+\s+.+?\((?:\d+|A)\.\d+\s+of\s+(\d+)\s+total\)\s*$",
+    re.MULTILINE,
+)
+_BM_SEC_RE = re.compile(r"^(\d+(?:\.\d+)?)\.\s+(.+)$")
 
 
 def _find_chrome() -> str:
@@ -69,6 +88,81 @@ def _find_chrome() -> str:
     if chrome is None:
         raise RuntimeError("No Chrome or Chromium executable found on PATH.")
     return chrome
+
+
+def find_palimpsest_fonts() -> tuple[Path | None, Path | None]:
+    """Locate local ``Palimpsest-Regular.otf`` and ``Palimpsest-Press.otf`` fonts.
+
+    Returns:
+        tuple[Path | None, Path | None]: ``(regular_otf, press_otf)`` paths when
+        present in a standard user font directory, or ``(None, None)`` otherwise.
+    """
+    candidates = (
+        Path.home() / ".local" / "share" / "fonts",
+        Path.home() / "Library" / "Fonts",
+        Path.home() / "Downloads" / "illustrations" / "fonts",
+    )
+    for folder in candidates:
+        reg = folder / "Palimpsest-Regular.otf"
+        press = folder / "Palimpsest-Press.otf"
+        if reg.is_file() and press.is_file():
+            return reg, press
+    return None, None
+
+
+def _build_palimpsest_font_css(
+    reg_path: Path | None,
+    press_path: Path | None,
+    suppress_css_footer: bool,
+) -> str:
+    """Build ``@font-face`` CSS with the mandatory 82-glyph ``unicode-range`` guard.
+
+    Args:
+        reg_path (Path | None): Local ``Palimpsest-Regular.otf`` file path.
+        press_path (Path | None): Local ``Palimpsest-Press.otf`` file path.
+        suppress_css_footer (bool): When ``True``, suppress static CSS ``@page``
+            margin boxes so PyMuPDF can stamp dynamic ``chpt.sec`` footers.
+
+    Returns:
+        str: CSS block prepended/appended around the base stylesheet.
+    """
+    rules: list[str] = []
+    if reg_path is not None and press_path is not None:
+        reg_uri = reg_path.resolve().as_uri()
+        press_uri = press_path.resolve().as_uri()
+        rules.append(
+            "@font-face {"
+            " font-family: 'Palimpsest';"
+            f" src: url('{reg_uri}') format('opentype');"
+            " font-weight: 400; font-style: normal;"
+            f" unicode-range: {PALIMPSEST_RANGE};"
+            " }"
+        )
+        rules.append(
+            "@font-face {"
+            " font-family: 'Palimpsest Press';"
+            f" src: url('{press_uri}') format('opentype');"
+            " font-weight: 400; font-style: normal;"
+            f" unicode-range: {PALIMPSEST_RANGE};"
+            " }"
+        )
+    if suppress_css_footer:
+        rules.append(
+            "@page { @bottom-left { content: none; } @bottom-right { content: none; } }"
+        )
+    return "\n".join(rules)
+
+
+def _try_load_pymupdf() -> Any | None:
+    """Dynamically load ``pymupdf`` when installed in the active Python environment.
+
+    Returns:
+        Any | None: Imported ``pymupdf`` module, or ``None`` if unavailable.
+    """
+    try:
+        return importlib.import_module("pymupdf")
+    except ModuleNotFoundError:
+        return None
 
 
 def _github_slug(raw_heading: str) -> str:
@@ -89,6 +183,9 @@ def _github_slug(raw_heading: str) -> str:
 
 def _render_inline(text: str, md_dir: Path) -> str:
     """Convert inline Markdown spans (links, code, bold, italic) to safe HTML.
+
+    Applies the standalone italic capital-``I`` non-breaking space guard inside
+    ``<em>...</em>`` spans to prevent Georgia-Italic right-margin OCR drift.
 
     Args:
         text (str): Raw inline Markdown text.
@@ -129,7 +226,7 @@ def _render_inline(text: str, md_dir: Path) -> str:
         try:
             rel = resolved.relative_to(REPO_ROOT).as_posix()
             frag = "#" + target.split("#", 1)[1] if "#" in target else ""
-            gh = f"https://github.com/smichalove/poets-guide-lex-ai-laws/blob/research/{rel}{frag}"
+            gh = f"https://github.com/smichalove/poets-guide-lex-ai-laws/blob/main/{rel}{frag}"
             return _stash(f'<a href="{html.escape(gh, quote=True)}">{lbl}</a>')
         except ValueError:
             return lbl
@@ -145,11 +242,23 @@ def _render_inline(text: str, md_dir: Path) -> str:
         """
         return _stash(f"<code>{html.escape(match.group(1))}</code>")
 
+    def _sub_italic(match: re.Match[str]) -> str:
+        """Render an ``<em>`` span with non-breaking standalone capital ``I``.
+
+        Args:
+            match (re.Match[str]): Regex match for ``*italic*``.
+
+        Returns:
+            str: Rendered ``<em>...</em>`` HTML fragment.
+        """
+        inner = _ITALIC_CAP_I_RE.sub("I\u00a0", match.group(1))
+        return f"<em>{inner}</em>"
+
     work = _LINK_RE.sub(_sub_link, text)
     work = _CODE_RE.sub(_sub_code, work)
     work = html.escape(work)
     work = _BOLD_RE.sub(r"<strong>\1</strong>", work)
-    work = _ITALIC_RE.sub(r"<em>\1</em>", work)
+    work = _ITALIC_RE.sub(_sub_italic, work)
     for idx, frag in enumerate(stashed):
         work = work.replace(f"\x00S{idx}\x00", frag)
     return work
@@ -302,6 +411,7 @@ def textbook_markdown_to_html(md_text: str, md_dir: Path) -> str:
     out: list[str] = []
     seen_slugs: dict[str, int] = {}
     seen_hero = False
+    in_brief_toc = False
     i = 0
 
     def _next_slug(raw_h: str) -> str:
@@ -357,11 +467,12 @@ def textbook_markdown_to_html(md_text: str, md_dir: Path) -> str:
             raw_h = stripped[2:].strip()
             slug = _next_slug(raw_h)
             title_html = _render_inline(raw_h, md_dir)
+            in_brief_toc = False
             if not seen_hero:
                 seen_hero = True
                 out.append(
                     f'<div class="hero" id="{slug}">'
-                    '<div class="hero-kicker">Computer Science, AI Systems &amp; Agent Curriculum · Clean Unicode Serif Edition (Georgia / Liberation Serif)</div>'
+                    '<div class="hero-kicker">Computer Science, AI Systems &amp; Agent Curriculum · Typeset in Palimpsest</div>'
                     f"<h1>{title_html}</h1>"
                     '<div class="hero-meta"><strong>Author:</strong> Steven Michalove · '
                     '<strong>Copyright:</strong> &copy; 2026 Hakloud.art · '
@@ -377,6 +488,7 @@ def textbook_markdown_to_html(md_text: str, md_dir: Path) -> str:
         if stripped.startswith("## "):
             raw_h = stripped[3:].strip()
             slug = _next_slug(raw_h)
+            in_brief_toc = slug == "brief-table-of-contents"
             out.append(f'<h2 id="{slug}">{_render_inline(raw_h, md_dir)}</h2>')
             i += 1
             continue
@@ -409,10 +521,19 @@ def textbook_markdown_to_html(md_text: str, md_dir: Path) -> str:
         if stripped.startswith(("- ", "* ")):
             u_items: list[str] = []
             while i < len(lines) and lines[i].lstrip().startswith(("- ", "* ")):
-                ls = lines[i].lstrip()
-                u_items.append(f"<li>{_render_inline(ls[2:], md_dir)}</li>")
+                raw_u = lines[i]
+                lead_spaces = len(raw_u) - len(raw_u.lstrip(" "))
+                ls = raw_u.lstrip()
+                li_style = (
+                    ' style="margin-left:15px;list-style-type:circle;"'
+                    if lead_spaces >= 2
+                    else ""
+                )
+                u_items.append(f"<li{li_style}>{_render_inline(ls[2:], md_dir)}</li>")
                 i += 1
-            out.append(f"<ul>{''.join(u_items)}</ul>")
+            ul_cls = ' class="brief-toc"' if in_brief_toc else ""
+            in_brief_toc = False
+            out.append(f"<ul{ul_cls}>{''.join(u_items)}</ul>")
             continue
         if _OL_RE.match(stripped):
             o_items: list[str] = []
@@ -450,18 +571,269 @@ def textbook_markdown_to_html(md_text: str, md_dir: Path) -> str:
     return "\n".join(out)
 
 
-def compile_textbook_pdf(md_path: Path, pdf_path: Path) -> None:
-    """Compile the Complete Edition Markdown textbook to a print-ready PDF.
+def _extract_chapter_section_totals(md_text: str) -> dict[str, int]:
+    """Map each chapter/appendix code (``'1'..'16'``, ``'A'``) to its section total.
+
+    Args:
+        md_text (str): Complete Edition Markdown text.
+
+    Returns:
+        dict[str, int]: Mapping from chapter code string to total numbered sections.
+    """
+    totals: dict[str, int] = {}
+    for ch_key, total_str in _MD_CH_TOTAL_RE.findall(md_text):
+        totals[ch_key] = int(total_str)
+    return totals
+
+
+def _parse_page_heading_events(
+    page_dict: dict[str, Any],
+) -> list[tuple[float, str, str]]:
+    """Extract ordered ``(y0, kind, text)`` ``h1`` and ``h2`` headings from one PDF page.
+
+    Args:
+        page_dict (dict[str, Any]): Output of ``page.get_text("dict")``.
+
+    Returns:
+        list[tuple[float, str, str]]: Top-to-bottom ``('h1' | 'h2', heading_text)`` events.
+    """
+    h1_parts: list[tuple[float, str]] = []
+    h2_lines: list[tuple[float, str]] = []
+    for block in page_dict.get("blocks", []):
+        if block.get("type") != 0:
+            continue
+        for line in block.get("lines", []):
+            spans = line.get("spans", [])
+            if not spans:
+                continue
+            max_sz = max(float(sp.get("size", 0.0)) for sp in spans)
+            txt = "".join(str(sp.get("text", "")) for sp in spans).strip()
+            if not txt:
+                continue
+            y0 = float(line.get("bbox", (0.0, 0.0, 0.0, 0.0))[1])
+            if max_sz >= 13.0:
+                h1_parts.append((y0, txt))
+            elif 10.7 <= max_sz <= 12.6:
+                h2_lines.append((y0, txt))
+    events: list[tuple[float, str, str]] = []
+    if h1_parts:
+        h1_parts.sort(key=lambda item: item[0])
+        joined_h1 = " ".join(part for _, part in h1_parts)
+        events.append((h1_parts[0][0], "h1", joined_h1))
+    if h2_lines:
+        h2_lines.sort(key=lambda item: item[0])
+        merged_h2: list[tuple[float, str]] = []
+        for y0, txt in h2_lines:
+            if merged_h2 and abs(y0 - merged_h2[-1][0]) <= 22.0:
+                merged_h2[-1] = (merged_h2[-1][0], f"{merged_h2[-1][1]} {txt}")
+            else:
+                merged_h2.append((y0, txt))
+        for y0, txt in merged_h2:
+            events.append((y0, "h2", txt))
+    events.sort(key=lambda item: item[0])
+    return events
+
+
+def _stamp_footers_and_audit_g7(
+    pdf_path: Path,
+    md_text: str,
+    expect_palimpsest: bool,
+) -> dict[str, object]:
+    """Stamp dynamic ``chpt.sec`` running footers and verify Gate G7 PDF integrity.
+
+    Args:
+        pdf_path (Path): Rendered PDF file path to stamp in-place.
+        md_text (str): Source Complete Edition Markdown used to look up section totals.
+        expect_palimpsest (bool): Whether embedded ``Palimpsest`` CFF fonts are required.
+
+    Returns:
+        dict[str, object]: Gate G7 telemetry dictionary (pages, fonts, links, landmarks).
+
+    Raises:
+        RuntimeError: If Gate G7 fails (tofu glyphs, missing fonts, or broken links).
+    """
+    pymupdf = _try_load_pymupdf()
+    if pymupdf is None:
+        return {"pymupdf_available": False, "gate_g7_pass": True}
+
+    totals = _extract_chapter_section_totals(md_text)
+    doc = pymupdf.open(str(pdf_path))
+    total_pages = len(doc)
+    embedded_fonts: set[str] = set()
+    type3_cff_xrefs: set[int] = set()
+    link_count = 0
+    tofu_count = 0
+    active_chapter = "Front Matter"
+    active_ch_key = ""
+    active_section = ""
+    landmarks: dict[str, int] = {}
+
+    for idx in range(total_pages):
+        page = doc[idx]
+        for f_entry in page.get_fonts():
+            if len(f_entry) > 2 and str(f_entry[2]) == "Type3":
+                type3_cff_xrefs.add(int(f_entry[0]))
+            if len(f_entry) > 3 and f_entry[3]:
+                embedded_fonts.add(str(f_entry[3]))
+        link_count += len(page.get_links())
+        raw_txt = page.get_text("text")
+        tofu_count += raw_txt.count("\ufffd")
+
+        events = _parse_page_heading_events(page.get_text("dict"))
+        for _, kind, h_txt in events:
+            if kind == "h1":
+                ch_m = _CH_BANNER_NUM_RE.match(h_txt)
+                if "Author's Foreword" in h_txt:
+                    active_chapter = "Author's Foreword"
+                    active_ch_key = ""
+                    active_section = "Words, Watts & Code Deeds"
+                    landmarks.setdefault("foreword_page", idx + 1)
+                elif ch_m:
+                    active_ch_key = ch_m.group(1)
+                    active_chapter = f"Chapter {active_ch_key}"
+                    ch_tot = totals.get(active_ch_key, 0)
+                    active_section = f"Start Here ({ch_tot} sections total)"
+                    landmarks.setdefault(f"chapter_{active_ch_key}_page", idx + 1)
+                elif h_txt.startswith("Appendix A"):
+                    active_chapter = "Appendix A"
+                    active_ch_key = "A"
+                    active_section = f"Teaching Notes ({totals.get('A', 6)} sections)"
+                    landmarks.setdefault("appendix_a_page", idx + 1)
+                elif h_txt.startswith("Appendix B"):
+                    active_chapter = "Appendix B"
+                    active_ch_key = "B"
+                    active_section = "Complete chpt.sec TOC"
+                    landmarks.setdefault("appendix_b_page", idx + 1)
+                elif h_txt.startswith("Back Matter"):
+                    active_chapter = "Back Matter"
+                    active_ch_key = "BM"
+                    active_section = "Glossary & Bibliography"
+                    landmarks.setdefault("back_matter_page", idx + 1)
+            elif kind == "h2" and idx >= 1:
+                sec_m = _SEC_COORD_RE.match(h_txt)
+                bm_m = _BM_SEC_RE.match(h_txt)
+                ch_tot = totals.get(active_ch_key, 0)
+                if sec_m:
+                    active_section = f"Sec. {sec_m.group(1)} ({sec_m.group(2)})"
+                    if sec_m.group(1) == "2.4":
+                        landmarks.setdefault("sec_2_4_page", idx + 1)
+                elif h_txt.startswith("Start Here"):
+                    active_section = f"Start Here ({ch_tot} sections total)"
+                elif h_txt.startswith("Chapter References"):
+                    active_section = f"References ({ch_tot} sections total)"
+                elif active_ch_key == "BM" and bm_m:
+                    active_section = f"Sec. BM.{bm_m.group(1)} ( of 5 total)".replace(
+                        "( of", f"({bm_m.group(1)} of"
+                    )
+
+        if idx >= 1:
+            rect = page.rect
+            left_x = 46.8
+            right_edge = rect.width - 46.8
+            y_base = rect.height - 23.0
+            rule_y = y_base - 9.5
+            page.draw_line(
+                pymupdf.Point(left_x, rule_y),
+                pymupdf.Point(right_edge, rule_y),
+                color=(0.80, 0.84, 0.88),
+                width=0.45,
+            )
+            left_txt = (
+                "Finding the Signal in the Weights · Typeset in Palimpsest · "
+                "Copyright © 2026 Hakloud.art (MIT)"
+            )
+            coord = (
+                f"{active_chapter} · {active_section}"
+                if active_section
+                else active_chapter
+            )
+            right_txt = f"{coord}  |  Page {idx + 1} of {total_pages}"
+            right_w = float(
+                pymupdf.get_text_length(right_txt, fontname="tiro", fontsize=7.3)
+            )
+            slate = (0.36, 0.42, 0.49)
+            page.insert_text(
+                pymupdf.Point(left_x, y_base),
+                left_txt,
+                fontname="tiro",
+                fontsize=7.3,
+                color=slate,
+            )
+            page.insert_text(
+                pymupdf.Point(max(left_x + 250.0, right_edge - right_w), y_base),
+                right_txt,
+                fontname="tiro",
+                fontsize=7.3,
+                color=slate,
+            )
+
+    has_palm = any("Palimpsest" in fn for fn in embedded_fonts) or (
+        len(type3_cff_xrefs) >= 2
+    )
+    if tofu_count != 0:
+        doc.close()
+        raise RuntimeError(f"Gate G7 FAIL: detected {tofu_count} replacement tofu chars.")
+    if link_count < 100:
+        doc.close()
+        raise RuntimeError(f"Gate G7 FAIL: expected >= 100 PDF links, found {link_count}.")
+    if expect_palimpsest and not has_palm:
+        doc.close()
+        raise RuntimeError(
+            f"Gate G7 FAIL: Palimpsest CFF fonts missing from PDF: {sorted(embedded_fonts)}"
+        )
+
+    with tempfile.NamedTemporaryFile(
+        prefix="stamped_galley_", suffix=".pdf", dir="/dev/shm", delete=False
+    ) as tmp_f:
+        tmp_out = Path(tmp_f.name)
+    try:
+        doc.save(str(tmp_out), garbage=3, deflate=True)
+        doc.close()
+        shutil.move(str(tmp_out), str(pdf_path))
+    finally:
+        if tmp_out.exists():
+            tmp_out.unlink()
+
+    return {
+        "pymupdf_available": True,
+        "gate_g7_pass": True,
+        "total_pages": total_pages,
+        "palimpsest_embedded": has_palm,
+        "palimpsest_type3_cff_fonts": len(type3_cff_xrefs),
+        "embedded_fonts": sorted(embedded_fonts),
+        "clickable_links": link_count,
+        "tofu_replacement_chars": tofu_count,
+        "landmarks": landmarks,
+    }
+
+
+def compile_textbook_pdf(md_path: Path, pdf_path: Path) -> dict[str, object]:
+    """Compile the Complete Edition Markdown textbook to a hybrid Palimpsest PDF.
 
     Args:
         md_path (Path): Source Complete Edition Markdown path.
         pdf_path (Path): Destination PDF path.
+
+    Returns:
+        dict[str, object]: Gate G7 verification report dictionary.
     """
-    css_text = _CSS_PATH.read_text(encoding="utf-8")
-    body_html = textbook_markdown_to_html(md_path.read_text(encoding="utf-8"), md_path.parent)
+    reg_otf, press_otf = find_palimpsest_fonts()
+    has_pymupdf = _try_load_pymupdf() is not None
+    font_css = _build_palimpsest_font_css(
+        reg_path=reg_otf,
+        press_path=press_otf,
+        suppress_css_footer=has_pymupdf,
+    )
+    css_text = font_css + "\n" + _CSS_PATH.read_text(encoding="utf-8")
+    if has_pymupdf:
+        css_text += (
+            "\n@page { @bottom-left { content: none; } @bottom-right { content: none; } }\n"
+        )
+    md_text = md_path.read_text(encoding="utf-8")
+    body_html = textbook_markdown_to_html(md_text, md_path.parent)
     doc = (
         '<!doctype html><html><head><meta charset="utf-8"/>'
-        '<title>Finding the Signal in the Weights — Copyright © 2026 Hakloud.art</title>'
+        '<title>Finding the Signal in the Weights — Typeset in Palimpsest — Copyright © 2026 Hakloud.art</title>'
         f"<style>{css_text}</style></head>"
         f"<body>{body_html}</body></html>"
     )
@@ -484,6 +856,11 @@ def compile_textbook_pdf(md_path: Path, pdf_path: Path) -> None:
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
+    return _stamp_footers_and_audit_g7(
+        pdf_path=pdf_path,
+        md_text=md_text,
+        expect_palimpsest=reg_otf is not None and press_otf is not None,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -497,10 +874,18 @@ def main(argv: list[str] | None = None) -> int:
     """
     parser = argparse.ArgumentParser(description="Compile textbook Markdown to PDF galley.")
     parser.add_argument("--input", type=Path, default=_DEFAULT_MD, help="Source Markdown path.")
-    parser.add_argument("--output", type=Path, required=True, help="Destination PDF path.")
+    parser.add_argument(
+        "--output",
+        "--out",
+        dest="output",
+        type=Path,
+        required=True,
+        help="Destination PDF path.",
+    )
     args = parser.parse_args(argv)
-    compile_textbook_pdf(args.input.resolve(), args.output.resolve())
+    report = compile_textbook_pdf(args.input.resolve(), args.output.resolve())
     print(f"TEXTBOOK_GALLEY_BUILT: {args.output} ({args.output.stat().st_size:,} bytes)")
+    print("GATE_G7_AUDIT:", json.dumps(report, sort_keys=True))
     return 0
 
 

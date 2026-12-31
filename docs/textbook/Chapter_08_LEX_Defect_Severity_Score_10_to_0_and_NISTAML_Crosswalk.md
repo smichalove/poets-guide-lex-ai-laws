@@ -50,7 +50,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 ---
 
-## 1. Exact FIRST CVSS v3.1 Concave Saturation Mathematics (`compute_lex_entropy_score`)
+## 8.1 Exact FIRST CVSS v3.1 Concave Saturation Mathematics (`compute_lex_entropy_score`) (8.1 of 8 total)
 
 **TL;DR:** `compute_lex_entropy_score()` applies FIRST CVSS v3.1's exact multiplicative impact curve (`ISS = 1 - prod(1 - w_i)`, `Impact = 6.42 * ISS`) and four-factor exploitability term (`Exploitability = 8.22 * BL * AP * HP * CTX`), yielding a `10x` score in `[0.00, 100.00]` that hits `0.00` strictly when `ISS == 0.0`.
 
@@ -62,7 +62,7 @@ ISS = round(1.0 - (1 - w_P30) * (1 - w_BO) * (1 - w_PI) * (1 - w_KV) * (1 - w_CR
 
 Two properties anchor the curve: (1) **Strict Zero Anchor:** `ISS == 0.0` if and only if every `w_i == 0.00`, forcing `LEXentr = 0.00` (`NONE`) regardless of Exploitability multipliers; (2) **Concave Saturation:** two `0.56` defects jump `ISS` to `1 - (0.44 * 0.44) = 0.8064`, and three reach `0.9148`.
 
-### 1.1 Exact Impact Weights (`ISS` Components)
+### 8.1.1 Exact Impact Weights (`ISS` Components)
 
 In `src/lex_bench/cadastral_bom.py` and `skills/lexifier/scripts/lexify.py`, six independent defect detectors populate the `ISS` product:
 
@@ -75,7 +75,7 @@ In `src/lex_bench/cadastral_bom.py` and `skills/lexifier/scripts/lexify.py`, six
 | **`CR`** *(Compaction Ratio)* | `ratio >= 1.0 and words > 400` (`U`, uncompacted) or `ratio < 0.15` (`D`, overcompacted); healthy `G` or `None` `N` | `0.22` (`U`/`D`), `0.00` (`G`/`N`) | `U/D/G/N` | `UNCOMPACTED_RATIO:...` / `OVERCOMPACTED_DRIFT_RATIO:...` |
 | **`RW`** *(Readiness Warnings)* | `min(0.22, 0.11 * len(readiness_warnings))` | `0.00–0.22` | *(in `AP`)* | `READINESS_WARNING:...` |
 
-### 1.2 Exact Exploitability Sub-Score & Final `10x` Formula
+### 8.1.2 Exact Exploitability Sub-Score & Final `10x` Formula
 
 Mirrored directly from FIRST CVSS v3.1 (`Impact = 6.42 * ISS` and `Exploitability = 8.22 * AV * AC * PR * UI`), LEX replaces the four network exploitability axes with prompt-runtime amplification axes:
 - **`BL` (Bloat Leverage):** `0.85` (`H`, `words > 900`), `0.70` (`M`, `words > 400`), `0.50` (`L`, `words <= 400`).
@@ -105,7 +105,7 @@ and classified into five qualitative bands: **`NONE`** (`0.00`), **`LOW`** (`0.0
 
 ---
 
-## 2. The 15-Slot UNUM Lattice (`LexOrdinalWeightSlot`) and `NIST SP 2400-102` Crosswalk
+## 8.2 The 15-Slot UNUM Lattice (`LexOrdinalWeightSlot`) and `NIST SP 2400-102` Crosswalk (8.2 of 8 total)
 
 **TL;DR:** Every static prompt defect triggers a specific ranked subsection of the **15-slot UNUM LEX ordinal lattice** (`LexOrdinalWeightSlot`) and maps deterministically via `map_nist_aml_tags()` onto **NIST SP 2400-102 (`NISTAML.061–067`)** Agentic AI attack identifiers.
 
@@ -139,7 +139,7 @@ In `skills/lexifier/scripts/lexify.py`, `map_nist_aml_tags(antipatterns, law_slo
 
 ---
 
-## 3. Empirical Corpus Migration (`202` Real Open-Source Code Deeds)
+## 8.3 Empirical Corpus Migration (`202` Real Open-Source Code Deeds) (8.3 of 8 total)
 
 **TL;DR:** Grading **`202` SHA3-512 sealed Code Deeds** from real public GitHub AI repositories proves that LEX remediation cuts mean severity **`-66.9%` (`7.01 -> 2.32`)**, reduces RED critical/high prompts **`-93.9%` (`99 -> 6`)**, and moves **`105 / 202` (`52.0%`)** all the way to **`0.0` GREEN PASS**.
 
@@ -156,7 +156,7 @@ Why did `97 / 202` prompts remain nonzero (`91` YELLOW, `6` RED)? Legacy monolit
 
 ---
 
-## 4. Visual Synthesis — Integrating Discovery, Scoring & Code Deeds
+## 8.4 Visual Synthesis — Integrating Discovery, Scoring & Code Deeds (8.4 of 8 total)
 
 **TL;DR:** `./figures/Part_03_Polyglot_AST_Discovery_LEXentr_and_Code_Deeds.png` links Chapter 7's `O(n)` discovery directly into Chapter 8's `compute_lex_entropy_score()` + `NISTAML.061–067` tags and Chapter 9's `SHA3-512` Code Deed sealing.
 
@@ -167,7 +167,7 @@ Why did `97 / 202` prompts remain nonzero (`91` YELLOW, `6` RED)? Legacy monolit
 
 ---
 
-## 5. Falsification Ledger — Four Scoring & Security Objections Tested
+## 8.5 Falsification Ledger — Four Scoring & Security Objections Tested (8.5 of 8 total)
 
 **TL;DR:** Testing `compute_lex_entropy_score()` and `map_nist_aml_tags()` against skeptical security and statistical critiques maps out exact capabilities (`GREEN`) and boundaries (`AMBER` / `RED`).
 
@@ -180,7 +180,7 @@ Why did `97 / 202` prompts remain nonzero (`91` YELLOW, `6` RED)? Legacy monolit
 
 ---
 
-## 6. How Do I Measure This Myself? (`LEXentr` & `NISTAML` Audit)
+## 8.6 How Do I Measure This Myself? (`LEXentr` & `NISTAML` Audit) (8.6 of 8 total)
 
 **TL;DR:** Run `skills/lexifier/scripts/lexify.py` in JSON mode to inspect exact `LEXentr` vectors, triggered UNUM law slots, and `NISTAML.061–067` tags on any local codebase in seconds.
 
@@ -200,11 +200,11 @@ Why did `97 / 202` prompts remain nonzero (`91` YELLOW, `6` RED)? Legacy monolit
 
 ---
 
-## 7. Chapter 8 Inline Offline Python Lab & Seminar Questions
+## 8.7 Inline Offline Python Lab & Seminar Questions (8.7 of 8 total)
 
 **TL;DR:** Execute this `< 30`-second offline Python lab verifying exact CVSS v3.1 saturation arithmetic, `PI:H -> PI:Q` remediation, `CR:D` over-compaction detection, and `NISTAML.061–067` crosswalk output, then tackle five seminar problems.
 
-### Lab 8.0 — Hand-Check `compute_lex_entropy_score()` & `map_nist_aml_tags()` (`< 30s`, `100%` Offline)
+### Lab 8.7 — Hand-Check `compute_lex_entropy_score()` & `map_nist_aml_tags()` (`< 30s`, `100%` Offline)
 
 ```python
 import importlib.util
@@ -279,7 +279,7 @@ assert "NISTAML.067:Decomposition-Attacks" in tags
 
 ---
 
-## Chapter FAQ
+## 8.8 Chapter FAQ (8.8 of 8 total)
 
 **TL;DR:** Answers to five frequent engineering and CISO questions about `10x` scaling, `NISTAML` triggers, custom slot names, and `CR` drift thresholds.
 

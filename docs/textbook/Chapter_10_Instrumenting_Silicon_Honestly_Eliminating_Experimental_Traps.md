@@ -54,7 +54,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 ---
 
-## 1. Anatomy of the Three Experimental Traps (and How Each One Fails Silently)
+## 10.1 Anatomy of the Three Experimental Traps (and How Each One Fails Silently) (10.1 of 7 total)
 
 **TL;DR:** An uncalibrated AI energy benchmark almost never crashes loudly; instead, KV-cache bleed, sampling blind spots, and proxy telemetry corruption quietly fabricate plausible-looking numbers unless eliminated at the protocol and socket boundary.
 
@@ -101,7 +101,7 @@ Before any worker pulls a single job from the PostgreSQL queue, the fabric orche
 
 ---
 
-## 2. Dataset Provenance, Retention Gating & The `44`-Repo Reproducibility Proof
+## 10.2 Dataset Provenance, Retention Gating & The `44`-Repo Reproducibility Proof (10.2 of 7 total)
 
 **TL;DR:** Filtering the `240`-repository corpus down to `127` soaked V4 repos leaves zero silent drops (`202 -> 200 -> 181 -> 127`), and testing the `44` shared V3/V4 repositories proves V3's un-busted runs understated cold energy savings (`-10.4% -> -35.9%` J).
 
@@ -134,13 +134,13 @@ During hostile peer review, a referee raised an incisive objection: *"How do we 
 
 ---
 
-## 3. Software Interfaces for Honest Silicon Instrumentation (`src/lex_bench/`)
+## 10.3 Software Interfaces for Honest Silicon Instrumentation (`src/lex_bench/`) (10.3 of 7 total)
 
 **TL;DR:** Hardware discipline survives only when enforced in code contracts; `PowerMeter`, `InstrumentationMetadata`, `NullPowerMeter`, `ModelClient`, and `MockReplayClient` guarantee explicit sensor scope disclosure, fail-closed `None` vs. `0.0` semantics, and infinite cost (`math.inf`) for broken model outputs.
 
 Every telemetry claim in this textbook maps directly to typed, documented Python contracts inside `src/lex_bench/`. Below is the architecture separating **wattmeter abstraction** from **inference adapters** so identical benchmark harnesses run cleanly both on live bare-metal GPU racks and offline in laptop CI (`0` GPUs).
 
-### 3.1 `PowerMeter`, `InstrumentationMetadata`, and `EnergyEfficiencyCalculator` (`telemetry/base.py`)
+### 10.3.1 `PowerMeter`, `InstrumentationMetadata`, and `EnergyEfficiencyCalculator` (`telemetry/base.py`)
 
 Look closely at the four design invariants implemented in [`src/lex_bench/telemetry/base.py`](../../src/lex_bench/telemetry/base.py):
 
@@ -152,7 +152,7 @@ Look closely at the four design invariants implemented in [`src/lex_bench/teleme
    - If **`valid_count == 0`** (the model hallucinated invalid JSON or failed every deterministic gate), `joules_per_valid_diagnosis` is set to **`math.inf`**—even if `total_j` was tiny (`10 J`) or untracked! A model that outputs fast garbage cannot score `0.0 J/valid`.
    - If `tracked_joules` is empty and `valid_count >= 1`, `joules_per_valid_diagnosis` returns `math.nan` (`None` for token ratios) and preserves `community_offset_status = "not tracked"` for `Law 120` disclosure.
 
-### 3.2 `ModelClient`, `ModelPolicyGuard`, and `MockReplayClient` (`adapters/base.py`, `adapters/mock_replay.py`)
+### 10.3.2 `ModelClient`, `ModelPolicyGuard`, and `MockReplayClient` (`adapters/base.py`, `adapters/mock_replay.py`)
 
 To run deterministic verification without touching network sockets or hardware wattmeters:
 - [`ModelClient`](../../src/lex_bench/adapters/base.py) requires every backend adapter to implement `warmup(num_ctx)` (kept strictly outside timed `[t0, t1]` power windows), `get_model_digest()` (bound into forensic Merkle leaves), and `generate(...) -> ModelResponse`.
@@ -174,7 +174,7 @@ Offline Student CI Run:
 
 ---
 
-## 4. Adversarial Falsification Ledger — Instrumentation & Measurement Traps
+## 10.4 Adversarial Falsification Ledger — Instrumentation & Measurement Traps (10.4 of 7 total)
 
 **TL;DR:** Every methodological objection aimed at how we wired the wattmeters and tokens is graded below—separating refuted confounders (`GREEN`), physical sensor boundaries (`AMBER`), and open hardware scopes (`RED`).
 
@@ -188,7 +188,7 @@ Offline Student CI Run:
 
 ---
 
-## 5. How Do I Measure This Myself?
+## 10.5 How Do I Measure This Myself? (10.5 of 7 total)
 
 **TL;DR:** Reproduce fail-closed telemetry separation, `NullPowerMeter` explicit non-tracking, `EnergyEfficiencyCalculator` `math.inf` failure penalties, and offline `MockReplayClient` execution on your laptop in under 30 seconds.
 
@@ -206,11 +206,11 @@ PYTHONPATH=src python3 -m pytest -q tests/
 
 ---
 
-## 6. Chapter 10 Hands-On Lab & Seminar Problem Set
+## 10.6 Hands-On Lab & Seminar Problem Set (10.6 of 7 total)
 
 **TL;DR:** Execute a `< 30`-second offline Python lab exercising `NullPowerMeter`, `MockReplayClient`, and `EnergyEfficiencyCalculator`—verifying `math.inf` failure gating and `None` untracked wattage—followed by five experimental-design seminar questions.
 
-### Lab 10.0 — Auditing Honest Instrumentation & Failure Penalties (`< 30 Seconds`, `100%` Offline)
+### Lab 10.6 — Auditing Honest Instrumentation & Failure Penalties (`< 30 Seconds`, `100%` Offline)
 
 Save or pipe the self-contained Python block below using `PYTHONPATH=src python3` (`Python >= 3.11`, zero GPUs, zero network calls):
 
@@ -281,7 +281,7 @@ PYTHONPATH=src python3 -c "import math; from lex_bench.telemetry.noop import Nul
 
 ---
 
-## Chapter FAQ
+## 10.7 Chapter FAQ (10.7 of 7 total)
 
 **TL;DR:** Direct answers to the six methodological questions reviewers and engineers ask first about V3 -> V4 instrumentation hardening.
 

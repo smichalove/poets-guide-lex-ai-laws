@@ -54,7 +54,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 ---
 
-## 1. The Three Matched Regimes (`13,590` V4 Trials, `10,750` NVML)
+## 11.1 The Three Matched Regimes (`13,590` V4 Trials, `10,750` NVML) (11.1 of 8 total)
 
 **TL;DR:** Testing identical repositories across `prefill_only`, `cold`, and `warm_prefix` proves that prompt compaction slashes cold prefill energy by `-68.2%` and end-to-end cold decode by `-28.9%`, while warm KV-cache hits flatten marginal GPU savings to statistical parity (`p = 0.764`).
 
@@ -91,7 +91,7 @@ Now look at the third row in **Figure 3** and the table above. When Turn 2 reuse
 
 ---
 
-## 2. Architecture Split (Sparse MoE `26B` vs. Dense `31B`) & Unpooled Silicon Classes
+## 11.2 Architecture Split (Sparse MoE `26B` vs. Dense `31B`) & Unpooled Silicon Classes (11.2 of 8 total)
 
 **TL;DR:** Dense `31B` weights amplify cold energy savings to **`-848 J/call` (`-39.8%`)** because `100%` of parameters fire on every cut token, and reporting each silicon family unpooled reveals distinct thermal and bandwidth profiles across `4` hardware classes.
 
@@ -125,7 +125,7 @@ Never average `Apple Silicon 32 GB UMA` latency with `32 GB Datacenter CUDA (HBM
 
 ---
 
-## 3. Multivariate OLS Conservation Law (`R^2 = 0.7286`) & Holdback Forensics
+## 11.3 Multivariate OLS Conservation Law (`R^2 = 0.7286`) & Holdback Forensics (11.3 of 8 total)
 
 **TL;DR:** Fitting ordinary least squares across `N = 343` cold NVML node-model-repo clusters proves every `1,000` input tokens removed causally saves `+107.97 J` (`p = 2.68e-32`), while `+3.75 J` per extra decode token (`p = 3.13e-38`) explains why `14/126` total (`6/90` deep-sampled) cold repos burned more raw Joules (`Law 90.92` holdbacks).
 
@@ -169,7 +169,7 @@ Look at **Panel B** of **Figure 4**, which maps every single one of the `126` co
 
 ---
 
-## 4. Telemetry Storage & Schema Custody (`telemetry_db.py`)
+## 11.4 Telemetry Storage & Schema Custody (`telemetry_db.py`) (11.4 of 8 total)
 
 **TL;DR:** Every V4 wattmeter sample and accuracy row persists inside an indexed 6-table schema (`canonical_studies -> wild_repos -> prompt_defects -> silicon_runs -> task_eval_runs -> github_issues`) whose SQLite DDL and study provenance seal deterministically via `SHA3-512` in [`src/lex_bench/storage/telemetry_db.py`](../../src/lex_bench/storage/telemetry_db.py).
 
@@ -180,7 +180,7 @@ To ensure any student or independent lab can reproduce the exact relational line
 
 ---
 
-## 5. Adversarial Falsification Ledger — Three-Regime Energy Claims
+## 11.5 Adversarial Falsification Ledger — Three-Regime Energy Claims (11.5 of 8 total)
 
 **TL;DR:** Every thermodynamic claim in Chapter 11 faces direct falsification below, marking refuted confounders `GREEN`, measured physical boundaries `AMBER`, and open `V5` extensions `RED`.
 
@@ -194,7 +194,7 @@ To ensure any student or independent lab can reproduce the exact relational line
 
 ---
 
-## 6. How Do I Measure This Myself?
+## 11.6 How Do I Measure This Myself? (11.6 of 8 total)
 
 **TL;DR:** Measure all three cache regimes (`prefill_only`, `cold`, `warm_prefix`), bootstrap an isolated 6-table local telemetry SQLite database, and fit the conservation slope on your own paired telemetry logs.
 
@@ -204,11 +204,11 @@ To ensure any student or independent lab can reproduce the exact relational line
 
 ---
 
-## 7. Chapter 11 Hands-On Lab & Seminar Problem Set
+## 11.7 Hands-On Lab & Seminar Problem Set (11.7 of 8 total)
 
 **TL;DR:** Run a `< 30`-second offline Python lab that provisions an ephemeral 6-table SQLite telemetry database (`TelemetryDatabase`), verifies `SHA3-512` ordinal roots, and solves the multivariate OLS conservation equation (`R^2`) using `NumPy` on synthetic cluster trajectories—followed by five thermodynamics seminar questions.
 
-### Lab 11.0 — SQLite Schema Bootstrap & Multivariate OLS Conservation (`< 30 Seconds`, `100%` Offline)
+### Lab 11.7 — SQLite Schema Bootstrap & Multivariate OLS Conservation (`< 30 Seconds`, `100%` Offline)
 
 Execute the inline Python block below (`PYTHONPATH=src python3`, zero GPUs, zero external databases):
 
@@ -264,7 +264,7 @@ PYTHONPATH=src python3 -c "import tempfile; from pathlib import Path; from lex_b
 
 ---
 
-## Chapter FAQ
+## 11.8 Chapter FAQ (11.8 of 8 total)
 
 **TL;DR:** Straightforward answers to the six hardware, architecture, and caching questions raised by Chapter 11's three-regime data.
 

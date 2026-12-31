@@ -52,7 +52,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 ---
 
-## 1. Byte-Level Determinism (`canonical_json`), Legal-Hold Locks, and Outbound Sanitization
+## 9.1 Byte-Level Determinism (`canonical_json`), Legal-Hold Locks, and Outbound Sanitization (9.1 of 9 total)
 
 **TL;DR:** Cryptographic hashes collapse into useless noise if two machines serialize the same dictionary keys or sets in different orders; `canonical.py` enforces deterministic UTF-8 JSON encoding alongside fail-closed `assert_outside_legal_hold` write guards and `MetadataSanitizer` outbound leak scanning.
 
@@ -78,7 +78,7 @@ Before computing a single `SHA-256` or `SHA3-512` digest, `src/lex_bench/canonic
 
 ---
 
-## 2. Domain-Separated Cantorian Merkle Trees (`custody.py`) & Second-Preimage Defense
+## 9.2 Domain-Separated Cantorian Merkle Trees (`custody.py`) & Second-Preimage Defense (9.2 of 9 total)
 
 **TL;DR:** Prefixing leaf hashes with `0x00` and internal node concatenations with `0x01` inside `merkle_root()` makes second-preimage structural forgery cryptographically infeasible, while `seal_cso()` guarantees insertion-order invariance across unordered benchmark slices.
 
@@ -108,7 +108,7 @@ INTERNAL_PREFIX = b"\x01"
 
 ---
 
-## 3. Four-Stage Offline Forensic Verification (`forensics.py` & `lex_bench.cli`)
+## 9.3 Four-Stage Offline Forensic Verification (`forensics.py` & `lex_bench.cli`) (9.3 of 9 total)
 
 **TL;DR:** `build_evidence_bundle()` anchors an entire experiment run back to its input `CSO` Merkle root, and `verify_bundle_offline()` executes four sequential tamper checks returning deterministic process exit code `0` (verified) or `3` (tampered, naming `offending_unit_id`).
 
@@ -130,7 +130,7 @@ When an external reviewer—or CI pipeline—runs `verify_bundle_offline(cso, bu
 
 ---
 
-## 4. `SHA3-512` `CodeDeedBOM` & ECMA-424 `CycloneDX-LEX-CodeDeed` PR-SBOMs
+## 9.4 `SHA3-512` `CodeDeedBOM` & ECMA-424 `CycloneDX-LEX-CodeDeed` PR-SBOMs (9.4 of 9 total)
 
 **TL;DR:** While `custody.py` seals corpus runs with `SHA-256`, `cadastral_bom.py` seals individual audited prompt patches with `SHA3-512` (`CodeDeedBOM`) and exports standards-aligned **ECMA-424 `CycloneDX-LEX-CodeDeed` (`1.6-lex-v1`)** PR-SBOMs attaching `UserStory`, `DataStruct`, `BoundarySurvey`, and `LEXentr` proof directly to pull requests.
 
@@ -145,7 +145,7 @@ Calling `build_code_deed_bom(...)` in `src/lex_bench/cadastral_bom.py` assembles
 
 ---
 
-## 5. Dual-Backend Persistence: `JSONLStore` and Immutable Read-Only `SQLiteStore`
+## 9.5 Dual-Backend Persistence: `JSONLStore` and Immutable Read-Only `SQLiteStore` (9.5 of 9 total)
 
 **TL;DR:** `JSONLStore` (`os.fsync`) and `SQLiteStore` implement the identical four-table `CANONICAL_DDL` contract (`cso_custody_ledger`, `cso_units`, `cso_evaluations`, `cso_power_telemetry`), with `SQLiteStore.open_readonly_immutable()` locking archived SQLite evidence behind `?mode=ro&immutable=1`.
 
@@ -159,7 +159,7 @@ Both `src/lex_bench/storage/jsonl_store.py` and `src/lex_bench/storage/sqlite_st
 
 ---
 
-## 6. Falsification Ledger — Four Custody & SBOM Objections Tested
+## 9.6 Falsification Ledger — Four Custody & SBOM Objections Tested (9.6 of 9 total)
 
 **TL;DR:** Stress-testing `custody.py`, `forensics.py`, `canonical.py`, and `cadastral_bom.py` against four adversarial custody critiques confirms deterministic guarantees (`GREEN`) and clarifies trust boundaries (`AMBER` / `RED`).
 
@@ -172,7 +172,7 @@ Both `src/lex_bench/storage/jsonl_store.py` and `src/lex_bench/storage/sqlite_st
 
 ---
 
-## 7. How Do I Measure This Myself? (CLI Sealing & Offline Audit in `10` Seconds)
+## 9.7 How Do I Measure This Myself? (CLI Sealing & Offline Audit in `10` Seconds) (9.7 of 9 total)
 
 **TL;DR:** Verify the repository's sealed `26`-scenario LEX Laws CSO pack offline via `lex_bench.cli`, inspect a CycloneDX SBOM export, and run the custody/forensic test suites.
 
@@ -193,11 +193,11 @@ Both `src/lex_bench/storage/jsonl_store.py` and `src/lex_bench/storage/sqlite_st
 
 ---
 
-## 8. Chapter 9 Inline Offline Python Lab & Seminar Questions
+## 9.8 Inline Offline Python Lab & Seminar Questions (9.8 of 9 total)
 
 **TL;DR:** Execute this `< 30`-second offline Python lab constructing a domain-separated `CSO`, running `verify_bundle_offline()` for both `exit 0` and tampered `exit 3`, sealing a `SHA3-512` `CodeDeedBOM`, and verifying `MetadataSanitizer`, `JSONLStore`, and read-only `SQLiteStore`, then answer five seminar questions.
 
-### Lab 9.0 — End-to-End Merkle Custody, Exit `0`/`3` Audit & Read-Only SQLite (`< 30s`, `100%` Offline)
+### Lab 9.8 — End-to-End Merkle Custody, Exit `0`/`3` Audit & Read-Only SQLite (`< 30s`, `100%` Offline)
 
 ```python
 import tempfile
@@ -318,7 +318,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ---
 
-## Chapter FAQ
+## 9.9 Chapter FAQ (9.9 of 9 total)
 
 **TL;DR:** Answers to five practical questions about `SHA-256` vs. `SHA3-512` roles, odd-node Merkle folding, `MetadataSanitizer`, and `CycloneDX` integration.
 

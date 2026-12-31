@@ -49,7 +49,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 ---
 
-## 1. Why Naive Prompt Grepping Fails: The `O(n)` Polyglot Discovery Architecture
+## 7.1 Why Naive Prompt Grepping Fails: The `O(n)` Polyglot Discovery Architecture (7.1 of 8 total)
 
 **TL;DR:** Production AI prompts hide inside Python string literals, TypeScript template backticks, and `.claude/` skill trees; `discover_prompts()` resolves all three surfaces in linear time while rejecting docstrings, URLs, regexes, and `> 256 KiB` JS bundles that trigger backtracking stalls.
 
@@ -59,20 +59,20 @@ Searching these three surfaces with regexes fails in two opposite directions: re
 > **Plain-English Concept — How `discover_prompts()` Walks a Repository Safely:**
 > `discover_prompts(target, include_tests=False)` prunes directory trees before reading bytes: hidden dot-directories are skipped *except* `.claude`; dependency/build trees (`.git`, `node_modules`, `.venv`, `__pycache__`, `dist`, `build`) and macOS `._*` sidecars are excluded; and test suites (`tests/`, `test/`, `__tests__/`, `test_*.py`, `*.spec.ts`, `*.test.ts`, `*.d.ts`) stay skipped unless `--include-tests` is passed.
 
-### 1.1 Surface 1 — Python Abstract Syntax Tree (`_extract_python_candidates`)
+### 7.1.1 Surface 1 — Python Abstract Syntax Tree (`_extract_python_candidates`)
 `_extract_python_candidates(path)` compiles Python cleanly via `ast.parse()` (returning `[]` on `SyntaxError` or `ValueError`) and walks `parent_map` to classify each `ast.Constant(str)` node:
 - **Docstring Exclusion:** Any expression literal sitting at `body[0]` of a `Module`, `ClassDef`, `FunctionDef`, or `AsyncFunctionDef` is skipped unconditionally.
 - **Symbol Hinting (`_name_matches_hint`):** Enclosing identifiers from `ast.Assign`, `ast.AnnAssign`, `ast.keyword`, or `ast.Dict` (`{"role": "system", "content": ...}`) match `_PROMPT_NAME_HINTS` (`prompt`, `system`, `instruction`, `persona`, `directive`) while excluding `_NON_PROMPT_NAME_SUFFIXES` (`_path`, `_file`, `_dir`, `_url`, `_uri`, `negative_prompt`).
 - **Content Filtering (`_is_prompt_string`):** Hinted strings require `>= 25` chars; unhinted strings require `>= 50` chars plus `_PROMPT_CONTENT_RX`. Single-line URIs (`://`), paths (`/`, `.txt`, `.md`, `.json`, `.yaml`), and regexes starting with `(?:` or `^(?:` are skipped.
 - **Span Custody:** Each literal records `(line_start, line_end, col_offset, end_col_offset)` deduplicated by span.
 
-### 1.2 Surface 2 — Linear-Time `O(n)` TypeScript & JavaScript Templates (`_extract_typescript_candidates`)
+### 7.1.2 Surface 2 — Linear-Time `O(n)` TypeScript & JavaScript Templates (`_extract_typescript_candidates`)
 Without adding a Node parser to a Python `3.10+` stdlib skill, `_extract_typescript_candidates(path)` runs a **single-pass `O(n)` state machine**:
 1. **Circuit Breakers:** `.min.js`, `.bundle.js`, and files `> 262_144` bytes (`256 KiB`) return `[]` before reading.
 2. **Escape-Aware Backtick Walk:** Jumps to `` ` `` via `src.find("`", i)`, advances `j` with `j += 2` on `\` escapes, and sets `i = j + 1`. Each byte is visited at most twice (**strict `O(n)` runtime**).
 3. **Bounds & Attribution:** Skips templates `< 60` or `> 32_000` chars; inspects a fixed `96`-char lookback slice via `_TS_IDENT_ASSIGN_RE`; requires `>= 120` chars plus `_PROMPT_CONTENT_RX` when unhinted.
 
-### 1.3 Surface 3 — `.claude/` & Agent Markdown (`_is_agent_markdown_prompt`)
+### 7.1.3 Surface 3 — `.claude/` & Agent Markdown (`_is_agent_markdown_prompt`)
 Accepts `.txt` / `.md` files when the filename is `SKILL.md`, `"prompt"` appears in the path, or the parent directory is `commands/`, `agents/`, or `prompts/`, while always excluding `README.md`.
 
 > [!WARNING]
@@ -81,7 +81,7 @@ Accepts `.txt` / `.md` files when the filename is `SKILL.md`, `"prompt"` appears
 
 ---
 
-## 2. Fail-Closed Structural Anchor Custody & Sentinel Masking
+## 7.2 Fail-Closed Structural Anchor Custody & Sentinel Masking (7.2 of 8 total)
 
 **TL;DR:** Prompt rewriters lose trust the moment they drop `{user_input}`, mangle `<tool_call>` XML tags, or delete literal `FINAL ANSWER:` parser tokens; LEX enforces two independent custody barriers—pre-rewrite sentinel masking and post-rewrite anchor set-difference checks.
 
@@ -111,7 +111,7 @@ If an automated optimizer (whether regex-based or LLM-backed via Ollama) drops *
 
 ---
 
-## 3. Readiness Gating (`READY_TO_FILE` vs. `NEEDS_POLISH`) and Asset Decomposition
+## 7.3 Readiness Gating (`READY_TO_FILE` vs. `NEEDS_POLISH`) and Asset Decomposition (7.3 of 8 total)
 
 **TL;DR:** Rewriting a prompt is only half the pipeline; `evaluate_readiness()` blocks five failure modes—synthetic headers, word inflation, Single-Tuple failure, dropped anchors, and `< 15%` over-compression—while `LexTranslationObject` cleanly constructs dual-target prompts from typed `UserStory` and `DataStruct` assets.
 
@@ -135,7 +135,7 @@ In greenfield engineering or structured refactoring, `lexifier.py` models a prom
 
 ---
 
-## 4. Empirical Proof: The `1,035`-Prompt Wild GitHub Audit
+## 7.4 Empirical Proof: The `1,035`-Prompt Wild GitHub Audit (7.4 of 8 total)
 
 **TL;DR:** An out-of-sample dry-run sweep of `25` top-starred Python AI repositories (`18` prompt-bearing repos, **`1,035` discovered prompts**) proves that **`96.1%` fail Token `1–30` Single-Tuple hygiene** upstream, and that deterministic zero-LLM LEX rules alone lift compliance **`+30.3 pp`** (`p = 5.99e-95`) without changing a single model weight.
 
@@ -156,7 +156,7 @@ Look closely at the honest gap: zero-LLM deterministic regexes lifted Single-Tup
 
 ---
 
-## 5. Falsification Ledger — Four Static-Analysis Objections Tested
+## 7.5 Falsification Ledger — Four Static-Analysis Objections Tested (7.5 of 8 total)
 
 **TL;DR:** Stress-testing `lexifier.py` against four hostile static-analysis critiques separates solved engineering traps (`GREEN`) from explicit scope boundaries (`AMBER` and `RED`).
 
@@ -169,7 +169,7 @@ Look closely at the honest gap: zero-LLM deterministic regexes lifted Single-Tup
 
 ---
 
-## 6. How Do I Measure This Myself? (Polyglot Audit in `15` Seconds)
+## 7.6 How Do I Measure This Myself? (Polyglot Audit in `15` Seconds) (7.6 of 8 total)
 
 **TL;DR:** Audit any local Python, TypeScript, or `.claude/` directory offline using zero-LLM deterministic scanning, inspect `ts_template` vs. `python_ast` vs. `text_file` counts, and confirm `NEEDS_POLISH` triggers on anchor drops.
 
@@ -190,11 +190,11 @@ Look closely at the honest gap: zero-LLM deterministic regexes lifted Single-Tup
 
 ---
 
-## 7. Chapter 7 Inline Offline Python Lab & Seminar Questions
+## 7.7 Inline Offline Python Lab & Seminar Questions (7.7 of 8 total)
 
 **TL;DR:** Run this `< 30`-second self-contained offline Python lab using `lex_bench.lexifier` and `skills/lexifier/scripts/lexify.py` to test polyglot discovery across Python, TypeScript, and `.claude/`, force a `NEEDS_POLISH` anchor-drop failure, and exercise `LexTranslationObject`, then answer five seminar questions.
 
-### Lab 7.0 — Polyglot Discovery & Fail-Closed Custody Verification (`< 30s`, `100%` Offline)
+### Lab 7.7 — Polyglot Discovery & Fail-Closed Custody Verification (`< 30s`, `100%` Offline)
 
 ```python
 from pathlib import Path
@@ -276,7 +276,7 @@ PYTHONPATH=src python3 -c "import lex_bench.lexifier as l; print('Loaded lexifie
 
 ---
 
-## Chapter FAQ
+## 7.8 Chapter FAQ (7.8 of 8 total)
 
 **TL;DR:** Direct answers to five common engineering questions about polyglot prompt discovery, `ReDoS` protection, TypeScript immutability, and anchor custody.
 

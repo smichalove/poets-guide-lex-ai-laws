@@ -50,7 +50,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 ---
 
-## 1. Zero-Silent-Drop Cohort Audit (`202 -> 200 -> 181 -> 127`) and Tokenizer Stability
+## 13.1 Zero-Silent-Drop Cohort Audit (`202 -> 200 -> 181 -> 127`) and Tokenizer Stability (13.1 of 8 total)
 
 **TL;DR:** Every filter between `202` audited public deeds and `127` hardware-soaked repositories leaves an explicit PostgreSQL audit trail (`202 -> 200 -> 181 -> 127`), reconciling the legacy `1.33x` word heuristic (`-62.68%`) against deterministic Gemini BPE tokenization (`917.39` tokens/call cut, `-59.07%`) while isolating `<= 0.16%` live endpoint jitter.
 
@@ -83,7 +83,7 @@ Notice two empirical calibration checks embedded in `verify_pg_snapshots()` and 
 
 ---
 
-## 2. Cloud Attenuation Mathematics and the `tokens/$` Purchasing-Power Curve
+## 13.2 Cloud Attenuation Mathematics and the `tokens/$` Purchasing-Power Curve (13.2 of 8 total)
 
 **TL;DR:** Prompt caching attenuates uncached input dollar savings smoothly by `20x` as `h` sweeps from `0% -> 100%` (`P_eff(h) = P_in * (1 - 0.95 * h)`), while post-`2027-01-12` explicit `1.25x` cache writes shift the break-even threshold to `h >= 20.8%` (`>= 1.26` reads per write).
 
@@ -123,7 +123,7 @@ Let `P_in` denote the published uncached input price (`$/1M` tokens), `d` in `[0
 
 ---
 
-## 3. Exact `PUE = 1.3` Coupling and the `2,769.23` Conservation Identity
+## 13.3 Exact `PUE = 1.3` Coupling and the `2,769.23` Conservation Identity (13.3 of 8 total)
 
 **TL;DR:** Coupling local V4 NVML Joules saved per call (`Delta_J`) to datacenter wall electricity (`PUE = 1.3`) yields `DC_kWh_1M = (1 - h_loc) * (Delta_J / 3.6) * 1.3`, locking every exchange-rate row to the exact identity `(USD / kWh_DC) * (kJ_NVML / USD) = 3,600 / 1.3 = 2,769.23 kJ_NVML / kWh_DC`.
 
@@ -178,7 +178,7 @@ How do we connect cloud billing dollars cleanly to physical electrical work meas
 
 ---
 
-## 4. Architecture and IEEE-754 Invariants of `compute_financial_appendix.py`
+## 13.4 Architecture and IEEE-754 Invariants of `compute_financial_appendix.py` (13.4 of 8 total)
 
 **TL;DR:** [`scripts/compute_financial_appendix.py`](../../scripts/compute_financial_appendix.py) stores all cohort and wattmeter baselines in frozen `MappingProxyType` snapshots, enforces strict IEEE-754 finiteness and domain bounds (`math.isfinite`), guards division by zero at `h_loc = 1.0`, and isolates optional `psycopg2` and `google.genai` drivers inside lazy imports so offline CI runs with zero external dependencies.
 
@@ -194,7 +194,7 @@ Good scientific calculators never allow `NaN` propagation, silent `ZeroDivisionE
 
 ---
 
-## 5. Chapter 13 Falsification Ledger
+## 13.5 Falsification Ledger (13.5 of 8 total)
 
 **TL;DR:** Every mathematical assumption in the Cloud-to-Silicon Exchange model has been stress-tested against live telemetry, endpoint variance, and edge bounds; below is what survived (`GREEN`), what requires explicit operational discounting (`AMBER`), and what sits outside scope (`RED`).
 
@@ -208,7 +208,7 @@ Good scientific calculators never allow `NaN` propagation, silent `ZeroDivisionE
 
 ---
 
-## 6. How Do I Measure This Myself?
+## 13.6 How Do I Measure This Myself? (13.6 of 8 total)
 
 **TL;DR:** Reproduce every cohort, attenuation curve, and `2,769.23` identity check offline in 5 seconds, then plug your own API `usage_metadata` and PUE assumptions into the Python snippet below.
 
@@ -255,7 +255,7 @@ print(measure_cloud_silicon_exchange(delta_tok=1110.11, delta_j=124.53375, h_clo
 
 ---
 
-## 7. Inline `< 30s` Offline Python Lab & Seminar Questions
+## 13.7 Inline `< 30s` Offline Python Lab & Seminar Questions (13.7 of 8 total)
 
 **TL;DR:** Run the 15-line offline verification lab below directly against `scripts/compute_financial_appendix.py` to confirm all IEEE-754 invariants, `20x` attenuation ratios, and `1.25x` write-fee break-even curves in `< 5` seconds without cloud keys or GPUs.
 
@@ -299,7 +299,7 @@ PY
 
 ---
 
-## Chapter FAQ
+## 13.8 Chapter FAQ (13.8 of 8 total)
 
 **TL;DR:** Clear answers to the five technical questions most commonly asked by systems engineers and financial auditors inspecting `compute_financial_appendix.py` and Figure 7.
 

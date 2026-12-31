@@ -50,7 +50,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 ---
 
-## 1. Softmax Attention Sinks: Why Tokens `1–30` Control the Whole Forward Pass
+## 3.1 Softmax Attention Sinks: Why Tokens `1–30` Control the Whole Forward Pass (3.1 of 7 total)
 
 **TL;DR:** Because causal Transformer attention probabilities across positions `1..t` must sum to `1.0`, models dump surplus attention mass onto the opening tokens (`Xiao et al., 2024`); filling Tokens `1–30` with *"You are a helpful assistant"* burns your highest-gain steering channel on zero-information chatter (`Zheng et al., 2024`).
 
@@ -72,7 +72,7 @@ That physical asymmetry creates a brutal penalty for conversational prompt habit
 
 ---
 
-## 2. The Three-Pillar Vocabulary, `P_30`, and `K <= 3` Syntagmatic Adjacency (`PMI`)
+## 3.2 The Three-Pillar Vocabulary, `P_30`, and `K <= 3` Syntagmatic Adjacency (`PMI`) (3.2 of 7 total)
 
 **TL;DR:** Front-loading domain terms is not random keyword stuffing; `LexicalAuditor` (`src/lex_bench/lexical_auditor.py`) and `P_30` require at least one **`ACTION_VERB`** coupled within **`K <= 3` tokens** of a **`TECHNICAL_ADJ`** or **`STRUCTURAL_MOD`** (`PillarKind`), preserving high **Pointwise Mutual Information (`PMI`)** inside the first `30` tokens.
 
@@ -110,7 +110,7 @@ That mathematical requirement becomes a deterministic unit test in `src/lex_benc
 
 ---
 
-## 3. Sparse MoE Gating (`Softmax(TopK(x * W_g))`), Dense Circuits & `CapacityRouter`
+## 3.3 Sparse MoE Gating (`Softmax(TopK(x * W_g))`), Dense Circuits & `CapacityRouter` (3.3 of 7 total)
 
 **TL;DR:** In Sparse Mixture-of-Experts (`26B-A4B`), Token `1–30` vectors directly steer the Top-`k` router (`P(Expert_i | x) = Softmax(TopK(x * W_g))_i`) to activate specialist experts at `3.2x–3.8x` Dense throughput; in Dense models (`31B`), they steer attention/MLP subspaces (`Bricken et al., 2023`), while `CapacityRouter` enforces `Ceiling = min(A_route(x_lex), K_param(theta))` and `>= 35%` KV-window headroom.
 
@@ -152,7 +152,7 @@ When `num_ctx = 6,144` saturated under multi-page deed OCR, `gemma4:26b` collaps
 
 ---
 
-## 4. Empirical Proof: `316,641` Cursive Deeds, `999`-Deed Collapse & Code Deeds
+## 3.4 Empirical Proof: `316,641` Cursive Deeds, `999`-Deed Collapse & Code Deeds (3.4 of 7 total)
 
 **TL;DR:** Across `316,641` paired nineteenth-century cursive courthouse deed scans, LEX Token `1–30` steering + decoupled `31B` Dense escalation lifted verbatim OCR completeness from `0.00% -> 98.94%`, raised metes-and-bounds extraction **`+43.20` to `+43.92 pp`**, and cut ungrounded dower hallucinations **`-99.22%` (`87,891 -> 686`)**—while a `999`-deed anchor-stripping ablation caused **`-31.5%` to `-63.2%`** extraction collapse, forging the **Code Deed**.
 
@@ -181,7 +181,7 @@ When we later audited `1,035` software prompts across open-source GitHub AI repo
 
 ---
 
-## 5. Falsification Ledger — Testing Attention-Sink & Routing Claims
+## 3.5 Falsification Ledger — Testing Attention-Sink & Routing Claims (3.5 of 7 total)
 
 **TL;DR:** Five critical objections against Token `1–30` lexical steering tested against the `316,641`-deed archive, `999`-deed ablation, and `CapacityRouter` boundaries.
 
@@ -195,7 +195,7 @@ When we later audited `1,035` software prompts across open-source GitHub AI repo
 
 ---
 
-## 6. How Do I Measure This Myself? (Auditing `P_30`, KV Headroom & Routing Offline)
+## 3.6 How Do I Measure This Myself? (Auditing `P_30`, KV Headroom & Routing Offline) (3.6 of 7 total)
 
 **TL;DR:** Run `LexicalAuditor` and `CapacityRouter` directly from `src/lex_bench/` in under `10` seconds on your laptop to verify Three-Pillar density, `>= 35%` KV headroom, and `26B -> 31B -> Frontier` routing on any prompt.
 
@@ -265,7 +265,7 @@ for name, req in (
 
 ---
 
-## 7. Chapter FAQ — Student, Practitioner & Reviewer Questions
+## 3.7 Chapter FAQ — Student, Practitioner & Reviewer Questions (3.7 of 7 total)
 
 **TL;DR:** Clear answers to the six recurring questions about Attention Sinks, Three-Pillar routing, KV-cache headroom, and the `316,641`-deed archive.
 
