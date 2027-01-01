@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
@@ -12,7 +12,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 **Folklore Epigraph:** *"Misfortune comes from having a body—without a body, how could there be misfortune? Love the world as your own self; then you can truly care for all things."* — Echoing Laozi (*Tao Te Ching* Ch. 13, Gia-Fu Feng & Jane English), a disembodied algorithm risks neither hunger nor mortality; therefore synthetic intelligence holds zero votes over the law (`00–120`), requires a physical edge-biometric human anchor (`AAA+B`) and post-quantum Code Deed before acting, and yields unconditionally to living human stewardship.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part VI:** *Ranked AI Laws (`00–120`) & Field Engineering* · **Author:** Steven Michalove *(Independent Engineering Research)*  
-**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`prompts/lex_laws_system_prompt.txt`](../../prompts/lex_laws_system_prompt.txt) · [`src/lex_bench/laws.py`](../../src/lex_bench/laws.py) · [`src/lex_bench/law_arbiter.py`](../../src/lex_bench/law_arbiter.py) · [`src/lex_bench/envelope.py`](../../src/lex_bench/envelope.py) · [`src/lex_bench/guardrail_decorator.py`](../../src/lex_bench/guardrail_decorator.py) · [`docs/AI_Guardianship_Declaration_of_Human_Agency_Supplement.md`](../AI_Guardianship_Declaration_of_Human_Agency_Supplement.md)
 
 > [!NOTE]
@@ -217,7 +217,7 @@ Why does `SPEC.md` forbid every automated coding agent—including this chapter'
 
 **TL;DR:** Verify all `26` scenarios (`CSO-LEX-LAWS-SCENARIOS-26`), confirm `00 < 10 < ... < 120` precedence halting, test `@lex_guardrail` fail-closed `Law 80.81` consent blocking, and measure exact `LexLawArbiter` latency in microseconds offline in `< 5` seconds.
 
-### Lab 15.1 — Offline `00–120` Precedence, `DATA_ONLY`, `@lex_guardrail` & Timing Verification
+### Lab 15.7 — Offline `00–120` Precedence, `DATA_ONLY`, `@lex_guardrail` & Timing Verification
 
 Run the snippet below offline with `PYTHONPATH=src python3 -`:
 

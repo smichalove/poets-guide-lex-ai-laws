@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
@@ -12,7 +12,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 **Folklore Epigraph:** *"Thirty spokes share the wheel's hub, yet it is the empty space within that makes the cart useful—and a thousand-rod survey begins under the first notched oak."* — In the Taoist wheel and the `1842` surveyor's ledger alike, thirty well-placed spokes (`Tokens 1–30`) and uncrowded center emptiness (`>= 35%` KV headroom) carry the load; crowd the hub with chatter or miss the first witness tree, and the whole cart wanders off the ridge.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Author:** Steven Michalove *(Independent Engineering Research)*  
-**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`src/lex_bench/lexicon.py`](../../src/lex_bench/lexicon.py) · [`src/lex_bench/router.py`](../../src/lex_bench/router.py) · [`src/lex_bench/lexical_auditor.py`](../../src/lex_bench/lexical_auditor.py)
 
 > [!NOTE]
@@ -76,7 +76,7 @@ That physical asymmetry creates a brutal penalty for conversational prompt habit
 
 **TL;DR:** Front-loading domain terms is not random keyword stuffing; `LexicalAuditor` (`src/lex_bench/lexical_auditor.py`) and `P_30` require at least one **`ACTION_VERB`** coupled within **`K <= 3` tokens** of a **`TECHNICAL_ADJ`** or **`STRUCTURAL_MOD`** (`PillarKind`), preserving high **Pointwise Mutual Information (`PMI`)** inside the first `30` tokens.
 
-Simply deleting grammar words to cram unrelated nouns into the opening window fails—a trap we prove in Section 5's `999`-deed collapse ablation. To steer neural circuits reliably without breaking natural phrasing, LEX organizes opening tokens around three explicit grammatical pillars implemented in `src/lex_bench/lexicon.py` (`PillarKind`):
+Simply deleting grammar words to cram unrelated nouns into the opening window fails—a trap we prove in Section 3.4's `999`-deed collapse ablation (and Section 3.5's falsification ledger). To steer neural circuits reliably without breaking natural phrasing, LEX organizes opening tokens around three explicit grammatical pillars implemented in `src/lex_bench/lexicon.py` (`PillarKind`):
 
 1. **`PillarKind.ACTION_VERB` (`action_verb`):** High-specificity imperative operations declaring the exact computational transform (`transcribe`, `traverse`, `emit`, `quarantine`, `audit`, `parse`, `reconcile`)—never generic verbs (`help`, `assist`, `think`, `try`).
 2. **`PillarKind.TECHNICAL_ADJ` (`technical_adj` — Precision Adjectives):** Domain-narrowing qualifiers restricting the hypothesis space (`cursive`, `cadastral`, `nineteenth-century`, `deterministic`, `strict`, `RFC-8259`, `monosemantic`).
@@ -134,12 +134,12 @@ Ceiling = min( A_route(x_lex), K_param(theta) )
 
 `src/lex_bench/router.py` implements that boundary deterministically in `CapacityRouter.route(req: RoutingRequest)` under single-slot `16 GB` VRAM deployment rules:
 
-| Escalation Precedence (`CapacityRouter.route`) | Trigger Condition | Selected Tier & Architecture | `num_ctx` & `reason_code` |
+| Escalation Precedence // `CapacityRouter.route` | Trigger Condition // `RoutingRequest` Gate | [WIN] Selected Tier & Architecture // Model Routing | `num_ctx` & `reason_code` // Deterministic Tag |
 | :---: | :--- | :--- | :--- |
-| **1 (Highest)** | `requires_open_world_recall == True` | `V3_DENSE_ESCALATION` -> `CLOUD_FRONTIER` (`frontier-standard`) | `max(8192, context_tokens)` · `OPEN_WORLD_PARAMETRIC_CEILING` |
-| **2** | `ocr_char_count is not None and ocr_char_count < 500` | `V3_DENSE_ESCALATION` -> `DENSE_31B` (`gemma4:31b`) | `max(8192, context_tokens)` · `DEGRADED_STUB_ESCALATION` |
-| **3** | `requires_zero_slip_orthography or word_count > 2000` | `V3_DENSE_ESCALATION` -> `DENSE_31B` (`gemma4:31b`) | `max(8192, context_tokens)` · `PRINT_ORTHOGRAPHY_ESCALATION` |
-| **4 (Default Closed-Context)** | Clean closed-context task (`<= 2,000w`) | `V2_STEERED` -> `SPARSE_MOE_26B_A4B` (`gemma4:26b`) | `8192` if `vram_gb_budget <= 16.0` · `DEFAULT_26B_SINGLE_SLOT` |
+| **1 (Highest)** | `requires_open_world_recall == True` | [RED:UP CLOUD_FRONTIER] `V3_DENSE_ESCALATION` (`frontier-standard`) | [TARGET:UP >= 8192] `max(8192, context_tokens)` · `OPEN_WORLD_PARAMETRIC_CEILING` |
+| **2** | `ocr_char_count is not None and ocr_char_count < 500` | [YELLOW:UP DENSE_31B] `V3_DENSE_ESCALATION` (`gemma4:31b`) | [TARGET:UP >= 8192] `max(8192, context_tokens)` · `DEGRADED_STUB_ESCALATION` |
+| **3** | `requires_zero_slip_orthography or word_count > 2000` | [YELLOW:UP DENSE_31B] `V3_DENSE_ESCALATION` (`gemma4:31b`) | [TARGET:UP >= 8192] `max(8192, context_tokens)` · `PRINT_ORTHOGRAPHY_ESCALATION` |
+| **4 (Default Closed-Context)** | Clean closed-context task (`<= 2,000w`) | [GREEN:LK 26B-A4B MoE] `V2_STEERED` (`SPARSE_MOE_26B_A4B`, `gemma4:26b`) | [GREEN:LK 8192 ctx] `8192` if `vram_gb_budget <= 16.0` · `DEFAULT_26B_SINGLE_SLOT` |
 
 ### 3. The KV-Window Eviction Trap (`>= 35%` Headroom Invariant)
 Even a clean Token `1–30` opener fails if the system prompt plus attached OCR text fills `90%` of `num_ctx`, starving decoding and triggering context-saturation decay. `LexicalAuditor.check_kv_headroom()` enforces:
@@ -158,14 +158,14 @@ When `num_ctx = 6,144` saturated under multi-page deed OCR, `gemma4:26b` collaps
 
 ### Table 1: Historical Cadastral Deed Verification (`N = 316,641` Paired Scans & `31B` Stub Recovery)
 
-| Evaluation Metric | Baseline Folklore Pipeline | LEX-Steered + Decoupled Pipeline | Verified Delta & Significance |
-| :--- | :---: | :---: | :--- |
-| **Verbatim OCR Completeness (`>= 500` chars, `N = 316,641`)** | `0.00%` *(stub summaries)* | **`98.94%`** | **`+98.94 pp`** (McNemar `p < 1e-300`) |
-| **Structured Metes-and-Bounds Extraction (`N = 316,641`)** | `39.11%` | **`82.31%`** | **`+43.20 pp`** (`OR = 11.41x`; **`+43.92 pp`** full cadastral lift) |
-| **RFC-8259 Valid JSON Compliance** | Degraded / truncated | **`96.49%`** | Stage-3 decoupled JSON extraction |
-| **Ungrounded Dower-Release Hallucinations (`N = 316,641`)** | `87,891` fabricated clauses | **`686`** residual cases | **`-99.22%` hallucination elimination** |
-| **Degraded Stub Rescue (`< 500` chars, `31B` Dense `N = 666 / 670`)** | `0.00%` (`53.0` median chars) | **`59.31%` Cohort A / `59.10%` WAL** (`576.0` median) | Wilcoxon `p = 3.50e-98`, `d = 0.754`, **`+70.42 pp` survey** (`OR = 235.5x`) |
-| **`999`-Deed Anchor-Stripping Ablation *(Negative Control)*** | Full LEX domain anchors | Domain anchors stripped (`"compress blindly"`) | **`-31.5%` to `-63.2%` extraction collapse** |
+| Evaluation Metric // `N = 316,641` Paired Scans | Target Goal // Band & Direction | Baseline Folklore // Unsteered Pipeline | [WIN] LEX-Steered + Decoupled // Production Pipeline | Verified Delta & Significance // Audit Proof |
+| :--- | :--- | :---: | :---: | :--- |
+| **Verbatim OCR Completeness (`>= 500` chars, `N = 316,641`)** | [TARGET:UP >= 95.0%] Full verbatim transcription | [RED:DN 0.00%] *(stub summaries)* | [GREEN:UP 98.94%] full page capture | [GREEN:UP +98.94 pp] McNemar `p < 1e-300` |
+| **Structured Metes-and-Bounds Extraction (`N = 316,641`)** | [TARGET:UP >= 80.0%] Survey call recall | [RED:DN 39.11%] fragmented bearings | [GREEN:UP 82.31%] `OR = 11.41x` | [GREEN:UP +43.20 pp] (`+43.92 pp` full cadastral lift) |
+| **RFC-8259 Valid JSON Compliance** | [TARGET:UP >= 95.0%] Strict schema lock | [RED:FL Degraded] truncated / invalid | [GREEN:UP 96.49%] Stage-3 decoupled JSON | [GREEN:UP Decoupled JSON] Stage-3 decoupled JSON extraction |
+| **Ungrounded Dower-Release Hallucinations (`N = 316,641`)** | [TARGET:DN <= 1,000] Near-zero fabrication | [RED:UP 87,891] fabricated clauses | [GREEN:DN 686] residual cases | [GREEN:DN -99.22%] hallucination elimination |
+| **Degraded Stub Rescue (`< 500` chars, `31B` Dense `N = 666 / 670`)** | [TARGET:UP >= 50.0%] Recover faint cursive | [RED:DN 0.00%] (`53.0` median chars) | [GREEN:UP 59.31% recov.] Cohort A / `59.10%` WAL (`576.0` median) | [GREEN:UP +70.42 pp] Wilcoxon `p = 3.50e-98`, `d = 0.754`, `OR = 235.5x` (`+70.42 pp` survey) |
+| **`999`-Deed Anchor-Stripping Ablation *(Negative Control)*** | [TARGET:LK >= 15% ret.] Preserve domain anchors | [GREEN:LK Full anchors] Full LEX domain anchors | [RED:DN -31.5..-63.2%] Domain anchors stripped (`"compress blindly"`) | [RED:DN Collapse] **`-31.5%` to `-63.2%` extraction collapse** |
 
 ### Why Historical Land Deeds Named the "Code Deed"
 
@@ -205,7 +205,7 @@ When we later audited `1,035` software prompts across open-source GitHub AI repo
 2. **Audit Tokens `1–30` & KV Headroom:** Call `LexicalAuditor.audit_prompt(system_text, profile, num_ctx=8192, attachment_tokens=...)` and inspect `passes_single_tuple_law` and `kv_headroom_ratio`.
 3. **Check `CapacityRouter` Escalation:** Pass task parameters (`word_count`, `ocr_char_count`, `requires_zero_slip_orthography`, `requires_open_world_recall`, `vram_gb_budget=16.0`) to `CapacityRouter.route()` to verify whether `26B-A4B` Sparse MoE suffices or `31B` Dense / `CLOUD_FRONTIER` is required.
 
-### Inline Offline Python Lab (`< 30 Seconds`, `Python >= 3.11`, Zero GPUs / API Keys)
+### Lab 3.6 — Three-Pillar `P_30` Routing & KV Headroom Audit (`< 30 Seconds`, `Python >= 3.11`, Zero GPUs / API Keys)
 
 ```python
 import sys

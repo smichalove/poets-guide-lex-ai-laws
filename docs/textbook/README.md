@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see LICENSE and ../../LICENSE-MIT).
@@ -7,7 +7,7 @@ Licensed under the MIT License (see LICENSE and ../../LICENSE-MIT).
 
 # Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance
 
-**TL;DR:** Complete 6-Part, 16-Chapter browser-reviewable Markdown textbook (plus Front Matter, Unified Glossary & Bibliography, single-scroll Complete Edition, Print-Ready PDF Galley, and 2x-DPI vector infographics) unifying the LEX research program—Papers I–IV, `27,151` bare-metal wattmeter trials, `LEX Defect Severity Score (10 -> 0)` & `SHA3-512` Code Deeds, Cache-Attenuated Cloud-to-Silicon Token Economics, and Ranked `00 -> 120` AI Governance—with offline `< 30s` Python labs (`is_legal_framework = False`, `MIT (Copyright © 2026 Hakloud.art)`).
+**TL;DR:** Complete 6-Part, 16-Chapter browser-reviewable Markdown textbook (plus Front Matter, Unified Glossary & Bibliography, single-scroll Complete Edition, Print-Ready PDF Galley, and 2x-DPI vector infographics) unifying the LEX research program—Papers I–IV, `27,151` bare-metal wattmeter trials, `LEX Defect Severity Score (10 -> 0)` & `SHA3-512` Code Deeds, Cache-Attenuated Cloud-to-Silicon Token Economics, and Ranked `00 -> 120` AI Governance—with offline `< 30s` Python labs (`is_legal_framework = False`, `MIT (Copyright © 2026–2027 Hakloud.art)`).
 
 ---
 
@@ -20,7 +20,7 @@ Licensed under the MIT License (see LICENSE and ../../LICENSE-MIT).
 | **Author's Foreword** | *Words, Watts, and Code Deeds: Finding What Was Already in the Weights* — bench philosophy and open-source gift rationale opening directly into Chapter 1 (`0` opening-page drift). | [Author's Foreword](./Front_Matter_Preface_and_How_to_Use_This_Book.md) |
 | **Author's Afterword** | *The Poet at the Bare-Metal Bench* — `1980` `FORTRAN` punch cards & `WACCC` `TOPS-20` `EMACS` poetry -> `1985` `Love Canal` stakeholder ethics -> `1,000,000` `1830s` deeds (`V3.a`/`V3.b`), `10`-step AI coding method, and human agency. | [Author's Afterword](./Afterword_The_Poet_at_the_Bare_Metal_Bench.md) |
 | **Complete Edition (Single Scroll)** | Deterministically compiled volume (`1`-page Brief TOC -> Foreword -> Chapters `01–16` with `chpt.sec` coordinates -> Appendices `A` & `B` -> Back Matter) via [`compile_textbook_complete_edition.py`](../../scripts/compile_textbook_complete_edition.py). | [Finding the Signal in the Weights (Complete Edition)](./Finding_the_Signal_in_the_Weights_Complete_Edition.md) |
-| **Print-Ready PDF (`LEX_Textbook.pdf`)** | Hybrid OpenType CFF `Palimpsest` + `Georgia` PDF edition (`212` pp) with dynamic per-page `Chapter C · Sec. C.S (C.S of M total)` running footers (`Typeset in Palimpsest`, `MIT (Copyright © 2026 Hakloud.art)`). | [LEX_Textbook.pdf](./LEX_Textbook.pdf) · [Legacy Galley URL](./Finding_the_Signal_in_the_Weights_Textbook_Galley.pdf) |
+| **Print-Ready PDF (`LEX_Textbook.pdf`)** | Hybrid OpenType CFF `Palimpsest` + `Georgia` duplex print galley (`216` pp, `54 x 4`-pp signatures, `0.78 in` inner gutter / `0.56 in` outer fore-edge, mirrored outer folios, `Target-Based Scorecard` tables) (`Typeset in Palimpsest`, `MIT (Copyright © 2026–2027 Hakloud.art)`). | [LEX_Textbook.pdf](./LEX_Textbook.pdf) · [Legacy Galley URL](./Finding_the_Signal_in_the_Weights_Textbook_Galley.pdf) |
 | **Appendix A: Teaching Notes & Syllabi** | `CS 410/490` & `CS 590` + Deeded AI Agents 15-week semester & 10-week quarter pacing, Layer-1/Layer-2 separation, `< 30s` offline Python lab setup, and agent ingestion guide. | [Appendix A: Instructor Teaching Notes, Syllabi & Lab Setup](./Appendix_Teaching_Notes_Syllabi_and_Lab_Setup.md) |
 | **Root Agent Discovery Hook** | Machine-readable root onboarding manifest summarizing salient empirical laws, falsification boundaries, and swarm ingestion entry points. | [`llms.txt`](../../llms.txt) |
 | **Back Matter & UNUM Reference** | Alphabetical plain-English + formal glossary, full `Zeroth Law 00` + `15`-decade (`10–120` active + `130–150` reserved) UNUM table, and 46-source bibliography. | [Back Matter: Unified Glossary, 15-Slot UNUM Reference, and Bibliography](./Back_Matter_Unified_Glossary_and_Bibliography.md) |
@@ -98,4 +98,4 @@ python3 scripts/audit_public_hygiene.py
 
 ---
 
-*Companion Repository: `smichalove/poets-guide-lex-ai-laws` · Independent Engineering Research (`is_legal_framework = False`) · Textbook Licensed under `MIT (Copyright © 2026 Hakloud.art)`*
+*Companion Repository: `smichalove/poets-guide-lex-ai-laws` · Independent Engineering Research (`is_legal_framework = False`) · Textbook Licensed under `MIT (Copyright © 2026–2027 Hakloud.art)`*

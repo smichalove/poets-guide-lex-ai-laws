@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
@@ -12,7 +12,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 **Folklore Epigraph:** *"The great river becomes king of a hundred valleys by lying lower than them all; when wise stewards finish their work, the village says, 'We built it ourselves.'"* — Durable engineering standards never march in by noisy bot decree; they sit quietly at the repository root (`AGENTS.md`), respect every neighbor's gate rules before knocking (`Step 0`), and leave every external signature in human hands (`Law 80.81`).
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part VI:** *Ranked AI Laws (`00–120`) & Field Engineering* · **Author:** Steven Michalove *(Independent Engineering Research)*  
-**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`AGENTS.md`](../../AGENTS.md) · [`skills/lex-pr-filer/scripts/lex_pr_filer.py`](../../skills/lex-pr-filer/scripts/lex_pr_filer.py) · [`src/lex_bench/cadastral_bom.py`](../../src/lex_bench/cadastral_bom.py) · [`src/lex_bench/lexifier.py`](../../src/lex_bench/lexifier.py)
 
 > [!NOTE]
@@ -100,13 +100,13 @@ Before `--write-bundle` emits a review packet, Step 0 audits `CONTRIBUTING.md`, 
 
 **TL;DR:** Across `34` live external filings (`10` PRs, `24` Issues across `31` repos), `avibe-bot/avibe#6868` fixed a Day-1 test miss and **merged into `main`**, `crewAIInc/crewAI#11713` drew an **independent external community PR with `+13` unit-test lines**, and `stripe/ai#663` taught us to automate `.github/workflows/` mirror-guard scanning—while we strictly separate social GitHub adoption from bare-metal wattmeter physics.
 
-| Cohort (`2026-12-29` Snapshot) | Filed | Open | Merged | Closed | Field Engineering Lessons & Closed-Loop Fixes |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **Pull Requests (`Waves A/B/C`)** | 10 | 8 | **1** | 1 | **`avibe-bot/avibe#6868` (`MERGED`):** Day-1 QA miss on dropped test coverage for `references/*.md` flagged by Codex -> fixed transparently (`a9d2b28`, `11/11` pytest, Codex re-approved) -> `@cyhhao` merged `2026-12-29 18:38 PST`. **`stripe/ai#663` (`QA MISS`):** Missed `.github/workflows/guard-skills.yml` read-only mirror -> encoded `_WORKFLOW_PR_GUARD_RX` into `lex_pr_filer.py` Step 0! `langchain#42688` bot-closed (`require-issue-link` -> re-filed `#42698`). |
-| **Core Ecosystem Issues** | 11 | 9 | — | 2 | **`mistralai/mistral-vibe#2081`** (synced to Linear & assigned `@doulmi`), **`google/adk-python#9035`** (assigned `@sanketpatil06`, `@chelsealong` splitting PR), `langchain#42698` (`@swapnil1222589`), `amd/gaia#12062` (polite cloud-model pushback—issue-first saved an unwanted PR!), `claude-code#121183`; `2` bot-closed (`langchain#42697`, `dify#49738`). |
-| **Academic Wave 1** | 4 | 4 | — | 0 | **`stanfordnlp/dspy#11318`** (`@Dayyan-Saeed` drafted `-38%` fix + updated snapshot + `247` passing tests), **`nasa/fprime#6716`** (`@thomas-bc-autowot` triage), `Qiskit/mcp-servers#236`, `OpenHands/OpenHands#21148`. |
-| **Academic Wave 2** | 4 | 4 | — | 0 | `Future-House/paper-qa#1394` (`used_images` type contradiction + 5x Vision dedup), `snap-stanford/Biomni#401` (`L1136` Python `SyntaxError`), `huggingface/smolagents#3646` (routed cleanly Issue-First by new `.github/workflows/` guard!), `microsoft/RD-Agent#1636` (`prompts.yaml:7` trailing comma). |
-| **Soak 2 Hybrid** | 5 | 5 | — | 0 | **`crewAIInc/crewAI#11708` -> External PR `#11713` OPENED** by `@saaranshgarg1` (`fix: dedupe planning observation prompt and add DATA_ONLY memory guard`, `+13` lines `test_i18n.py`, `MERGEABLE`), **`pydantic/pydantic-ai#20861`** (assigned `@dsfaccini`), `allenai/ai2-scholarqa-lib#74`, `camel-ai/camel#4690`, `browser-use/browser-use#6889`. |
+| Cohort // `2026-12-29` Snapshot | Target Goal // Governance Gate | Filed // Total | Open // Active | Merged // Landed | Closed // Triaged | `[WIN]` Field Engineering Lessons // Closed-Loop QA & Triage |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **Pull Requests (`Waves A/B/C`)** | `[TARGET:LK Step 0 + QA]` PRs with tests | 10 | 8 | `[GREEN:UP 1 merged]` `avibe#6868` | `[YELLOW:BD 1 closed]` `langchain#42688->#42698` | **`avibe-bot/avibe#6868` (`MERGED`):** Day-1 QA miss on dropped test coverage for `references/*.md` flagged by Codex -> fixed transparently (`a9d2b28`, `11/11` pytest, Codex re-approved) -> `@cyhhao` merged `2026-12-29 18:38 PST`. **`stripe/ai#663` (`QA MISS`):** Missed `.github/workflows/guard-skills.yml` read-only mirror -> encoded `_WORKFLOW_PR_GUARD_RX` into `lex_pr_filer.py` Step 0! `langchain#42688` bot-closed (`require-issue-link` -> re-filed `#42698`). |
+| **Core Ecosystem Issues** | `[TARGET:LK Issue-First]` Respect policy | 11 | 9 | — | `[YELLOW:BD 2 closed]` bot-closed | **`mistralai/mistral-vibe#2081`** (synced to Linear & assigned `@doulmi`), **`google/adk-python#9035`** (assigned `@sanketpatil06`, `@chelsealong` splitting PR), `langchain#42698` (`@swapnil1222589`), `amd/gaia#12062` (polite cloud-model pushback—issue-first saved an unwanted PR!), `claude-code#121183`; `2` bot-closed (`langchain#42697`, `dify#49738`). |
+| **Academic Wave 1** | `[TARGET:LK Research]` Open triage | 4 | 4 | — | `[GREEN:LK 0 closed]` | **`stanfordnlp/dspy#11318`** (`@Dayyan-Saeed` drafted `-38%` fix + updated snapshot + `247` passing tests), **`nasa/fprime#6716`** (`@thomas-bc-autowot` triage), `Qiskit/mcp-servers#236`, `OpenHands/OpenHands#21148`. |
+| **Academic Wave 2** | `[TARGET:LK WorkflowGuard]` Auto-pivoted | 4 | 4 | — | `[GREEN:LK 0 closed]` | `Future-House/paper-qa#1394` (`used_images` type contradiction + 5x Vision dedup), `snap-stanford/Biomni#401` (`L1136` Python `SyntaxError`), `huggingface/smolagents#3646` (routed cleanly Issue-First by new `.github/workflows/` guard!), `microsoft/RD-Agent#1636` (`prompts.yaml:7` trailing comma). |
+| **Soak 2 Hybrid** | `[TARGET:UP Community PR]` External lift | 5 | 5 | `[GREEN:UP PR #11713]` community opened | `[GREEN:LK 0 closed]` | **`crewAIInc/crewAI#11708` -> External PR `#11713` OPENED** by `@saaranshgarg1` (`fix: dedupe planning observation prompt and add DATA_ONLY memory guard`, `+13` lines `test_i18n.py`, `MERGEABLE`), **`pydantic/pydantic-ai#20861`** (assigned `@dsfaccini`), `allenai/ai2-scholarqa-lib#74`, `camel-ai/camel#4690`, `browser-use/browser-use#6889`. |
 
 Notice two deep engineering truths inside Table 3:
 1. **Issues Often Outperform Unsolicited PRs:** Notice that `#11708` (`crewAI`) led an independent external community contributor (`@saaranshgarg1`) to write **`crewAIInc/crewAI#11713`** including `+13` lines of new unit tests, `stanfordnlp/dspy#11318` prompted `@Dayyan-Saeed` to update snapshots and pass `247` tests, and `amd/gaia#12062` allowed candid scope discussion *without* forcing maintainers to reject code. Respecting `HOLD_ISSUE_FIRST_REQUIRED` raises trust dramatically.
@@ -126,14 +126,14 @@ Notice two deep engineering truths inside Table 3:
 
 Every concept taught across Chapters 1 through 16 snaps together into a single six-stage production engineering pipeline:
 
-| Capstone Stage | Parts Applied | Exact Tool / Module Executed | Required Passing Gate |
-| :--- | :---: | :--- | :--- |
-| **1. Discover & Grade Baseline** | **I & III** | `skills/lexifier/scripts/lexify.py <repo> --no-ollama --json` | Identify hot-path prompt (`LEXentr >= 40.0` MEDIUM–CRITICAL) and list `NISTAML.061–067` tags. |
-| **2. Orthogonal Refactor & Hoisting** | **I & II** | Front-load Tokens `1–30` (`K <= 3`), keep Layer 1 `<= 400w` (`>= 35%` KV headroom), wrap `<untrusted_data>` `DATA_ONLY`, hoist deterministic checks to Python `gates.py`. | `LEXentr == 0.00 (NONE)`, `100%` placeholders & parser labels intact, zero Second-Order Blandness bleed into Layer 2. |
-| **3. Deterministic Accuracy & Energy Check** | **II & IV** | `12–50` deterministic Python unit tests (zero LLM-as-judge) + `ABABAB` cold-nonce vs. `warm_prefix` run (or offline replay). | Accuracy `>= Control`, `5x` output neutral (`<= +2%`), and **`Law 90.92` check** (`lex_j < ctrl_j`, else hold back). |
-| **4. Cache-Attenuated FinOps Brief** | **V** | `scripts/compute_financial_appendix.py` + workload-segmented `h` (`0%`, `50%`, `95%`) + `1.25x` write gate (`h >= 20.8%`). | Paired Fig 7 + Fig 8 numbers matching within `1e-9`; honest utility vs. CapEx framing. |
-| **5. Runtime `00–120` Guardrail Binding** | **VI (Ch. 15)** | Wrap state-mutating endpoints with `@lex_guardrail` (`LexLawArbiter` `58.4 us`, `OAuthIdentityBinding` / OOB hardware check) + `lex-bench seal --verify-only`. | `audit_leaf_sha256` & `attestation_sha3_512` sealed; unconsented mutations halt fail-closed (`[CONFLICT: Law 80.81]`). |
-| **6. Step 0 Policy Gate & `Law 80.81` Bundle** | **VI (Ch. 16)** | `skills/lex-pr-filer/scripts/lex_pr_filer.py --repo ... --repo-checkout ... --write-bundle --print-gh-command` + `AGENTS.md` Pub/Sub block. | `git apply --check PASS`, `0` public-hygiene leaks, `referenced_test_files` checked, Step 0 route honored, human review before running `gh`. |
+| Capstone Stage // Week 15 Workflow | Target Goal // Passing Gate | Parts Applied // Scope | Exact Tool / Module Executed // CLI & API | `[WIN]` Required Passing Gate // Fail-Closed Threshold |
+| :--- | :--- | :---: | :--- | :--- |
+| **1. Discover & Grade Baseline** | `[TARGET:DN LEXentr>=40]` Hot-path audit | **I & III** | `skills/lexifier/scripts/lexify.py <repo> --no-ollama --json` | `[GREEN:LK Baseline]` Identify hot-path prompt (`LEXentr >= 40.0` MEDIUM–CRITICAL) and list `NISTAML.061–067` tags. |
+| **2. Orthogonal Refactor & Hoisting** | `[TARGET:LK LEXentr=0.00]` `100%` anchors | **I & II** | Front-load Tokens `1–30` (`K <= 3`), keep Layer 1 `<= 400w` (`>= 35%` KV headroom), wrap `<untrusted_data>` `DATA_ONLY`, hoist deterministic checks to Python `gates.py`. | `[GREEN:LK 0.00 (NONE)]` `100%` placeholders & parser labels intact, zero Second-Order Blandness bleed into Layer 2. |
+| **3. Deterministic Accuracy & Energy Check** | `[TARGET:UP Acc >= Ctrl]` `Law 90.92` pass | **II & IV** | `12–50` deterministic Python unit tests (zero LLM-as-judge) + `ABABAB` cold-nonce vs. `warm_prefix` run (or offline replay). | `[GREEN:DN -J & <=+2%]` Accuracy `>= Control`, `5x` output neutral (`<= +2%`), and **`Law 90.92` check** (`lex_j < ctrl_j`, else hold back). |
+| **4. Cache-Attenuated FinOps Brief** | `[TARGET:LK 1e-9 Match]` `h >= 20.8%` | **V** | `scripts/compute_financial_appendix.py` + workload-segmented `h` (`0%`, `50%`, `95%`) + `1.25x` write gate (`h >= 20.8%`). | `[GREEN:LK Reconciled]` Paired Fig 7 + Fig 8 numbers matching within `1e-9`; honest utility vs. CapEx framing. |
+| **5. Runtime `00–120` Guardrail Binding** | `[TARGET:LK 58.4 us]` Fail-closed `80.81` | **VI (Ch. 15)** | Wrap state-mutating endpoints with `@lex_guardrail` (`LexLawArbiter` `58.4 us`, `OAuthIdentityBinding` / OOB hardware check) + `lex-bench seal --verify-only`. | `[GREEN:LK SHA3-512 Seal]` `audit_leaf_sha256` & `attestation_sha3_512` sealed; unconsented mutations halt fail-closed (`[CONFLICT: Law 80.81]`). |
+| **6. Step 0 Policy Gate & `Law 80.81` Bundle** | `[TARGET:LK 0 Leaks]` Human sign-off | **VI (Ch. 16)** | `skills/lex-pr-filer/scripts/lex_pr_filer.py --repo ... --repo-checkout ... --write-bundle --print-gh-command` + `AGENTS.md` Pub/Sub block. | `[GREEN:LK git apply OK]` `0` public-hygiene leaks, `referenced_test_files` checked, Step 0 route honored, human review before running `gh`. |
 
 ---
 
@@ -174,7 +174,7 @@ python3 scripts/audit_public_hygiene.py
 
 **TL;DR:** Run the end-to-end `lex_pr_filer` assessment lab below completely offline in memory/`tempfile.TemporaryDirectory` (`< 5` seconds) to watch Step 0 workflow-guard detection (`BLOCK_NO_EXTERNAL_PRS`), `Law 90.92` energy holdbacks (`HOLD_BACK_NO_ENERGY_WIN`), and a `READY_TO_FILE` `CycloneDX-LEX-CodeDeed` PR-SBOM fire deterministically.
 
-### Lab 16.1 — Offline Step 0 Policy Gate, `Law 90.92` Holdback & PR-SBOM Lab
+### Lab 16.7 — Offline Step 0 Policy Gate, `Law 90.92` Holdback & PR-SBOM Lab
 
 Run the snippet below offline with `python3 -`:
 

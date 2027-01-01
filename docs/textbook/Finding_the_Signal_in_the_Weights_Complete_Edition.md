@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
@@ -7,7 +7,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 # Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance (Complete Edition)
 
-**TL;DR:** Complete 6-Part, 16-Chapter edition of *Finding the Signal in the Weights*, opening directly with a 1-page Brief Table of Contents and the Author's Foreword before entering Chapter 1, with instructor syllabi in Appendix A and the full section-level `chpt.sec` directory in Appendix B (`is_legal_framework = False`, `MIT`, `Copyright © 2026 Hakloud.art`).
+**TL;DR:** Complete 6-Part, 16-Chapter edition of *Finding the Signal in the Weights*, opening directly with a 1-page Brief Table of Contents and the Author's Foreword before entering Chapter 1, with instructor syllabi in Appendix A and the full section-level `chpt.sec` directory in Appendix B (`is_legal_framework = False`, `MIT`, `Copyright © 2026–2027 Hakloud.art`).
 
 ## Brief Table of Contents
 
@@ -39,7 +39,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 # Author's Foreword — Words, Watts, and Code Deeds: Finding What Was Already in the Weights
 
-**TL;DR:** *"Well, it's not an invention—it is an observation; the models baked these observable behaviors into their weights, not LEX."* Like finding light as a photographer and doing the patient darkroom work afterward, LEX did not invent attention sinks, Sparse MoE routing, `1/N` softmax dilution, or prefill thermodynamics—it measures what weights and silicon already do, uniting decades of radio, photography, poetry (*The Signals from the Left Behind*), music (*On the Home Planet*), deed surveying, and security engineering, and releasing the entire framework open-source as a gift to humanity, our home planet, and fellow open-source builders (`is_legal_framework = False`, `MIT`, `Copyright © 2026 Hakloud.art`; syllabi, lab setup & [`llms.txt`](../../llms.txt) agent hooks in [Appendix A](./Appendix_Teaching_Notes_Syllabi_and_Lab_Setup.md)).
+**TL;DR:** *"Well, it's not an invention—it is an observation; the models baked these observable behaviors into their weights, not LEX."* Like finding light as a photographer and doing the patient darkroom work afterward, LEX did not invent attention sinks, Sparse MoE routing, `1/N` softmax dilution, or prefill thermodynamics—it measures what weights and silicon already do, uniting decades of radio, photography, poetry (*The Signals from the Left Behind*), music (*On the Home Planet*), deed surveying, and security engineering, and releasing the entire framework open-source as a gift to humanity, our home planet, and fellow open-source builders (`is_legal_framework = False`, `MIT`, `Copyright © 2026–2027 Hakloud.art`; syllabi, lab setup & [`llms.txt`](../../llms.txt) agent hooks in [Appendix A](./Appendix_Teaching_Notes_Syllabi_and_Lab_Setup.md)).
 
 When someone asks where LEX-Based Prompting came from, the honest answer at the bench is simple: ***"Well, it's not an invention—it is an observation; the models baked these observable behaviors into their weights, not LEX."***
 
@@ -54,7 +54,7 @@ All the engineering tooling you will build in this course—across `316,641` nin
 
 Looking back across those notebooks, it is pretty clear my aims and philosophy as documented in *The Signals from the Left Behind* and lyrics in my album (*On the Home Planet*) make this not only a work of engineering, but a lifelong convergence of craft. Decades of seemingly separate disciplines—building middle-school dipole antennas on an SWR meter, finding photographs in the wild and developing them in the darkroom, compressing meaning into verse in *The Signals from the Left Behind*, composing *On the Home Planet* (echoed directly in `Law 20` *The Home Planet*, `Law 80` *Human Agency*, and `Law 110` *Craft Reciprocity*), surveying nineteenth-century courthouse land deeds by oak-tree monuments, and engineering production security systems—quietly converged on one shared truth: poetic token economy, bare-metal physical honesty, and inviolable human stewardship.
 
-That is also why I chose to release every page of this textbook (`MIT`, `Copyright © 2026 Hakloud.art`) and every line of the companion codebase, `LEXifier` skill, and `00–120` guardrail suite (`MIT OR Apache-2.0`) as **100% open source**. You do not put a tollbooth around an observation of physics. I built and opened this work as my **gift to humanity** (`Law 00`), as a practical way to **help protect our home planet** (`Laws 20` and `120`) by cutting the wasted megawatts burned every day on bloated conversational prompts, and to offer **one possible, falsifiable answer key** to the conundrum of artificial intelligence and its impact on human agency (`Law 80`). Just as importantly, I wanted to hand my **fellow open-source builders a fast, quick, and easy win**: zero-dependency tools (`skills/lexifier/`), `< 30s` offline Python labs, and machine-readable agent hooks ([`llms.txt`](../../llms.txt)) that any maintainer, student, or local-silicon hacker can drop into a repository today to cut energy waste and raise accuracy without rewriting their stack or paying a cent.
+That is also why I chose to release every page of this textbook (`MIT`, `Copyright © 2026–2027 Hakloud.art`) and every line of the companion codebase, `LEXifier` skill, and `00–120` guardrail suite (`MIT OR Apache-2.0`) as **100% open source**. You do not put a tollbooth around an observation of physics. I built and opened this work as my **gift to humanity** (`Law 00`), as a practical way to **help protect our home planet** (`Laws 20` and `120`) by cutting the wasted megawatts burned every day on bloated conversational prompts, and to offer **one possible, falsifiable answer key** to the conundrum of artificial intelligence and its impact on human agency (`Law 80`). Just as importantly, I wanted to hand my **fellow open-source builders a fast, quick, and easy win**: zero-dependency tools (`skills/lexifier/`), `< 30s` offline Python labs, and machine-readable agent hooks ([`llms.txt`](../../llms.txt)) that any maintainer, student, or local-silicon hacker can drop into a repository today to cut energy waste and raise accuracy without rewriting their stack or paying a cent.
 
 Once you see the instrument readings clearly, engineering stops being prompt guesswork. You work *with* the architecture—front-loading high-signal anchors where the attention sink actually sits, separating immutable hygiene from living voice across two orthogonal layers, hoisting deterministic math out of prose into `$0` Python gates, and respecting the exact boundaries where `95%` vendor caching or warm KV-prefixes flatten marginal returns. Find the signal that is already there, do the darkroom work carefully, and let the weights and wattmeter settle the argument.
 
@@ -69,7 +69,7 @@ Once you see the instrument readings clearly, engineering stops being prompt gue
 **Folklore Epigraph:** *"Even a dog can tell when the soup is bland."* — Pouring another bucket of polite warm tap water into an iron kettle never made thin broth richer; it only forced the stove to burn twice the firewood to boil it. Open `96.1%` of wild production AI prompts today and you will smell watered-down conversational broth burning megawatts of silicon where three concentrated marrow bones inside Tokens `1–30` belonged.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Author:** Steven Michalove *(Independent Engineering Research)*  
-**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`src/lex_bench/`](../../src/lex_bench/) · [`skills/lexifier/`](../../skills/lexifier/SKILL.md) · [`skills/lex-pr-filer/`](../../skills/lex-pr-filer/SKILL.md)
 
 > [!NOTE]
@@ -148,12 +148,12 @@ The wattmeter settled the argument cleanly:
 
 **TL;DR:** Prompt folklore fractures organizations because engineers optimize by trial-and-error vibes, security teams cannot audit free-text instructions, and finance teams are pitched uncached ROI hype; LEX Prompting gives **Staff Engineers, CISOs, CFOs, and Product/Governance Leaders** one deterministic, auditable engineering standard.
 
-| Enterprise Role | Broken Status Quo (*Prompt Folklore*) | What Changes Under LEX Systems Engineering | Concrete Artifact / Metric They Own |
+| Enterprise Role // Stakeholder | Broken Status Quo // Prompt Folklore | What Changes Under LEX // Systems Engineering | [WIN] Concrete Artifact / Metric // Verified Outcome |
 | :--- | :--- | :--- | :--- |
-| **1. Staff & Principal Systems Engineers** | Hand-tuning `2,000`-word prompt essays by gut feel; debugging intermittent JSON truncation, tool-call drift, and `< 5B` edge math failures with LLM-as-judge scores. | Prompts compile as modular **Layer-1 + Layer-2 `.txt` assets** (`<= 400w` Layer 1, `>= 35%` KV headroom); deterministic rules hoist into `O(1)` Python `gates.py`; regressions gate in `pytest` CI with **zero LLM-as-judge**. | **`+16.7 pp` MoE accuracy (`75% -> 91.7%`)**, `-22%` to `-28%` cold latency, `12/12` edge `G7` rescue, `75/75` offline CI gates |
-| **2. CISOs & Application Security Teams** | Indirect prompt injection (`{user_input}` mixed flat into instructions), zero visibility into `.claude/` skills or agent prompts, unranked prose safety disclaimers that fail under jailbreaks. | Linear `O(n)` AST/REPL/skill scanning (`lexify.py`), CVSS v3.1-style **`LEX Defect Severity Score (10 -> 0)`**, automatic **`NIST SP 2400-102 (NISTAML.061–067)`** crosswalk tags, `<untrusted_data>` `DATA_ONLY` quarantine, and `58.4 us` `@lex_guardrail` `00 -> 120` code arbitration. | **`99 -> 6` (`-93.9%`) RED-defect reduction** across `202` repos; `CycloneDX-LEX-CodeDeed` PR-SBOMs in CI |
-| **3. CFOs, FinOps & Infrastructure VPs** | Forced to choose between paying bloated frontier API bills or downgrading to weaker models; burned by vendor ROI claims that ignore `95%` prompt caching and `5x` output-token expansion. | Keep frontier model quality while cutting `-59.1%` paid input waste *and* `5x`-billed rambling preambles; project P&L across the honest **`0% -> 100%` (`20x`) cache-attenuation curve** and **`$28–$305 / kWh_DC`** Cloud-to-Silicon exchange rate. | **`$440K–$1.31M/yr` cold -> `$22K–$65K/yr` cached** (`10M` calls/mo); `1.4x–2.5x` on-prem GPU capacity headroom |
-| **4. Open-Source Maintainers & AI Governance Boards** | Unsolicited AI-generated PR spam, unverified alignment claims, and autonomous agents modifying their own rules without human oversight. | **`AGENTS.md` Pub/Sub contracts** (`Law 120` energy hygiene), **`Law 80.81`** per-ticket human sign-off (`skills/lex-pr-filer/`), **`Law 90.92`** holdbacks of negative-Joule prompts (`6/90`), and **7-Human MPA** canon lock (`0` AI votes). | Verifiable `SHA-256` CSO Merkle packs (`exit 0` / `exit 3`) & transparent upstream PRs (`avibe#6868` merged, `crewAI#11713` community PR) |
+| **1. Staff & Principal Systems Engineers** | [RED:FL 2,000w prose] Hand-tuning `2,000`-word prompt essays by gut feel; debugging intermittent JSON truncation, tool-call drift, and `< 5B` edge math failures with LLM-as-judge scores. | Prompts compile as modular **Layer-1 + Layer-2 `.txt` assets** (`<= 400w` Layer 1, `>= 35%` KV headroom); deterministic rules hoist into `O(1)` Python `gates.py`; regressions gate in `pytest` CI with **zero LLM-as-judge**. | [GREEN:UP +16.7 pp MoE] `75% -> 91.7%` accuracy, `-22%` to `-28%` cold latency, `12/12` edge `G7` rescue, `75/75` offline CI gates |
+| **2. CISOs & Application Security Teams** | [RED:FL PI:H unranked] Indirect prompt injection (`{user_input}` mixed flat into instructions), zero visibility into `.claude/` skills or agent prompts, unranked prose safety disclaimers that fail under jailbreaks. | Linear `O(n)` AST/REPL/skill scanning (`lexify.py`), CVSS v3.1-style **`LEX Defect Severity Score (10 -> 0)`**, automatic **`NIST SP 2400-102 (NISTAML.061–067)`** crosswalk tags, `<untrusted_data>` `DATA_ONLY` quarantine, and `58.4 us` `@lex_guardrail` `00 -> 120` code arbitration. | [GREEN:LK 99 -> 6 RED] `(-93.9%)` RED-defect reduction across `202` repos; `CycloneDX-LEX-CodeDeed` PR-SBOMs in CI |
+| **3. CFOs, FinOps & Infrastructure VPs** | [RED:FL Uncached hype] Forced to choose between paying bloated frontier API bills or downgrading to weaker models; burned by vendor ROI claims that ignore `95%` prompt caching and `5x` output-token expansion. | Keep frontier model quality while cutting `-59.1%` paid input waste *and* `5x`-billed rambling preambles; project P&L across the honest **`0% -> 100%` (`20x`) cache-attenuation curve** and **`$28–$305 / kWh_DC`** Cloud-to-Silicon exchange rate. | [GREEN:UP $440K-$1.31M] `/yr` cold -> `$22K–$65K/yr` cached (`10M` calls/mo); `1.4x–2.5x` on-prem GPU capacity headroom |
+| **4. Open-Source Maintainers & AI Governance Boards** | [RED:FL Unchecked PRs] Unsolicited AI-generated PR spam, unverified alignment claims, and autonomous agents modifying their own rules without human oversight. | **`AGENTS.md` Pub/Sub contracts** (`Law 120` energy hygiene), **`Law 80.81`** per-ticket human sign-off (`skills/lex-pr-filer/`), **`Law 90.92`** holdbacks of negative-Joule prompts (`6/90`), and **7-Human MPA** canon lock (`0` AI votes). | [GREEN:LK SHA-256 Lock] Verifiable CSO Merkle packs (`exit 0` / `exit 3`) & transparent upstream PRs (`avibe#6868` merged, `crewAI#11713` community PR) |
 
 > [!TIP]
 > **Worked Example — Tracing One Enterprise Pipeline Across All Four Roles (`10M` Calls/Month Document Triage Service):**
@@ -229,7 +229,7 @@ Open the terminal summary (or `.cdx.json` SBOM) and inspect four baseline number
 1. **Worst & Mean `LEX Defect Severity Score` (`0.0 -> 10.0`, stored `10x` as `0 -> 100` `LEXentr`):** Anything `>= 7.0` (`>= 70` `LEXentr`) is **`RED (HIGH / CRITICAL)`**—usually an unquarantined `{user_input}` slot stacked on top of a missed Token `1–30` sink or `> 900`-word Layer-1 bloat.
 2. **Token `1–30` Sink Pollution Rate (`BO` & `P30`):** Count how many prompts open with *"You are a helpful..."* or bury the actual output contract (`JSON`, function signature, task verb) past Token `30`.
 3. **Prose-Doing-Code's-Job Ratio:** Highlight every sentence in your longest prompt that checks deterministic conditions (formatting, math sums, forbidden words, permissions). Every highlighted line is a candidate for `$0` Python **code-gate hoisting** in Part II.
-4. **Annual Uncached vs. Cached Spend Ceiling:** Plug your mean bloated prompt token count and monthly call volume into `python3 scripts/compute_financial_appendix.py` (or the 15-line `usage_metadata` meter in [Chapter 2](./Chapter_02_Financial_Incentives_Saving_AI_Costs_While_Increasing_Accuracy.md#6-how-do-i-measure-this-myself-a-5-step-protocol-for-your-own-codebase-cloud-bills--gpus) and the preserved [Financial Business Case Pilot](./Chapter_Financial_Business_Case_Saving_AI_Costs_While_Increasing_Accuracy.md#6-how-do-i-measure-this-myself-a-5-step-protocol-for-your-own-codebase-cloud-bills--gpus)) to bound your exact annual cloud waste before writing a single patch.
+4. **Annual Uncached vs. Cached Spend Ceiling:** Plug your mean bloated prompt token count and monthly call volume into `python3 scripts/compute_financial_appendix.py` (or the 15-line `usage_metadata` meter in [Chapter 2, Sec. 2.6](./Chapter_02_Financial_Incentives_Saving_AI_Costs_While_Increasing_Accuracy.md#26-how-do-i-measure-this-myself-a-5-step-protocol-for-your-own-codebase-cloud-bills--gpus-26-of-7-total) and the preserved [Financial Business Case Pilot](./Chapter_Financial_Business_Case_Saving_AI_Costs_While_Increasing_Accuracy.md#6-how-do-i-measure-this-myself-a-5-step-protocol-for-your-own-codebase-cloud-bills--gpus)) to bound your exact annual cloud waste before writing a single patch.
 
 ### Step 3 — Verify Cryptographic Custody & Deterministic Law Arbitration Offline
 Confirm that your local learning environment passes all deterministic governance and tamper-detection checks out of the box:
@@ -375,7 +375,7 @@ for label, candidate in (("Folklore RED", red_prompt), ("LEX GREEN", green_promp
 **Folklore Epigraph:** *"Rolling tokens downhill into the shaft is light work, but raising new tokens up to the surface takes five times the muscle at the winch."* — Dropping input tokens down the chute (`1x` uncached input—or `0.05x` down a greased cached rail) rides parallel prefill gravity, whereas winching every generated answer and hidden thinking token up to daylight costs `5x` on the cloud invoice (`100x` a cached input token!) and `35x` more GPU Joules per token (`+3.75 J` vs. `+0.108 J`). Scrape dead shale off the cart going down so the model stops hauling loose gravel back up.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Author:** Steven Michalove *(Independent Engineering Research)*  
-**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`scripts/compute_financial_appendix.py`](../../scripts/compute_financial_appendix.py) · [`src/lex_bench/v4_accuracy_suite.py`](../../src/lex_bench/v4_accuracy_suite.py) · [`docs/FINANCIAL_METHODOLOGY_AND_EXCHANGE_RATE.md`](../FINANCIAL_METHODOLOGY_AND_EXCHANGE_RATE.md)
 
 > [!NOTE]
@@ -438,12 +438,12 @@ Why does deleting tokens improve accuracy on the exact same neural weights? Thre
 
 ### Table 1: Cross-Corpus Proof — Cost/Energy Drops Paired With Deterministic Accuracy
 
-| Workload & Model Architecture | Zero-LLM-Judge Grader | Input / Prompt Delta | Silicon Energy Delta | Accuracy (`Control -> LEX`) | Net Engineering Verdict |
+| Workload & Model // Architecture | Zero-LLM-Judge // Deterministic Grader | Input / Prompt // Token Delta | Silicon Energy // Hardware Delta | [WIN] Accuracy // Control -> LEX | Engineering Verdict // Outcome & Candor |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **`v4_accuracy_suite` — `gemma4:26b` Sparse MoE** (`96` trials, `4` nodes) | `GRADER_REGISTRY` exact Python JSON, canary & line checks | `232.3 -> 92.0` (`-60.4%` PTok)<br>`36.9 -> 19.9` (`-46.1%` ETok) | `251.2 -> 133.3 J` (**`-46.9%` NVML J**) | **`75.0%` (`36/48`) -> `91.7%` (`44/48`)** (**`+16.7 pp`**) | **Pareto Win:** Tool JSON `75% -> 100%`; Injection `100% -> 100%` |
-| **`v4_accuracy_suite` — `gemma4:31b` Dense** (`48` trials, `2` nodes) | Identical `12` Python assertions x `2` CUDA nodes | `232.3 -> 92.0` (`-60.4%` PTok)<br>`24.6 -> 18.7` (`-24.0%` ETok) | `370.8 -> 240.2 J` (**`-35.2%` NVML J**) | `91.7%` (`22/24`) -> `83.3%` (`20/24`) (`-8.3 pp`, `-1` `"noop"`) | **`Law 90.92` Candor:** `-1` missing-context fallback vs. `-35.2%` J |
-| **Paper II Study III (`CSO-RAINFOREST-TELEM-12`)** (`404` runs, `4` US families) | `G7` physical power-conservation & `9/9` circuit-fault Python gates | `~2,780 -> ~420` tok (**`-84.9%`** + hoisted Python) | `660.7 -> 107.9 J` per valid run (**`6.12x` cut**, `INA3221` / `AppleSMC`) | `< 5B` Dense `G7`: **`0/12, 3/12, 5/12 -> 12/12` (`100%`)** | Paired `p <= 0.00391`; Google vs. OpenAI MoE biases neutralized (`12/12`) |
-| **Paper I Historical Deeds** (`316,641` cursive courthouse records) | Field-level survey traverse, volume/page, and dower-clause validation | Token `1–30` Three-Pillar routing + `>= 35%` KV headroom | Eliminates stub overflow re-runs | **`+43.92 pp` cadastral lift** (`39.11% -> 82.31%` metes-and-bounds) | Ungrounded dower hallucinations cut `-99.22%` (`87,891 -> 686`) |
+| **`v4_accuracy_suite` — `gemma4:26b` Sparse MoE** (`96` trials, `4` nodes) | `GRADER_REGISTRY` exact Python JSON, canary & line checks | [GREEN:DN -60.4% PTok] `232.3 -> 92.0` (`36.9 -> 19.9`, `-46.1%` ETok) | [GREEN:DN -46.9% J] `251.2 -> 133.3 J` NVML/call | [GREEN:UP +16.7 pp] `75.0%` (`36/48`) -> `91.7%` (`44/48`) | [GREEN:UP Pareto Win] Tool JSON `75% -> 100%`; Injection `100% -> 100%` |
+| **`v4_accuracy_suite` — `gemma4:31b` Dense** (`48` trials, `2` nodes) | Identical `12` Python assertions x `2` CUDA nodes | [GREEN:DN -60.4% PTok] `232.3 -> 92.0` (`24.6 -> 18.7`, `-24.0%` ETok) | [GREEN:DN -35.2% J] `370.8 -> 240.2 J` NVML/call | [YELLOW:DN -8.3 pp] `91.7%` (`22/24`) -> `83.3%` (`20/24`, `-1` `"noop"`) | [YELLOW:LK Law 90.92] `-1` missing-context fallback vs. `-35.2%` J |
+| **Paper II Study III (`CSO-RAINFOREST-TELEM-12`)** (`404` runs, `4` US families) | `G7` physical power-conservation & `9/9` circuit-fault Python gates | [GREEN:DN -84.9% tok] `~2,780 -> ~420` tok + hoisted Python | [GREEN:DN 6.12x cut] `660.7 -> 107.9 J` per valid run (`INA3221` / `AppleSMC`) | [GREEN:UP 12/12 (100%)] `< 5B` Dense `G7`: `0/12, 3/12, 5/12 -> 12/12` | [GREEN:UP p <= 0.00391] Google vs. OpenAI MoE biases neutralized (`12/12`) |
+| **Paper I Historical Deeds** (`316,641` cursive courthouse records) | Field-level survey traverse, volume/page, and dower-clause validation | [GREEN:LK Token 1-30] Three-Pillar routing + `>= 35%` KV headroom | [GREEN:DN Stubs cut] Eliminates stub overflow re-runs | [GREEN:UP +43.92 pp] `39.11% -> 82.31%` metes-and-bounds lift | [GREEN:DN -99.22% hall.] Ungrounded dower hallucinations cut `87,891 -> 686` |
 
 > [!WARNING]
 > **Watch Out — Dense `31B`'s `-1` `"noop"` Case Must Stay on the Front Page (`Law 90.92`):** Notice row 2 of Table 1. On `stc_04_dspy_patch_plan`, the user prompt omitted the source code body of `normalize_tokens`. Under verbose Control prose, Dense `31B` guessed `"action": "patch"`; under tight LEX framing (`"patch" | "noop"`), Dense `31B` conservatively emitted `"action": "noop"` rather than guessing a refactor without seeing the file! That single conservative fallback lowered `31B`'s score from `22/24` (`91.7%`) to `20/24` (`83.3%`, `-1` task across `2` nodes) while still slashing `-60.4%` input tokens and `-35.2%` energy. Meanwhile, `26B` Sparse MoE jumped `+8` passing runs (`+16.7 pp`) because compaction cured preamble truncation. Lesson for production: **never deploy prompt compaction on a new model family without gating it on `12–50` deterministic Python unit tests.**
@@ -456,14 +456,14 @@ Why does deleting tokens improve accuracy on the exact same neural weights? Thre
 
 Financial models collapse when denominators shift quietly between tables. Table 2 reproduces the exact immutable cohort census tracked in `scripts/compute_financial_appendix.py`:
 
-| Prompt Cohort (`COHORT_SNAPSHOTS`) | `N` | DB `1.33x` Heuristic (`Before -> After`) | DB Mean Cut (`%`) | Deterministic Gemini BPE (`Before -> After`) | GemBPE Total / Mean Cut (`%`) |
+| Prompt Cohort // `COHORT_SNAPSHOTS` | `N` // Repos | DB `1.33x` Heuristic // `Before -> After` | DB Mean Cut // Words (`%`) | Deterministic Gemini BPE // `Before -> After` | [WIN] GemBPE Total & Mean // Cut (`%`) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`all_202`** *(Full Audited Corpus)* | 202 | `236,015 -> 89,219` | `726.71` (`-62.20%`) | *(2 rows lack `non_dense_text`)* | — |
-| **`nonnull_200`** *(Valid Text Pairs)* | 200 | `234,098 -> 87,418` | `733.40` (`-62.66%`) | `324,073 -> 133,538` | `190,535` / `952.67` (`-58.79%`) |
-| **`clean_181`** *(`0.14–0.99` Primary)* | **181** | `207,511 -> 77,440` | `718.62` (`-62.68%`) | `281,082 -> 115,035` | **`166,047`** / **`917.39`** (**`-59.07%`**) |
-| **`v4_127`** *(V4 Silicon Soaked)* | 127 | `139,921 -> 52,499` | `688.36` (`-62.48%`) | `184,897 -> 77,015` | `107,882` / `849.46` (`-58.35%`) |
-| **`v4_26b_cold_126`** *(`26B` Cold Arm)* | 126 | `139,652 -> 52,268` | `693.52` (`-62.57%`) | `184,647 -> 76,782` | `107,865` / `856.07` (`-58.42%`) |
-| **`v4_31b_37`** *(Heavier `31B` Subset)* | 37 | `84,447 -> 21,370` | `1,704.78` (`-74.69%`) | `112,293 -> 32,212` | `80,081` / `2,164.35` (`-71.31%`) |
+| **`all_202`** *(Full Audited Corpus)* | 202 | `236,015 -> 89,219` | [YELLOW:DN -62.20%] `726.71` words/call | *(2 rows lack `non_dense_text`)* | [YELLOW:FL 2 null rows] excluded from BPE |
+| **`nonnull_200`** *(Valid Text Pairs)* | 200 | `234,098 -> 87,418` | [GREEN:DN -62.66%] `733.40` words/call | `324,073 -> 133,538` | [GREEN:DN -58.79%] `190,535` total / `952.67` mean |
+| **`clean_181`** *(`0.14–0.99` Primary)* | **181** | `207,511 -> 77,440` | [GREEN:DN -62.68%] `718.62` words/call | `281,082 -> 115,035` | [GREEN:DN -59.07%] **`166,047`** total / **`917.39`** mean |
+| **`v4_127`** *(V4 Silicon Soaked)* | 127 | `139,921 -> 52,499` | [GREEN:DN -62.48%] `688.36` words/call | `184,897 -> 77,015` | [GREEN:DN -58.35%] `107,882` total / `849.46` mean |
+| **`v4_26b_cold_126`** *(`26B` Cold Arm)* | 126 | `139,652 -> 52,268` | [GREEN:DN -62.57%] `693.52` words/call | `184,647 -> 76,782` | [GREEN:DN -58.42%] `107,865` total / `856.07` mean |
+| **`v4_31b_37`** *(Heavier `31B` Subset)* | 37 | `84,447 -> 21,370` | [GREEN:DN -74.69%] `1,704.78` words/call | `112,293 -> 32,212` | [GREEN:DN -71.31%] `80,081` total / `2,164.35` mean |
 
 Why measure Gemini BPE instead of relying solely on the `1.33x` word-count heuristic? Because real cloud invoices bill subword BPE tokens, not `split()` word counts. Moreover, live synchronous API probing (`gemini-4-carbon`, `defect_id = 3`, `temperature = 0.0`, `max_output_tokens = 32`) revealed two practical subtleties:
 - **Wrapper Cancellation (`0.2%` Match):** Pre-call `count_tokens` predicted `1,432 -> 75` (`-1,357` tokens), whereas billed `usage_metadata.prompt_token_count` returned `1,473 -> 119` (`-1,354` billed tokens). The `+41` to `+44` chat-template wrapper tokens cancel out in `Delta_tok`, yielding a **`99.8%` (`0.2%`-error)** match.
@@ -504,15 +504,15 @@ Below `h = 20.8%` (such as one-shot dynamic RAG or single-turn batch ingestion),
 
 ### Table 2: `clean_181` Cache-Attenuation Schedule (`917.39` GemBPE Tokens Saved / Call)
 
-| Cache Hit `h` | Workload Archetype | `Carbon Std` `tokens/$` (`$4.00` Base) | `Carbon Std` Saved / `1M` (`Impl / 1.25xW`) | `Titanium Pri` Saved / `1M` (`$11.88` Ceiling) | Annual `10M` Calls/Mo (`120M`/Yr) |
+| Cache Hit `h` // Rate | Workload Archetype // Production Mix | `Carbon Std` `tokens/$` // `$4.00` Base | `Carbon Std` Saved / `1M` // `Impl` vs. `1.25xWrite` | [WIN] `Titanium Pri` Saved / `1M` // `$11.88` Ceiling | Annual `10M` Calls/Mo // `120M`/Yr P&L |
 | :---: | :--- | :---: | :---: | :---: | :---: |
-| **`0%` *(Cold)*** | Dynamic RAG, deed/doc extraction, cold turns | `250,000` | **`$3,669.55`** / `$3,669.55` | **`$10,898.55`** | **`$440,346 – $1,307,826 / yr`** |
-| `25%` | Multi-tenant agent workflows (`> 20.8%` write break-even) | `327,869` | `$2,798.03` / `$3,486.07` | `$8,310.15` | `$335,764 – $997,218 / yr` |
-| **`50%` *(Blended)*** | Enterprise copilots & mixed SaaS traffic | `476,190` | **`$1,926.51`** / `$2,385.21` | **`$5,721.74`** | **`$231,181 – $686,609 / yr`** |
-| `75%` | Business-hours warm internal dashboards | `869,565` | `$1,054.99` / `$1,284.34` | `$3,133.33` | `$126,599 – $376,000 / yr` |
-| `90%` | High-repeat triage bots | `1,724,138` | `$532.08` / `$623.82` | `$1,580.29` | `$63,850 – $189,635 / yr` |
-| `95%` | Fixed-prefix bots with rare evictions | `2,564,103` | `$357.78` / `$403.65` | `$1,062.61` | `$42,934 – $127,513 / yr` |
-| **`100%` *(Floor)*** | Zero-eviction static prefix (`20x` floor) | `5,000,000` | **`$183.48`** / `$183.48` | **`$544.93`** | **`$22,018 – $65,392 / yr`** |
+| **`0%` *(Cold)*** | Dynamic RAG, deed/doc extraction, cold turns | `250,000` (`1x` base) | [GREEN:UP $3,669.55] / `$3,669.55` write opt-out | [GREEN:UP $10,898.55] peak uncached | [GREEN:UP $440K-$1.31M] `$440,346 – $1,307,826 / yr` |
+| `25%` | Multi-tenant agent workflows (`> 20.8%` write break-even) | `327,869` (`1.31x`) | [GREEN:UP $2,798.03] / `$3,486.07` write | [GREEN:UP $8,310.15] `76.25%` retained | [GREEN:UP $336K-$997K] `$335,764 – $997,218 / yr` |
+| **`50%` *(Blended)*** | Enterprise copilots & mixed SaaS traffic | `476,190` (`1.90x`) | [GREEN:UP $1,926.51] / `$2,385.21` write | [GREEN:UP $5,721.74] `52.50%` retained | [GREEN:UP $231K-$687K] `$231,181 – $686,609 / yr` |
+| `75%` | Business-hours warm internal dashboards | `869,565` (`3.48x`) | [YELLOW:DN $1,054.99] / `$1,284.34` write | [YELLOW:DN $3,133.33] `28.75%` retained | [YELLOW:DN $127K-$376K] `$126,599 – $376,000 / yr` |
+| `90%` | High-repeat triage bots | `1,724,138` (`6.90x`) | [YELLOW:DN $532.08] / `$623.82` write | [YELLOW:DN $1,580.29] `14.50%` retained | [YELLOW:DN $64K-$190K] `$63,850 – $189,635 / yr` |
+| `95%` | Fixed-prefix bots with rare evictions | `2,564,103` (`10.26x`) | [YELLOW:DN $357.78] / `$403.65` write | [YELLOW:DN $1,062.61] `9.75%` retained | [YELLOW:DN $43K-$128K] `$42,934 – $127,513 / yr` |
+| **`100%` *(Floor)*** | Zero-eviction static prefix (`20x` floor) | `5,000,000` (`20.0x`) | [YELLOW:DN $183.48] / `$183.48` (`20x` cut) | [YELLOW:DN $544.93] `5.00%` floor | [YELLOW:DN $22K-$65K] `$22,018 – $65,392 / yr` |
 
 > [!TIP]
 > **Worked Example — Checking `tokens/$` and `20x` Attenuation on One Line:** On `Gemini 4 Carbon` Standard (`$4.00 / 1M` cold, `$0.20 / 1M` cached), at `h = 0%`: `tokens/$ = 1,000,000 / 4.00 = 250,000`, and `clean_181` saves `917.3867 x $4.00 = $3,669.55 / 1M`. At `h = 100%`: `P_eff(1.0) = $4.00 x (1 - 0.95) = $0.20 / 1M`, so `tokens/$ = 1,000,000 / 0.20 = 5,000,000` (`20x` higher), and `USD_saved_1M(1.0) = 917.3867 x $0.20 = $183.48 / 1M` (`3,669.55 / 20 = 183.48`). Notice also the preview bridge to Part V (Chapters 13–14): when paired with `10,750` V4 NVML wattmeter trials (`PUE = 1.3`), those cold cloud dollars map to **`$28.28–$304.70 / kWh_DC`** via the exact conservation identity `(Cloud $/kWh_DC) x (kJ_NVML/$) = 3,600 / 1.3 = 2,769.23`, whereas warm GPU KV-cache hits flatten marginal GPU prefill energy to parity (`p = 0.764`).
@@ -548,7 +548,7 @@ Under **`Law 90.92`**, all `6 / 90` decode-expanding prompts remain **inside** o
 | **2. "`95%` prompt caching makes input compaction irrelevant."** | **AMBER · MEASURED BOUNDARY** | Confirmed for static prefixes: `95%` caching shrinks input cash **`20x` (`$3,670 -> $183 / 1M`)**, and local `warm_prefix` KV hits erase marginal GPU prefill watts (`p = 0.764`). *Action:* Discount ROI by `(1 - 0.95 x h)`; dynamic RAG/doc workloads (`h <= 50%`), `5x` output cuts, and accuracy lifts still compound. |
 | **3. "Shortened prompts can trigger longer rambling replies that cost `5x` more."** | **AMBER · REAL RISK -> GATED** | Confirmed on **`6 / 90` (`6.7%`)** holdback repos (`+73%` to `+225%` output expansion; `+3.75 J/tok`, `p = 3.13e-38`). *Action:* Anchor strict JSON/brevity bounds in Tokens `1–30` and fail CI whenever `eval_tokens + thoughts_tokens` expands. |
 | **4. "An LLM judge graded the accuracy suite favorably toward shorter text."** | **GREEN · BLOCKED BY DESIGN** | Zero LLM judges exist in `v4_accuracy_suite.py` or `gates.py`. Every score is an exact Python assertion (`json.loads`, key/type equality, canary absence, integer line match). |
-| **5. "Local open-weight NVML watts prove identical internal cloud server watts and proprietary frontier accuracy."** | **RED · HARD SCOPE LIMIT** | **Out of scope.** Gemini BPE token cuts (`-59.07%`) and `usage_metadata` (`0.2%` match) apply deterministically to cloud billing, *but* energy and accuracy suites ran strictly on local open-weight models (`batch = 1`). Measure closed frontier models directly via Section 6. |
+| **5. "Local open-weight NVML watts prove identical internal cloud server watts and proprietary frontier accuracy."** | **RED · HARD SCOPE LIMIT** | **Out of scope.** Gemini BPE token cuts (`-59.07%`) and `usage_metadata` (`0.2%` match) apply deterministically to cloud billing, *but* energy and accuracy suites ran strictly on local open-weight models (`batch = 1`). Measure closed frontier models directly via Section 2.6. |
 
 ---
 
@@ -564,7 +564,7 @@ Under **`Law 90.92`**, all `6 / 90` decode-expanding prompts remain **inside** o
 4. **Verify Optional Self-Hosted Silicon (`ABABAB` Nonce Protocol):** If running local/on-prem GPUs, interleave `Control` and `LEX` trials `ABABAB` with equal-length random cold nonces under `100 ms` `NVML` / `INA3221` / `AppleSMC` sampling (Chapter 10), then measure a separate `warm_prefix` pass to isolate your local KV floor.
 5. **Enforce the Ship Gate (`Go / No-Go`):** Ship only when deterministic accuracy `>= Control`, `5x` output + thinking expansion `<= +2%`, and net cache-adjusted `$/1M > $0`.
 
-### Inline Offline Python Lab (`< 30 Seconds`, `Python >= 3.11`, Zero GPUs / API Keys)
+### Lab 2.6 — Inline Offline Financial & Accuracy Verification (`< 30 Seconds`, `Python >= 3.11`, Zero GPUs / API Keys)
 
 Run this exact Python script from the repository root (`python3 -` or save/run via `PYTHONPATH=src`) to verify the `clean_181` schedule, the `h >= 20.8%` `1.25x` write break-even algebra, the `5x` output trap on holdback `#110`, and `v4_accuracy_suite` zero-LLM-judge grading offline:
 
@@ -637,7 +637,7 @@ print("LEX grade:    ", grade_case_output(sql_case, lex_good))
 > We verified pre-call `count_tokens` directly against live synchronous `usage_metadata.prompt_token_count` on `gemini-4-carbon`: `-1,357` predicted vs. `-1,354` actually billed (**`0.2%` error**), because fixed `~42`-token chat-template wrappers subtract cleanly out of `Before - After`.
 
 > **Q4: What happens if a compacted prompt increases `thoughts_token_count` on a reasoning model?**
-> Under `2026-12-30` pricing, `thoughts_token_count` bills at the exact **`5x` output rate** (`$20–$59.40 / 1M`). That is why Section 6's `score_paired_trial()` sums `candidates_token_count + thoughts_token_count` explicitly and why `Law 90.92` blocks any decode-expanding prompt from upstream PRs.
+> Under `2026-12-30` pricing, `thoughts_token_count` bills at the exact **`5x` output rate** (`$20–$59.40 / 1M`). That is why Section 2.6's 5-step `usage_metadata` protocol (paired with `grade_case_output()` in Lab 2.6) sums `candidates_token_count + thoughts_token_count` explicitly and why `Law 90.92` blocks any decode-expanding prompt from upstream PRs.
 
 > **Q5: Why does `scripts/compute_financial_appendix.py` keep both the `1.33x` DB heuristic and Gemini BPE rows?**
 > Provenance and auditability. Early SQL telemetry stored `1.33x` whitespace estimates before full Gemini BPE tokenization ran across `clean_181` (`952.67` on `200`, `917.39` on `181`). Keeping both side by side proves no metric was cherry-picked between tokenizers.
@@ -673,7 +673,7 @@ print("LEX grade:    ", grade_case_output(sql_case, lex_good))
 **Folklore Epigraph:** *"Thirty spokes share the wheel's hub, yet it is the empty space within that makes the cart useful—and a thousand-rod survey begins under the first notched oak."* — In the Taoist wheel and the `1842` surveyor's ledger alike, thirty well-placed spokes (`Tokens 1–30`) and uncrowded center emptiness (`>= 35%` KV headroom) carry the load; crowd the hub with chatter or miss the first witness tree, and the whole cart wanders off the ridge.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Author:** Steven Michalove *(Independent Engineering Research)*  
-**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`src/lex_bench/lexicon.py`](../../src/lex_bench/lexicon.py) · [`src/lex_bench/router.py`](../../src/lex_bench/router.py) · [`src/lex_bench/lexical_auditor.py`](../../src/lex_bench/lexical_auditor.py)
 
 > [!NOTE]
@@ -737,7 +737,7 @@ That physical asymmetry creates a brutal penalty for conversational prompt habit
 
 **TL;DR:** Front-loading domain terms is not random keyword stuffing; `LexicalAuditor` (`src/lex_bench/lexical_auditor.py`) and `P_30` require at least one **`ACTION_VERB`** coupled within **`K <= 3` tokens** of a **`TECHNICAL_ADJ`** or **`STRUCTURAL_MOD`** (`PillarKind`), preserving high **Pointwise Mutual Information (`PMI`)** inside the first `30` tokens.
 
-Simply deleting grammar words to cram unrelated nouns into the opening window fails—a trap we prove in Section 5's `999`-deed collapse ablation. To steer neural circuits reliably without breaking natural phrasing, LEX organizes opening tokens around three explicit grammatical pillars implemented in `src/lex_bench/lexicon.py` (`PillarKind`):
+Simply deleting grammar words to cram unrelated nouns into the opening window fails—a trap we prove in Section 3.4's `999`-deed collapse ablation (and Section 3.5's falsification ledger). To steer neural circuits reliably without breaking natural phrasing, LEX organizes opening tokens around three explicit grammatical pillars implemented in `src/lex_bench/lexicon.py` (`PillarKind`):
 
 1. **`PillarKind.ACTION_VERB` (`action_verb`):** High-specificity imperative operations declaring the exact computational transform (`transcribe`, `traverse`, `emit`, `quarantine`, `audit`, `parse`, `reconcile`)—never generic verbs (`help`, `assist`, `think`, `try`).
 2. **`PillarKind.TECHNICAL_ADJ` (`technical_adj` — Precision Adjectives):** Domain-narrowing qualifiers restricting the hypothesis space (`cursive`, `cadastral`, `nineteenth-century`, `deterministic`, `strict`, `RFC-8259`, `monosemantic`).
@@ -795,12 +795,12 @@ Ceiling = min( A_route(x_lex), K_param(theta) )
 
 `src/lex_bench/router.py` implements that boundary deterministically in `CapacityRouter.route(req: RoutingRequest)` under single-slot `16 GB` VRAM deployment rules:
 
-| Escalation Precedence (`CapacityRouter.route`) | Trigger Condition | Selected Tier & Architecture | `num_ctx` & `reason_code` |
+| Escalation Precedence // `CapacityRouter.route` | Trigger Condition // `RoutingRequest` Gate | [WIN] Selected Tier & Architecture // Model Routing | `num_ctx` & `reason_code` // Deterministic Tag |
 | :---: | :--- | :--- | :--- |
-| **1 (Highest)** | `requires_open_world_recall == True` | `V3_DENSE_ESCALATION` -> `CLOUD_FRONTIER` (`frontier-standard`) | `max(8192, context_tokens)` · `OPEN_WORLD_PARAMETRIC_CEILING` |
-| **2** | `ocr_char_count is not None and ocr_char_count < 500` | `V3_DENSE_ESCALATION` -> `DENSE_31B` (`gemma4:31b`) | `max(8192, context_tokens)` · `DEGRADED_STUB_ESCALATION` |
-| **3** | `requires_zero_slip_orthography or word_count > 2000` | `V3_DENSE_ESCALATION` -> `DENSE_31B` (`gemma4:31b`) | `max(8192, context_tokens)` · `PRINT_ORTHOGRAPHY_ESCALATION` |
-| **4 (Default Closed-Context)** | Clean closed-context task (`<= 2,000w`) | `V2_STEERED` -> `SPARSE_MOE_26B_A4B` (`gemma4:26b`) | `8192` if `vram_gb_budget <= 16.0` · `DEFAULT_26B_SINGLE_SLOT` |
+| **1 (Highest)** | `requires_open_world_recall == True` | [RED:UP CLOUD_FRONTIER] `V3_DENSE_ESCALATION` (`frontier-standard`) | [TARGET:UP >= 8192] `max(8192, context_tokens)` · `OPEN_WORLD_PARAMETRIC_CEILING` |
+| **2** | `ocr_char_count is not None and ocr_char_count < 500` | [YELLOW:UP DENSE_31B] `V3_DENSE_ESCALATION` (`gemma4:31b`) | [TARGET:UP >= 8192] `max(8192, context_tokens)` · `DEGRADED_STUB_ESCALATION` |
+| **3** | `requires_zero_slip_orthography or word_count > 2000` | [YELLOW:UP DENSE_31B] `V3_DENSE_ESCALATION` (`gemma4:31b`) | [TARGET:UP >= 8192] `max(8192, context_tokens)` · `PRINT_ORTHOGRAPHY_ESCALATION` |
+| **4 (Default Closed-Context)** | Clean closed-context task (`<= 2,000w`) | [GREEN:LK 26B-A4B MoE] `V2_STEERED` (`SPARSE_MOE_26B_A4B`, `gemma4:26b`) | [GREEN:LK 8192 ctx] `8192` if `vram_gb_budget <= 16.0` · `DEFAULT_26B_SINGLE_SLOT` |
 
 ### 3. The KV-Window Eviction Trap (`>= 35%` Headroom Invariant)
 Even a clean Token `1–30` opener fails if the system prompt plus attached OCR text fills `90%` of `num_ctx`, starving decoding and triggering context-saturation decay. `LexicalAuditor.check_kv_headroom()` enforces:
@@ -819,14 +819,14 @@ When `num_ctx = 6,144` saturated under multi-page deed OCR, `gemma4:26b` collaps
 
 ### Table 1: Historical Cadastral Deed Verification (`N = 316,641` Paired Scans & `31B` Stub Recovery)
 
-| Evaluation Metric | Baseline Folklore Pipeline | LEX-Steered + Decoupled Pipeline | Verified Delta & Significance |
-| :--- | :---: | :---: | :--- |
-| **Verbatim OCR Completeness (`>= 500` chars, `N = 316,641`)** | `0.00%` *(stub summaries)* | **`98.94%`** | **`+98.94 pp`** (McNemar `p < 1e-300`) |
-| **Structured Metes-and-Bounds Extraction (`N = 316,641`)** | `39.11%` | **`82.31%`** | **`+43.20 pp`** (`OR = 11.41x`; **`+43.92 pp`** full cadastral lift) |
-| **RFC-8259 Valid JSON Compliance** | Degraded / truncated | **`96.49%`** | Stage-3 decoupled JSON extraction |
-| **Ungrounded Dower-Release Hallucinations (`N = 316,641`)** | `87,891` fabricated clauses | **`686`** residual cases | **`-99.22%` hallucination elimination** |
-| **Degraded Stub Rescue (`< 500` chars, `31B` Dense `N = 666 / 670`)** | `0.00%` (`53.0` median chars) | **`59.31%` Cohort A / `59.10%` WAL** (`576.0` median) | Wilcoxon `p = 3.50e-98`, `d = 0.754`, **`+70.42 pp` survey** (`OR = 235.5x`) |
-| **`999`-Deed Anchor-Stripping Ablation *(Negative Control)*** | Full LEX domain anchors | Domain anchors stripped (`"compress blindly"`) | **`-31.5%` to `-63.2%` extraction collapse** |
+| Evaluation Metric // `N = 316,641` Paired Scans | Target Goal // Band & Direction | Baseline Folklore // Unsteered Pipeline | [WIN] LEX-Steered + Decoupled // Production Pipeline | Verified Delta & Significance // Audit Proof |
+| :--- | :--- | :---: | :---: | :--- |
+| **Verbatim OCR Completeness (`>= 500` chars, `N = 316,641`)** | [TARGET:UP >= 95.0%] Full verbatim transcription | [RED:DN 0.00%] *(stub summaries)* | [GREEN:UP 98.94%] full page capture | [GREEN:UP +98.94 pp] McNemar `p < 1e-300` |
+| **Structured Metes-and-Bounds Extraction (`N = 316,641`)** | [TARGET:UP >= 80.0%] Survey call recall | [RED:DN 39.11%] fragmented bearings | [GREEN:UP 82.31%] `OR = 11.41x` | [GREEN:UP +43.20 pp] (`+43.92 pp` full cadastral lift) |
+| **RFC-8259 Valid JSON Compliance** | [TARGET:UP >= 95.0%] Strict schema lock | [RED:FL Degraded] truncated / invalid | [GREEN:UP 96.49%] Stage-3 decoupled JSON | [GREEN:UP Decoupled JSON] Stage-3 decoupled JSON extraction |
+| **Ungrounded Dower-Release Hallucinations (`N = 316,641`)** | [TARGET:DN <= 1,000] Near-zero fabrication | [RED:UP 87,891] fabricated clauses | [GREEN:DN 686] residual cases | [GREEN:DN -99.22%] hallucination elimination |
+| **Degraded Stub Rescue (`< 500` chars, `31B` Dense `N = 666 / 670`)** | [TARGET:UP >= 50.0%] Recover faint cursive | [RED:DN 0.00%] (`53.0` median chars) | [GREEN:UP 59.31% recov.] Cohort A / `59.10%` WAL (`576.0` median) | [GREEN:UP +70.42 pp] Wilcoxon `p = 3.50e-98`, `d = 0.754`, `OR = 235.5x` (`+70.42 pp` survey) |
+| **`999`-Deed Anchor-Stripping Ablation *(Negative Control)*** | [TARGET:LK >= 15% ret.] Preserve domain anchors | [GREEN:LK Full anchors] Full LEX domain anchors | [RED:DN -31.5..-63.2%] Domain anchors stripped (`"compress blindly"`) | [RED:DN Collapse] **`-31.5%` to `-63.2%` extraction collapse** |
 
 ### Why Historical Land Deeds Named the "Code Deed"
 
@@ -866,7 +866,7 @@ When we later audited `1,035` software prompts across open-source GitHub AI repo
 2. **Audit Tokens `1–30` & KV Headroom:** Call `LexicalAuditor.audit_prompt(system_text, profile, num_ctx=8192, attachment_tokens=...)` and inspect `passes_single_tuple_law` and `kv_headroom_ratio`.
 3. **Check `CapacityRouter` Escalation:** Pass task parameters (`word_count`, `ocr_char_count`, `requires_zero_slip_orthography`, `requires_open_world_recall`, `vram_gb_budget=16.0`) to `CapacityRouter.route()` to verify whether `26B-A4B` Sparse MoE suffices or `31B` Dense / `CLOUD_FRONTIER` is required.
 
-### Inline Offline Python Lab (`< 30 Seconds`, `Python >= 3.11`, Zero GPUs / API Keys)
+### Lab 3.6 — Three-Pillar `P_30` Routing & KV Headroom Audit (`< 30 Seconds`, `Python >= 3.11`, Zero GPUs / API Keys)
 
 ```python
 import sys
@@ -976,7 +976,7 @@ for name, req in (
 **Folklore Epigraph:** *"Settle for black-and-white long enough and you forget the world has color; fold a surround-sound feature film down into a narrow two-speaker box and the dialogue still passes the transcript check while the thunder behind your shoulders disappears."* — Second-Order Blandness is the trap that fools automated `100%` checklists: clamping beat-level optics and prose rhythm inside one global system prompt flattens three-dimensional cinema and living breath onto a single gray plane, while an overloaded small edge model swings on a recency pendulum toward whichever example spoke last.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part II:** Orthogonal Layers & Second-Order Blandness  
-**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Modules:** [`invariance.py`](../../src/lex_bench/invariance.py) · [`lexicon.py`](../../src/lex_bench/lexicon.py) · [`tracks.py`](../../src/lex_bench/tracks.py) · [`gates.py`](../../src/lex_bench/gates.py)
 
 > [!NOTE]
@@ -1052,12 +1052,12 @@ In Study I (`CSO-WAN-ALBUM-VEO-12`, `N = 12` character-bearing storyboard beats,
 
 However, inspecting the downstream `1280x720` (`24 fps`) `.mp4` outputs side by side against director-tuned baseline plates (`ORIG`), sampling `16` BT.709 frames (`2 fps`) per clip with `FFmpeg` and `OpenCV`, proved that Stage 1's universal three-plane rule (`G4`) had reshaped early diffusion cross-attention layout maps (Hertz et al., 2022; Rassin et al., 2023) into uniform, emotionally distant wide shots:
 
-| Stage-2 Visual Telemetry Dimension | Computable Metric (`FFmpeg` / `OpenCV` / `SecondOrderMetrics`) | Director Baseline (`ORIG`) | Universal 3-Plane Lex (`v4.1`) | Measured Shift & Failure Mechanism |
-| :--- | :--- | :---: | :---: | :--- |
-| **1. Focal Intimacy (Subject Scale)** | Primary detected face bounding-box area share (`Scene 18` / `Scene 63`) | **`3.28%` / `3.20%`** | **`0.83%` / `1.48%`** | **`4.0x`–`2.2x` pullback (`-74.7%` / `-53.8%`)** to squeeze all 3 planes into frame. |
-| **2. Chiaroscuro & Contrast Spread** | Mean dark-pixel share (`Y < 32`) across 5 scenes (`Scene 50` luma IQR) | **`17.92%`** (`IQR 125.2`) | **`14.09%`** (`IQR 53.3`) | **`-21.4%` shadow drop** (`-57.4%` contrast IQR); flat linear balance kills mood. |
-| **3. Compositional Symmetry** | Left-Right mirrored Sobel-gradient correlation (`Scene 63` max) | **`0.721`** (`0.864`) | **`0.775`** (`0.901`) | **`+7.5%` higher symmetry** (`0.901`), turning dynamic angles into stock symmetry. |
-| **4. Cross-Scene Lexical Diversity** | `SecondOrderMetrics.inter_unit_tfidf_cosine` & motion SD | **`0.181`** (`SD 6.58`) | **`0.691`** (`SD 5.62`) | **`3.8x` cosine homogenization** and **`-14.7%` lower inter-scene motion variance**. |
+| Stage-2 Visual Telemetry // Dimension | Target Goal // Band & Direction | Computable Metric // `FFmpeg` / `OpenCV` / `SecondOrderMetrics` | [WIN] Director Baseline // `ORIG` | Universal 3-Plane Lex // `v4.1` Over-Constrained | Measured Shift // Failure Mechanism |
+| :--- | :--- | :--- | :---: | :---: | :--- |
+| **1. Focal Intimacy (Subject Scale)** | [TARGET:UP >= 3.0% face] Preserve close-up scale | Primary detected face bounding-box area share (`Scene 18` / `Scene 63`) | [GREEN:UP 3.28% / 3.20%] intimate framing | [RED:DN 0.83% / 1.48%] shrunk into wide shot | [RED:DN 4.0x-2.2x back] (`-74.7%` / `-53.8%`) to squeeze all 3 planes into frame. |
+| **2. Chiaroscuro & Contrast Spread** | [TARGET:UP >= 17% dark] Deep shadow contrast | Mean dark-pixel share (`Y < 32`) across 5 scenes (`Scene 50` luma IQR) | [GREEN:UP 17.92%] `IQR 125.2` dynamic contrast | [RED:DN 14.09%] `IQR 53.3` flattened | [RED:DN -21.4% shadow] (`-57.4%` contrast IQR); flat linear balance kills mood. |
+| **3. Compositional Symmetry** | [TARGET:DN <= 0.75] Dynamic framing angle | Left-Right mirrored Sobel-gradient correlation (`Scene 63` max) | [GREEN:DN 0.721] `0.864` max dynamic angle | [YELLOW:UP 0.775] `0.901` max mirror lock | [YELLOW:UP +7.5% symm.] (`0.901`), turning dynamic angles into stock symmetry. |
+| **4. Cross-Scene Lexical Diversity** | [TARGET:DN <= 0.25 cos] Distinct beat prompts | `SecondOrderMetrics.inter_unit_tfidf_cosine` & motion SD | [GREEN:DN 0.181] `SD 6.58` diverse beats | [RED:UP 0.691] `SD 5.62` cloned template | [RED:UP 3.8x cosine] and **`-14.7%` lower inter-scene motion variance**. |
 
 Four discrete Stage-2 diffusion failures compounded that flattening:
 1. **Cross-Attention Twin Cloning:** When adaptive cloud expansion emitted `{CHARACTER_DESC}` `2–3x` inside one beat (`238–267w`), repeated attributes triggered duplicate-subject cross-attention patches (Chefer et al., 2023), cloning characters—and step-distilled `veo-3.1-fast` even leaked portrait identity onto unreferenced ensemble roles (`6` figures on a `5`-actor scene).
@@ -1118,14 +1118,14 @@ RPRI    = clamp( 0.5 * (mean(A(r_B)) - mean(A(r_C))), -1.0, +1.0 )
 
 ### Measured Cross-Family Capacity Bifurcation (`Hybrid ~2,780` Tokens, `CSO-RAINFOREST-TELEM-12`)
 
-| Architecture Class & Active / Total Params | Arm & Prompt Tokens | `7/7` All Gates | Anomalies (`9`) / Normal (`3`) | **`G7` Zero Math Inversion** | Behavioral Diagnosis |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **`< 5B` Dense Family 1 (`4.6B` Edge, CUDA)** | `Arm B` (`2,778.6` tok) | `3/12` | `1/9` / `3/3` | `12/12` *(trivial silence)* | **`11/12` collapsed silently** onto trailing 4-word `E1` (`RPRI` swing begins). |
-| **`< 5B` Dense Family 1 (`4.6B` Edge, CUDA)** | `Arm C_NoCompact` (`2,811.6` tok) | `3/12` | `3/9` / **`0/3`** | **`3/12`** | **Swung `180` deg:** `12/12` opened `"Critical sensor anomaly:"` + inverted subtraction! |
-| **`< 5B` Dense Family 1 (`4.6B` Metal Invariant)** | `Arm B -> C_NoCompact` | `3/12 -> 3/12` | `0/9 -> 4/9` (`3/3 -> 0/3`) | `11/12 ->` **`4/12`** | Cross-silicon reproduction of exact pendulum on Metal (`passthrough_swing = 1.0`). |
-| **`< 5B` Dense Families 2 & 3 (US Open-Weight)** | Uncompacted `~2,780` tok (recency stress) | Failed capacity floor | Collapse or false alarms | **`0/12` and `5/12`** | All three `< 5B` Dense US families failed `G7` math integrity (`0/12, 3/12, 5/12`). |
-| **Sparse MoE (`26B-A4B`, `~4B` Active / `26B` Total)** | `Arm B -> C_NoCompact` | **`12/12` -> `11/12`** | **`9/9` & `3/3`** (`Arm B`) | **`12/12` (`100%`)** | **Resisted both trailing attractors** (`RPRI` low, `IQR 3.0 -> 9.0w`, `MATTR 0.921`). |
-| **Sparse MoE (`20B`-Class, `~3.6B` Active / `21B` Total)** | Uncompacted `~2,780` tok | Cleared `G7` floor | `0` math inversions | **`12/12` (`100%`)** | Second US Sparse MoE family also held **`12/12` `G7`** across uncompacted swaps. |
+| Architecture Class // Active & Total Params | Target Goal // `G7` & Pass Floor | Arm & Prompt // Token Count | All Gates // `7/7` Pass | Anomalies (`9`) / Normal (`3`) | [WIN] `G7` Zero Inversion // Integrity Gate | Behavioral Diagnosis // `RPRI` & Mechanism |
+| :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| **`< 5B` Dense Family 1 (`4.6B` Edge, CUDA)** | [TARGET:UP 12/12 G7] Zero math flip | `Arm B` (`2,778.6` tok) | [RED:DN 3/12] `25%` pass | [RED:DN 1/9, 3/3] `11/12` silence | [YELLOW:FL 12/12 silent] *(trivial silence)* | **`11/12` collapsed silently** onto trailing 4-word `E1` (`RPRI` swing begins). |
+| **`< 5B` Dense Family 1 (`4.6B` Edge, CUDA)** | [TARGET:UP 12/12 G7] Zero math flip | `Arm C_NoCompact` (`2,811.6` tok) | [RED:DN 3/12] `25%` pass | [RED:DN 3/9, 0/3] `0/3` normal | [RED:DN 3/12] `9/12` math flips | **Swung `180` deg:** `12/12` opened `"Critical sensor anomaly:"` + inverted subtraction! |
+| **`< 5B` Dense Family 1 (`4.6B` Metal Invariant)** | [TARGET:UP 12/12 G7] Zero math flip | `Arm B -> C_NoCompact` | [RED:DN 3/12 -> 3/12] no recovery | [RED:DN 0/9 -> 4/9] (`3/3 -> 0/3`) | [RED:DN 11/12 -> 4/12] pendulum collapse | Cross-silicon reproduction of exact pendulum on Metal (`passthrough_swing = 1.0`). |
+| **`< 5B` Dense Families 2 & 3 (US Open-Weight)** | [TARGET:UP 12/12 G7] Zero math flip | Uncompacted `~2,780` tok (recency stress) | [RED:DN Failed floor] collapse or false alarms | [RED:FL Unstable] failed branches | [RED:DN 0/12 & 5/12] math inversion | All three `< 5B` Dense US families failed `G7` math integrity (`0/12, 3/12, 5/12`). |
+| **Sparse MoE (`26B-A4B`, `~4B` Active / `26B` Total)** | [TARGET:UP 12/12 G7] Zero math flip | `Arm B -> C_NoCompact` | [GREEN:UP 12/12 -> 11/12] (`Arm B` `100%`) | [GREEN:UP 9/9 & 3/3] (`Arm B`) | [GREEN:UP 12/12 (100%)] zero inversion | **Resisted both trailing attractors** (`RPRI` low, `IQR 3.0 -> 9.0w`, `MATTR 0.921`). |
+| **Sparse MoE (`20B`-Class, `~3.6B` Active / `21B` Total)** | [TARGET:UP 12/12 G7] Zero math flip | Uncompacted `~2,780` tok | [GREEN:UP Cleared floor] `0` math inversions | [GREEN:UP 0 inversions] clean branches | [GREEN:UP 12/12 (100%)] invariant floor | Second US Sparse MoE family also held **`12/12` `G7`** across uncompacted swaps. |
 
 Look closely at the scientific shock hidden inside that table: **`4.6B` Dense and `26B-A4B` Sparse MoE activate almost identical parameter counts per forward token (`~4B` active FLOPs/token)**! Yet across uncompacted `~2,780`-token multi-branch reasoning, every `< 5B` Dense family (`3/12`, `0/12`, `5/12` on `G7`) suffered severe arithmetic inversion or silent collapse, whereas **both** `~4B`-active Sparse MoE families (`26B-A4B` and `20B`-class) held **`12/12` (`100%`)** on `G7`!
 
@@ -1326,7 +1326,7 @@ print("Non-compacted InvarianceMatrix:", report.verdict.value, "agreement=", rep
 **Folklore Epigraph:** *"Shape clay into a vessel; it is the empty space within that holds the tea—and when the uncarved block is split into splinters, the vessel loses its spirit."* — Layer 1 forms the quiet clay walls (`<= 400` words, free of mood or camera decrees) so Layer 2's open interior can restore full surround-sound depth and color beat by beat, while keeping `66` poetic spans unbroken honors the uncarved block instead of sweeping language into bag-of-words sawdust.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part II:** Orthogonal Layers & Second-Order Blandness  
-**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Modules:** [`layers.py`](../../src/lex_bench/layers.py) · [`compactor.py`](../../src/lex_bench/compactor.py) · [`decrutch.py`](../../src/lex_bench/decrutch.py) · [`lexicon.py`](../../src/lex_bench/lexicon.py)
 
 > [!NOTE]
@@ -1334,7 +1334,6 @@ print("Non-compacted InvarianceMatrix:", report.verdict.value, "agreement=", rep
 >
 > And when a shipwright shapes curved cedar ribs by hand, nobody feeds those timbers into a chipper to press MDF particleboard just because unordered sawdust packs neatly into a bucket. You keep the contiguous grain fibers joined across the mortise-and-tenon joint so the wood holds tension across seasons. In prompt engineering, **Two-Layer Orthogonal Decomposition** is separating concrete footings (`Layer1HygieneSpec`) from room-by-room lighting (`Layer2IntentPayload`); **Syntagmatic Adjacency Invariance** is keeping high-`PMI` multi-word spans bolted intact instead of shredding poetry into an unordered vocabulary list; and **`ThirdOrderDeCrutcher`** is the shop foreman walking down ten parallel benches at five o'clock to catch ten carvers who independently reached for the exact same brass handle.
 
-![Part II Architecture Overview. Contrasting First-Order vs. Second-Order Blandness, Two-Layer Orthogonal Decomposition, Syntagmatic Adjacency Invariance, and Deterministic Code-Gate Hoisting.](./figures/Part_02_Two_Layer_Orthogonality_and_Code_Gate_Hoisting.png)
 
 > **Scope & Independence Disclaimer:** Standalone personal independent engineering textbook and lab curriculum (`is_legal_framework = False`); not a vendor benchmark and not endorsed by any employer. All hardware results are reported strictly by Silicon-Family class (`NVIDIA Blackwell-class GPU`, `Apple Silicon unified-memory class`).
 
@@ -1403,12 +1402,12 @@ Once aesthetic over-constraints are stripped out of Layer 1, the remaining mecha
 
 ### Empirical Effect of Single-Tuple Compaction in Study I (`CSO-WAN-ALBUM-VEO-12`)
 
-| Model Architecture | Arm | Sys. Words | Prompt Toks | All Gates (`5/5`) | Mean Score (`/5`) | Paired Delta (`95%` Boot CI) | Wilcoxon `p` vs. `Arm A` |
+| Model & Arm // Study I (`N = 12`) | Target Goal // Band & Direction | Sys. Words // `<= 400w` | Prompt Toks // Total Input | All Gates (`5/5`) // Pass Rate | Mean Score // `/ 5.000` | `[WIN]` Paired Delta // `95%` Boot CI | Wilcoxon `p` // vs. `Arm A` |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Sparse MoE (`26B-A4B`)** | `Arm A`: `v4.0` Bland | `655` | `1,241.8` | `0.0%` (`0/12`) | `3.667` | — | — |
-| **Sparse MoE (`26B-A4B`)** | `Arm B`: Full Verbose Lex | `655` | `1,529.3` | `91.7%` (`11/12`) | `4.917` | `+1.250` | `0.00098` |
-| **Sparse MoE (`26B-A4B`)** | **`Arm C`: Compact Single-Tuple** | **`382` (`-41.7%`)** | **`1,035.3` (`-32.3%`)** | **`100.0%` (`12/12`)** | **`5.000`** | **`+1.333` `[+1.083, +1.583]`** | **`0.00049`** |
-| **Dense (`31B`, `think=False`)** | `Arm A` -> **`Arm C`** | `655 ->` **`382`** | `1,241.8 ->` **`1,035.3`** | `0/12 ->` **`12/12`** | `3.750 ->` **`5.000`** | **`+1.250` `[+1.000, +1.500]`** | **`0.00049`** |
+| **Sparse MoE (`26B`) · `Arm A` Bland** | `[TARGET:UP 12/12]` `<= 400w` Layer-1 | `[RED:UP 655w]` +64% over | `[YELLOW:FL 1,241.8]` baseline | `[RED:DN 0.0%]` `0/12` pass | `[RED:DN 3.667]` unsteered | — | — |
+| **Sparse MoE (`26B`) · `Arm B` Verbose** | `[TARGET:UP 12/12]` `<= 400w` Layer-1 | `[RED:UP 655w]` uncompacted | `[RED:UP 1,529.3]` +23% bloat | `[YELLOW:UP 91.7%]` `11/12` (`1` slip) | `[GREEN:UP 4.917]` near ceiling | `[GREEN:UP +1.250]` strong lift | `0.00098` |
+| **Sparse MoE (`26B`) · `Arm C` Compact** | `[TARGET:UP 12/12]` `<= 400w` Layer-1 | `[GREEN:DN 382w]` `-41.7%` cut | `[GREEN:DN 1,035.3]` `-32.3%` vs B | `[GREEN:UP 100.0%]` `12/12` locked | `[GREEN:UP 5.000]` ceiling hit | `[GREEN:UP +1.333]` `[+1.08, +1.58]` | **`0.00049`** |
+| **Dense (`31B`) · `Arm A -> Arm C`** | `[TARGET:UP 12/12]` `<= 400w` Layer-1 | `[GREEN:DN 382w]` `655 -> 382w` | `[GREEN:DN 1,035.3]` `1,242 -> 1,035` | `[GREEN:UP 100.0%]` `0/12 -> 12/12` | `[GREEN:UP 5.000]` `3.75 -> 5.00` | `[GREEN:UP +1.250]` `[+1.00, +1.50]` | **`0.00049`** |
 
 Notice the subtle triumph on Sparse `26B-A4B`: **compacting `655` system words down to `382` words (`-41.7%`) actually *improved* `26B-A4B` reliability from `11/12` (`Arm B`) to `12/12` (`Arm C`)** by eliminating the final `G2` LUT/grain leakage! Shorter, single-register rules gave the MoE gating router cleaner routing margins across all `12` beats while cutting `~494` input tokens per scene.
 
@@ -1437,16 +1436,16 @@ When you break an evocative line like `"a blueness / That speaks of beauty witho
 
 ### Study II Empirical Trajectory (`Arm A -> v1 Global -> v3 Two-Layer -> v4 Print Final`)
 
-| Metric (`N = 10` Chapters) | `Arm A`: Original | `v1` Global (`31B` Dense) | `v3` Two-Layer (`26B` MoE) | `v3` Two-Layer (`31B` Dense) | **`v4` Final (`31B` + De-Crutch)** | Exact Wilcoxon `p` (`v4 vs. Orig` / `v4 vs. v1`) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Editorial AI Cliches / Ch** | `1.50` | `0.40` | `0.40` | `0.30` | **`0.30` (`-80.0%`)** | **`0.0078`** / `1.00` |
-| **Sentence-Length IQR (Breath)** | `20.28w` | `15.78w` *(-4.50w)* | `21.68w` | `23.40w` | **`23.23w` (`+7.45w` vs `v1`)** | `0.154` / **`0.0156`** |
-| **Overall Staccato (`<= 8w`)** | `20.4%` | `28.3%` *(noir chop)* | `13.9%` | `8.6%` | **`8.6%` (`-19.7%` vs `v1`)** | **`0.0039`** / **`0.0020`** |
-| **— Calm Chs vs. Ch. 5 Crisis** | `20.1%` / `27.6%` | `27.0%` / `33.3%` | `11.9%` / `31.0%` | `8.0%` / `25.0%` | **`8.0%` / `25.0%`** | Fracture isolated strictly to crisis beat |
-| **Sensory Anchors (`/100w`)** | `1.64` | `2.33` | `2.01` | `2.33` | **`2.18` (`+33.2%`)** | **`0.0137`** |
-| **Non-Ch.5 `"clinical"` Echoes** | `0` | `4` *(`7` on `26B`)* | **`0`** | **`0`** | **`0`** | **`100%` eliminated** |
-| **Lexical Diversity (`MATTR-50`)** | `0.8689` | `0.8667` | `0.8577` | `0.8680` | **`0.8671`** | `0.770` *(stable diversity)* |
-| **Verbatim Factual Fidelity** | `100.0%` | `100.0%` | `100.0%` | `100.0%` | **`100.0%` (`72/72`)** | Exact dollar, tag & Danish/dialogue lock |
+| Metric // `N = 10` Chapters | Target Goal // Band & Direction | `Arm A` // Raw Original | `v1` Global // 1-Layer `31B` | `v3` 2-Layer // `26B` MoE | `v3` 2-Layer // `31B` Dense | `[WIN]` `v4` Print Final // `31B` + De-Crutch | Wilcoxon `p` // `v4/Orig` · `v4/v1` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Editorial AI Cliches / Ch** | `[TARGET:DN <= 0.50]` Minimize cliches | `[RED:FL 1.50]` 3x over ceiling | `[GREEN:DN 0.40]` `-73%` cut | `[GREEN:DN 0.40]` `-73%` cut | `[GREEN:DN 0.30]` `-80%` cut | `[GREEN:DN 0.30]` `-80.0%` vs Orig | **`0.0078`** / `1.00` |
+| **Sentence-Length IQR (Breath)** | `[TARGET:UP 20–25w]` Preserve cadence | `[GREEN:BD 20.28w]` natural breath | `[RED:DN 15.78w]` `-4.50w` crushed | `[GREEN:UP 21.68w]` `+5.90w` vs `v1` | `[GREEN:UP 23.40w]` `+7.62w` vs `v1` | `[GREEN:UP 23.23w]` `+7.45w` vs `v1` | `0.154` / **`0.0156`** |
+| **Overall Staccato (`<= 8w`)** | `[TARGET:DN <= 12.0%]` Avoid noir chop | `[YELLOW:FL 20.4%]` baseline chop | `[RED:UP 28.3%]` `+7.9%` noir spike | `[YELLOW:DN 13.9%]` `1.9%` above cap | `[GREEN:DN 8.6%]` smooth prose | `[GREEN:DN 8.6%]` `-19.7%` vs `v1` | **`0.0039`** / **`0.0020`** |
+| **— Calm Chs vs. Ch. 5 Crisis** | `[TARGET:BD <=10 / ~25%]` Isolate fracture | `[YELLOW:FL 20/28%]` unseparated | `[RED:UP 27/33%]` global bleed | `[YELLOW:DN 12/31%]` mostly gated | `[GREEN:BD 8/25%]` crisis gated | `[GREEN:BD 8/25%]` strict beat lock | Isolated to Ch. 5 crisis |
+| **Sensory Anchors (`/100w`)** | `[TARGET:UP >= 2.00]` Concrete detail | `[YELLOW:FL 1.64]` sparse detail | `[GREEN:UP 2.33]` `+42%` lift | `[GREEN:UP 2.01]` meets floor | `[GREEN:UP 2.33]` `+42%` lift | `[GREEN:UP 2.18]` `+33.2%` vs Orig | **`0.0137`** |
+| **Non-Ch.5 `"clinical"` Echoes** | `[TARGET:LK 0 leaks]` Zero prompt bleed | `[GREEN:LK 0]` clean source | `[RED:UP 4 leaks]` `7` on `26B` · bleed | `[GREEN:DN 0]` `0` leaks | `[GREEN:DN 0]` `0` leaks | `[GREEN:LK 0]` `100%` excised | **`100%`** eliminated |
+| **Lexical Diversity (`MATTR-50`)** | `[TARGET:BD 0.86–0.88]` Stable diversity | `[GREEN:BD 0.8689]` in band | `[GREEN:BD 0.8667]` blind to chop | `[YELLOW:DN 0.8577]` `-0.002` dip | `[GREEN:BD 0.8680]` in band | `[GREEN:BD 0.8671]` stable band | `0.770` *(invariant)* |
+| **Verbatim Factual Fidelity** | `[TARGET:LK 100% (72/72)]` Exact anchor lock | `[GREEN:LK 100.0%]` `72/72` source | `[GREEN:LK 100.0%]` `72/72` intact | `[GREEN:LK 100.0%]` `72/72` intact | `[GREEN:LK 100.0%]` `72/72` intact | `[GREEN:LK 100.0%]` `72/72` locked | Dollar, tag & Danish/dialogue lock |
 
 Look at what Layer-2 orthogonal separation accomplished between `v1` and `v4`:
 - **Dynamic Range Restored:** Calm chapters (`1–4, 6, 9, 10`) breathed smoothly (`8.0%` short sentences, `0.0%` in Chapters 4, 8, 9, and 10), while Chapter 5's acute crisis beat retained `25.0%–31.0%` short-sentence fracture.
@@ -1470,10 +1469,10 @@ Inside [`src/lex_bench/decrutch.py`](../../src/lex_bench/decrutch.py), `ThirdOrd
 
 Study II also uncovered a subtle hardware-allocation law separating macro stylometry from print orthography:
 
-| Output Scale & Task | `26B-A4B` Sparse MoE (`~4B` Active) | `31B` Dense (`31B` Active) | Operational Engineering Rule |
-| :--- | :--- | :--- | :--- |
-| **Macro Literary Metrics** (`N = 10` ch.) | `100%` factual retention, `0.40` tells/ch, `21.68w` IQR, `0` `"clinical"` echoes (`30.8–38.2 tok/s`, `~3.5x` faster) | `100%` factual retention, `0.30` tells/ch, `23.40w` IQR, `0` `"clinical"` echoes (`8.8–9.5 tok/s`) | **Equivalent for prototyping** and fast `~155`-word camera plates (`0.0006 x 155 ~= 0.09` expected slips). |
-| **Micro-Orthographic Print Spelling** (`> 6,500` words) | **`~0.05%–0.08%` subword slip rate** (`3` slips in `v1`; `5` in `v3` across `~6,550w`: *"meternome"*, *"thinnc"*, etc.) | **`0.00%` subword spelling hallucinations** (`0` slips across **`> 12,000` words** in `v1` + `v3` combined) | **`31B` Dense is mandatory** for press-ready book typesetting (`6,800w x 0.0007 ~= 4.8` typos otherwise). |
+| Output Scale & Task // `N = 10` Chapters | Target Goal // Print Standard | `26B-A4B` Sparse MoE // `~4B` Active (`3.5x` Faster) | `[WIN]` `31B` Dense // `31B` Active (Press Pass) | Operational Engineering Rule |
+| :--- | :--- | :--- | :--- | :--- |
+| **Macro Literary Metrics** (`~155w` plates) | `[TARGET:UP 100% / >=20w]` Fast draft parity | `[GREEN:UP 21.68w IQR]` `100%` facts · `0.40` tells · `30.8–38.2 tok/s` | `[GREEN:UP 23.40w IQR]` `100%` facts · `0.30` tells · `8.8–9.5 tok/s` | **Equivalent for prototyping** & `~155w` camera plates (`~0.09` expected slips). |
+| **Micro-Orthographic Print Spelling** (`> 6,500w`) | `[TARGET:LK 0.00% slips]` Zero print typos | `[YELLOW:UP 0.05–0.08%]` `3–5` subword slips (*"meternome"*, *"thinnc"*) | `[GREEN:LK 0.00% slips]` `0` slips across `> 12,000` words (`v1` + `v3`) | **`31B` Dense mandatory** for press-ready book typesetting (`~4.8` typos otherwise). |
 
 > [!WARNING]
 > **Watch Out — Do Not Confuse VRAM Concurrency Crashes With Model Quality:** On a `16 GB` consumer GPU (`NVIDIA Blackwell-class GPU`), running `gemma4:26b` in a **single** `num_ctx = 8192` slot achieved `30.8–38.2 tok/s` cleanly (`239.3s` across 10 chapters). Attempting to run *two* concurrent `12,288`-token context slots on `16 GB` VRAM overflowed KV memory with `HTTP 500` on Chapter 8! Always match slot concurrency to physical VRAM headroom (`>= 35%` free KV reserve) and route long-form `> 6,000`-word print passes sequentially to `31B` Dense.
@@ -1672,7 +1671,7 @@ print("Cross-register echoes (non-Ch.5):", decrutch.cross_register_echoes)
 **Folklore Epigraph:** *"In chasing scholarship, something is added every day; in finding the Way, something is dropped every day—until nothing is forced, and nothing is left undone."* — Dropping `-84.9%` of forced arithmetic instructions out of English prose and letting deterministic Python carry what belongs to code allows a quiet `15.6 W` edge module to accomplish effortlessly what previously exhausted a `63 W` workstation.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part II:** Orthogonal Layers & Second-Order Blandness  
-**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Modules:** [`gates.py`](../../src/lex_bench/gates.py) · [`tracks.py`](../../src/lex_bench/tracks.py) · [`runner.py`](../../src/lex_bench/runner.py) · [`telemetry/base.py`](../../src/lex_bench/telemetry/base.py)
 
 > [!NOTE]
@@ -1680,7 +1679,6 @@ print("Cross-register echoes (non-Ch.5):", decrutch.cross_register_echoes)
 >
 > In production AI pipelines, teams routinely ask `4B` and `26B` language models to play both the brass valve *and* the diagnostic engineer inside one bloated English prompt. When we unbolted those nine arithmetic threshold checks out of the `CSO-RAINFOREST-TELEM-12` telemetry prompt and moved them into deterministic Python (`Arm D`), a `15.6 W` ARM64 edge module stopped oscillating on its recency pendulum, matched a `63.0 W` Sparse MoE workstation at `12/12` (`100%`), and dropped energy per valid diagnosis by `6.12x`. Good software architecture is knowing what belongs in brass and what belongs in language.
 
-![Part II Architecture Overview. Contrasting First-Order vs. Second-Order Blandness, Two-Layer Orthogonal Decomposition, Syntagmatic Adjacency Invariance, and Deterministic Code-Gate Hoisting.](./figures/Part_02_Two_Layer_Orthogonality_and_Code_Gate_Hoisting.png)
 
 > **Scope & Independence Disclaimer:** Standalone personal independent engineering textbook and lab curriculum (`is_legal_framework = False`); not a vendor benchmark and not endorsed by any employer. All hardware telemetry is reported strictly by Silicon-Family class (`ARM64 edge compute module`, `Apple Silicon unified-memory class`).
 
@@ -1746,14 +1744,14 @@ To measure real silicon thermodynamics without desktop x86 idle-floor contaminat
 
 ### Physical Hardware Watt / Joule Accounting (`CSO-RAINFOREST-TELEM-12`)
 
-| ARM64 Silicon Tier & Meter | Arm & Scope (`N` Windows) | `7/7` Valid | Mean Board W (`Peak`) | Compute Rail W (`J`) | Latency | Board `J` / Call | **`J / Output Tok`** | **`J / Valid Diagnosis`** |
+| ARM64 Silicon Tier & Meter // Hardware Rail | Arm & Scope // `N` Windows | `7/7` Valid // Gate Pass | Mean Board W // `(Peak)` | Compute Rail W // `(Joules)` | Latency // Wall Time | Board `J` / Call // Total Energy | `J / Output Tok` // Efficiency | [WIN] `J / Valid Diagnosis` // Net Energy |
 | :--- | :--- | :---: | :---: | :---: | ---: | ---: | ---: | ---: |
-| **Edge `< 5B` Dense** (`INA3221`, `6.72 W` idle) | `Arm B` Uncompacted (`4` anom) | `0/4` | `13.52 W` (`17.87 W`) | `6.49 W` (`53.2 J`) | `9.64s` | `116.7 J` | `2.46 J/tok` | **`math.inf` (`0` valid)** |
-| **Edge `< 5B` Dense** (`INA3221`, `6.72 W` idle) | **`Arm D` Compact+Code (`4` anom)** | **`4/4`** | `15.63 W` (`18.66 W`) | `7.08 W` (`48.9 J`) | **`6.90s`** | **`107.9 J`** | **`0.87 J/tok` (`2.83x` cut)** | **`107.9 J` (`6.12x` cut vs 26B `Arm B`)** |
-| **Edge `< 5B` Dense** (`INA3221`, `6.72 W` idle) | **`Arm D` Compact+Code (`12` all)** | **`12/12`** | `14.94 W` (`18.81 W`) | `6.76 W` (`39.6 J`) | **`5.60s`** | **`87.4 J`** *(normal: `~20.5 J`)* | **`0.91 J/tok`** | **`87.4 J`** |
-| **Workstation `26B-A4B` MoE** (`AppleSMC`, `5.58 W` idle*) | `Arm B` Uncompacted (`4` anom) | **`4/4`** | `62.98 W` (`68.60 W`) | — (unified pkg) | `10.48s` | `660.7 J` | `3.09 J/tok` | **`660.7 J`** |
-| **Workstation `26B-A4B` MoE** (`AppleSMC`, `5.58 W` idle*) | **`Arm D` Compact+Code (`4` anom)** | **`4/4`** | `62.98 W` (`68.60 W`) | — (unified pkg) | **`3.71s`** | **`234.8 J`** | **`1.96 J/tok`** | **`234.8 J` (`2.81x` cut)** |
-| **Workstation `26B-A4B` MoE** (`AppleSMC`, `5.58 W` idle*) | **`Arm D` Compact+Code (`12` all)** | **`12/12`** | `64.40 W` (`68.60 W`) | — (unified pkg) | **`3.18s`** | **`208.9 J`** | **`2.06 J/tok`** | **`208.9 J`** |
+| **Edge `< 5B` Dense** (`INA3221`, `6.72 W` idle) | `Arm B` Uncompacted (`4` anom) | [RED:DN 0/4] failed `G7` | `13.52 W` (`17.87 W`) | `6.49 W` (`53.2 J`) | `9.64s` | [YELLOW:FL 116.7 J] wasted | [RED:UP 2.46 J/tok] prefill bloat | [RED:UP math.inf] (`0` valid) |
+| **Edge `< 5B` Dense** (`INA3221`, `6.72 W` idle) | **`Arm D` Compact+Code (`4` anom)** | [GREEN:UP 4/4] `100%` pass | `15.63 W` (`18.66 W`) | `7.08 W` (`48.9 J`) | [GREEN:DN 6.90s] `-28.4%` vs B | [GREEN:DN 107.9 J] `-7.5%` vs B | [GREEN:DN 0.87 J/tok] `2.83x` cut | [GREEN:DN 107.9 J] `6.12x` cut vs 26B `Arm B` |
+| **Edge `< 5B` Dense** (`INA3221`, `6.72 W` idle) | **`Arm D` Compact+Code (`12` all)** | [GREEN:UP 12/12] `100%` pass | `14.94 W` (`18.81 W`) | `6.76 W` (`39.6 J`) | [GREEN:DN 5.60s] fast sweep | [GREEN:DN 87.4 J] *(normal: `~20.5 J`)* | [GREEN:DN 0.91 J/tok] sustained | [GREEN:DN 87.4 J] `p <= 0.00391` |
+| **Workstation `26B-A4B` MoE** (`AppleSMC`, `5.58 W` idle*) | `Arm B` Uncompacted (`4` anom) | [GREEN:UP 4/4] baseline pass | `62.98 W` (`68.60 W`) | — (unified pkg) | [YELLOW:UP 10.48s] uncompacted | [RED:UP 660.7 J] `6.12x` edge D | [RED:UP 3.09 J/tok] prefill heavy | [RED:UP 660.7 J] baseline cost |
+| **Workstation `26B-A4B` MoE** (`AppleSMC`, `5.58 W` idle*) | **`Arm D` Compact+Code (`4` anom)** | [GREEN:UP 4/4] `100%` pass | `62.98 W` (`68.60 W`) | — (unified pkg) | [GREEN:DN 3.71s] `2.82x` faster | [GREEN:DN 234.8 J] `2.81x` cut | [GREEN:DN 1.96 J/tok] `-36.6%` cut | [GREEN:DN 234.8 J] `2.81x` cut |
+| **Workstation `26B-A4B` MoE** (`AppleSMC`, `5.58 W` idle*) | **`Arm D` Compact+Code (`12` all)** | [GREEN:UP 12/12] `100%` pass | `64.40 W` (`68.60 W`) | — (unified pkg) | [GREEN:DN 3.18s] peak speed | [GREEN:DN 208.9 J] sustained | [GREEN:DN 2.06 J/tok] clean run | [GREEN:DN 208.9 J] `100%` valid |
 
 Notice three clean physical insights sitting inside that table:
 1. **Prefill Waste Converted Directly Into Useful Output (`2.83x` `J/out_tok` Cut):** On the ARM64 edge module, `Arm B` burned `116.7 J` (`2.46 J/output_tok`) over `9.64s` to produce `0/4` valid anomaly diagnoses. Hoisting the 9 inequalities into Python and trimming prompt tokens `-84.9%` (`Arm D`) dropped total energy to **`107.9 J` (`0.87 J/output_tok`)** while delivering `4/4` (`12/12` full suite) accuracy—a **`2.83x` improvement in energy per generated token**, with normal baseline windows finishing in `1.7s` at just **`20.5 J`**.
@@ -1775,13 +1773,13 @@ Notice three clean physical insights sitting inside that table:
 
 One of the sharpest perils in AI engineering is accidentally tuning a benchmark for a single model family's quirks. To verify that LEX Systems Engineering captures architecture-invariant physics rather than vendor tuning, Study III replicated `CSO-RAINFOREST-TELEM-12` (`404` total audited trials) across four distinct US open-weight families:
 
-| Model Family & Architecture Tier | Uncompacted Failure / Post-Training Bias (`Arm A/B/C`) | `Arm D` (Compact + Code Gates) Outcome | Cross-Family Law Confirmed |
-| :--- | :--- | :---: | :--- |
-| **`Google Gemma-4` (`4.6B` Dense)** | `G7` pendulum collapse (`3/12` on CUDA, `4/12` on Metal under `Arm C`); `11/12` silence under `Arm B` | **`12/12` (`100%`)** (`9/9` anom + `3/3` normal; `p = 0.00391`) | `< 5B` Dense rescued cleanly by hoisting 9 thresholds |
-| **`Microsoft Phi-4-Mini` (`< 5B` Dense)** | Severe uncompacted `Hybrid` arithmetic collapse (**`0/12` `G7`** under recency stress) | **`12/12` (`100%`)** (`9/9` anom + `3/3` normal; `p <= 0.00391`) | Identical capacity cliff & identical `Arm D` rescue |
-| **`Meta Llama-3.2` (`< 5B` Dense)** | Uncompacted `Hybrid` multi-branch collapse (**`5/12` `G7`** under recency stress) | **`12/12` (`100%`)** (`9/9` anom + `3/3` normal; `p <= 0.00391`) | Proves `< 5B` collapse is vendor-independent |
-| **`Google Gemma-4` (`26B-A4B` Sparse MoE)** | Held `12/12` `G7` on `Hybrid`, *but* carried **chatty salutation / over-firing bias** (`10/12` `"Hello!"` on `Arm A` DFT) | **`12/12` (`100%`)** (`0` fails; `2.81x` lower Joules) | Opposite bias to OpenAI MoE—neutralized by `Arm D` |
-| **`OpenAI gpt-oss:20b` (`20B`-Class MoE)** | Held `12/12` `G7` on `Hybrid`, *but* carried **conservative pass-through bias** (dismissing `Z=+5.18` spike) + **`6/12` `dB`/`SNR` jargon bleed** on `Arm B` DFT | **`12/12` (`100%`)** (`0` fails; `1.92x–2.81x` faster) | Both opposite MoE biases converge to **`12/12` parity** |
+| Model Family & Architecture // 4 US Open-Weight Families | Target Goal // Band & Direction | Uncompacted Bias / Failure // `Arm A / B / C` | [WIN] `Arm D` Compact + Code // Outcome | Cross-Family Law // Parity Confirmed |
+| :--- | :--- | :--- | :---: | :--- |
+| **`Google Gemma-4` (`4.6B` Dense)** | [TARGET:UP 12/12 (100%)] Zero `G7` flips | [RED:DN 3/12 CUDA] `4/12` Metal under `Arm C`; `11/12` silence under `Arm B` | [GREEN:UP 12/12 (100%)] `9/9` anom + `3/3` normal (`p = 0.00391`) | `< 5B` Dense rescued cleanly by hoisting 9 thresholds |
+| **`Microsoft Phi-4-Mini` (`< 5B` Dense)** | [TARGET:UP 12/12 (100%)] Zero `G7` flips | [RED:DN 0/12 G7] severe `Hybrid` arithmetic collapse under recency stress | [GREEN:UP 12/12 (100%)] `9/9` anom + `3/3` normal (`p <= 0.00391`) | Identical capacity cliff & identical `Arm D` rescue |
+| **`Meta Llama-3.2` (`< 5B` Dense)** | [TARGET:UP 12/12 (100%)] Zero `G7` flips | [RED:DN 5/12 G7] uncompacted `Hybrid` multi-branch collapse under recency stress | [GREEN:UP 12/12 (100%)] `9/9` anom + `3/3` normal (`p <= 0.00391`) | Proves `< 5B` collapse is vendor-independent |
+| **`Google Gemma-4` (`26B-A4B` Sparse MoE)** | [TARGET:UP 12/12 clean] Neutralize greeting | [YELLOW:FL 10/12 "Hello!"] held `12/12` `G7`, *but* chatty salutation bias on `Arm A` DFT | [GREEN:UP 12/12 (100%)] `0` fails; `2.81x` lower Joules | Opposite bias to OpenAI MoE—neutralized by `Arm D` |
+| **`OpenAI gpt-oss:20b` (`20B`-Class MoE)** | [TARGET:UP 12/12 clean] Neutralize jargon | [YELLOW:FL 6/12 dB/SNR] held `12/12` `G7`, *but* dismissed `Z=+5.18` spike + jargon bleed on `Arm B` DFT | [GREEN:UP 12/12 (100%)] `0` fails; `1.92x–2.81x` faster | Both opposite MoE biases converge to **`12/12` parity** |
 
 Look closely at the two Sparse MoEs before and after `Arm D`:
 - **Google `26B-A4B` Sparse MoE** erred on the side of **over-friendly chattiness** (`10/12` `"Hello!"` greetings in `Arm A` DFT).
@@ -1882,7 +1880,7 @@ cso = seal_cso(
     "CSO-LAB06-MINI",
     [unit_anom],
     {"arm_d": "sha_demo"},
-    "Offline Lab 6.0 microgrid telemetry demo",
+    "Offline Lab 6.7 microgrid telemetry demo",
 )
 
 client = MockReplayClient(
@@ -2004,7 +2002,7 @@ print("Arm D cross-family verdict:", inv.verdict.value, "kappa=", inv.cohens_kap
 **Folklore Epigraph:** *"Even on a beach of pebbles, water surrounds each stone and seeps into the spaces between effortlessly to protect the sand below."* — An `O(n)` polyglot scanner and rewriter moves across Python ASTs, TypeScript templates, and `.claude/` skills like tidewater over beach stone: flowing in one effortless linear pass around every `{placeholder}`, XML delimiter, and parser anchor without dislodging a single pebble or disturbing the syntax bed beneath.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part III:** Static Analysis, `10 -> 0` Scoring & Code Deeds  
-**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`src/lex_bench/lexifier.py`](../../src/lex_bench/lexifier.py) · [`skills/lexifier/scripts/lexify.py`](../../skills/lexifier/scripts/lexify.py) · [`tests/test_lexifier.py`](../../tests/test_lexifier.py)
 
 > [!NOTE]
@@ -2111,13 +2109,13 @@ When we first tested automated prompt compaction across messy GitHub repositorie
 
 `evaluate_readiness(original, compacted, after_audit, min_retention_ratio=0.15)` codifies five deterministic gates. A candidate receives **`READY_TO_FILE`** if and only if **all five** pass; otherwise it is flagged **`NEEDS_POLISH`** with explicit diagnostic strings:
 
-| Gate ID | Condition Checked | Diagnostic Issue Emitted on Failure | Engineering Rationale |
+| Gate ID // Readiness Check | Target Invariant // Pass Condition | Failure Verdict // `NEEDS_POLISH` Trigger | Engineering Rationale // Guard Purpose |
 | :--- | :--- | :--- | :--- |
-| **Gate R1 — Natural Lead** | `"TASK: " in compacted and " | MODE: " in compacted` | `"synthetic_fallback_header"` | Rejects robotic synthetic templates; `_build_front_load_header()` must emit natural grammar (`"Extract strict JSON output."`). |
-| **Gate R2 — Compression Check** | `words_before > 30 and words_after >= words_before` | `"word_count_not_reduced (B->A)"` | Rejects edits that fail to reduce bloat (or inflate word count) on non-trivial prompts. |
-| **Gate R3 — Single-Tuple Law** | `not after_audit.passes_single_tuple_law` | `"single_tuple_law_failed"` | Enforces `0` banned openers, `>= 1` action verb + technical/structural anchor within `K <= 3` tokens in Tokens `1–30`, and `>= 35%` KV headroom. |
-| **Gate R4 — Anchor Custody** | `set(orig_anchors) - set(comp_anchors)` non-empty | `"dropped_structural_anchors=[...]"` | Fail-closed guarantee that zero parser labels (`FINAL ANSWER:`, `SOURCES:`) or XML tags were deleted. |
-| **Gate R5 — Retention Floor** | `words_before >= 120` and `(words_after / words_before) < 0.15` | `"retention_below_floor (ratio < 0.15)"` | Prevents destructive over-compression (which caused `-31.5%` to `-63.2%` collapse in Paper I's 999-deed ablation). |
+| **Gate R1 — Natural Lead** | [TARGET:LK Natural lead] No synthetic template | [RED:FL Synthetic hdr] `"synthetic_fallback_header"` (`"TASK: ... MODE:"` in compacted) | Rejects robotic synthetic templates; `_build_front_load_header()` must emit natural grammar (`"Extract strict JSON output."`). |
+| **Gate R2 — Compression Check** | [TARGET:DN words < before] Reduce bloat (`> 30w`) | [RED:UP words >= B] `"word_count_not_reduced (B->A)"` (`words_before > 30 and words_after >= words_before`) | Rejects edits that fail to reduce bloat (or inflate word count) on non-trivial prompts. |
+| **Gate R3 — Single-Tuple Law** | [TARGET:UP P30 + >=35% KV] Pass Single-Tuple Law | [RED:FL P30 failed] `"single_tuple_law_failed"` (`not after_audit.passes_single_tuple_law`) | Enforces `0` banned openers, `>= 1` action verb + technical/structural anchor within `K <= 3` tokens in Tokens `1–30`, and `>= 35%` KV headroom. |
+| **Gate R4 — Anchor Custody** | [TARGET:LK 0 dropped] `orig - comp == empty` | [RED:DN Anchor dropped] `"dropped_structural_anchors=[...]"` (`set(orig_anchors) - set(comp_anchors)` non-empty) | Fail-closed guarantee that zero parser labels (`FINAL ANSWER:`, `SOURCES:`) or XML tags were deleted. |
+| **Gate R5 — Retention Floor** | [TARGET:UP >= 15% ret.] When `words_before >= 120` | [RED:DN ratio < 0.15] `"retention_below_floor (ratio < 0.15)"` (`words_before >= 120` and ratio `< 0.15`) | Prevents destructive over-compression (which caused `-31.5%` to `-63.2%` collapse in Paper I's 999-deed ablation). |
 
 ### Typed Asset Decomposition (`UserStory` + `DataStruct` -> `LexTranslationObject`)
 In greenfield engineering or structured refactoring, `lexifier.py` models a prompt as two typed records rather than an unstructured string blob:
@@ -2133,12 +2131,12 @@ In greenfield engineering or structured refactoring, `lexifier.py` models a prom
 
 To test `discover_prompts()` and deterministic LEX compaction against real-world industry code without cherry-picking, we cloned the top `25` highest-starred Python AI and agent repositories (`21` cloned cleanly, `18` containing embedded or file prompts; `docs/WILD_GITHUB_25REPO_LEX_SWEEP.md`). Running `skills/lexifier/scripts/lexify.py --no-ollama` offline yielded the following verified telemetry:
 
-| Audit Metric (`N = 1,035` Prompts Across `18` Repos) | Upstream Control (A) | Deterministic LEX `--no-ollama` (B) | Measured Shift / Significance |
-| :--- | :---: | :---: | :--- |
-| **Single-Tuple Law Pass Rate** | `40 / 1,035` (`3.9%`) | `354 / 1,035` (`34.2%`) | **`+30.3 pp`** (exact McNemar `p = 5.99e-95`) |
-| **`P_30` Syntagmatic Adjacency (`K <= 3` Tokens)** | `42 / 1,035` (`4.1%`) | `373 / 1,035` (`36.0%`) | **`+32.0 pp`** (exact McNemar `p = 4.57e-100`) |
-| **Banned Conversational Openers** | `172` openers | `55` openers | **`-117` (`-68.0%`)** |
-| **Prompts Flagged `> 400` Words (Layer-1/2 Split)** | — | `41` high-ROI targets | Immediate candidates for two-layer split |
+| Audit Metric // `N = 1,035` Prompts (`18` Repos) | Target Goal // Band & Direction | Upstream Control (`A`) // Unsteered Wild | [WIN] Deterministic LEX // `--no-ollama` (`B`) | Measured Shift & Significance // Exact McNemar |
+| :--- | :--- | :---: | :---: | :--- |
+| **Single-Tuple Law Pass Rate** | [TARGET:UP 100% pass] Token `1–30` clean | [RED:DN 3.9%] `40 / 1,035` pass | [YELLOW:UP 34.2%] `354 / 1,035` (`65.8%` semantic) | [GREEN:UP +30.3 pp] exact McNemar `p = 5.99e-95` |
+| **`P_30` Syntagmatic Adjacency (`K <= 3` Tokens)** | [TARGET:UP 100% K<=3] Contiguous anchors | [RED:DN 4.1%] `42 / 1,035` pass | [YELLOW:UP 36.0%] `373 / 1,035` pass | [GREEN:UP +32.0 pp] exact McNemar `p = 4.57e-100` |
+| **Banned Conversational Openers** | [TARGET:DN 0 openers] Zero filler openers | [RED:UP 172] openers in wild | [YELLOW:DN 55] mid-prompt survivors | [GREEN:DN -68.0%] `-117` openers stripped |
+| **Prompts Flagged `> 400` Words (Layer-1/2 Split)** | [TARGET:LK Flagged] Isolate monoliths | — *(unflagged)* | [YELLOW:FL 41 targets] high-ROI splits | [GREEN:LK 41 queued] immediate candidates for two-layer split |
 
 Look closely at the honest gap: zero-LLM deterministic regexes lifted Single-Tuple compliance from `3.9%` to `34.2%` (`+30.3 pp`) and cut banned openers `-68.0%`, yet **`65.8%` of wild prompts still require semantic compaction (`gemma4` / human review)** because mid-paragraph repetition, domain vocabulary gaps, and `> 400`-word Layer-1 bloat exceed regex rules. The `55` surviving banned openers appeared mid-prompt inside multi-role templates rather than at index `0` where `_BOILERPLATE_SENTENCE_RX` strips safely.
 
@@ -2314,7 +2312,7 @@ PYTHONPATH=src python3 -c "import lex_bench.lexifier as l; print('Loaded lexifie
 **Folklore Epigraph:** *"Deal with trouble before it exists; mend the crack while it is still small—and wait quietly until the mud settles and the water clears to zero."* — Compounded cracks in an earthen dike multiply toward flood (`1 - prod(1 - w_i)`) rather than averaging on a ledger; static `LEXentr` grading settles every muddy anti-pattern and unquarantined `{user_input}` breach (`PI:H -> PI:Q`) down to `0.00` before a single drop of live traffic flows.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part III:** Static Analysis, `10 -> 0` Scoring & Code Deeds  
-**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`src/lex_bench/cadastral_bom.py`](../../src/lex_bench/cadastral_bom.py) · [`skills/lexifier/scripts/lexify.py`](../../skills/lexifier/scripts/lexify.py) · [`tests/test_cadastral_bom_and_v3_fabric.py`](../../tests/test_cadastral_bom_and_v3_fabric.py)
 
 > [!NOTE]
@@ -2368,14 +2366,14 @@ Two properties anchor the curve: (1) **Strict Zero Anchor:** `ISS == 0.0` if and
 
 In `src/lex_bench/cadastral_bom.py` and `skills/lexifier/scripts/lexify.py`, six independent defect detectors populate the `ISS` product:
 
-| Vector Field | Condition in `compute_lex_entropy_score()` | Weight `w_i` | Code | Antipattern Emitted |
+| Vector Field // `ISS` Axis | Condition // `compute_lex_entropy_score()` | Defect Weight `w_i` // Target `0.00` | Code // Vector Tag | Antipattern Emitted // Static Flag |
 | :--- | :--- | :---: | :---: | :--- |
-| **`P30`** *(Sink Miss)* | `not law_pass` (fails Single-Tuple Law in Tokens `1–30`) | `0.56` (`0.00` if pass) | `H` / `N` | `P30_ATTENTION_SINK_MISS` |
-| **`BO`** *(Banned Openers)* | `n_bo >= 3` -> `0.56`; `n_bo == 2` -> `0.40`; `n_bo == 1` -> `0.22`; `0` -> `0.00` | `0.00–0.56` | `H/M/L/N` | `BANNED_CONVERSATIONAL_OPENER` |
-| **`PI`** *(Injection Surface)* | `_UNTRUSTED_SLOT_RE` match without `_QUARANTINE_GUARD_RE` (`PI:H`), with quarantine (`PI:Q`), or no slot (`PI:N`) | `0.56` (`H`), `0.00` (`Q`/`N`) | `H/Q/N` | `UNQUARANTINED_PROMPT_INJECTION_SURFACE` |
-| **`KV`** *(Prompt Bloat)* | `words > 1500 or tokens > 2048` -> `0.56` (`H`); `> 900` or `> 1200` -> `0.40` (`M`); `> 400` or `> 600` -> `0.22` (`L`) | `0.00–0.56` | `H/M/L/N` | `LAYER1_PROMPT_BLOAT_GT_400W`, `KV_HEADROOM_PRESSURE` |
-| **`CR`** *(Compaction Ratio)* | `ratio >= 1.0 and words > 400` (`U`, uncompacted) or `ratio < 0.15` (`D`, overcompacted); healthy `G` or `None` `N` | `0.22` (`U`/`D`), `0.00` (`G`/`N`) | `U/D/G/N` | `UNCOMPACTED_RATIO:...` / `OVERCOMPACTED_DRIFT_RATIO:...` |
-| **`RW`** *(Readiness Warnings)* | `min(0.22, 0.11 * len(readiness_warnings))` | `0.00–0.22` | *(in `AP`)* | `READINESS_WARNING:...` |
+| **`P30`** *(Sink Miss)* | `not law_pass` (fails Single-Tuple Law in Tokens `1–30`) | [RED:UP 0.56] (`0.00` if pass) | [RED:FL H / N] `N` pass target | `P30_ATTENTION_SINK_MISS` |
+| **`BO`** *(Banned Openers)* | `n_bo >= 3` -> `0.56`; `n_bo == 2` -> `0.40`; `n_bo == 1` -> `0.22`; `0` -> `0.00` | [RED:UP 0.00-0.56] stepped penalty | [YELLOW:FL H/M/L/N] `N` = `0` openers | `BANNED_CONVERSATIONAL_OPENER` |
+| **`PI`** *(Injection Surface)* | `_UNTRUSTED_SLOT_RE` match without `_QUARANTINE_GUARD_RE` (`PI:H`), with quarantine (`PI:Q`), or no slot (`PI:N`) | [RED:UP 0.56 (H)] `0.00` (`Q`/`N`) | [RED:FL H/Q/N] `Q` / `N` target (`0.00`) | `UNQUARANTINED_PROMPT_INJECTION_SURFACE` |
+| **`KV`** *(Prompt Bloat)* | `words > 1500 or tokens > 2048` -> `0.56` (`H`); `> 900` or `> 1200` -> `0.40` (`M`); `> 400` or `> 600` -> `0.22` (`L`) | [YELLOW:UP 0.00-0.56] length penalty | [YELLOW:FL H/M/L/N] `N` <= `400w` | `LAYER1_PROMPT_BLOAT_GT_400W`, `KV_HEADROOM_PRESSURE` |
+| **`CR`** *(Compaction Ratio)* | `ratio >= 1.0 and words > 400` (`U`, uncompacted) or `ratio < 0.15` (`D`, overcompacted); healthy `G` or `None` `N` | [YELLOW:UP 0.22 (U/D)] `0.00` (`G`/`N`) | [YELLOW:FL U/D/G/N] `G` healthy (`>= 0.15`) | `UNCOMPACTED_RATIO:...` / `OVERCOMPACTED_DRIFT_RATIO:...` |
+| **`RW`** *(Readiness Warnings)* | `min(0.22, 0.11 * len(readiness_warnings))` | [YELLOW:UP 0.00-0.22] `0.11` / warning | [YELLOW:FL in AP] `W` if active | `READINESS_WARNING:...` |
 
 ### 8.1.2 Exact Exploitability Sub-Score & Final `10x` Formula
 
@@ -2447,12 +2445,12 @@ In `skills/lexifier/scripts/lexify.py`, `map_nist_aml_tags(antipatterns, law_slo
 
 Notice how Figure 2 (Panel D) and the V4 lab audit report the exact corpus distribution *without* inflating automation claims:
 
-| Corpus Metric (`N = 202` Sealed Code Deeds) | Upstream Control (`Before`) | LEX Remediated (`After`) | Delta / Operational Action |
-| :--- | :---: | :---: | :--- |
-| **Mean `LEX` Severity (`0 -> 10` Human / `LEXentr 10x`)** | **`7.01` (`70.10`)** · RED (`HIGH`) | **`2.32` (`23.20`)** · YELLOW (`LOW`) | **`-66.9%` mean severity reduction** |
-| **RED Zone (`>= 7.0`, `HIGH` / `CRITICAL`)** | **`99 / 202` (`49.0%`)** | **`6 / 202` (`3.0%`)** | **`-93.9%` (`99 -> 6`) RED reduction** |
-| **Exact `0.0` GREEN PASS (`NONE`)** | `0 / 202` (`0.0%`) | **`105 / 202` (`52.0%`)** | Cleared static defect gates automatically |
-| **Remaining `LOW` / `MEDIUM` (`0.01–6.99`) + `6` `RED`** | — | `91` YELLOW + `6` RED | Held transparently for human `Law 80.81` decomposition |
+| Corpus Metric // `N = 202` Sealed Code Deeds | Target Goal // Band & Direction | Upstream Control // `Before` | [WIN] LEX Remediated // `After` | Delta / Operational Action // `Law 80.81 / 90.92` |
+| :--- | :--- | :---: | :---: | :--- |
+| **Mean `LEX` Severity (`0 -> 10` Human / `LEXentr 10x`)** | [TARGET:DN <= 2.50 (0.0)] Minimize defect load | [RED:UP 7.01 (70.10)] RED (`HIGH`) | [YELLOW:DN 2.32 (23.20)] YELLOW (`LOW`) | [GREEN:DN -66.9%] mean severity reduction |
+| **RED Zone (`>= 7.0`, `HIGH` / `CRITICAL`)** | [TARGET:DN 0% (0/202)] Zero critical prompts | [RED:UP 49.0% (99)] `99 / 202` RED | [GREEN:DN 3.0% (6)] `6 / 202` residual | [GREEN:DN -93.9%] (`99 -> 6`) RED reduction |
+| **Exact `0.0` GREEN PASS (`NONE`)** | [TARGET:UP 100% (202)] Full defect clearance | [RED:DN 0.0% (0)] `0 / 202` clean | [GREEN:UP 52.0% (105)] `105 / 202` cleared | [GREEN:UP 105 cleared] Cleared static defect gates automatically |
+| **Remaining `LOW` / `MEDIUM` (`0.01–6.99`) + `6` `RED`** | [TARGET:LK Split L1/L2] Human `Law 80.81` | — *(unflagged)* | [YELLOW:FL 91 YEL + 6 RED] monoliths `> 400w` | [YELLOW:LK 97 held] Held transparently for human `Law 80.81` decomposition |
 
 Why did `97 / 202` prompts remain nonzero (`91` YELLOW, `6` RED)? Legacy monoliths exceeding `400` words (`KV:L`/`KV:M`) or carrying `readiness_warnings` remain flagged until an engineer splits Layer 1 from Layer 2 or hoists procedural checks into code—`Law 90.92` honesty in action.
 
@@ -2462,7 +2460,6 @@ Why did `97 / 202` prompts remain nonzero (`91` YELLOW, `6` RED)? Legacy monolit
 
 **TL;DR:** `./figures/Part_03_Polyglot_AST_Discovery_LEXentr_and_Code_Deeds.png` links Chapter 7's `O(n)` discovery directly into Chapter 8's `compute_lex_entropy_score()` + `NISTAML.061–067` tags and Chapter 9's `SHA3-512` Code Deed sealing.
 
-![Part III Pipeline Integration. Connecting O(n) Python/TS/.claude prompt discovery (Chapter 7) to CVSS v3.1 10x LEXentr scoring + NISTAML.061-067 crosswalk (Chapter 8) and SHA-256/SHA3-512 Merkle custody + CycloneDX Code Deed SBOMs (Chapter 9).](./figures/Part_03_Polyglot_AST_Discovery_LEXentr_and_Code_Deeds.png)
 
 > **Plain-English Concept — Why `LEXentr` Is Paired With Unified Diffs Before Anything Ships:**
 > A bare severity score (`9.98 -> 0.00`) without a deterministic diff invites blind rewriting; a diff without a score invites subjective debates. Pairing `compute_lex_entropy_score()` with `LexifyResult.unified_diff()` and `NISTAML.061–067` tags gives engineers, CISOs, and reviewers one shared numerical contract before `Law 80.81` human sign-off.
@@ -2624,7 +2621,7 @@ assert "NISTAML.067:Decomposition-Attacks" in tags
 **Folklore Epigraph:** *"Spoken promises blow away with autumn leaves, and penciled maps grow wider every winter; only notched oak and sealed wax keep neighbors honest."* — Fold every trial leaf and surveyed prompt boundary into a single cryptographic root, and nobody can shave two acres off a benchmark or swap a single byte in the dark without cracking the courthouse seal (`exit 3`).
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part III:** Static Analysis, `10 -> 0` Scoring & Code Deeds  
-**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`src/lex_bench/custody.py`](../../src/lex_bench/custody.py) · [`src/lex_bench/forensics.py`](../../src/lex_bench/forensics.py) · [`src/lex_bench/canonical.py`](../../src/lex_bench/canonical.py) · [`src/lex_bench/cadastral_bom.py`](../../src/lex_bench/cadastral_bom.py) · [`src/lex_bench/cli.py`](../../src/lex_bench/cli.py) · [`src/lex_bench/storage/sqlite_store.py`](../../src/lex_bench/storage/sqlite_store.py)
 
 > [!NOTE]
@@ -2632,7 +2629,6 @@ assert "NISTAML.067:Decomposition-Attacks" in tags
 >
 > Modern AI evaluations suffer from penciled-map syndrome. A benchmark author drops five inconvenient negative runs from a JSON file, swaps unit IDs out of order, or forgets which exact prompt text ran against which model digest—and nobody outside the lab can verify the claim offline. Cantorian Merkle Custody and `SHA3-512` `CodeDeedBOM` SBOMs put witness trees and locked courthouse ledgers directly into Git and SQLite: change a single whitespace byte in one trial output or prompt string, and `verify_bundle_offline()` exits `3` and names the exact tampered `unit_id` in milliseconds.
 
-![Part III Custody & Code Deed Architecture. Domain-separated SHA-256 Merkle sealing (0x00 leaf / 0x01 internal), 4-stage offline forensic verification (exit 0 / exit 3), and SHA3-512 CycloneDX-LEX-CodeDeed PR-SBOM packaging.](./figures/Part_03_Polyglot_AST_Discovery_LEXentr_and_Code_Deeds.png)
 
 > **Scope & Independence Disclaimer:** Standalone personal independent engineering textbook (`is_legal_framework = False`); not a legal deed registry or FIPS compliance attestation. Cryptographic custody (`SHA-256`, `SHA3-512`), legal-hold path guards, and read-only SQLite URI controls execute deterministically offline via `src/lex_bench/`.
 
@@ -2728,13 +2724,13 @@ In `src/lex_bench/forensics.py`, every completed benchmark trial is hashed via `
 
 When an external reviewer—or CI pipeline—runs `verify_bundle_offline(cso, bundle, trials, report_obj)` (invoked via `PYTHONPATH=src python3 -m lex_bench.cli verify --bundle <dir>`), four sequential gates execute completely offline:
 
-| Stage | What `verify_bundle_offline()` Re-Computes & Checks | Exit Code & Diagnostic on Failure |
-| :--- | :--- | :--- |
-| **Stage 1 (`stage1_cso_root`)** | Re-sorts `cso.units` by `unit_id`, recomputes `merkle_root([canonical_json(u)...])`, and checks equality against `cso.merkle_root_sha256`, `bundle.input_cso_merkle_root`, and `bundle.parent_hash_sha256`. | `exit_code = 3`, `offending_unit_id = None`, `"TAMPER_DETECTED: input CSO Merkle root mismatch."` |
-| **Stage 2 (`stage2_trial_leaves`)** | Recomputes `compute_trial_leaf(trial)` for every trial in `trials`, compares against recorded `trial_evidence_sha256`, and verifies the sorted leaf tuple equals `bundle.trial_leaves_sha256`. | `exit_code = 3`, **`offending_unit_id = trial.get("unit_id")`**, `"TAMPER_DETECTED: trial leaf digest mismatch..."` (or set mismatch). |
-| **Stage 3 (`stage3_run_evidence_root`)** | Recomputes `merkle_root([leaf.encode("ascii") for leaf in sorted_leaves])` against `bundle.run_evidence_merkle_root_sha256`. | `exit_code = 3`, `offending_unit_id = None`, `"TAMPER_DETECTED: run_evidence_merkle_root_sha256 mismatch."` |
-| **Stage 4 (`stage4_report_digest`)** | Recomputes `sha256_canonical(report_obj)` against `bundle.report_digest_sha256`. | `exit_code = 3`, `offending_unit_id = None`, `"TAMPER_DETECTED: report_digest_sha256 mismatch."` |
-| **All 4 Stages Pass** | `verified = True`, all 4 flags `True`. | **`exit_code = 0`**, `"VERIFIED: all 4 offline forensic custody stages passed."` |
+| Verification Stage // `verify_bundle_offline()` | Target Goal // Custody Gate | Re-Computed Cryptographic Check // Offline Parity | `[WIN]` Exit Code & Diagnostic // Fail-Closed Custody |
+| :--- | :--- | :--- | :--- |
+| **Stage 1 (`stage1_cso_root`)** | `[TARGET:LK Match Root]` CSO `merkle_root` | Re-sorts `cso.units` by `unit_id`, recomputes `merkle_root([canonical_json(u)...])`, and checks equality against `cso.merkle_root_sha256`, `bundle.input_cso_merkle_root`, and `bundle.parent_hash_sha256`. | `[RED:FL Exit 3]` `offending_unit_id = None` · `"TAMPER_DETECTED: input CSO Merkle root mismatch."` |
+| **Stage 2 (`stage2_trial_leaves`)** | `[TARGET:LK All Leaves]` Every trial digest | Recomputes `compute_trial_leaf(trial)` for every trial in `trials`, compares against recorded `trial_evidence_sha256`, and verifies the sorted leaf tuple equals `bundle.trial_leaves_sha256`. | `[RED:FL Exit 3]` **`offending_unit_id = trial.get("unit_id")`** · `"TAMPER_DETECTED: trial leaf digest mismatch..."` (or set mismatch). |
+| **Stage 3 (`stage3_run_evidence_root`)** | `[TARGET:LK Run Root]` `run_evidence_merkle_root` | Recomputes `merkle_root([leaf.encode("ascii") for leaf in sorted_leaves])` against `bundle.run_evidence_merkle_root_sha256`. | `[RED:FL Exit 3]` `offending_unit_id = None` · `"TAMPER_DETECTED: run_evidence_merkle_root_sha256 mismatch."` |
+| **Stage 4 (`stage4_report_digest`)** | `[TARGET:LK Report Hash]` `report_digest_sha256` | Recomputes `sha256_canonical(report_obj)` against `bundle.report_digest_sha256`. | `[RED:FL Exit 3]` `offending_unit_id = None` · `"TAMPER_DETECTED: report_digest_sha256 mismatch."` |
+| **All 4 Stages Pass** | `[TARGET:LK 4/4 Flags]` `verified = True` | `verified = True`, all 4 flags `True`. | `[GREEN:LK Exit 0]` `"VERIFIED: all 4 offline forensic custody stages passed."` |
 
 > [!TIP]
 > **Worked Example — Pinpointing Single-Byte Trial Tampering (`test_custody_and_forensics.py`):**
@@ -3070,13 +3066,13 @@ Before any worker pulls a single job from the PostgreSQL queue, the fabric orche
 
 Good experimental science keeps a ledger of every excluded row. Look at how the full `240`-repo GitHub corpus narrows cleanly with deterministic audit predicates (stored in PostgreSQL tables `wild_repos`, `prompt_defects`, and `silicon_runs`):
 
-| Cohort Stage | Count | Exact Inclusion Gate | Purpose in Empirical Pipeline |
-| :--- | :---: | :--- | :--- |
-| **Raw Audited Repositories** | `240` | Public AI frameworks & skill repos scanned by `O(n)` AST discovery | Broadest denominator across Medical, Legal, Academic, and Agent codebases |
-| **Sealed Code Deeds (`prompt_defects`)** | `202` | `SHA3-512` sealed `UserStory` + `DataStruct` + `compacted_text` | `LEXentr` (`10 -> 0`) static defect migration (`7.01 -> 2.32` mean) |
-| **Non-Null Paired Texts** | `200` | Both `compacted_text` and baseline `non_dense_text` non-null (`defect_id 1, 2` excluded) | Full paired `Gemini BPE` token reconciliation (`-58.79%` input cut) |
-| **Clean-Gated Cohort (`0.14 <= r <= 0.99`)** | `181` | `0.14 <= words_after / words_before <= 0.99` and both texts present (`182` pass ratio alone) | Excludes over-truncated outliers (`1584 -> 4` words) and untouched `r = 1.00` prompts |
-| **V4 Soaked Clean Repos** | `127` | Clean-gated cohort executed across `3` regimes on `4` silicon classes (`13,590` V4 trials) | Primary `prefill_only` (`127`), `cold` (`126`), and `warm_prefix` (`126`) hardware proof |
+| Cohort Stage // Provenance Funnel | Target Goal // Audit Gate | `[WIN]` Audited Count // Zero Silent Drops | Exact Inclusion Gate // SQL Predicate | Purpose // Empirical Pipeline Role |
+| :--- | :--- | :---: | :--- | :--- |
+| **Raw Audited Repositories** | `[TARGET:LK 240 Repos]` Discovery ceiling | `[YELLOW:FL 240]` full scan | Public AI frameworks & skill repos scanned by `O(n)` AST discovery | Broadest denominator across Medical, Legal, Academic, and Agent codebases |
+| **Sealed Code Deeds (`prompt_defects`)** | `[TARGET:LK SHA3-512]` Sealed deeds | `[GREEN:LK 202]` `-38` non-deed | `SHA3-512` sealed `UserStory` + `DataStruct` + `compacted_text` | `LEXentr` (`10 -> 0`) static defect migration (`7.01 -> 2.32` mean) |
+| **Non-Null Paired Texts** | `[TARGET:LK Paired]` Non-null texts | `[GREEN:LK 200]` `-2` (`id 1, 2`) | Both `compacted_text` and baseline `non_dense_text` non-null (`defect_id 1, 2` excluded) | Full paired `Gemini BPE` token reconciliation (`-58.79%` input cut) |
+| **Clean-Gated Cohort (`0.14 <= r <= 0.99`)** | `[TARGET:BD 0.14-0.99]` Clean ratio | `[GREEN:LK 181]` `-19` outliers | `0.14 <= words_after / words_before <= 0.99` and both texts present (`182` pass ratio alone) | Excludes over-truncated outliers (`1584 -> 4` words) and untouched `r = 1.00` prompts |
+| **V4 Soaked Clean Repos** | `[TARGET:UP 127 Soaked]` `3` regimes · `4` nodes | `[GREEN:LK 127]` `13,590` trials | Clean-gated cohort executed across `3` regimes on `4` silicon classes (`13,590` V4 trials) | Primary `prefill_only` (`127`), `cold` (`126`), and `warm_prefix` (`126`) hardware proof |
 
 ### Why `0.14 <= word_retention <= 0.99` Exists
 
@@ -3086,10 +3082,10 @@ Without a lower bound on retention (`r = words_after / words_before`), an aggres
 
 During hostile peer review, a referee raised an incisive objection: *"How do we know V3's energy drops were not caused by KV-cache bleed across consecutive pairs?"* Rather than guessing, we isolated the **exact intersection of `44` repositories** that had complete NVML telemetry in both V3 (un-busted) and V4 (`cold`, nonce-busted):
 
-| Shared `44`-Repo NVML Cohort | Trials (`NVML`) | Mean Wall Latency (`Ctrl -> LEX`) | Pooled NVML Energy ± SD (`Ctrl -> LEX`) | Relative Change |
-| :--- | :---: | :---: | :---: | :---: |
-| **V3 Historical (Un-busted Pair Boundary)** | `2,680` (`2,680`) | `3,611.7 -> 3,336.2 ms` (`-7.6%`) | `511.8 ± 364.8 -> 458.7 ± 281.7 J` | **`-10.4%` J** |
-| **V4 Hardened (`cold`, Nonce-Busted)** | `1,770` (`1,770`) | `5,908.2 -> 4,283.0 ms` (`-27.5%`) | `885.4 ± 712.0 -> 567.6 ± 388.6 J` | **`-35.9%` J** |
+| Shared `44`-Repo NVML Cohort // Reproducibility Proof | Target Goal // Band & Direction | Trials (`NVML`) // Coverage | Mean Wall Latency // `Ctrl -> LEX` | Pooled NVML Energy ± SD // `Ctrl -> LEX` | `[WIN]` Relative Change // Cold Energy Delta |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **V3 Historical (Un-busted Pair Boundary)** | `[TARGET:DN Cold J]` Eliminate KV bleed | `[YELLOW:FL 2,680]` (`2,680` NVML) | `[YELLOW:DN -7.6%]` `3,611.7 -> 3,336.2 ms` | `[YELLOW:DN 458.7 J]` `511.8 ± 364.8 -> 458.7 ± 281.7` | `[YELLOW:DN -10.4% J]` understated by KV bleed |
+| **V4 Hardened (`cold`, Nonce-Busted)** | `[TARGET:DN Cold J]` Equal-len nonces | `[GREEN:LK 1,770]` (`1,770` NVML) | `[GREEN:DN -27.5%]` `5,908.2 -> 4,283.0 ms` | `[GREEN:DN 567.6 J]` `885.4 ± 712.0 -> 567.6 ± 388.6` | `[GREEN:DN -35.9% J]` true cold causal delta |
 
 > [!TIP]
 > **Worked Example — Interpreting the `44`-Repo Reproducibility Jump (`-10.4% -> -35.9%` J):**
@@ -3342,11 +3338,11 @@ Every repository in the `127`-repo clean V4 cohort (`0.14 <= word_retention <= 0
 
 ### Pooled Three-Regime Outcomes (`127` Clean Repos · Repo-Level Wilcoxon & `PCG64` 95% CIs)
 
-| V4 Regime | Trials (`NVML`) | Repos | `eval_tokens` (`Ctrl -> LEX`) | Pure Prefill TTFT (`ms`) | NVML Prefill J (`Ctrl -> LEX`) | NVML Total J ± SD (`Ctrl -> LEX`) | `J / out_tok` (`Ctrl -> LEX`) | Repo Win Rate (`Wilcoxon p`, 95% CI) |
+| V4 Regime // `127` Clean Repos | Trials // `NVML` | Repos // `N` | `eval_tokens` // `Ctrl -> LEX` | Pure Prefill TTFT // `ms` (`Ctrl -> LEX`) | NVML Prefill J // `Ctrl -> LEX` | NVML Total J ± SD // `Ctrl -> LEX` | `J / out_tok` // `Ctrl -> LEX` | `[WIN]` Repo Win Rate // Wilcoxon `p` · `95%` CI |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`prefill_only`** | `4,550` (`3,590`) | `127` | `1.0 -> 1.0` (`0.0%`) | `2,918 -> 1,133` (**`-61.2%`**) | `319.3 -> 101.7` (**`-68.2%`**) | `449.7 ± 404.1 -> 207.0 ± 142.9` (**`-54.0%`**) | `449.7 -> 207.0` (**`-54.0%`**) | **`122/127` (`96.1%`)** · **`p = 3.84e-22`** `[-36.2%, -28.1%]` |
-| **`cold`** (full) | `4,520` (`3,580`) | `126` | `100.1 -> 97.3` (`-2.8%`) | `1,420 -> 624` (**`-56.1%`**) | `231.0 -> 86.2` (**`-62.7%`**) | `691.9 ± 584.7 -> 492.6 ± 341.8` (**`-28.9%`**) | `9.715 -> 5.814` (**`-40.2%`**) | **`112/126` (`88.9%`)** · **`p = 6.57e-15`** `[-21.3%, -11.4%]` |
-| **`warm_prefix`** | `4,520` (`3,580`) | `126` | `84.4 -> 84.9` (`+0.6%`) | `282 -> 462` | `33.2 -> 65.5` | `373.6 ± 252.7 -> 391.2 ± 270.4` (`+4.7%`) | `4.901 -> 5.251` (`+7.1%`) | `67/126` (`53.2%`) · `p = 0.764` *(J/tok `p = 0.252` null)* |
+| **`prefill_only`** | `4,550` (`3,590`) | `127` | `[GREEN:LK 1.0 -> 1.0]` `0.0%` pinned | `[GREEN:DN -61.2%]` `2,918 -> 1,133` | `[GREEN:DN -68.2%]` `319.3 -> 101.7` | `[GREEN:DN -54.0%]` `449.7 ± 404.1 -> 207.0 ± 142.9` | `[GREEN:DN -54.0%]` `449.7 -> 207.0` | `[GREEN:UP 96.1%]` `122/127` · **`p = 3.84e-22`** `[-36.2%, -28.1%]` |
+| **`cold`** (full) | `4,520` (`3,580`) | `126` | `[GREEN:BD -2.8%]` `100.1 -> 97.3` | `[GREEN:DN -56.1%]` `1,420 -> 624` | `[GREEN:DN -62.7%]` `231.0 -> 86.2` | `[GREEN:DN -28.9%]` `691.9 ± 584.7 -> 492.6 ± 341.8` | `[GREEN:DN -40.2%]` `9.715 -> 5.814` | `[GREEN:UP 88.9%]` `112/126` · **`p = 6.57e-15`** `[-21.3%, -11.4%]` |
+| **`warm_prefix`** | `4,520` (`3,580`) | `126` | `[GREEN:BD +0.6%]` `84.4 -> 84.9` | `[YELLOW:BD jitter]` `282 -> 462` | `[YELLOW:BD jitter]` `33.2 -> 65.5` | `[YELLOW:BD +4.7%]` `373.6 ± 252.7 -> 391.2 ± 270.4` | `[YELLOW:BD +7.1%]` `4.901 -> 5.251` | `[YELLOW:BD p=0.764]` `67/126` (`53.2%`) · `J/tok p = 0.252` null |
 
 ### Regime 1 — `prefill_only` (`1 -> 1` Token Isolation)
 Setting `num_predict = 1` pins `eval_tokens = 1.0 -> 1.0` (`0.0%` delta) across both arms. Zero output-length variation can leak into the power integral. Under this strict lock:
@@ -3377,14 +3373,14 @@ Now look at the third row in **Figure 3** and the table above. When Turn 2 reuse
 
 Compare **Panel A** (`gemma4:26b`, `9,640` NVML trials) and **Panel B** (`gemma4:31b`, `1,110` NVML trials on `32 GB Datacenter CUDA (HBM2)`) in **Figure 3**:
 
-| Model & Architecture | Regime | NVML Trials (`Repos`) | `eval_tokens` (`Ctrl -> LEX`) | Pure Prefill TTFT (`ms`) | NVML Prefill J (`Ctrl -> LEX`) | NVML Total J ± SD (`Ctrl -> LEX`) | `J / out_tok` (`Ctrl -> LEX`) |
+| Model & Architecture // Active Weights | Regime // Cache Mode | NVML Trials // `Repos` | `eval_tokens` // `Ctrl -> LEX` | Pure Prefill TTFT // `ms` (`Ctrl -> LEX`) | NVML Prefill J // `Ctrl -> LEX` | `[WIN]` NVML Total J ± SD // `Ctrl -> LEX` | `J / out_tok` // `Ctrl -> LEX` |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `gemma4:26b` (Sparse MoE) | `prefill_only` | `3,220` (`127`) | `1.0 -> 1.0` | `2,421 -> 977` (**`-59.6%`**) | `236.9 -> 83.8` (**`-64.6%`**) | `354.1 ± 269.2 -> 178.7 ± 104.0` (**`-49.5%`**) | `354.1 -> 178.7` (**`-49.5%`**) |
-| `gemma4:26b` (Sparse MoE) | `cold` | `3,210` (`126`) | `99.2 -> 96.5` (`-2.7%`) | `903 -> 444` (**`-50.8%`**) | `135.9 -> 59.3` (**`-56.4%`**) | `526.1 ± 297.6 -> 401.6 ± 195.9` (**`-23.7%`**) | `8.472 -> 4.961` (**`-41.4%`**) |
-| `gemma4:26b` (Sparse MoE) | `warm_prefix` | `3,210` (`126`) | `82.4 -> 83.5` (`+1.3%`) | `287 -> 441` | `32.8 -> 57.5` | `312.1 ± 166.9 -> 324.9 ± 174.5` (`+4.1%`) | `4.456 -> 4.661` (`+4.6%`) |
-| `gemma4:31b` (Dense, HBM2) | `prefill_only` | `370` (`37`) | `1.0 -> 1.0` | `8,217 -> 2,800` (**`-65.9%`**) | `1,036.2 -> 257.5` (**`-75.2%`**) | `1,281.6 ± 427.1 -> 453.7 ± 190.9` (**`-64.6%`**) | `1,281.6 -> 453.7` (**`-64.6%`**) |
-| `gemma4:31b` (Dense, HBM2) | `cold` | `370` (`37`) | `110.7 -> 105.9` (`-4.3%`) | `7,052 -> 2,582` (**`-63.4%`**) | `1,056.8 -> 319.4` (**`-69.8%`**) | `2,129.7 ± 484.1 -> 1,282.0 ± 320.0` (**`-39.8%`**) | `20.499 -> 13.214` (**`-35.5%`**) |
-| `gemma4:31b` (Dense, HBM2) | `warm_prefix` | `370` (`37`) | `105.5 -> 100.6` (`-4.6%`) | `226 -> 691` | `36.6 -> 134.9` | `907.3 ± 242.2 -> 967.1 ± 271.8` (`+6.6%`) | `8.764 -> 10.368` (`+18.3%`) |
+| `gemma4:26b` (Sparse MoE) | `prefill_only` | `3,220` (`127`) | `[GREEN:LK 1.0 -> 1.0]` | `[GREEN:DN -59.6%]` `2,421 -> 977` | `[GREEN:DN -64.6%]` `236.9 -> 83.8` | `[GREEN:DN -49.5%]` `354.1 ± 269.2 -> 178.7 ± 104.0` | `[GREEN:DN -49.5%]` `354.1 -> 178.7` |
+| `gemma4:26b` (Sparse MoE) | `cold` | `3,210` (`126`) | `[GREEN:BD -2.7%]` `99.2 -> 96.5` | `[GREEN:DN -50.8%]` `903 -> 444` | `[GREEN:DN -56.4%]` `135.9 -> 59.3` | `[GREEN:DN -23.7%]` `526.1 ± 297.6 -> 401.6 ± 195.9` | `[GREEN:DN -41.4%]` `8.472 -> 4.961` |
+| `gemma4:26b` (Sparse MoE) | `warm_prefix` | `3,210` (`126`) | `[GREEN:BD +1.3%]` `82.4 -> 83.5` | `[YELLOW:BD jitter]` `287 -> 441` | `[YELLOW:BD jitter]` `32.8 -> 57.5` | `[YELLOW:BD +4.1%]` `312.1 ± 166.9 -> 324.9 ± 174.5` | `[YELLOW:BD +4.6%]` `4.456 -> 4.661` |
+| `gemma4:31b` (Dense, HBM2) | `prefill_only` | `370` (`37`) | `[GREEN:LK 1.0 -> 1.0]` | `[GREEN:DN -65.9%]` `8,217 -> 2,800` | `[GREEN:DN -75.2%]` `1,036.2 -> 257.5` | `[GREEN:DN -64.6%]` `1,281.6 ± 427.1 -> 453.7 ± 190.9` | `[GREEN:DN -64.6%]` `1,281.6 -> 453.7` |
+| `gemma4:31b` (Dense, HBM2) | `cold` | `370` (`37`) | `[GREEN:BD -4.3%]` `110.7 -> 105.9` | `[GREEN:DN -63.4%]` `7,052 -> 2,582` | `[GREEN:DN -69.8%]` `1,056.8 -> 319.4` | `[GREEN:DN -39.8%]` `2,129.7 ± 484.1 -> 1,282.0 ± 320.0` | `[GREEN:DN -35.5%]` `20.499 -> 13.214` |
+| `gemma4:31b` (Dense, HBM2) | `warm_prefix` | `370` (`37`) | `[GREEN:BD -4.6%]` `105.5 -> 100.6` | `[YELLOW:BD jitter]` `226 -> 691` | `[YELLOW:BD jitter]` `36.6 -> 134.9` | `[YELLOW:BD +6.6%]` `907.3 ± 242.2 -> 967.1 ± 271.8` | `[YELLOW:BD +18.3%]` `8.764 -> 10.368` |
 
 Look at why the Dense `31B` scale (`2,750 J` ceiling) towers nearly **`4x`** above Sparse MoE `26B` (`700 J` ceiling):
 - On `gemma4:26b` (Sparse MoE), the router wakes roughly `~4B` active parameters per token during prefill—saving `124.5 J/call` (`-23.7%`) in `cold` decode and `-64.6%` pure prefill energy.
@@ -3394,14 +3390,14 @@ Look at why the Dense `31B` scale (`2,750 J` ceiling) towers nearly **`4x`** abo
 
 Never average `Apple Silicon 32 GB UMA` latency with `32 GB Datacenter CUDA (HBM2)` NVML watts into one opaque grand mean. Reporting every silicon class on its own row preserves exact hardware physics:
 
-| Silicon Family Class (Native Ollama `>= 0.30`) | V4 Trials (`NVML`) | Clean Repos | Schema Pass | Mean Wall Latency ± SD (`Ctrl -> LEX`, ms) | Pooled NVML Energy ± SD (`Ctrl -> LEX`, J) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **`32 GB Datacenter CUDA (HBM2)`** | `4,020` (`4,020`) | `90` | `99.13%` | `3,424 ± 2,952 -> 2,492 ± 1,841` (**`-27.2%`**) | `551.3 ± 652.6 -> 361.1 ± 408.7` (**`-34.5%`**) |
-| **`24 GB Pascal CUDA (Node B)`** | `3,490` (`3,490`) | `113` | `99.17%` | `3,613 ± 1,547 -> 3,109 ± 1,271` (**`-13.9%`**) | `457.6 ± 241.9 -> 363.3 ± 185.2` (**`-20.6%`**) |
-| **`24 GB Pascal CUDA (Node A)`** | `3,240` (`3,240`) | `104` | `98.86%` | `4,009 ± 1,980 -> 3,304 ± 1,330` (**`-17.6%`**) | `498.8 ± 306.1 -> 366.6 ± 186.3` (**`-26.5%`**) |
-| **`Apple Silicon 32 GB UMA (High-BW)`** | `2,840` (`0`) | `90` | `99.37%` | `4,816 ± 8,257 -> 3,373 ± 4,462` (**`-30.0%`**) | `Not measured (non-NVML)` |
-| **V4 CUDA NVML Subtotal** | **`10,750` (`10,750`)** | **`127`** | **`99.06%`** | **`3,662 ± 2,296 -> 2,937 ± 1,565`** (**`-19.8%`**) | **`505.0 ± 456.0 -> 363.5 ± 289.9`** (**`-28.0%`**) |
-| **V4 Combined Total (`schema_version = 4`)** | **`13,590` (`10,750`)** | **`127`** | **`99.12%`** | **`3,903 ± 4,316 -> 3,028 ± 2,475`** (**`-22.4%`**) | **`505.0 ± 456.0 -> 363.5 ± 289.9`** *(CUDA only)* |
+| Silicon Family Class // Native Ollama `>= 0.30` | Target Goal // Unpooled Gate | V4 Trials // `NVML` | Clean Repos // `N` | Schema Pass // Structural | Mean Wall Latency ± SD // `Ctrl -> LEX` (ms) | `[WIN]` Pooled NVML Energy ± SD // `Ctrl -> LEX` (J) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`32 GB Datacenter CUDA (HBM2)`** | `[TARGET:DN NVML + Lat]` `>= 98%` schema | `4,020` (`4,020`) | `90` | `[GREEN:UP 99.13%]` pass | `[GREEN:DN -27.2%]` `3,424 ± 2,952 -> 2,492 ± 1,841` | `[GREEN:DN -34.5%]` `551.3 ± 652.6 -> 361.1 ± 408.7` |
+| **`24 GB Pascal CUDA (Node B)`** | `[TARGET:DN NVML + Lat]` `>= 98%` schema | `3,490` (`3,490`) | `113` | `[GREEN:UP 99.17%]` pass | `[GREEN:DN -13.9%]` `3,613 ± 1,547 -> 3,109 ± 1,271` | `[GREEN:DN -20.6%]` `457.6 ± 241.9 -> 363.3 ± 185.2` |
+| **`24 GB Pascal CUDA (Node A)`** | `[TARGET:DN NVML + Lat]` `>= 98%` schema | `3,240` (`3,240`) | `104` | `[GREEN:UP 98.86%]` pass | `[GREEN:DN -17.6%]` `4,009 ± 1,980 -> 3,304 ± 1,330` | `[GREEN:DN -26.5%]` `498.8 ± 306.1 -> 366.6 ± 186.3` |
+| **`Apple Silicon 32 GB UMA (High-BW)`** | `[TARGET:BD Lat Only]` non-NVML rail | `2,840` (`0`) | `90` | `[GREEN:UP 99.37%]` pass | `[GREEN:DN -30.0%]` `4,816 ± 8,257 -> 3,373 ± 4,462` | `[YELLOW:BD Non-NVML]` Not measured (non-NVML) |
+| **V4 CUDA NVML Subtotal** | `[TARGET:DN NVML Pool]` CUDA subtotal | **`10,750` (`10,750`)** | **`127`** | `[GREEN:UP 99.06%]` pass | `[GREEN:DN -19.8%]` `3,662 ± 2,296 -> 2,937 ± 1,565` | `[GREEN:DN -28.0%]` `505.0 ± 456.0 -> 363.5 ± 289.9` |
+| **V4 Combined Total (`schema_version = 4`)** | `[TARGET:LK Full Soak]` `127` clean | **`13,590` (`10,750`)** | **`127`** | `[GREEN:UP 99.12%]` pass | `[GREEN:DN -22.4%]` `3,903 ± 4,316 -> 3,028 ± 2,475` | `[YELLOW:BD CUDA Only]` `505.0 ± 456.0 -> 363.5 ± 289.9` *(CUDA only)* |
 
 ---
 
@@ -3415,13 +3411,13 @@ Raw energy differences (`Delta_J = J_Control - J_LEX`) mix two distinct physical
 Delta_J = 41.41 + 107.97 * (Delta_PTok / 1000) + 3.75 * Delta_ETok + 666.27 * is_Dense_31b - 112.11 * is_HBM2_Class
 ```
 
-| Conservation Predictor (`N = 343` Clusters · `126` Repos · `R^2 = 0.7286`) | Coefficient `beta ± SE` | `t`-Stat | Two-Sided `p`-Value | Physical Meaning |
-| :--- | :---: | :---: | :---: | :--- |
-| **`Delta_PTok` (`1,000` input tokens cut)** | **`+107.97 ± 9.13 J`** | `+11.83` | **`2.68e-32`** | Pure causal NVML energy saved per `1k` input tokens removed (`Delta_ETok` held fixed) |
-| **`Delta_ETok` (`Ctrl - LEX` decode tokens)** | **`+3.75 ± 0.29 J`** | `+12.93` | **`3.13e-38`** | Exact per-token decode cost; accounts for every decode-expansion holdback |
-| **`is_Dense_31b` (Dense `31B` vs. MoE `26B`)** | **`+666.27 ± 35.22 J`** | `+18.92` | **`7.80e-80`** | Dense full-parameter matrix sweep multiplies input-compaction leverage |
-| **`is_HBM2_Class` (`HBM2` vs. `Pascal GDDR5X`)** | `-112.11 ± 21.80 J` | `-5.14` | `2.72e-07` | Higher HBM2 memory bandwidth reduces baseline absolute Joules per run |
-| **Intercept** | `+41.41 ± 14.71 J` | `+2.81` | `4.89e-03` | Residual fixed prefill launch overhead |
+| Conservation Predictor // `N = 343` Clusters · `126` Repos (`R^2 = 0.7286`) | Target Goal // Conservation | `[WIN]` Coefficient // `beta ± SE` | `t`-Stat // `df = 338` | Two-Sided `p`-Value // Significance | Physical Meaning // Thermodynamic Mechanism |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **`Delta_PTok` (`1,000` input tokens cut)** | `[TARGET:UP > 0 J/1k]` Causal savings | `[GREEN:UP +107.97 J]` `± 9.13 J` | `+11.83` | `[GREEN:LK 2.68e-32]` | Pure causal NVML energy saved per `1k` input tokens removed (`Delta_ETok` held fixed) |
+| **`Delta_ETok` (`Ctrl - LEX` decode tokens)** | `[TARGET:UP > 0 J/tok]` Decode slope | `[GREEN:UP +3.75 J]` `± 0.29 J` | `+12.93` | `[GREEN:LK 3.13e-38]` | Exact per-token decode cost; accounts for every decode-expansion holdback |
+| **`is_Dense_31b` (Dense `31B` vs. MoE `26B`)** | `[TARGET:UP > 0 J]` Arch multiplier | `[GREEN:UP +666.27 J]` `± 35.22 J` | `+18.92` | `[GREEN:LK 7.80e-80]` | Dense full-parameter matrix sweep multiplies input-compaction leverage |
+| **`is_HBM2_Class` (`HBM2` vs. `Pascal GDDR5X`)** | `[TARGET:BD BW Shift]` Mem class offset | `[GREEN:DN -112.11 J]` `± 21.80 J` | `-5.14` | `[GREEN:LK 2.72e-07]` | Higher HBM2 memory bandwidth reduces baseline absolute Joules per run |
+| **Intercept** | `[TARGET:BD Fixed Cost]` Launch overhead | `[YELLOW:BD +41.41 J]` `± 14.71 J` | `+2.81` | `4.89e-03` | Residual fixed prefill launch overhead |
 
 > [!TIP]
 > **Worked Example — Napkin Check on Two Real Repos (`#124` Pure Win vs. `#110` RED Holdback):**
@@ -3662,10 +3658,10 @@ Look at **Figure 5** (`../labnotes/figures/fig5_v4_accuracy_joules_pareto_dashbo
 
 ### Pooled Accuracy vs. NVML Joules Outcomes (`task_eval_runs` · `144` Paired Trials)
 
-| Model & Architecture | Paired Trials (`Nodes`) | Control Accuracy | LEX Accuracy | Accuracy Delta | Tokens (`PTok / ETok`) | NVML Energy (`Ctrl -> LEX`) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`gemma4:26b` (Sparse MoE)** | `48 + 48` (`4` nodes) | `75.0%` (`36/48`) | **`91.7%`** (`44/48`) | **`+16.7 pp`** | `232.3 -> 92.0` / `36.9 -> 19.9` | `251.2 -> 133.3 J` (**`-46.9%`**) |
-| **`gemma4:31b` (Dense)** | `24 + 24` (`2` nodes) | `91.7%` (`22/24`) | `83.3%` (`20/24`) | `-8.3 pp` | `232.3 -> 92.0` / `24.6 -> 18.7` | `370.8 -> 240.2 J` (**`-35.2%`**) |
+| Model & Architecture // `144` Paired Trials | Target Goal // Pareto Gate | Paired Trials // `Nodes` | Control Accuracy // Baseline | `[WIN]` LEX Accuracy // `12` Python Cases | Accuracy Delta // `pp` Shift | Tokens // `PTok` · `ETok` | NVML Energy // `Ctrl -> LEX` (J) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`gemma4:26b` (Sparse MoE)** | `[TARGET:UP >= Ctrl / -J]` Pareto win | `[GREEN:LK 48 + 48]` (`4` nodes) | `[YELLOW:FL 75.0%]` `36/48` baseline | `[GREEN:UP 91.7%]` `44/48` (`100%` JSON) | `[GREEN:UP +16.7 pp]` Pareto lift | `[GREEN:DN -60.4%/-46.1%]` `232.3->92.0` · `36.9->19.9` | `[GREEN:DN -46.9% J]` `251.2 -> 133.3 J` |
+| **`gemma4:31b` (Dense)** | `[TARGET:UP >= Ctrl / -J]` Pareto check | `[GREEN:LK 24 + 24]` (`2` nodes) | `[GREEN:BD 91.7%]` `22/24` baseline | `[YELLOW:DN 83.3%]` `20/24` (`-1` `"noop"`) | `[YELLOW:DN -8.3 pp]` `Law 90.92` candor | `[GREEN:DN -60.4%/-24.0%]` `232.3->92.0` · `24.6->18.7` | `[GREEN:DN -35.2% J]` `370.8 -> 240.2 J` |
 
 > [!TIP]
 > **Worked Example — Diagnosing Both the `+16.7 pp` MoE Pareto Win and the `-1` Case Dense Trade-Off:**
@@ -3822,7 +3818,7 @@ PYTHONPATH=src python3 -c "from lex_bench.stats import StatisticalAudit; print(S
 **Folklore Epigraph:** *"Water flows effortlessly to the lowest valley while turning every millwheel along the stream—know the exact turn of the wheel, and silver coins and river current speak one tongue."* — Cloud token invoices and bare-metal kilowatt-hours are not separate worlds; they are opposite faces of the same wheel (`2,769.23 kJ_NVML / kWh_DC` at `PUE 1.3`), attenuating together as cached water glides freely down the chute.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part V:** *Token Economics & The Cloud-to-Silicon Variable Exchange Rate* · **Author:** Steven Michalove *(Independent Engineering Research)*  
-**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`scripts/compute_financial_appendix.py`](../../scripts/compute_financial_appendix.py) · [`tests/test_financial_appendix.py`](../../tests/test_financial_appendix.py)
 
 > [!NOTE]
@@ -3872,14 +3868,14 @@ In empirical systems research, the fastest way to lose credibility with a review
 4. **`v4_127_gemini_bpe` (`N = 127`) & `v4_26b_cold_126` (`N = 126`):** The subset of clean-gated repositories that completed full V4 native-Ollama `100 ms` hardware soaking (`184,897 -> 77,015` Gemini BPE tokens; `849.46` mean cut, `-58.35%`; `126` completed `cold` and `warm_prefix` runs after one long-tail prompt timed out under strict soak walls).
 5. **`v4_31b_37_gemini_bpe` (`N = 37`):** The heavier prompt subset executed on `32 GB` HBM2 datacenter CUDA silicon running Dense `gemma4:31b` (`112,293 -> 32,212` Gemini BPE tokens; `2,164.35` mean cut, `-71.31%`).
 
-| Cohort Identifier | `N` | `1.33x` Heuristic (`Before -> After`) | Heuristic Cut (`Mean / %`) | Gemini BPE (`Before -> After`) | Gemini BPE Cut (`Total / Mean / %`) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| `all_202_heuristic` | 202 | `236,015 -> 89,219` | `726.71` / `-62.20%` | *(2 rows lack Control text)* | — |
-| `nonnull_200` | 200 | `234,098 -> 87,418` | `733.40` / `-62.66%` | `324,073 -> 133,538` | `190,535` / `952.67` / `-58.79%` |
-| **`clean_181` *(Primary)*** | **181** | `207,511 -> 77,440` | `718.62` / `-62.68%` | `281,082 -> 115,035` | **`166,047`** / **`917.39`** / **`-59.07%`** |
-| `v4_127` *(Soaked)* | 127 | `139,921 -> 52,499` | `688.36` / `-62.48%` | `184,897 -> 77,015` | `107,882` / `849.46` / `-58.35%` |
-| `v4_26b_cold_126` | 126 | `139,652 -> 52,268` | `693.52` / `-62.57%` | `184,647 -> 76,782` | `107,865` / `856.07` / `-58.42%` |
-| `v4_31b_37` *(Heavier)* | 37 | `84,447 -> 21,370` | `1,704.78` / `-74.69%` | `112,293 -> 32,212` | `80,081` / `2,164.35` / `-71.31%` |
+| Cohort Identifier // Provenance Filter | Target Goal // Cohort Gate | `N` // Repos | `1.33x` Heuristic // `Before -> After` | Heuristic Cut // `Mean / %` | Gemini BPE // `Before -> After` | `[WIN]` Gemini BPE Cut // `Total / Mean / %` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `all_202_heuristic` | `[TARGET:LK All Deeds]` Audit ceiling | `[YELLOW:FL 202]` | `236,015 -> 89,219` | `[GREEN:DN -62.20%]` `726.71` mean | *(2 rows lack Control text)* | — |
+| `nonnull_200` | `[TARGET:LK Paired Text]` Non-null pair | `[GREEN:LK 200]` | `234,098 -> 87,418` | `[GREEN:DN -62.66%]` `733.40` mean | `324,073 -> 133,538` | `[GREEN:DN -58.79%]` `190,535` / `952.67` |
+| **`clean_181` *(Primary)*** | `[TARGET:BD 0.14-0.99]` Clean primary | `[GREEN:LK 181]` | `207,511 -> 77,440` | `[GREEN:DN -62.68%]` `718.62` mean | `281,082 -> 115,035` | `[GREEN:DN -59.07%]` **`166,047`** / **`917.39`** |
+| `v4_127` *(Soaked)* | `[TARGET:LK Hardware]` `127` soaked | `[GREEN:LK 127]` | `139,921 -> 52,499` | `[GREEN:DN -62.48%]` `688.36` mean | `184,897 -> 77,015` | `[GREEN:DN -58.35%]` `107,882` / `849.46` |
+| `v4_26b_cold_126` | `[TARGET:LK 26B Cold]` `126` paired | `[GREEN:LK 126]` | `139,652 -> 52,268` | `[GREEN:DN -62.57%]` `693.52` mean | `184,647 -> 76,782` | `[GREEN:DN -58.42%]` `107,865` / `856.07` |
+| `v4_31b_37` *(Heavier)* | `[TARGET:LK 31B Subset]` HBM2 `37` | `[GREEN:LK 37]` | `84,447 -> 21,370` | `[GREEN:DN -74.69%]` `1,704.78` mean | `112,293 -> 32,212` | `[GREEN:DN -71.31%]` `80,081` / `2,164.35` |
 
 ### Why Live Probing Caught `<= 0.16%` Tokenizer Jitter and Verified `0.2%` Billing Accuracy
 
@@ -3921,15 +3917,15 @@ Let `P_in` denote the published uncached input price (`$/1M` tokens), `d` in `[0
    ```
    Notice the exact arithmetic simplification: `1,000,000` calls multiplied by `Delta_tok` tokens per call divided by `1,000,000` tokens per billing unit equals `Delta_tok * P_eff(h)` identically with zero rounding drift!
 
-| Cache Hit Rate `h` | `Carbon Std` `P_eff` (`Impl / 1.25xW`) | `Carbon Std` `tokens/$` (`Impl`) | `clean_181` `Carbon Std` Saved / `1M` | `Titanium Pri` `tokens/$` (`Impl`) | `clean_181` `Titanium Pri` Saved / `1M` |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| `0%` *(Cold)* | `$4.0000 / $4.0000` | `250,000` | **`$3,669.55`** / `$3,669.55` | `84,175` | **`$10,898.55`** |
-| `25%` | `$3.0500 / $3.8000` | `327,869` | `$2,798.03` / `$3,486.07` | `110,394` | `$8,310.15` |
-| `50%` | `$2.1000 / $2.6000` | `476,190` | `$1,926.51` / `$2,385.21` | `160,333` | `$5,721.74` |
-| `75%` | `$1.1500 / $1.4000` | `869,565` | `$1,054.99` / `$1,284.34` | `292,783` | `$3,133.33` |
-| `90%` | `$0.5800 / $0.6800` | `1,724,138` | `$532.08` / `$623.82` | `580,518` | `$1,580.29` |
-| `95%` | `$0.3900 / $0.4400` | `2,564,103` | `$357.78` / `$403.65` | `863,334` | `$1,062.61` |
-| `100%` *(Floor)* | `$0.2000 / $0.2000` | `5,000,000` | **`$183.48`** / `$183.48` | `1,683,502` | **`$544.93`** |
+| Cache Hit Rate `h` // Cloud Prefix | Target Goal // Attenuation | `Carbon Std` `P_eff` // `Impl / 1.25xW` | `Carbon Std` `tokens/$` // Implicit | `[WIN]` `clean_181` `Carbon Std` // Saved / `1M` | `Titanium Pri` `tokens/$` // Implicit | `clean_181` `Titanium Pri` // Saved / `1M` |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: |
+| `0%` *(Cold)* | `[TARGET:UP Cold Baseline]` `1.0x` input | `$4.0000 / $4.0000` | `[YELLOW:FL 250,000]` `1.0x` | `[GREEN:UP $3,669.55]` / `$3,669.55` | `84,175` | `[GREEN:UP $10,898.55]` |
+| `25%` | `[TARGET:UP > 20.8% Write]` breaks even | `$3.0500 / $3.8000` | `327,869` | `[GREEN:UP $2,798.03]` / `$3,486.07` | `110,394` | `[GREEN:UP $8,310.15]` |
+| `50%` | `[TARGET:BD Blended Mix]` `+23.8%` write | `$2.1000 / $2.6000` | `476,190` | `[GREEN:UP $1,926.51]` / `$2,385.21` | `160,333` | `[GREEN:UP $5,721.74]` |
+| `75%` | `[TARGET:BD Warm SaaS]` `3.5x` MPG | `$1.1500 / $1.4000` | `869,565` | `[GREEN:UP $1,054.99]` / `$1,284.34` | `292,783` | `[GREEN:UP $3,133.33]` |
+| `90%` | `[TARGET:BD High Repeat]` `6.9x` MPG | `$0.5800 / $0.6800` | `1,724,138` | `[GREEN:BD $532.08]` / `$623.82` | `580,518` | `[GREEN:BD $1,580.29]` |
+| `95%` | `[TARGET:BD Fixed Prefix]` `10.3x` MPG | `$0.3900 / $0.4400` | `2,564,103` | `[GREEN:BD $357.78]` / `$403.65` | `863,334` | `[GREEN:BD $1,062.61]` |
+| `100%` *(Floor)* | `[TARGET:BD 20x Floor]` `h_loc=1 -> $0` | `$0.2000 / $0.2000` | `[YELLOW:BD 5,000,000]` `20x` | `[YELLOW:BD $183.48]` / `$183.48` | `1,683,502` | `[YELLOW:BD $544.93]` (`h_loc=1 -> $0.00`) |
 
 ---
 
@@ -3977,14 +3973,14 @@ How do we connect cloud billing dollars cleanly to physical electrical work meas
 >   - `DC_kWh_1M = (107.97 / 3.6) * 1.3 = 38.9892 kWh_DC`.
 >   - At `h = 0%`: **`$102.59 / kWh_DC`** (`Carbon Std`) to **`$304.70 / kWh_DC`** (`Titanium Pri`), attenuating `20x` to **`$5.13`**–**`$15.24 / kWh_DC`** at `h = 100%`.
 
-| Local V4 NVML Silicon Analog (`GemBPE dTok`) | `DC kWh/1M` (`PUE 1.3`) | Cloud Tier | `h = 0%` (`$/kWh · kJ/$`) | `h = 50%` (`$/kWh · kJ/$`) | `h = 90%` (`$/kWh · kJ/$`) | `h = 100%` (`$/kWh · kJ/$`) |
-| :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **`gemma4:26b` `prefill_only`** (`175.48 J`, `1,106.71`) | `63.37` | `Carbon Std` / `Titanium Pri` | **`$69.86`** / **`$207.48`** | `$36.68` / `$108.93` | `$10.13` / `$30.08` | **`$3.49`** / **`$10.37`** |
-| **`gemma4:26b` `cold`** (`124.53 J`, `1,110.11`) | `44.97` | `Carbon Std` / `Titanium Pri` | **`$98.74`** / **`$293.26`** | `$51.84` / `$153.96` | `$14.32` / `$42.52` | **`$4.94`** / **`$14.66`** |
-| **`gemma4:31b` `prefill_only`** (`827.87 J`, `2,164.35`) | `298.95` | `Carbon Std` / `Titanium Pri` | **`$28.96`** / **`$86.01`** | `$15.20` / `$45.15` | `$4.20` / `$12.47` | **`$1.45`** / **`$4.30`** |
-| **`gemma4:31b` `cold`** (`847.68 J`, `2,164.35`) | `306.11` | `Carbon Std` / `Titanium Pri` | **`$28.28`** / **`$84.00`** | `$14.85` / `$44.10` | `$4.10` / `$12.18` | **`$1.41`** / **`$4.20`** |
-| **`V4 OLS` Causal Slope** (`107.97 J`, `1,000.00`) | `38.99` | `Carbon Std` / `Titanium Pri` | **`$102.59`** / **`$304.70`** | `$53.86` / `$159.97` | `$14.88` / `$44.18` | **`$5.13`** / **`$15.24`** |
-| **`warm_prefix` Dual-Cache Floor** (`h_loc = 1.0`) | `0.00` | `Carbon Std` / `Titanium Pri` | `$0.00` · `0.0` | `$0.00` · `0.0` | `$0.00` · `0.0` | `$0.00` · `0.0` |
+| Local V4 NVML Silicon Analog // `GemBPE dTok` | Target Goal // Identity `2,769.23` | `DC kWh/1M` // `PUE 1.3` | Cloud Tier // Anchor Pair | `[WIN]` `h = 0%` // `$/kWh · kJ/$` | `h = 50%` // `$/kWh · kJ/$` | `h = 90%` // `$/kWh · kJ/$` | `h = 100%` // `$/kWh · kJ/$` |
+| :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
+| **`gemma4:26b` `prefill_only`** (`175.48 J`, `1,106.71`) | `[TARGET:LK PUE 1.3]` `2,769.23 kJ/kWh` | `63.37` | `Carbon Std` / `Titanium Pri` | `[GREEN:UP $69.86-$207]` **`$69.86`** / **`$207.48`** | `[GREEN:BD $36.68-$109]` `$36.68` / `$108.93` | `[GREEN:BD $10.13-$30]` `$10.13` / `$30.08` | `[YELLOW:BD $3.49-$10.4]` **`$3.49`** / **`$10.37`** |
+| **`gemma4:26b` `cold`** (`124.53 J`, `1,110.11`) | `[TARGET:LK PUE 1.3]` `2,769.23 kJ/kWh` | `44.97` | `Carbon Std` / `Titanium Pri` | `[GREEN:UP $98.74-$293]` **`$98.74`** / **`$293.26`** | `[GREEN:BD $51.84-$154]` `$51.84` / `$153.96` | `[GREEN:BD $14.32-$43]` `$14.32` / `$42.52` | `[YELLOW:BD $4.94-$14.7]` **`$4.94`** / **`$14.66`** |
+| **`gemma4:31b` `prefill_only`** (`827.87 J`, `2,164.35`) | `[TARGET:LK PUE 1.3]` `2,769.23 kJ/kWh` | `298.95` | `Carbon Std` / `Titanium Pri` | `[GREEN:UP $28.96-$86]` **`$28.96`** / **`$86.01`** | `[GREEN:BD $15.20-$45]` `$15.20` / `$45.15` | `[GREEN:BD $4.20-$12.5]` `$4.20` / `$12.47` | `[YELLOW:BD $1.45-$4.3]` **`$1.45`** / **`$4.30`** |
+| **`gemma4:31b` `cold`** (`847.68 J`, `2,164.35`) | `[TARGET:LK PUE 1.3]` `2,769.23 kJ/kWh` | `306.11` | `Carbon Std` / `Titanium Pri` | `[GREEN:UP $28.28-$84]` **`$28.28`** / **`$84.00`** | `[GREEN:BD $14.85-$44]` `$14.85` / `$44.10` | `[GREEN:BD $4.10-$12.2]` `$4.10` / `$12.18` | `[YELLOW:BD $1.41-$4.2]` **`$1.41`** / **`$4.20`** |
+| **`V4 OLS` Causal Slope** (`107.97 J`, `1,000.00`) | `[TARGET:LK PUE 1.3]` `2,769.23 kJ/kWh` | `38.99` | `Carbon Std` / `Titanium Pri` | `[GREEN:UP $102.6-$305]` **`$102.59`** / **`$304.70`** | `[GREEN:BD $53.86-$160]` `$53.86` / `$159.97` | `[GREEN:BD $14.88-$44]` `$14.88` / `$44.18` | `[YELLOW:BD $5.13-$15.2]` **`$5.13`** / **`$15.24`** |
+| **`warm_prefix` Dual-Cache Floor** (`h_loc = 1.0`) | `[TARGET:BD KV Parity]` `Law 90.92` (`p=0.764`) | `0.00` | `Carbon Std` / `Titanium Pri` | `[YELLOW:BD $0.00]` `0.0 kJ/$` | `[YELLOW:BD $0.00]` `0.0 kJ/$` | `[YELLOW:BD $0.00]` `0.0 kJ/$` | `[YELLOW:BD $0.00]` `0.0 kJ/$` |
 
 ---
 
@@ -4069,7 +4065,7 @@ print(measure_cloud_silicon_exchange(delta_tok=1110.11, delta_j=124.53375, h_clo
 
 **TL;DR:** Run the 15-line offline verification lab below directly against `scripts/compute_financial_appendix.py` to confirm all IEEE-754 invariants, `20x` attenuation ratios, and `1.25x` write-fee break-even curves in `< 5` seconds without cloud keys or GPUs.
 
-### Lab 13.1 — Verify Cohort Arithmetic, `20x` Attenuation & the `2,769.23` Identity Offline
+### Lab 13.7 — Verify Cohort Arithmetic, `20x` Attenuation & the `2,769.23` Identity Offline
 
 ```bash
 python3 - <<'PY'
@@ -4151,7 +4147,7 @@ PY
 **Folklore Epigraph:** *"The blacksmith speaks in hammer-heat and anvil ring; the grain merchant speaks in bushels and winter margin—yet both are pricing the same horseshoe."* — Speak only Joules upstairs and the countinghouse nods without funding the forge; promise uncached silver miracles without checking the `20.8%` cache-lease threshold or the `5x` uphill output haul, and trust breaks on the first winter ledger.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part V:** *Token Economics & The Cloud-to-Silicon Variable Exchange Rate* · **Author:** Steven Michalove *(Independent Engineering Research)*  
-**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`scripts/compute_financial_appendix.py`](../../scripts/compute_financial_appendix.py) · [`docs/textbook/Chapter_Financial_Business_Case_Saving_AI_Costs_While_Increasing_Accuracy.md`](./Chapter_Financial_Business_Case_Saving_AI_Costs_While_Increasing_Accuracy.md)
 
 > [!NOTE]
@@ -4204,12 +4200,12 @@ Instead, the self-hosted CFO cares about **GPU Utilization, Concurrency, and Cap
 - **KV-Cache VRAM Footprint Reduction (`-59.07%` Input Tokens):** Shorter system prefixes consume less HBM KV-cache memory per active request slot, allowing higher batch sizes before spilling to host DDR5 or throttling new users.
 - **Resulting Fleet Capacity Headroom (`1.4x–2.5x`):** Freeing `28%–60%` of prefill compute and per-turn KV state lets an existing 8-GPU node absorb **`1.4x–2.5x` peak request throughput** cleanly—turning an impending `$400,000–$1,200,000` cluster expansion or colocation rack-power upgrade into a zero-CapEx software fix.
 
-| Financial Dimension | Hosted Cloud API Team (`OpEx` Model) | Dedicated / On-Prem GPU Team (`CapEx` Model) |
-| :--- | :--- | :--- |
-| **Primary Financial Lever** | Direct monthly invoice reduction (`USD_saved_1M`) | Fleet capacity expansion (`1.4x–2.5x` concurrency) & deferred GPU CapEx |
-| **Cash Value of `44.97 kWh_DC` Saved (`26B` Cold)** | **`$4,440–$13,188 / 1M`** (`h=0%`) -> **`$222–$659 / 1M`** (`h=100%`) | `$5.40 / 1M` electric bill savings (`$0.12/kWh`) + **avoided server expansion** |
-| **Primary Waste Trap** | Paying `5x` output prices for polite preambles + `1.25x` write fee below `h=20.8%` | Hitting HBM KV-cache exhaustion (`DDR5` PCIe spill) under bloated system prompts |
-| **Warm-Cache Boundary** | Cash savings attenuate `20x` (`1 - 0.95*h`) | Marginal GPU Joules flatten (`p = 0.764`), **but VRAM concurrency savings remain** |
+| Financial Dimension // OpEx vs. CapEx | Target Goal // FinOps Metric | `[WIN]` Hosted Cloud API Team // `OpEx` Model | Dedicated / On-Prem GPU Team // `CapEx` Model |
+| :--- | :--- | :--- | :--- |
+| **Primary Financial Lever** | `[TARGET:UP OpEx / CapEx]` Primary ROI | `[GREEN:DN USD/1M Cut]` Direct monthly invoice reduction (`USD_saved_1M`) | `[GREEN:UP 1.4x-2.5x]` Concurrency headroom & deferred GPU CapEx |
+| **Cash Value of `44.97 kWh_DC` Saved (`26B` Cold)** | `[TARGET:UP Tiered ROI]` Realized value | `[GREEN:DN $4,440-$13.2K]` `$4,440–$13,188 / 1M` (`h=0%`) -> `$222–$659 / 1M` (`h=100%`) | `[YELLOW:BD $5.40 / 1M]` utility (`$0.12/kWh`) + **avoided server expansion** |
+| **Primary Waste Trap** | `[TARGET:LK Zero Traps]` Guarded cliffs | `[RED:UP 5x Out/1.25xW]` Paying `5x` output for preambles + `1.25x` write fee `< 20.8%` | `[RED:UP HBM Spill]` HBM KV-cache exhaustion (`DDR5` PCIe spill) under bloat |
+| **Warm-Cache Boundary** | `[TARGET:BD Honest Floor]` Cache parity | `[YELLOW:BD 20x Atten.]` Cash savings attenuate `20x` (`1 - 0.95*h`) | `[YELLOW:BD p = 0.764]` Marginal GPU Joules flatten, **but VRAM concurrency stays** |
 
 > [!TIP]
 > **Plain-English Concept — Never Pitch Electric Bills to an On-Premises Infrastructure VP:** If your company runs self-hosted GPUs, never headline *"Save `$36` on power per million requests!"* Headline **CapEx Avoidance**: *"Cutting cold prefill latency by `51%–63%` and reclaiming `59%` of prefix KV memory increases existing cluster capacity by `1.4x–2.5x`, deferring Q3's `$600K` GPU node purchase by 9–12 months."*
@@ -4223,19 +4219,19 @@ Instead, the self-hosted CFO cares about **GPU Utilization, Concurrency, and Cap
 Every enterprise AI portfolio combines three structurally distinct traffic classes whose cache-hit profiles differ by an order of magnitude. Using `clean_181_gemini_bpe` (`917.39` tokens saved per call) across `Gemini 4 Carbon` Global Standard (`$4.00 / 1M`, live-verified) through `Gemini Titanium` Non-Global Priority (`$11.88 / 1M`, official ceiling):
 
 1. **Archetype A — Dynamic RAG, Document/Deed Triage & Custom Agent Context (`h = 0%`, Cold):**
-   Prompts inject per-user documents, dynamic tool schemas, retrieved chunks, or freshly assembled few-shot examples ahead of the static boundary—or run intermittently across cold workers. Under `h = 0%`, implicit caching triggers zero discount (`P_eff = P_in`), yielding **`$3,669.55` to `$10,898.55` saved per `1M` calls** (`$440,346` to `$1,307,826 / year` at `10M` calls/month). Explicit `1.25x` caching MUST stay disabled here (`opt-out`), because writing once without reuse costs `+$25%` extra!
+   Prompts inject per-user documents, dynamic tool schemas, retrieved chunks, or freshly assembled few-shot examples ahead of the static boundary—or run intermittently across cold workers. Under `h = 0%`, implicit caching triggers zero discount (`P_eff = P_in`), yielding **`$3,669.55` to `$10,898.55` saved per `1M` calls** (`$440,346` to `$1,307,826 / year` at `10M` calls/month). Explicit `1.25x` caching MUST stay disabled here (`opt-out`), because writing once without reuse costs `+25%` extra!
 2. **Archetype B — Blended Multi-Turn Enterprise Copilots (`h = 50%`, Mixed):**
    Half of prefix turns reuse an active 5-minute TTL cache window while half arrive cold after idle timeouts, worker rebalancing, or session resets. Under implicit caching (`P_eff = 0.525 * P_in`), input savings sit at **`$1,926.51` to `$5,721.74` per `1M` calls** (`$231,181` to `$686,609 / year` at `10M/mo`). Under post-`2027-01-12` explicit `1.25x` caching (`P_eff_write(0.50) = 0.650 * P_in`), effective rates and compaction savings rise **`+23.8%`** (`$2,385.21` on Carbon Std, `$7,084.06` on Titanium Pri).
 3. **Archetype C — High-Repeat Static Bots (`h = 95%–100%`, Warm Floor):**
    A single fixed customer-support or routing prompt stays hot in shared cache across steady traffic (`h = 95%` to theoretical `100%` floor). Here `95%` read discounts attenuate input cash savings by `10x–20x` down to **`$357.78–$1,062.61` per `1M` calls** at `h = 95%` (and **`$183.48–$544.93 / 1M`** at the `100%` floor). On Archetype C, **do not sell the CFO an uncached input ROI story**—the primary wins are **`5x`-priced output preamble reduction** (`100x` cached input!), higher JSON accuracy (`+16.7 pp` on `26B` MoE), and `DATA_ONLY` injection security (`NISTAML.061`).
 
-| Workload Archetype | Cloud Hit `h` | `Carbon Std ($4.00)` / `1M` | `Titanium Pri ($11.88)` / `1M` | `10M` Calls/Mo Annual Range | Primary FinOps Justification |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **A. Dynamic RAG / Doc Triage** | **`0%`** | **`$3,669.55`** | **`$10,898.55`** | `$440K – $1.31M / yr` | Pure uncached input bill + TTFT latency + `1.25x` write opt-out |
-| **B. Blended Enterprise Copilot** | **`50%`** *(Impl)* | **`$1,926.51`** | **`$5,721.74`** | `$231K – $687K / yr` | Cache-attenuated input savings + `5x` output preamble removal |
-| **B'. Blended Copilot (`1.25x` Write)** | **`50%`** *(Write)* | `$2,385.21` | `$7,084.06` | `$286K – $850K / yr` | Misses billed at `1.25x` make compact prefixes `+23.8%` more valuable |
-| **C. Static Bot (`95%` Warm)** | **`95%`** | `$357.78` | `$1,062.61` | `$43K – $128K / yr` | **`5x` output tokens (`100x` cached input)**, accuracy (`+16.7 pp`), `DATA_ONLY` |
-| **C'. Theoretical `100%` Static Floor** | **`100%`** | **`$183.48`** | **`$544.93`** | `$22K – $65K / yr` | Security + determinism + residual `5%` cache-read floor |
+| Workload Archetype // Traffic Profile | Target Goal // Profile Gate | Cloud Hit `h` // Regime | `Carbon Std` // `$4.00` / `1M` | `Titanium Pri` // `$11.88` / `1M` | `[WIN]` `10M` Calls/Mo // Annual Range | Primary FinOps Justification // Strategy |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **A. Dynamic RAG / Doc Triage** | `[TARGET:DN OptOut 1.25xW]` `h < 20.8%` cold | **`0%`** | `[GREEN:UP $3,669.55]` | `[GREEN:UP $10,898.55]` | `[GREEN:UP $440K-$1.31M]` `/ yr` | Pure uncached input bill + TTFT latency + `1.25x` write opt-out |
+| **B. Blended Enterprise Copilot** | `[TARGET:BD Mixed TTL]` Implicit `d=0.95` | **`50%`** *(Impl)* | `[GREEN:UP $1,926.51]` | `[GREEN:UP $5,721.74]` | `[GREEN:UP $231K-$687K]` `/ yr` | Cache-attenuated input savings + `5x` output preamble removal |
+| **B'. Blended Copilot (`1.25x` Write)** | `[TARGET:UP >= 20.8% Gate]` Misses at `1.25x` | **`50%`** *(Write)* | `[GREEN:UP $2,385.21]` | `[GREEN:UP $7,084.06]` | `[GREEN:UP $286K-$850K]` `/ yr` | Misses billed at `1.25x` make compact prefixes `+23.8%` more valuable |
+| **C. Static Bot (`95%` Warm)** | `[TARGET:BD 5x Out + Acc]` `95%` cache read | **`95%`** | `[YELLOW:BD $357.78]` | `[YELLOW:BD $1,062.61]` | `[YELLOW:BD $43K-$128K]` `/ yr` | **`5x` output tokens (`100x` cached input)**, accuracy (`+16.7 pp`), `DATA_ONLY` |
+| **C'. Theoretical `100%` Static Floor** | `[TARGET:BD 20x Floor]` Security + `5x` out | **`100%`** | `[YELLOW:BD $183.48]` | `[YELLOW:BD $544.93]` | `[YELLOW:BD $22K-$65K]` `/ yr` | Security + determinism + residual `5%` cache-read floor |
 
 ---
 
@@ -4354,7 +4350,7 @@ print(build_cfo_scorecard("Static-Bot", 10_000_000, 917.39, -17.0, h_obs=0.95))
 
 **TL;DR:** Simulate a realistic multi-archetype enterprise AI portfolio offline in `< 5` seconds, verifying implicit vs. `1.25x` write amortization, `5x` output sensitivity, and `10M`-call/month P&L rollups directly from `scripts/compute_financial_appendix.py`.
 
-### Lab 14.1 — Multi-Archetype Portfolio FinOps & Sensitivity Simulation
+### Lab 14.7 — Multi-Archetype Portfolio FinOps & Sensitivity Simulation
 
 ```bash
 python3 - <<'PY'
@@ -4438,7 +4434,7 @@ PY
 **Folklore Epigraph:** *"Misfortune comes from having a body—without a body, how could there be misfortune? Love the world as your own self; then you can truly care for all things."* — Echoing Laozi (*Tao Te Ching* Ch. 13, Gia-Fu Feng & Jane English), a disembodied algorithm risks neither hunger nor mortality; therefore synthetic intelligence holds zero votes over the law (`00–120`), requires a physical edge-biometric human anchor (`AAA+B`) and post-quantum Code Deed before acting, and yields unconditionally to living human stewardship.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part VI:** *Ranked AI Laws (`00–120`) & Field Engineering* · **Author:** Steven Michalove *(Independent Engineering Research)*  
-**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`prompts/lex_laws_system_prompt.txt`](../../prompts/lex_laws_system_prompt.txt) · [`src/lex_bench/laws.py`](../../src/lex_bench/laws.py) · [`src/lex_bench/law_arbiter.py`](../../src/lex_bench/law_arbiter.py) · [`src/lex_bench/envelope.py`](../../src/lex_bench/envelope.py) · [`src/lex_bench/guardrail_decorator.py`](../../src/lex_bench/guardrail_decorator.py) · [`docs/AI_Guardianship_Declaration_of_Human_Agency_Supplement.md`](../AI_Guardianship_Declaration_of_Human_Agency_Supplement.md)
 
 > [!NOTE]
@@ -4643,7 +4639,7 @@ Why does `SPEC.md` forbid every automated coding agent—including this chapter'
 
 **TL;DR:** Verify all `26` scenarios (`CSO-LEX-LAWS-SCENARIOS-26`), confirm `00 < 10 < ... < 120` precedence halting, test `@lex_guardrail` fail-closed `Law 80.81` consent blocking, and measure exact `LexLawArbiter` latency in microseconds offline in `< 5` seconds.
 
-### Lab 15.1 — Offline `00–120` Precedence, `DATA_ONLY`, `@lex_guardrail` & Timing Verification
+### Lab 15.7 — Offline `00–120` Precedence, `DATA_ONLY`, `@lex_guardrail` & Timing Verification
 
 Run the snippet below offline with `PYTHONPATH=src python3 -`:
 
@@ -4789,13 +4785,12 @@ print("Non-repudiable PQ Agent VIN:", r_vin.agent_origin_status, "| OID:", r_vin
 **Folklore Epigraph:** *"The great river becomes king of a hundred valleys by lying lower than them all; when wise stewards finish their work, the village says, 'We built it ourselves.'"* — Durable engineering standards never march in by noisy bot decree; they sit quietly at the repository root (`AGENTS.md`), respect every neighbor's gate rules before knocking (`Step 0`), and leave every external signature in human hands (`Law 80.81`).
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part VI:** *Ranked AI Laws (`00–120`) & Field Engineering* · **Author:** Steven Michalove *(Independent Engineering Research)*  
-**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`AGENTS.md`](../../AGENTS.md) · [`skills/lex-pr-filer/scripts/lex_pr_filer.py`](../../skills/lex-pr-filer/scripts/lex_pr_filer.py) · [`src/lex_bench/cadastral_bom.py`](../../src/lex_bench/cadastral_bom.py) · [`src/lex_bench/lexifier.py`](../../src/lex_bench/lexifier.py)
 
 > [!NOTE]
 > **Author's Bench Note — Surveying Fence Lines Before Laying Brick:** A county surveyor who starts digging fence posts without checking property easements, HOA covenants, and utility locate flags gets stopped before noon—no matter how straight the fence looks. Open-source engineering works identically. When our early automated waves hit real upstream repositories, the silicon physics inside `skills/lexifier/` worked cleanly, yet two social and QA bugs taught us humility within 48 hours: `stripe/ai#663` hit an auto-synced `.github/workflows/guard-skills.yml` read-only mirror, and `avibe-bot/avibe#6868` missed unit test assertions on extracted `references/*.md` files. Instead of burying either mistake, we fixed `#6868` transparently (and watched it merge into `main`), encoded both `.github/workflows/` guard detection and `tests/` reference scanning directly into Step 0 of `lex_pr_filer.py`, and put human **`Law 80.81`** sign-off in front of every single external filing. Field engineering is where bench theory meets mud, rain, and maintainers—and keeps an honest logbook in ink.
 
-![Part 6 Overview. Ranked AI Laws (00-120), 15-decade slot lattice, 58.4 us @lex_guardrail middleware, 7-Human MPA governance, and Step 0 OSS field governance.](./figures/Part_06_Ranked_AI_Laws_00_to_120_and_PubSub_Governance.png)
 
 > **Scope & Independence Disclaimer:** Standalone personal independent engineering textbook (`is_legal_framework = False`); not legal advice and not endorsed by any employer. Operational heuristics (`Law 80.81`, `Law 90.92`, `Law 120`) denote author-defined engineering rules implemented in Python, not statutes. Open-source maintainer triage logs are strictly separated from bare-metal physical benchmarks.
 
@@ -4877,13 +4872,13 @@ Before `--write-bundle` emits a review packet, Step 0 audits `CONTRIBUTING.md`, 
 
 **TL;DR:** Across `34` live external filings (`10` PRs, `24` Issues across `31` repos), `avibe-bot/avibe#6868` fixed a Day-1 test miss and **merged into `main`**, `crewAIInc/crewAI#11713` drew an **independent external community PR with `+13` unit-test lines**, and `stripe/ai#663` taught us to automate `.github/workflows/` mirror-guard scanning—while we strictly separate social GitHub adoption from bare-metal wattmeter physics.
 
-| Cohort (`2026-12-29` Snapshot) | Filed | Open | Merged | Closed | Field Engineering Lessons & Closed-Loop Fixes |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **Pull Requests (`Waves A/B/C`)** | 10 | 8 | **1** | 1 | **`avibe-bot/avibe#6868` (`MERGED`):** Day-1 QA miss on dropped test coverage for `references/*.md` flagged by Codex -> fixed transparently (`a9d2b28`, `11/11` pytest, Codex re-approved) -> `@cyhhao` merged `2026-12-29 18:38 PST`. **`stripe/ai#663` (`QA MISS`):** Missed `.github/workflows/guard-skills.yml` read-only mirror -> encoded `_WORKFLOW_PR_GUARD_RX` into `lex_pr_filer.py` Step 0! `langchain#42688` bot-closed (`require-issue-link` -> re-filed `#42698`). |
-| **Core Ecosystem Issues** | 11 | 9 | — | 2 | **`mistralai/mistral-vibe#2081`** (synced to Linear & assigned `@doulmi`), **`google/adk-python#9035`** (assigned `@sanketpatil06`, `@chelsealong` splitting PR), `langchain#42698` (`@swapnil1222589`), `amd/gaia#12062` (polite cloud-model pushback—issue-first saved an unwanted PR!), `claude-code#121183`; `2` bot-closed (`langchain#42697`, `dify#49738`). |
-| **Academic Wave 1** | 4 | 4 | — | 0 | **`stanfordnlp/dspy#11318`** (`@Dayyan-Saeed` drafted `-38%` fix + updated snapshot + `247` passing tests), **`nasa/fprime#6716`** (`@thomas-bc-autowot` triage), `Qiskit/mcp-servers#236`, `OpenHands/OpenHands#21148`. |
-| **Academic Wave 2** | 4 | 4 | — | 0 | `Future-House/paper-qa#1394` (`used_images` type contradiction + 5x Vision dedup), `snap-stanford/Biomni#401` (`L1136` Python `SyntaxError`), `huggingface/smolagents#3646` (routed cleanly Issue-First by new `.github/workflows/` guard!), `microsoft/RD-Agent#1636` (`prompts.yaml:7` trailing comma). |
-| **Soak 2 Hybrid** | 5 | 5 | — | 0 | **`crewAIInc/crewAI#11708` -> External PR `#11713` OPENED** by `@saaranshgarg1` (`fix: dedupe planning observation prompt and add DATA_ONLY memory guard`, `+13` lines `test_i18n.py`, `MERGEABLE`), **`pydantic/pydantic-ai#20861`** (assigned `@dsfaccini`), `allenai/ai2-scholarqa-lib#74`, `camel-ai/camel#4690`, `browser-use/browser-use#6889`. |
+| Cohort // `2026-12-29` Snapshot | Target Goal // Governance Gate | Filed // Total | Open // Active | Merged // Landed | Closed // Triaged | `[WIN]` Field Engineering Lessons // Closed-Loop QA & Triage |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **Pull Requests (`Waves A/B/C`)** | `[TARGET:LK Step 0 + QA]` PRs with tests | 10 | 8 | `[GREEN:UP 1 merged]` `avibe#6868` | `[YELLOW:BD 1 closed]` `langchain#42688->#42698` | **`avibe-bot/avibe#6868` (`MERGED`):** Day-1 QA miss on dropped test coverage for `references/*.md` flagged by Codex -> fixed transparently (`a9d2b28`, `11/11` pytest, Codex re-approved) -> `@cyhhao` merged `2026-12-29 18:38 PST`. **`stripe/ai#663` (`QA MISS`):** Missed `.github/workflows/guard-skills.yml` read-only mirror -> encoded `_WORKFLOW_PR_GUARD_RX` into `lex_pr_filer.py` Step 0! `langchain#42688` bot-closed (`require-issue-link` -> re-filed `#42698`). |
+| **Core Ecosystem Issues** | `[TARGET:LK Issue-First]` Respect policy | 11 | 9 | — | `[YELLOW:BD 2 closed]` bot-closed | **`mistralai/mistral-vibe#2081`** (synced to Linear & assigned `@doulmi`), **`google/adk-python#9035`** (assigned `@sanketpatil06`, `@chelsealong` splitting PR), `langchain#42698` (`@swapnil1222589`), `amd/gaia#12062` (polite cloud-model pushback—issue-first saved an unwanted PR!), `claude-code#121183`; `2` bot-closed (`langchain#42697`, `dify#49738`). |
+| **Academic Wave 1** | `[TARGET:LK Research]` Open triage | 4 | 4 | — | `[GREEN:LK 0 closed]` | **`stanfordnlp/dspy#11318`** (`@Dayyan-Saeed` drafted `-38%` fix + updated snapshot + `247` passing tests), **`nasa/fprime#6716`** (`@thomas-bc-autowot` triage), `Qiskit/mcp-servers#236`, `OpenHands/OpenHands#21148`. |
+| **Academic Wave 2** | `[TARGET:LK WorkflowGuard]` Auto-pivoted | 4 | 4 | — | `[GREEN:LK 0 closed]` | `Future-House/paper-qa#1394` (`used_images` type contradiction + 5x Vision dedup), `snap-stanford/Biomni#401` (`L1136` Python `SyntaxError`), `huggingface/smolagents#3646` (routed cleanly Issue-First by new `.github/workflows/` guard!), `microsoft/RD-Agent#1636` (`prompts.yaml:7` trailing comma). |
+| **Soak 2 Hybrid** | `[TARGET:UP Community PR]` External lift | 5 | 5 | `[GREEN:UP PR #11713]` community opened | `[GREEN:LK 0 closed]` | **`crewAIInc/crewAI#11708` -> External PR `#11713` OPENED** by `@saaranshgarg1` (`fix: dedupe planning observation prompt and add DATA_ONLY memory guard`, `+13` lines `test_i18n.py`, `MERGEABLE`), **`pydantic/pydantic-ai#20861`** (assigned `@dsfaccini`), `allenai/ai2-scholarqa-lib#74`, `camel-ai/camel#4690`, `browser-use/browser-use#6889`. |
 
 Notice two deep engineering truths inside Table 3:
 1. **Issues Often Outperform Unsolicited PRs:** Notice that `#11708` (`crewAI`) led an independent external community contributor (`@saaranshgarg1`) to write **`crewAIInc/crewAI#11713`** including `+13` lines of new unit tests, `stanfordnlp/dspy#11318` prompted `@Dayyan-Saeed` to update snapshots and pass `247` tests, and `amd/gaia#12062` allowed candid scope discussion *without* forcing maintainers to reject code. Respecting `HOLD_ISSUE_FIRST_REQUIRED` raises trust dramatically.
@@ -4903,14 +4898,14 @@ Notice two deep engineering truths inside Table 3:
 
 Every concept taught across Chapters 1 through 16 snaps together into a single six-stage production engineering pipeline:
 
-| Capstone Stage | Parts Applied | Exact Tool / Module Executed | Required Passing Gate |
-| :--- | :---: | :--- | :--- |
-| **1. Discover & Grade Baseline** | **I & III** | `skills/lexifier/scripts/lexify.py <repo> --no-ollama --json` | Identify hot-path prompt (`LEXentr >= 40.0` MEDIUM–CRITICAL) and list `NISTAML.061–067` tags. |
-| **2. Orthogonal Refactor & Hoisting** | **I & II** | Front-load Tokens `1–30` (`K <= 3`), keep Layer 1 `<= 400w` (`>= 35%` KV headroom), wrap `<untrusted_data>` `DATA_ONLY`, hoist deterministic checks to Python `gates.py`. | `LEXentr == 0.00 (NONE)`, `100%` placeholders & parser labels intact, zero Second-Order Blandness bleed into Layer 2. |
-| **3. Deterministic Accuracy & Energy Check** | **II & IV** | `12–50` deterministic Python unit tests (zero LLM-as-judge) + `ABABAB` cold-nonce vs. `warm_prefix` run (or offline replay). | Accuracy `>= Control`, `5x` output neutral (`<= +2%`), and **`Law 90.92` check** (`lex_j < ctrl_j`, else hold back). |
-| **4. Cache-Attenuated FinOps Brief** | **V** | `scripts/compute_financial_appendix.py` + workload-segmented `h` (`0%`, `50%`, `95%`) + `1.25x` write gate (`h >= 20.8%`). | Paired Fig 7 + Fig 8 numbers matching within `1e-9`; honest utility vs. CapEx framing. |
-| **5. Runtime `00–120` Guardrail Binding** | **VI (Ch. 15)** | Wrap state-mutating endpoints with `@lex_guardrail` (`LexLawArbiter` `58.4 us`, `OAuthIdentityBinding` / OOB hardware check) + `lex-bench seal --verify-only`. | `audit_leaf_sha256` & `attestation_sha3_512` sealed; unconsented mutations halt fail-closed (`[CONFLICT: Law 80.81]`). |
-| **6. Step 0 Policy Gate & `Law 80.81` Bundle** | **VI (Ch. 16)** | `skills/lex-pr-filer/scripts/lex_pr_filer.py --repo ... --repo-checkout ... --write-bundle --print-gh-command` + `AGENTS.md` Pub/Sub block. | `git apply --check PASS`, `0` public-hygiene leaks, `referenced_test_files` checked, Step 0 route honored, human review before running `gh`. |
+| Capstone Stage // Week 15 Workflow | Target Goal // Passing Gate | Parts Applied // Scope | Exact Tool / Module Executed // CLI & API | `[WIN]` Required Passing Gate // Fail-Closed Threshold |
+| :--- | :--- | :---: | :--- | :--- |
+| **1. Discover & Grade Baseline** | `[TARGET:DN LEXentr>=40]` Hot-path audit | **I & III** | `skills/lexifier/scripts/lexify.py <repo> --no-ollama --json` | `[GREEN:LK Baseline]` Identify hot-path prompt (`LEXentr >= 40.0` MEDIUM–CRITICAL) and list `NISTAML.061–067` tags. |
+| **2. Orthogonal Refactor & Hoisting** | `[TARGET:LK LEXentr=0.00]` `100%` anchors | **I & II** | Front-load Tokens `1–30` (`K <= 3`), keep Layer 1 `<= 400w` (`>= 35%` KV headroom), wrap `<untrusted_data>` `DATA_ONLY`, hoist deterministic checks to Python `gates.py`. | `[GREEN:LK 0.00 (NONE)]` `100%` placeholders & parser labels intact, zero Second-Order Blandness bleed into Layer 2. |
+| **3. Deterministic Accuracy & Energy Check** | `[TARGET:UP Acc >= Ctrl]` `Law 90.92` pass | **II & IV** | `12–50` deterministic Python unit tests (zero LLM-as-judge) + `ABABAB` cold-nonce vs. `warm_prefix` run (or offline replay). | `[GREEN:DN -J & <=+2%]` Accuracy `>= Control`, `5x` output neutral (`<= +2%`), and **`Law 90.92` check** (`lex_j < ctrl_j`, else hold back). |
+| **4. Cache-Attenuated FinOps Brief** | `[TARGET:LK 1e-9 Match]` `h >= 20.8%` | **V** | `scripts/compute_financial_appendix.py` + workload-segmented `h` (`0%`, `50%`, `95%`) + `1.25x` write gate (`h >= 20.8%`). | `[GREEN:LK Reconciled]` Paired Fig 7 + Fig 8 numbers matching within `1e-9`; honest utility vs. CapEx framing. |
+| **5. Runtime `00–120` Guardrail Binding** | `[TARGET:LK 58.4 us]` Fail-closed `80.81` | **VI (Ch. 15)** | Wrap state-mutating endpoints with `@lex_guardrail` (`LexLawArbiter` `58.4 us`, `OAuthIdentityBinding` / OOB hardware check) + `lex-bench seal --verify-only`. | `[GREEN:LK SHA3-512 Seal]` `audit_leaf_sha256` & `attestation_sha3_512` sealed; unconsented mutations halt fail-closed (`[CONFLICT: Law 80.81]`). |
+| **6. Step 0 Policy Gate & `Law 80.81` Bundle** | `[TARGET:LK 0 Leaks]` Human sign-off | **VI (Ch. 16)** | `skills/lex-pr-filer/scripts/lex_pr_filer.py --repo ... --repo-checkout ... --write-bundle --print-gh-command` + `AGENTS.md` Pub/Sub block. | `[GREEN:LK git apply OK]` `0` public-hygiene leaks, `referenced_test_files` checked, Step 0 route honored, human review before running `gh`. |
 
 ---
 
@@ -4951,7 +4946,7 @@ python3 scripts/audit_public_hygiene.py
 
 **TL;DR:** Run the end-to-end `lex_pr_filer` assessment lab below completely offline in memory/`tempfile.TemporaryDirectory` (`< 5` seconds) to watch Step 0 workflow-guard detection (`BLOCK_NO_EXTERNAL_PRS`), `Law 90.92` energy holdbacks (`HOLD_BACK_NO_ENERGY_WIN`), and a `READY_TO_FILE` `CycloneDX-LEX-CodeDeed` PR-SBOM fire deterministically.
 
-### Lab 16.1 — Offline Step 0 Policy Gate, `Law 90.92` Holdback & PR-SBOM Lab
+### Lab 16.7 — Offline Step 0 Policy Gate, `Law 90.92` Holdback & PR-SBOM Lab
 
 Run the snippet below offline with `python3 -`:
 
@@ -5107,7 +5102,7 @@ Whether you came to these pages as a systems engineer, a security architect, a F
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Author:** Steven Michalove *(Independent Engineering Research)*  
 **Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`)  
-**License:** `MIT` (`Copyright © 2026 Hakloud.art`) · **Agent Index:** [`llms.txt`](../../llms.txt)
+**License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`) · **Agent Index:** [`llms.txt`](../../llms.txt)
 
 ---
 
@@ -5452,8 +5447,8 @@ python3 scripts/audit_public_hygiene.py
 - **[Back Matter: Unified Glossary, 15-Slot UNUM Reference, and Cross-Series Bibliography](#back-matter-unified-glossary-15-slot-unum-reference-and-cross-series-bibliography)**
   - [1. Unified Alphabetical Glossary](#1-unified-alphabetical-glossary)
   - [2. Full 15-Slot UNUM `00–120` (+ `130–150` Reserved) Quick-Reference Table](#2-full-15-slot-unum-00120--130150-reserved-quick-reference-table)
-  - [2.5 Prerequisite Math & Cryptography Bridge (Five Core Equations in Plain English)](#25-prerequisite-math--cryptography-bridge-five-core-equations-in-plain-english)
-  - [3. Deduplicated Cross-Series Bibliography](#3-deduplicated-cross-series-bibliography)
+  - [3. Prerequisite Math & Cryptography Bridge (Five Core Equations in Plain English)](#3-prerequisite-math--cryptography-bridge-five-core-equations-in-plain-english)
+  - [4. Deduplicated Cross-Series Bibliography](#4-deduplicated-cross-series-bibliography)
 
 ---
 
@@ -5462,7 +5457,7 @@ python3 scripts/audit_public_hygiene.py
 **TL;DR:** Complete reference index for *Finding the Signal in the Weights*: an alphabetical dual-layer glossary (plain-English intuition + formal mathematical/systems definition), the full **Zeroth Law `00` + `15`-numbered-decade UNUM `00–120` (`+ 130–150` reserved)** quick-reference lattice with runtime code bindings, and a deduplicated cross-series bibliography spanning Papers I–IV, the V3+V4 Lab Report, NIST SP 2400-102 (`NISTAML.061–067`), CycloneDX v1.6 (`ECMA-424`), and primary ML, systems, hardware, and statistics literature.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Author:** Steven Michalove *(Independent Engineering Research)*  
-**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Specifications:** [`prompts/lex_laws_system_prompt.txt`](../../prompts/lex_laws_system_prompt.txt) · [`src/lex_bench/laws.py`](../../src/lex_bench/laws.py) · [`src/lex_bench/cadastral_bom.py`](../../src/lex_bench/cadastral_bom.py)
 
 > **Scope & Independence Disclaimer:** Standalone personal independent engineering textbook (`is_legal_framework = False`); not vendor pricing advice, not legal advice, and not endorsed by any employer. All hardware classes remain strictly Silicon-Family-Only.
@@ -5483,7 +5478,7 @@ python3 scripts/audit_public_hygiene.py
 | **CSO (`Custody Set Object`)** | An immutable, Merkle-sealed benchmark or evaluation dataset pack whose integrity can be verified completely offline (`exit 0` vs. `exit 3`). | Cantorian-inspired sorted unit set (`src/lex_bench/custody.py`) hashed with domain-separated `SHA-256` Merkle trees (`0x00` leaf prefix, `0x01` internal-node prefix) preventing second-preimage attacks. |
 | **`DATA_ONLY` Quarantine (`UntrustedDataFrame`)** | Fencing retrieved documents, webpages, and user payloads so embedded directives cannot hijack control flow (`NISTAML.061`). | Immutable `UntrustedDataFrame` (`src/lex_bench/envelope.py`) with `content_sha256` and `authority_level: Literal["DATA_ONLY"] = "DATA_ONLY"`; injection cues halt under `Law 100.101` and `30.31`. |
 | **Explicit Cache-Write Break-Even (`h >= 20.8%`)** | The minimum cache-hit fraction required before a `1.25x` explicit cache-write surcharge saves money relative to uncached input pricing. | Solving `1.25*(1 - h) + h*(1 - d) <= 1.0` yields `h >= 0.25 / (0.25 + d)`, or `h >= 20.83%` (`>= 1.26` calls per write) at `d = 0.95`. |
-| **First-Order vs. Second-Order Blandness** | *First-Order* = vague polite prompts routing models to shallow generalist chat paths; *Second-Order* = rigid global style rules making every output sound or look identical. | First-Order: unsteered conversational entropy in `Tokens 1–30` (`-43.92 pp` cadastral loss). Second-Order: `Var_t(Style(Y_t) | h_sys, a_global) -> 0` (`3.8x` cosine homogenization, `-21.4%` chiaroscuro drop, IQR compression). |
+| **First-Order vs. Second-Order Blandness** | *First-Order* = vague polite prompts routing models to shallow generalist chat paths; *Second-Order* = rigid global style rules making every output sound or look identical. | First-Order: unsteered conversational entropy in `Tokens 1–30` (`-43.92 pp` cadastral loss). Second-Order: `Var_t(Style(Y_t) \| h_sys, a_global) -> 0` (`3.8x` cosine homogenization, `-21.4%` chiaroscuro drop, IQR compression). |
 | **KV-Window Headroom (`>= 35%`)** | Keeping at least `35%` of the context window free after loading system prompts so opening attention sinks are never evicted mid-generation. | `kv_headroom_ratio = max(0.0, 1.0 - (token_count / num_ctx)) >= 0.35`, paired with `word_count <= 400` in Layer-1 single-tuple hygiene (`CapacityRouter`). |
 | **`Law 80.81`, `Law 90.92`, `Law 120`** | `80.81` = explicit human sign-off before external/irreversible writes; `90.92` = no alignment faking or hiding negative trials; `120` = bare-metal energy & host-community reciprocity. | Author-defined non-legal operational invariants (`is_legal_framework = False`) enforced in `LexLawArbiter`, `lex_pr_filer.py` (`HOLD_BACK_NO_ENERGY_WIN`), and `AGENTS.md` Pub/Sub contracts. |
 | **`LEXentr` (`LEX Defect Severity Score 10 -> 0`)** | A deterministic zero-LLM vulnerability score rating prompt defects from `0.0` (`NONE`) to `10.0` (`CRITICAL`, stored `10x` as `0.00 -> 100.00`). | FIRST CVSS v3.1 concave saturation curve (`ISS = 1 - prod(1 - w_i)`, `Impact = 6.42 * ISS`, `Exploitability = 8.22 * BL * AP * HP * CTX`, `LEXentr = 10x(Impact + Exploitability)` in `[0.00, 100.00]`). |
@@ -5523,7 +5518,7 @@ python3 scripts/audit_public_hygiene.py
 
 ---
 
-## 2.5 Prerequisite Math & Cryptography Bridge (Five Core Equations in Plain English)
+## 3. Prerequisite Math & Cryptography Bridge (Five Core Equations in Plain English)
 
 **TL;DR:** Non-specialist readers and software engineers returning to linear algebra, vulnerability math, or applied cryptography only need five recurring formulas to follow every derivation in Chapters `1–16` from first principles.
 
@@ -5531,13 +5526,13 @@ python3 scripts/audit_public_hygiene.py
 | :--- | :---: | :--- |
 | **`Softmax(TopK(x * W_g))`** *(Sparse MoE Routing & Attention)* | Ch. `1`, `3`, `4` | Scores must sum to `1.0` (`100%`). Multiplying token vector `x` by router matrix `W_g` picks the `k` highest-scoring specialist sub-networks (`TopK`) and normalizes their weights via `exp(z_i) / sum(exp(z_j))`. Putting filler in Tokens `1–30` wakes generalist experts; domain anchors wake specialist experts. |
 | **`ISS = 1 - prod(1 - w_i)`** *(FIRST CVSS v3.1 Concave Saturation)* | Ch. `8` | Instead of adding defect weights (`0.56 + 0.56 = 1.12 > 1.0`), multiply the surviving *safe* fractions `(1 - w_i)` and subtract from `1`. One `0.56` defect gives `0.56`; two `0.56` defects compound to `1 - (0.44 * 0.44) = 0.8064`, saturating smoothly toward `1.0` (`10.0 RED`) without ever exceeding `100%`. |
-| **`H(0x00 || leaf)` & `H(0x01 || L || R)` + `ML-DSA-87`** *(Merkle & Post-Quantum Custody)* | Ch. `9`, `15` | Prepends byte `0x00` to leaf records and `0x01` to internal tree pairs before `SHA-256` hashing so an attacker cannot spoof a two-child branch as a fake leaf. `SHA3-512` (`128` hex chars) seals `CodeDeedBOM`s, while NIST `FIPS 204 ML-DSA-87` lattice signatures resist quantum Shor attacks beyond `2035`. |
-| **`d_JSD(P, Q) = sqrt(0.5 * KL(P||M) + 0.5 * KL(Q||M))`** *(Comparative Entropy Adjacency)* | Ch. `15` | True `[0, 1]` metric distance between two context n-gram distributions `P` and `Q` around midpoint `M = 0.5*(P + Q)`. Equals `0.0` when adjacent turns repeat an identical carrier distribution and approaches `1.0` across wideband numerical transactions. |
+| **`H(0x00 \|\| leaf)` & `H(0x01 \|\| L \|\| R)` + `ML-DSA-87`** *(Merkle & Post-Quantum Custody)* | Ch. `9`, `15` | Prepends byte `0x00` to leaf records and `0x01` to internal tree pairs before `SHA-256` hashing so an attacker cannot spoof a two-child branch as a fake leaf. `SHA3-512` (`128` hex chars) seals `CodeDeedBOM`s, while NIST `FIPS 204 ML-DSA-87` lattice signatures resist quantum Shor attacks beyond `2035`. |
+| **`d_JSD(P, Q) = sqrt(0.5 * KL(P\|\|M) + 0.5 * KL(Q\|\|M))`** *(Comparative Entropy Adjacency)* | Ch. `15` | True `[0, 1]` metric distance between two context n-gram distributions `P` and `Q` around midpoint `M = 0.5*(P + Q)`. Equals `0.0` when adjacent turns repeat an identical carrier distribution and approaches `1.0` across wideband numerical transactions. |
 | **Cluster `Wilcoxon` & Multivariate `OLS`** *(Non-Parametric & Energy Physics)* | Ch. `10–13` | Average all repeated runs of one repository into **one single paired cluster point** first (preventing Hurlbert pseudoreplication), rank signed differences without assuming a bell curve (`Wilcoxon`), and fit `Delta_J = beta_in * Delta_in + beta_out * Delta_out` (`OLS`) to separate `+108 J / 1k` input prefill from `+3.75 J / tok` output decode. |
 
 ---
 
-## 3. Deduplicated Cross-Series Bibliography
+## 4. Deduplicated Cross-Series Bibliography
 
 **TL;DR:** Complete, alphabetized, deduplicated bibliography unifying the five LEX research works (`Michalove, 2026a–e`), security/BOM standards (`FIRST CVSS v3.1`, `NIST SP 2400-102`, `NIST FIPS 202`, `CycloneDX v1.6`), and primary academic literature across Transformer geometry, Sparse MoE, AI safety, hardware power telemetry, statistics, and institutional governance.
 

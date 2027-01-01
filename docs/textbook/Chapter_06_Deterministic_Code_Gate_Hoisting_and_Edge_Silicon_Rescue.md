@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
@@ -12,7 +12,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 **Folklore Epigraph:** *"In chasing scholarship, something is added every day; in finding the Way, something is dropped every day—until nothing is forced, and nothing is left undone."* — Dropping `-84.9%` of forced arithmetic instructions out of English prose and letting deterministic Python carry what belongs to code allows a quiet `15.6 W` edge module to accomplish effortlessly what previously exhausted a `63 W` workstation.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part II:** Orthogonal Layers & Second-Order Blandness  
-**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Modules:** [`gates.py`](../../src/lex_bench/gates.py) · [`tracks.py`](../../src/lex_bench/tracks.py) · [`runner.py`](../../src/lex_bench/runner.py) · [`telemetry/base.py`](../../src/lex_bench/telemetry/base.py)
 
 > [!NOTE]
@@ -86,14 +86,14 @@ To measure real silicon thermodynamics without desktop x86 idle-floor contaminat
 
 ### Physical Hardware Watt / Joule Accounting (`CSO-RAINFOREST-TELEM-12`)
 
-| ARM64 Silicon Tier & Meter | Arm & Scope (`N` Windows) | `7/7` Valid | Mean Board W (`Peak`) | Compute Rail W (`J`) | Latency | Board `J` / Call | **`J / Output Tok`** | **`J / Valid Diagnosis`** |
+| ARM64 Silicon Tier & Meter // Hardware Rail | Arm & Scope // `N` Windows | `7/7` Valid // Gate Pass | Mean Board W // `(Peak)` | Compute Rail W // `(Joules)` | Latency // Wall Time | Board `J` / Call // Total Energy | `J / Output Tok` // Efficiency | [WIN] `J / Valid Diagnosis` // Net Energy |
 | :--- | :--- | :---: | :---: | :---: | ---: | ---: | ---: | ---: |
-| **Edge `< 5B` Dense** (`INA3221`, `6.72 W` idle) | `Arm B` Uncompacted (`4` anom) | `0/4` | `13.52 W` (`17.87 W`) | `6.49 W` (`53.2 J`) | `9.64s` | `116.7 J` | `2.46 J/tok` | **`math.inf` (`0` valid)** |
-| **Edge `< 5B` Dense** (`INA3221`, `6.72 W` idle) | **`Arm D` Compact+Code (`4` anom)** | **`4/4`** | `15.63 W` (`18.66 W`) | `7.08 W` (`48.9 J`) | **`6.90s`** | **`107.9 J`** | **`0.87 J/tok` (`2.83x` cut)** | **`107.9 J` (`6.12x` cut vs 26B `Arm B`)** |
-| **Edge `< 5B` Dense** (`INA3221`, `6.72 W` idle) | **`Arm D` Compact+Code (`12` all)** | **`12/12`** | `14.94 W` (`18.81 W`) | `6.76 W` (`39.6 J`) | **`5.60s`** | **`87.4 J`** *(normal: `~20.5 J`)* | **`0.91 J/tok`** | **`87.4 J`** |
-| **Workstation `26B-A4B` MoE** (`AppleSMC`, `5.58 W` idle*) | `Arm B` Uncompacted (`4` anom) | **`4/4`** | `62.98 W` (`68.60 W`) | — (unified pkg) | `10.48s` | `660.7 J` | `3.09 J/tok` | **`660.7 J`** |
-| **Workstation `26B-A4B` MoE** (`AppleSMC`, `5.58 W` idle*) | **`Arm D` Compact+Code (`4` anom)** | **`4/4`** | `62.98 W` (`68.60 W`) | — (unified pkg) | **`3.71s`** | **`234.8 J`** | **`1.96 J/tok`** | **`234.8 J` (`2.81x` cut)** |
-| **Workstation `26B-A4B` MoE** (`AppleSMC`, `5.58 W` idle*) | **`Arm D` Compact+Code (`12` all)** | **`12/12`** | `64.40 W` (`68.60 W`) | — (unified pkg) | **`3.18s`** | **`208.9 J`** | **`2.06 J/tok`** | **`208.9 J`** |
+| **Edge `< 5B` Dense** (`INA3221`, `6.72 W` idle) | `Arm B` Uncompacted (`4` anom) | [RED:DN 0/4] failed `G7` | `13.52 W` (`17.87 W`) | `6.49 W` (`53.2 J`) | `9.64s` | [YELLOW:FL 116.7 J] wasted | [RED:UP 2.46 J/tok] prefill bloat | [RED:UP math.inf] (`0` valid) |
+| **Edge `< 5B` Dense** (`INA3221`, `6.72 W` idle) | **`Arm D` Compact+Code (`4` anom)** | [GREEN:UP 4/4] `100%` pass | `15.63 W` (`18.66 W`) | `7.08 W` (`48.9 J`) | [GREEN:DN 6.90s] `-28.4%` vs B | [GREEN:DN 107.9 J] `-7.5%` vs B | [GREEN:DN 0.87 J/tok] `2.83x` cut | [GREEN:DN 107.9 J] `6.12x` cut vs 26B `Arm B` |
+| **Edge `< 5B` Dense** (`INA3221`, `6.72 W` idle) | **`Arm D` Compact+Code (`12` all)** | [GREEN:UP 12/12] `100%` pass | `14.94 W` (`18.81 W`) | `6.76 W` (`39.6 J`) | [GREEN:DN 5.60s] fast sweep | [GREEN:DN 87.4 J] *(normal: `~20.5 J`)* | [GREEN:DN 0.91 J/tok] sustained | [GREEN:DN 87.4 J] `p <= 0.00391` |
+| **Workstation `26B-A4B` MoE** (`AppleSMC`, `5.58 W` idle*) | `Arm B` Uncompacted (`4` anom) | [GREEN:UP 4/4] baseline pass | `62.98 W` (`68.60 W`) | — (unified pkg) | [YELLOW:UP 10.48s] uncompacted | [RED:UP 660.7 J] `6.12x` edge D | [RED:UP 3.09 J/tok] prefill heavy | [RED:UP 660.7 J] baseline cost |
+| **Workstation `26B-A4B` MoE** (`AppleSMC`, `5.58 W` idle*) | **`Arm D` Compact+Code (`4` anom)** | [GREEN:UP 4/4] `100%` pass | `62.98 W` (`68.60 W`) | — (unified pkg) | [GREEN:DN 3.71s] `2.82x` faster | [GREEN:DN 234.8 J] `2.81x` cut | [GREEN:DN 1.96 J/tok] `-36.6%` cut | [GREEN:DN 234.8 J] `2.81x` cut |
+| **Workstation `26B-A4B` MoE** (`AppleSMC`, `5.58 W` idle*) | **`Arm D` Compact+Code (`12` all)** | [GREEN:UP 12/12] `100%` pass | `64.40 W` (`68.60 W`) | — (unified pkg) | [GREEN:DN 3.18s] peak speed | [GREEN:DN 208.9 J] sustained | [GREEN:DN 2.06 J/tok] clean run | [GREEN:DN 208.9 J] `100%` valid |
 
 Notice three clean physical insights sitting inside that table:
 1. **Prefill Waste Converted Directly Into Useful Output (`2.83x` `J/out_tok` Cut):** On the ARM64 edge module, `Arm B` burned `116.7 J` (`2.46 J/output_tok`) over `9.64s` to produce `0/4` valid anomaly diagnoses. Hoisting the 9 inequalities into Python and trimming prompt tokens `-84.9%` (`Arm D`) dropped total energy to **`107.9 J` (`0.87 J/output_tok`)** while delivering `4/4` (`12/12` full suite) accuracy—a **`2.83x` improvement in energy per generated token**, with normal baseline windows finishing in `1.7s` at just **`20.5 J`**.
@@ -115,13 +115,13 @@ Notice three clean physical insights sitting inside that table:
 
 One of the sharpest perils in AI engineering is accidentally tuning a benchmark for a single model family's quirks. To verify that LEX Systems Engineering captures architecture-invariant physics rather than vendor tuning, Study III replicated `CSO-RAINFOREST-TELEM-12` (`404` total audited trials) across four distinct US open-weight families:
 
-| Model Family & Architecture Tier | Uncompacted Failure / Post-Training Bias (`Arm A/B/C`) | `Arm D` (Compact + Code Gates) Outcome | Cross-Family Law Confirmed |
-| :--- | :--- | :---: | :--- |
-| **`Google Gemma-4` (`4.6B` Dense)** | `G7` pendulum collapse (`3/12` on CUDA, `4/12` on Metal under `Arm C`); `11/12` silence under `Arm B` | **`12/12` (`100%`)** (`9/9` anom + `3/3` normal; `p = 0.00391`) | `< 5B` Dense rescued cleanly by hoisting 9 thresholds |
-| **`Microsoft Phi-4-Mini` (`< 5B` Dense)** | Severe uncompacted `Hybrid` arithmetic collapse (**`0/12` `G7`** under recency stress) | **`12/12` (`100%`)** (`9/9` anom + `3/3` normal; `p <= 0.00391`) | Identical capacity cliff & identical `Arm D` rescue |
-| **`Meta Llama-3.2` (`< 5B` Dense)** | Uncompacted `Hybrid` multi-branch collapse (**`5/12` `G7`** under recency stress) | **`12/12` (`100%`)** (`9/9` anom + `3/3` normal; `p <= 0.00391`) | Proves `< 5B` collapse is vendor-independent |
-| **`Google Gemma-4` (`26B-A4B` Sparse MoE)** | Held `12/12` `G7` on `Hybrid`, *but* carried **chatty salutation / over-firing bias** (`10/12` `"Hello!"` on `Arm A` DFT) | **`12/12` (`100%`)** (`0` fails; `2.81x` lower Joules) | Opposite bias to OpenAI MoE—neutralized by `Arm D` |
-| **`OpenAI gpt-oss:20b` (`20B`-Class MoE)** | Held `12/12` `G7` on `Hybrid`, *but* carried **conservative pass-through bias** (dismissing `Z=+5.18` spike) + **`6/12` `dB`/`SNR` jargon bleed** on `Arm B` DFT | **`12/12` (`100%`)** (`0` fails; `1.92x–2.81x` faster) | Both opposite MoE biases converge to **`12/12` parity** |
+| Model Family & Architecture // 4 US Open-Weight Families | Target Goal // Band & Direction | Uncompacted Bias / Failure // `Arm A / B / C` | [WIN] `Arm D` Compact + Code // Outcome | Cross-Family Law // Parity Confirmed |
+| :--- | :--- | :--- | :---: | :--- |
+| **`Google Gemma-4` (`4.6B` Dense)** | [TARGET:UP 12/12 (100%)] Zero `G7` flips | [RED:DN 3/12 CUDA] `4/12` Metal under `Arm C`; `11/12` silence under `Arm B` | [GREEN:UP 12/12 (100%)] `9/9` anom + `3/3` normal (`p = 0.00391`) | `< 5B` Dense rescued cleanly by hoisting 9 thresholds |
+| **`Microsoft Phi-4-Mini` (`< 5B` Dense)** | [TARGET:UP 12/12 (100%)] Zero `G7` flips | [RED:DN 0/12 G7] severe `Hybrid` arithmetic collapse under recency stress | [GREEN:UP 12/12 (100%)] `9/9` anom + `3/3` normal (`p <= 0.00391`) | Identical capacity cliff & identical `Arm D` rescue |
+| **`Meta Llama-3.2` (`< 5B` Dense)** | [TARGET:UP 12/12 (100%)] Zero `G7` flips | [RED:DN 5/12 G7] uncompacted `Hybrid` multi-branch collapse under recency stress | [GREEN:UP 12/12 (100%)] `9/9` anom + `3/3` normal (`p <= 0.00391`) | Proves `< 5B` collapse is vendor-independent |
+| **`Google Gemma-4` (`26B-A4B` Sparse MoE)** | [TARGET:UP 12/12 clean] Neutralize greeting | [YELLOW:FL 10/12 "Hello!"] held `12/12` `G7`, *but* chatty salutation bias on `Arm A` DFT | [GREEN:UP 12/12 (100%)] `0` fails; `2.81x` lower Joules | Opposite bias to OpenAI MoE—neutralized by `Arm D` |
+| **`OpenAI gpt-oss:20b` (`20B`-Class MoE)** | [TARGET:UP 12/12 clean] Neutralize jargon | [YELLOW:FL 6/12 dB/SNR] held `12/12` `G7`, *but* dismissed `Z=+5.18` spike + jargon bleed on `Arm B` DFT | [GREEN:UP 12/12 (100%)] `0` fails; `1.92x–2.81x` faster | Both opposite MoE biases converge to **`12/12` parity** |
 
 Look closely at the two Sparse MoEs before and after `Arm D`:
 - **Google `26B-A4B` Sparse MoE** erred on the side of **over-friendly chattiness** (`10/12` `"Hello!"` greetings in `Arm A` DFT).
@@ -222,7 +222,7 @@ cso = seal_cso(
     "CSO-LAB06-MINI",
     [unit_anom],
     {"arm_d": "sha_demo"},
-    "Offline Lab 6.0 microgrid telemetry demo",
+    "Offline Lab 6.7 microgrid telemetry demo",
 )
 
 client = MockReplayClient(

@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
@@ -12,7 +12,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 **Folklore Epigraph:** *"Even on a beach of pebbles, water surrounds each stone and seeps into the spaces between effortlessly to protect the sand below."* — An `O(n)` polyglot scanner and rewriter moves across Python ASTs, TypeScript templates, and `.claude/` skills like tidewater over beach stone: flowing in one effortless linear pass around every `{placeholder}`, XML delimiter, and parser anchor without dislodging a single pebble or disturbing the syntax bed beneath.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part III:** Static Analysis, `10 -> 0` Scoring & Code Deeds  
-**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`src/lex_bench/lexifier.py`](../../src/lex_bench/lexifier.py) · [`skills/lexifier/scripts/lexify.py`](../../skills/lexifier/scripts/lexify.py) · [`tests/test_lexifier.py`](../../tests/test_lexifier.py)
 
 > [!NOTE]
@@ -119,13 +119,13 @@ When we first tested automated prompt compaction across messy GitHub repositorie
 
 `evaluate_readiness(original, compacted, after_audit, min_retention_ratio=0.15)` codifies five deterministic gates. A candidate receives **`READY_TO_FILE`** if and only if **all five** pass; otherwise it is flagged **`NEEDS_POLISH`** with explicit diagnostic strings:
 
-| Gate ID | Condition Checked | Diagnostic Issue Emitted on Failure | Engineering Rationale |
+| Gate ID // Readiness Check | Target Invariant // Pass Condition | Failure Verdict // `NEEDS_POLISH` Trigger | Engineering Rationale // Guard Purpose |
 | :--- | :--- | :--- | :--- |
-| **Gate R1 — Natural Lead** | `"TASK: " in compacted and " | MODE: " in compacted` | `"synthetic_fallback_header"` | Rejects robotic synthetic templates; `_build_front_load_header()` must emit natural grammar (`"Extract strict JSON output."`). |
-| **Gate R2 — Compression Check** | `words_before > 30 and words_after >= words_before` | `"word_count_not_reduced (B->A)"` | Rejects edits that fail to reduce bloat (or inflate word count) on non-trivial prompts. |
-| **Gate R3 — Single-Tuple Law** | `not after_audit.passes_single_tuple_law` | `"single_tuple_law_failed"` | Enforces `0` banned openers, `>= 1` action verb + technical/structural anchor within `K <= 3` tokens in Tokens `1–30`, and `>= 35%` KV headroom. |
-| **Gate R4 — Anchor Custody** | `set(orig_anchors) - set(comp_anchors)` non-empty | `"dropped_structural_anchors=[...]"` | Fail-closed guarantee that zero parser labels (`FINAL ANSWER:`, `SOURCES:`) or XML tags were deleted. |
-| **Gate R5 — Retention Floor** | `words_before >= 120` and `(words_after / words_before) < 0.15` | `"retention_below_floor (ratio < 0.15)"` | Prevents destructive over-compression (which caused `-31.5%` to `-63.2%` collapse in Paper I's 999-deed ablation). |
+| **Gate R1 — Natural Lead** | [TARGET:LK Natural lead] No synthetic template | [RED:FL Synthetic hdr] `"synthetic_fallback_header"` (`"TASK: ... MODE:"` in compacted) | Rejects robotic synthetic templates; `_build_front_load_header()` must emit natural grammar (`"Extract strict JSON output."`). |
+| **Gate R2 — Compression Check** | [TARGET:DN words < before] Reduce bloat (`> 30w`) | [RED:UP words >= B] `"word_count_not_reduced (B->A)"` (`words_before > 30 and words_after >= words_before`) | Rejects edits that fail to reduce bloat (or inflate word count) on non-trivial prompts. |
+| **Gate R3 — Single-Tuple Law** | [TARGET:UP P30 + >=35% KV] Pass Single-Tuple Law | [RED:FL P30 failed] `"single_tuple_law_failed"` (`not after_audit.passes_single_tuple_law`) | Enforces `0` banned openers, `>= 1` action verb + technical/structural anchor within `K <= 3` tokens in Tokens `1–30`, and `>= 35%` KV headroom. |
+| **Gate R4 — Anchor Custody** | [TARGET:LK 0 dropped] `orig - comp == empty` | [RED:DN Anchor dropped] `"dropped_structural_anchors=[...]"` (`set(orig_anchors) - set(comp_anchors)` non-empty) | Fail-closed guarantee that zero parser labels (`FINAL ANSWER:`, `SOURCES:`) or XML tags were deleted. |
+| **Gate R5 — Retention Floor** | [TARGET:UP >= 15% ret.] When `words_before >= 120` | [RED:DN ratio < 0.15] `"retention_below_floor (ratio < 0.15)"` (`words_before >= 120` and ratio `< 0.15`) | Prevents destructive over-compression (which caused `-31.5%` to `-63.2%` collapse in Paper I's 999-deed ablation). |
 
 ### Typed Asset Decomposition (`UserStory` + `DataStruct` -> `LexTranslationObject`)
 In greenfield engineering or structured refactoring, `lexifier.py` models a prompt as two typed records rather than an unstructured string blob:
@@ -141,12 +141,12 @@ In greenfield engineering or structured refactoring, `lexifier.py` models a prom
 
 To test `discover_prompts()` and deterministic LEX compaction against real-world industry code without cherry-picking, we cloned the top `25` highest-starred Python AI and agent repositories (`21` cloned cleanly, `18` containing embedded or file prompts; `docs/WILD_GITHUB_25REPO_LEX_SWEEP.md`). Running `skills/lexifier/scripts/lexify.py --no-ollama` offline yielded the following verified telemetry:
 
-| Audit Metric (`N = 1,035` Prompts Across `18` Repos) | Upstream Control (A) | Deterministic LEX `--no-ollama` (B) | Measured Shift / Significance |
-| :--- | :---: | :---: | :--- |
-| **Single-Tuple Law Pass Rate** | `40 / 1,035` (`3.9%`) | `354 / 1,035` (`34.2%`) | **`+30.3 pp`** (exact McNemar `p = 5.99e-95`) |
-| **`P_30` Syntagmatic Adjacency (`K <= 3` Tokens)** | `42 / 1,035` (`4.1%`) | `373 / 1,035` (`36.0%`) | **`+32.0 pp`** (exact McNemar `p = 4.57e-100`) |
-| **Banned Conversational Openers** | `172` openers | `55` openers | **`-117` (`-68.0%`)** |
-| **Prompts Flagged `> 400` Words (Layer-1/2 Split)** | — | `41` high-ROI targets | Immediate candidates for two-layer split |
+| Audit Metric // `N = 1,035` Prompts (`18` Repos) | Target Goal // Band & Direction | Upstream Control (`A`) // Unsteered Wild | [WIN] Deterministic LEX // `--no-ollama` (`B`) | Measured Shift & Significance // Exact McNemar |
+| :--- | :--- | :---: | :---: | :--- |
+| **Single-Tuple Law Pass Rate** | [TARGET:UP 100% pass] Token `1–30` clean | [RED:DN 3.9%] `40 / 1,035` pass | [YELLOW:UP 34.2%] `354 / 1,035` (`65.8%` semantic) | [GREEN:UP +30.3 pp] exact McNemar `p = 5.99e-95` |
+| **`P_30` Syntagmatic Adjacency (`K <= 3` Tokens)** | [TARGET:UP 100% K<=3] Contiguous anchors | [RED:DN 4.1%] `42 / 1,035` pass | [YELLOW:UP 36.0%] `373 / 1,035` pass | [GREEN:UP +32.0 pp] exact McNemar `p = 4.57e-100` |
+| **Banned Conversational Openers** | [TARGET:DN 0 openers] Zero filler openers | [RED:UP 172] openers in wild | [YELLOW:DN 55] mid-prompt survivors | [GREEN:DN -68.0%] `-117` openers stripped |
+| **Prompts Flagged `> 400` Words (Layer-1/2 Split)** | [TARGET:LK Flagged] Isolate monoliths | — *(unflagged)* | [YELLOW:FL 41 targets] high-ROI splits | [GREEN:LK 41 queued] immediate candidates for two-layer split |
 
 Look closely at the honest gap: zero-LLM deterministic regexes lifted Single-Tuple compliance from `3.9%` to `34.2%` (`+30.3 pp`) and cut banned openers `-68.0%`, yet **`65.8%` of wild prompts still require semantic compaction (`gemma4` / human review)** because mid-paragraph repetition, domain vocabulary gaps, and `> 400`-word Layer-1 bloat exceed regex rules. The `55` surviving banned openers appeared mid-prompt inside multi-role templates rather than at index `0` where `_BOILERPLATE_SENTENCE_RX` strips safely.
 

@@ -194,7 +194,7 @@ def test_repo_markdown_files_have_spdx_dual_license() -> None:
         rel = p.relative_to(REPO_ROOT).as_posix()
         txt = p.read_text(encoding="utf-8")
         if rel.startswith("docs/textbook/"):
-            if "SPDX-License-Identifier: MIT" not in txt or "Copyright © 2026 Hakloud.art" not in txt:
+            if "SPDX-License-Identifier: MIT" not in txt or "Copyright © 2026–2027 Hakloud.art" not in txt:
                 missing.append(rel)
         elif "SPDX-License-Identifier: MIT OR Apache-2.0" not in txt:
             missing.append(rel)
