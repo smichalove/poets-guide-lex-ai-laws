@@ -1,5 +1,5 @@
 <!--
-Copyright (c) 2026 Steven Michalove
+Copyright (c) 2026–2027 Steven Michalove
 SPDX-License-Identifier: MIT OR Apache-2.0
 Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
 -->
@@ -21,11 +21,11 @@ Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-
 
 ---
 
-## Why Use This (Frontier Invariance + `13,561`-Run Controlled Bare-Metal Simulation)
+## Why Use This (Frontier Invariance + `27,151`-Trial Controlled Bare-Metal Simulation)
 
-**TL;DR:** Proven across large dense & sparse MoE architectures and verified in **`13,561` controlled bare-metal simulation runs** (`107` sealed Code Deeds across `141` OSS repos, `3,666` hardware NVML CUDA runs, `98.81%` `gemma4` pass rate) across anonymized datacenter CUDA and unified-memory silicon families.
+**TL;DR:** Proven across large dense & sparse MoE architectures and verified in **`27,151` controlled bare-metal simulation runs (`14,416` hardware NVML CUDA wattmeter trials across `127` clean public repos)** plus **`144` deterministic Python-graded accuracy trials** (`+16.7 pp` `26B` MoE accuracy at `-46.9%` J; full derivations in [*Finding the Signal in the Weights*](https://doi.org/10.5281/zenodo.25878093) and the [21-Page Empirical Lab Report](https://doi.org/10.5281/zenodo.25878091)).
 
-- **13,561 Controlled Bare-Metal Simulation & Wattmeter Runs (`98.81%` `gemma4` Pass Rate):** Multi-silicon ABABAB soak simulations across anonymized Blackwell, Pascal, and HBM2 datacenter CUDA classes plus Apple Silicon unified-memory nodes verified **`-61.4%`** mean input tokens, **`-25.6%`** mean latency, and **`-12.8%` pooled / up to `-77.5%` single-node GPU Joules** (`Wilcoxon p = 0.00195`).
+- **27,151 Controlled Bare-Metal Simulation & Wattmeter Runs (`14,416` NVML + `144` Accuracy Trials):** Matched three-regime `ABABAB` soak simulations (`prefill_only`, `cold`, `warm_prefix`) across anonymized Blackwell, Pascal, and HBM2 datacenter CUDA classes plus Apple Silicon unified-memory nodes verified **`-61.3%` to `-63.8%`** mean input tokens, **`-68.2%` pure prefill Joules** (`p = 3.84e-22`), **`-28.9%` cold decode Joules / `-40.2%` `J/out_tok`** (`p = 6.57e-15`; Dense `31B` `-848 J/call`), and **`warm_prefix` KV-cache parity** (`p = 0.764`).
 - **Multi-Surface O(n) Discovery:** Extracts prompts across Python AST (`ast.parse()`), TypeScript/JS REPL template literals (linear O(n) scanner skipping `>256 KB`, `.min.js`, and `.bundle.js`), and `.claude/` (`SKILL.md`, `commands/*.md`, `agents/*.md`, `prompts/*.md`).
 - **Formal `LEXentr` (`100.00 -> 0.00`) Grading Curve:** Uses the FIRST CVSS v3.1 concave saturation formula scaled `10x` (`CRITICAL >=90`, `HIGH 70-89.99`, `MEDIUM 40-69.99`, `LOW 0.01-39.99`, `NONE 0.00`) mapped to the 15-slot UNUM LEX ordinal lattice (`00–120` + 2 reserved protocol slots), spotting prompt-injection (`PI:H -> PI:Q`) and compaction-ratio drift (`CR`).
 - **Fail-Closed AST, Placeholder & Parser-Anchor Custody:** Verifies `{var}`, `{{var}}`, `<<ANCHOR>>`, `${var}`, fenced code blocks, XML tags, and literal parser labels (`FINAL ANSWER:`, `SOURCES:`, `Thought:`, `Action:`, `Observation:`) verbatim, checks `evaluate_readiness()` (`READY_TO_FILE` vs `NEEDS_POLISH`), and requires `ast.parse()` before writing `.py` files.
