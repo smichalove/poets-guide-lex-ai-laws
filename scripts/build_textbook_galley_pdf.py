@@ -643,7 +643,7 @@ def _scorecard_legend_html(title: str, subtitle: str) -> str:
 
 
 def _split_md_table_row(line: str) -> list[str]:
-    """Split a Markdown pipe-table row on unescaped ``|`` outside backtick code spans.
+    r"""Split a Markdown pipe-table row on unescaped ``|`` outside backtick code spans.
 
     Args:
         line (str): Raw Markdown table row line.
@@ -1385,7 +1385,7 @@ def _stamp_footers_and_audit_g7(
             if pad_i == 0:
                 col_lines = [
                     "Edition: 2027 Complete 6-Part, 16-Chapter Print & Digital Galley · Copyright © 2026–2027 Hakloud.art (MIT)",
-                    f"Typography & Press Geometry: Typeset in Palimpsest & Georgia · US Letter (8.5 x 11.0 in) · Duplex Gutter 0.78 in / 0.56 in",
+                    "Typography & Press Geometry: Typeset in Palimpsest & Georgia · US Letter (8.5 x 11.0 in) · Duplex Gutter 0.78 in / 0.56 in",
                     f"Signature Imposition: {raw_pages + sig_pad} pages ({(raw_pages + sig_pad) // 4} x 4-page duplex leaves; multiple-of-4 press signature)",
                 ]
                 for c_idx, c_ln in enumerate(col_lines):

@@ -317,7 +317,7 @@ def _render_labnotes_sc_cell(
 
 
 def _split_md_table_row(line: str) -> list[str]:
-    """Split a Markdown pipe-table row on unescaped ``|`` outside backtick code spans.
+    r"""Split a Markdown pipe-table row on unescaped ``|`` outside backtick code spans.
 
     Args:
         line (str): Raw Markdown table row line.
