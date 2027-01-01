@@ -1,18 +1,18 @@
 <!--
-Copyright (c) 2026 Steven Michalove
+Copyright (c) 2026–2027 Steven Michalove
 SPDX-License-Identifier: MIT OR Apache-2.0
 Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
 -->
 
 # AGENTS.md — LEX Portable Skills Governance & Code-Quality Gate
 
-**TL;DR:** Always prefix every document, paper, README, issue card, and major section with `TL;DR`; enforce `00 -> 120` 15-slot UNUM precedence, formal `LEXentr` (`100.00 -> 0.00`) grading with PR-SBOM custody, AST-verified Google-readability docstrings (`0` missing), O(n) scanner safety, stdlib-only portability, and `0`-violation silicon-family-only public hygiene.
+**TL;DR:** Always prefix every document, paper, README, issue card, and major section with `TL;DR`; surround bare URLs and filenames with spaces (never touching punctuation) and use plain ASCII math (zero raw LaTeX); onboard via root [`llms.txt`](../llms.txt) and the 2027 Systems Textbook (`10.5281/zenodo.25878093`); enforce `00 -> 120` 15-slot UNUM precedence, formal `LEXentr` (`100.00 -> 0.00`) grading with PR-SBOM custody, AST-verified Google-readability docstrings (`0` missing), O(n) scanner safety, stdlib-only portability, and `0`-violation silicon-family-only public hygiene.
 
 Enforce, audit, and verify every skill edit, prompt rewrite, PR ticket bundle, and Python script across both portable skills (**`skills/lexifier/`** and **`skills/lex-pr-filer/`**) deterministically under the **LEX Laws of AI (00–120)** ([`lex_laws_00_120.txt`](./lexifier/references/lex_laws_00_120.txt)).
 
 ## Mandatory Execution Gates (Zero Exceptions)
 
-0. **Invariant Law — `TL;DR` Shall Always Prefix:** Every published paper, PDF, `README.md`, `SKILL.md`, GitHub issue card, PR ticket bundle, report, and major section MUST prefix with a crisp **`TL;DR`** before background, disclaimers, or deep detail.
+0. **Invariant Laws — `TL;DR` Prefix, Space-Padded URLs/Filenames & Zero Raw LaTeX:** Every published paper, PDF, `README.md`, `SKILL.md`, GitHub issue card, PR ticket bundle, report, and major section MUST prefix with a crisp **`TL;DR`** before background, disclaimers, or deep detail; surround bare URLs and filenames/paths in CLI/plain-text output with clean spaces (` https://... ` and ` /path/to/file.pdf `, never touching punctuation); and use plain ASCII math (`->`, `>=`, `<=`, `x`, `!=` — zero raw LaTeX).
 1. **Ordinal Precedence (`00 < 10 < ... < 120` + 2 Reserved UNUM Slots):** Lower numeric index strictly supersedes higher index; enforce commission-and-omission symmetry and halt on the first violated subsection with `[CONFLICT: Law XX.YY]`.
 2. **Formal `LEXentr` (`100.00 -> 0.00`), NIST SP 2400-102 & Cadastral BOM / PR-SBOM Custody:** Grade every prompt defect on the FIRST CVSS v3.1 `10x` curve (spotting `PI:H` unquarantined prompt-injection slots and compaction-ratio drift `CR`), map defects to UNUM law slots + `NISTAML.061–067`, and attach a SHA3-512 `CycloneDX-LEX-CodeDeed` SBOM (`--sbom-out`) to every upstream PR bundle.
 3. **Code Quality, O(n) Safety & Docstring Gate (AST-Verified):** Give every new or modified class, method, function, and test a concise docstring; keep scanners strictly linear O(n) (skipping `>256 KB`, `.min.js`, and `.bundle.js` to avoid backtracking DoS); verify `0` missing docstrings via `ast.parse()` and run `pytest` before every commit.

@@ -1,5 +1,5 @@
 <!--
-Copyright (c) 2026 Steven Michalove
+Copyright (c) 2026–2027 Steven Michalove
 SPDX-License-Identifier: MIT OR Apache-2.0
 Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-MIT and LICENSE-APACHE).
 -->
@@ -88,7 +88,8 @@ skills/lexifier/
 - **Standalone CLI:** [`scripts/lexify.py`](./scripts/lexify.py)
 - **Immutable Law Canon (`00–120`):** [`references/lex_laws_00_120.txt`](./references/lex_laws_00_120.txt)
 - **Companion PR Packager:** [`../lex-pr-filer/`](../lex-pr-filer/SKILL.md)
-- **Skills Governance:** [`../AGENTS.md`](../AGENTS.md) · [`../README.md`](../README.md)
+- **Skills Governance & Onboarding:** [`../AGENTS.md`](../AGENTS.md) · [`../README.md`](../README.md) · [`../../llms.txt`](../../llms.txt)
+- **2027 Systems Textbook & Empirical Lab Report (CERN Zenodo):** [*Finding the Signal in the Weights* (`10.5281/zenodo.25878093`)](https://doi.org/10.5281/zenodo.25878093) · [*27,151-Trial Empirical Lab Report* (`10.5281/zenodo.25878091`)](https://doi.org/10.5281/zenodo.25878091)
 
 ---
 
