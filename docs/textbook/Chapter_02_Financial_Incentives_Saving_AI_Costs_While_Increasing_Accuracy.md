@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
@@ -12,7 +12,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 **Folklore Epigraph:** *"Rolling tokens downhill into the shaft is light work, but raising new tokens up to the surface takes five times the muscle at the winch."* — Dropping input tokens down the chute (`1x` uncached input—or `0.05x` down a greased cached rail) rides parallel prefill gravity, whereas winching every generated answer and hidden thinking token up to daylight costs `5x` on the cloud invoice (`100x` a cached input token!) and `35x` more GPU Joules per token (`+3.75 J` vs. `+0.108 J`). Scrape dead shale off the cart going down so the model stops hauling loose gravel back up.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Author:** Steven Michalove *(Independent Engineering Research)*  
-**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`scripts/compute_financial_appendix.py`](../../scripts/compute_financial_appendix.py) · [`src/lex_bench/v4_accuracy_suite.py`](../../src/lex_bench/v4_accuracy_suite.py) · [`docs/FINANCIAL_METHODOLOGY_AND_EXCHANGE_RATE.md`](../FINANCIAL_METHODOLOGY_AND_EXCHANGE_RATE.md)
 
 > [!NOTE]
@@ -75,12 +75,12 @@ Why does deleting tokens improve accuracy on the exact same neural weights? Thre
 
 ### Table 1: Cross-Corpus Proof — Cost/Energy Drops Paired With Deterministic Accuracy
 
-| Workload & Model Architecture | Zero-LLM-Judge Grader | Input / Prompt Delta | Silicon Energy Delta | Accuracy (`Control -> LEX`) | Net Engineering Verdict |
+| Workload & Model // Architecture | Zero-LLM-Judge // Deterministic Grader | Input / Prompt // Token Delta | Silicon Energy // Hardware Delta | [WIN] Accuracy // Control -> LEX | Engineering Verdict // Outcome & Candor |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **`v4_accuracy_suite` — `gemma4:26b` Sparse MoE** (`96` trials, `4` nodes) | `GRADER_REGISTRY` exact Python JSON, canary & line checks | `232.3 -> 92.0` (`-60.4%` PTok)<br>`36.9 -> 19.9` (`-46.1%` ETok) | `251.2 -> 133.3 J` (**`-46.9%` NVML J**) | **`75.0%` (`36/48`) -> `91.7%` (`44/48`)** (**`+16.7 pp`**) | **Pareto Win:** Tool JSON `75% -> 100%`; Injection `100% -> 100%` |
-| **`v4_accuracy_suite` — `gemma4:31b` Dense** (`48` trials, `2` nodes) | Identical `12` Python assertions x `2` CUDA nodes | `232.3 -> 92.0` (`-60.4%` PTok)<br>`24.6 -> 18.7` (`-24.0%` ETok) | `370.8 -> 240.2 J` (**`-35.2%` NVML J**) | `91.7%` (`22/24`) -> `83.3%` (`20/24`) (`-8.3 pp`, `-1` `"noop"`) | **`Law 90.92` Candor:** `-1` missing-context fallback vs. `-35.2%` J |
-| **Paper II Study III (`CSO-RAINFOREST-TELEM-12`)** (`404` runs, `4` US families) | `G7` physical power-conservation & `9/9` circuit-fault Python gates | `~2,780 -> ~420` tok (**`-84.9%`** + hoisted Python) | `660.7 -> 107.9 J` per valid run (**`6.12x` cut**, `INA3221` / `AppleSMC`) | `< 5B` Dense `G7`: **`0/12, 3/12, 5/12 -> 12/12` (`100%`)** | Paired `p <= 0.00391`; Google vs. OpenAI MoE biases neutralized (`12/12`) |
-| **Paper I Historical Deeds** (`316,641` cursive courthouse records) | Field-level survey traverse, volume/page, and dower-clause validation | Token `1–30` Three-Pillar routing + `>= 35%` KV headroom | Eliminates stub overflow re-runs | **`+43.92 pp` cadastral lift** (`39.11% -> 82.31%` metes-and-bounds) | Ungrounded dower hallucinations cut `-99.22%` (`87,891 -> 686`) |
+| **`v4_accuracy_suite` — `gemma4:26b` Sparse MoE** (`96` trials, `4` nodes) | `GRADER_REGISTRY` exact Python JSON, canary & line checks | [GREEN:DN -60.4% PTok] `232.3 -> 92.0` (`36.9 -> 19.9`, `-46.1%` ETok) | [GREEN:DN -46.9% J] `251.2 -> 133.3 J` NVML/call | [GREEN:UP +16.7 pp] `75.0%` (`36/48`) -> `91.7%` (`44/48`) | [GREEN:UP Pareto Win] Tool JSON `75% -> 100%`; Injection `100% -> 100%` |
+| **`v4_accuracy_suite` — `gemma4:31b` Dense** (`48` trials, `2` nodes) | Identical `12` Python assertions x `2` CUDA nodes | [GREEN:DN -60.4% PTok] `232.3 -> 92.0` (`24.6 -> 18.7`, `-24.0%` ETok) | [GREEN:DN -35.2% J] `370.8 -> 240.2 J` NVML/call | [YELLOW:DN -8.3 pp] `91.7%` (`22/24`) -> `83.3%` (`20/24`, `-1` `"noop"`) | [YELLOW:LK Law 90.92] `-1` missing-context fallback vs. `-35.2%` J |
+| **Paper II Study III (`CSO-RAINFOREST-TELEM-12`)** (`404` runs, `4` US families) | `G7` physical power-conservation & `9/9` circuit-fault Python gates | [GREEN:DN -84.9% tok] `~2,780 -> ~420` tok + hoisted Python | [GREEN:DN 6.12x cut] `660.7 -> 107.9 J` per valid run (`INA3221` / `AppleSMC`) | [GREEN:UP 12/12 (100%)] `< 5B` Dense `G7`: `0/12, 3/12, 5/12 -> 12/12` | [GREEN:UP p <= 0.00391] Google vs. OpenAI MoE biases neutralized (`12/12`) |
+| **Paper I Historical Deeds** (`316,641` cursive courthouse records) | Field-level survey traverse, volume/page, and dower-clause validation | [GREEN:LK Token 1-30] Three-Pillar routing + `>= 35%` KV headroom | [GREEN:DN Stubs cut] Eliminates stub overflow re-runs | [GREEN:UP +43.92 pp] `39.11% -> 82.31%` metes-and-bounds lift | [GREEN:DN -99.22% hall.] Ungrounded dower hallucinations cut `87,891 -> 686` |
 
 > [!WARNING]
 > **Watch Out — Dense `31B`'s `-1` `"noop"` Case Must Stay on the Front Page (`Law 90.92`):** Notice row 2 of Table 1. On `stc_04_dspy_patch_plan`, the user prompt omitted the source code body of `normalize_tokens`. Under verbose Control prose, Dense `31B` guessed `"action": "patch"`; under tight LEX framing (`"patch" | "noop"`), Dense `31B` conservatively emitted `"action": "noop"` rather than guessing a refactor without seeing the file! That single conservative fallback lowered `31B`'s score from `22/24` (`91.7%`) to `20/24` (`83.3%`, `-1` task across `2` nodes) while still slashing `-60.4%` input tokens and `-35.2%` energy. Meanwhile, `26B` Sparse MoE jumped `+8` passing runs (`+16.7 pp`) because compaction cured preamble truncation. Lesson for production: **never deploy prompt compaction on a new model family without gating it on `12–50` deterministic Python unit tests.**
@@ -93,14 +93,14 @@ Why does deleting tokens improve accuracy on the exact same neural weights? Thre
 
 Financial models collapse when denominators shift quietly between tables. Table 2 reproduces the exact immutable cohort census tracked in `scripts/compute_financial_appendix.py`:
 
-| Prompt Cohort (`COHORT_SNAPSHOTS`) | `N` | DB `1.33x` Heuristic (`Before -> After`) | DB Mean Cut (`%`) | Deterministic Gemini BPE (`Before -> After`) | GemBPE Total / Mean Cut (`%`) |
+| Prompt Cohort // `COHORT_SNAPSHOTS` | `N` // Repos | DB `1.33x` Heuristic // `Before -> After` | DB Mean Cut // Words (`%`) | Deterministic Gemini BPE // `Before -> After` | [WIN] GemBPE Total & Mean // Cut (`%`) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`all_202`** *(Full Audited Corpus)* | 202 | `236,015 -> 89,219` | `726.71` (`-62.20%`) | *(2 rows lack `non_dense_text`)* | — |
-| **`nonnull_200`** *(Valid Text Pairs)* | 200 | `234,098 -> 87,418` | `733.40` (`-62.66%`) | `324,073 -> 133,538` | `190,535` / `952.67` (`-58.79%`) |
-| **`clean_181`** *(`0.14–0.99` Primary)* | **181** | `207,511 -> 77,440` | `718.62` (`-62.68%`) | `281,082 -> 115,035` | **`166,047`** / **`917.39`** (**`-59.07%`**) |
-| **`v4_127`** *(V4 Silicon Soaked)* | 127 | `139,921 -> 52,499` | `688.36` (`-62.48%`) | `184,897 -> 77,015` | `107,882` / `849.46` (`-58.35%`) |
-| **`v4_26b_cold_126`** *(`26B` Cold Arm)* | 126 | `139,652 -> 52,268` | `693.52` (`-62.57%`) | `184,647 -> 76,782` | `107,865` / `856.07` (`-58.42%`) |
-| **`v4_31b_37`** *(Heavier `31B` Subset)* | 37 | `84,447 -> 21,370` | `1,704.78` (`-74.69%`) | `112,293 -> 32,212` | `80,081` / `2,164.35` (`-71.31%`) |
+| **`all_202`** *(Full Audited Corpus)* | 202 | `236,015 -> 89,219` | [YELLOW:DN -62.20%] `726.71` words/call | *(2 rows lack `non_dense_text`)* | [YELLOW:FL 2 null rows] excluded from BPE |
+| **`nonnull_200`** *(Valid Text Pairs)* | 200 | `234,098 -> 87,418` | [GREEN:DN -62.66%] `733.40` words/call | `324,073 -> 133,538` | [GREEN:DN -58.79%] `190,535` total / `952.67` mean |
+| **`clean_181`** *(`0.14–0.99` Primary)* | **181** | `207,511 -> 77,440` | [GREEN:DN -62.68%] `718.62` words/call | `281,082 -> 115,035` | [GREEN:DN -59.07%] **`166,047`** total / **`917.39`** mean |
+| **`v4_127`** *(V4 Silicon Soaked)* | 127 | `139,921 -> 52,499` | [GREEN:DN -62.48%] `688.36` words/call | `184,897 -> 77,015` | [GREEN:DN -58.35%] `107,882` total / `849.46` mean |
+| **`v4_26b_cold_126`** *(`26B` Cold Arm)* | 126 | `139,652 -> 52,268` | [GREEN:DN -62.57%] `693.52` words/call | `184,647 -> 76,782` | [GREEN:DN -58.42%] `107,865` total / `856.07` mean |
+| **`v4_31b_37`** *(Heavier `31B` Subset)* | 37 | `84,447 -> 21,370` | [GREEN:DN -74.69%] `1,704.78` words/call | `112,293 -> 32,212` | [GREEN:DN -71.31%] `80,081` total / `2,164.35` mean |
 
 Why measure Gemini BPE instead of relying solely on the `1.33x` word-count heuristic? Because real cloud invoices bill subword BPE tokens, not `split()` word counts. Moreover, live synchronous API probing (`gemini-4-carbon`, `defect_id = 3`, `temperature = 0.0`, `max_output_tokens = 32`) revealed two practical subtleties:
 - **Wrapper Cancellation (`0.2%` Match):** Pre-call `count_tokens` predicted `1,432 -> 75` (`-1,357` tokens), whereas billed `usage_metadata.prompt_token_count` returned `1,473 -> 119` (`-1,354` billed tokens). The `+41` to `+44` chat-template wrapper tokens cancel out in `Delta_tok`, yielding a **`99.8%` (`0.2%`-error)** match.
@@ -141,15 +141,15 @@ Below `h = 20.8%` (such as one-shot dynamic RAG or single-turn batch ingestion),
 
 ### Table 2: `clean_181` Cache-Attenuation Schedule (`917.39` GemBPE Tokens Saved / Call)
 
-| Cache Hit `h` | Workload Archetype | `Carbon Std` `tokens/$` (`$4.00` Base) | `Carbon Std` Saved / `1M` (`Impl / 1.25xW`) | `Titanium Pri` Saved / `1M` (`$11.88` Ceiling) | Annual `10M` Calls/Mo (`120M`/Yr) |
+| Cache Hit `h` // Rate | Workload Archetype // Production Mix | `Carbon Std` `tokens/$` // `$4.00` Base | `Carbon Std` Saved / `1M` // `Impl` vs. `1.25xWrite` | [WIN] `Titanium Pri` Saved / `1M` // `$11.88` Ceiling | Annual `10M` Calls/Mo // `120M`/Yr P&L |
 | :---: | :--- | :---: | :---: | :---: | :---: |
-| **`0%` *(Cold)*** | Dynamic RAG, deed/doc extraction, cold turns | `250,000` | **`$3,669.55`** / `$3,669.55` | **`$10,898.55`** | **`$440,346 – $1,307,826 / yr`** |
-| `25%` | Multi-tenant agent workflows (`> 20.8%` write break-even) | `327,869` | `$2,798.03` / `$3,486.07` | `$8,310.15` | `$335,764 – $997,218 / yr` |
-| **`50%` *(Blended)*** | Enterprise copilots & mixed SaaS traffic | `476,190` | **`$1,926.51`** / `$2,385.21` | **`$5,721.74`** | **`$231,181 – $686,609 / yr`** |
-| `75%` | Business-hours warm internal dashboards | `869,565` | `$1,054.99` / `$1,284.34` | `$3,133.33` | `$126,599 – $376,000 / yr` |
-| `90%` | High-repeat triage bots | `1,724,138` | `$532.08` / `$623.82` | `$1,580.29` | `$63,850 – $189,635 / yr` |
-| `95%` | Fixed-prefix bots with rare evictions | `2,564,103` | `$357.78` / `$403.65` | `$1,062.61` | `$42,934 – $127,513 / yr` |
-| **`100%` *(Floor)*** | Zero-eviction static prefix (`20x` floor) | `5,000,000` | **`$183.48`** / `$183.48` | **`$544.93`** | **`$22,018 – $65,392 / yr`** |
+| **`0%` *(Cold)*** | Dynamic RAG, deed/doc extraction, cold turns | `250,000` (`1x` base) | [GREEN:UP $3,669.55] / `$3,669.55` write opt-out | [GREEN:UP $10,898.55] peak uncached | [GREEN:UP $440K-$1.31M] `$440,346 – $1,307,826 / yr` |
+| `25%` | Multi-tenant agent workflows (`> 20.8%` write break-even) | `327,869` (`1.31x`) | [GREEN:UP $2,798.03] / `$3,486.07` write | [GREEN:UP $8,310.15] `76.25%` retained | [GREEN:UP $336K-$997K] `$335,764 – $997,218 / yr` |
+| **`50%` *(Blended)*** | Enterprise copilots & mixed SaaS traffic | `476,190` (`1.90x`) | [GREEN:UP $1,926.51] / `$2,385.21` write | [GREEN:UP $5,721.74] `52.50%` retained | [GREEN:UP $231K-$687K] `$231,181 – $686,609 / yr` |
+| `75%` | Business-hours warm internal dashboards | `869,565` (`3.48x`) | [YELLOW:DN $1,054.99] / `$1,284.34` write | [YELLOW:DN $3,133.33] `28.75%` retained | [YELLOW:DN $127K-$376K] `$126,599 – $376,000 / yr` |
+| `90%` | High-repeat triage bots | `1,724,138` (`6.90x`) | [YELLOW:DN $532.08] / `$623.82` write | [YELLOW:DN $1,580.29] `14.50%` retained | [YELLOW:DN $64K-$190K] `$63,850 – $189,635 / yr` |
+| `95%` | Fixed-prefix bots with rare evictions | `2,564,103` (`10.26x`) | [YELLOW:DN $357.78] / `$403.65` write | [YELLOW:DN $1,062.61] `9.75%` retained | [YELLOW:DN $43K-$128K] `$42,934 – $127,513 / yr` |
+| **`100%` *(Floor)*** | Zero-eviction static prefix (`20x` floor) | `5,000,000` (`20.0x`) | [YELLOW:DN $183.48] / `$183.48` (`20x` cut) | [YELLOW:DN $544.93] `5.00%` floor | [YELLOW:DN $22K-$65K] `$22,018 – $65,392 / yr` |
 
 > [!TIP]
 > **Worked Example — Checking `tokens/$` and `20x` Attenuation on One Line:** On `Gemini 4 Carbon` Standard (`$4.00 / 1M` cold, `$0.20 / 1M` cached), at `h = 0%`: `tokens/$ = 1,000,000 / 4.00 = 250,000`, and `clean_181` saves `917.3867 x $4.00 = $3,669.55 / 1M`. At `h = 100%`: `P_eff(1.0) = $4.00 x (1 - 0.95) = $0.20 / 1M`, so `tokens/$ = 1,000,000 / 0.20 = 5,000,000` (`20x` higher), and `USD_saved_1M(1.0) = 917.3867 x $0.20 = $183.48 / 1M` (`3,669.55 / 20 = 183.48`). Notice also the preview bridge to Part V (Chapters 13–14): when paired with `10,750` V4 NVML wattmeter trials (`PUE = 1.3`), those cold cloud dollars map to **`$28.28–$304.70 / kWh_DC`** via the exact conservation identity `(Cloud $/kWh_DC) x (kJ_NVML/$) = 3,600 / 1.3 = 2,769.23`, whereas warm GPU KV-cache hits flatten marginal GPU prefill energy to parity (`p = 0.764`).
@@ -185,7 +185,7 @@ Under **`Law 90.92`**, all `6 / 90` decode-expanding prompts remain **inside** o
 | **2. "`95%` prompt caching makes input compaction irrelevant."** | **AMBER · MEASURED BOUNDARY** | Confirmed for static prefixes: `95%` caching shrinks input cash **`20x` (`$3,670 -> $183 / 1M`)**, and local `warm_prefix` KV hits erase marginal GPU prefill watts (`p = 0.764`). *Action:* Discount ROI by `(1 - 0.95 x h)`; dynamic RAG/doc workloads (`h <= 50%`), `5x` output cuts, and accuracy lifts still compound. |
 | **3. "Shortened prompts can trigger longer rambling replies that cost `5x` more."** | **AMBER · REAL RISK -> GATED** | Confirmed on **`6 / 90` (`6.7%`)** holdback repos (`+73%` to `+225%` output expansion; `+3.75 J/tok`, `p = 3.13e-38`). *Action:* Anchor strict JSON/brevity bounds in Tokens `1–30` and fail CI whenever `eval_tokens + thoughts_tokens` expands. |
 | **4. "An LLM judge graded the accuracy suite favorably toward shorter text."** | **GREEN · BLOCKED BY DESIGN** | Zero LLM judges exist in `v4_accuracy_suite.py` or `gates.py`. Every score is an exact Python assertion (`json.loads`, key/type equality, canary absence, integer line match). |
-| **5. "Local open-weight NVML watts prove identical internal cloud server watts and proprietary frontier accuracy."** | **RED · HARD SCOPE LIMIT** | **Out of scope.** Gemini BPE token cuts (`-59.07%`) and `usage_metadata` (`0.2%` match) apply deterministically to cloud billing, *but* energy and accuracy suites ran strictly on local open-weight models (`batch = 1`). Measure closed frontier models directly via Section 6. |
+| **5. "Local open-weight NVML watts prove identical internal cloud server watts and proprietary frontier accuracy."** | **RED · HARD SCOPE LIMIT** | **Out of scope.** Gemini BPE token cuts (`-59.07%`) and `usage_metadata` (`0.2%` match) apply deterministically to cloud billing, *but* energy and accuracy suites ran strictly on local open-weight models (`batch = 1`). Measure closed frontier models directly via Section 2.6. |
 
 ---
 
@@ -201,7 +201,7 @@ Under **`Law 90.92`**, all `6 / 90` decode-expanding prompts remain **inside** o
 4. **Verify Optional Self-Hosted Silicon (`ABABAB` Nonce Protocol):** If running local/on-prem GPUs, interleave `Control` and `LEX` trials `ABABAB` with equal-length random cold nonces under `100 ms` `NVML` / `INA3221` / `AppleSMC` sampling (Chapter 10), then measure a separate `warm_prefix` pass to isolate your local KV floor.
 5. **Enforce the Ship Gate (`Go / No-Go`):** Ship only when deterministic accuracy `>= Control`, `5x` output + thinking expansion `<= +2%`, and net cache-adjusted `$/1M > $0`.
 
-### Inline Offline Python Lab (`< 30 Seconds`, `Python >= 3.11`, Zero GPUs / API Keys)
+### Lab 2.6 — Inline Offline Financial & Accuracy Verification (`< 30 Seconds`, `Python >= 3.11`, Zero GPUs / API Keys)
 
 Run this exact Python script from the repository root (`python3 -` or save/run via `PYTHONPATH=src`) to verify the `clean_181` schedule, the `h >= 20.8%` `1.25x` write break-even algebra, the `5x` output trap on holdback `#110`, and `v4_accuracy_suite` zero-LLM-judge grading offline:
 
@@ -274,7 +274,7 @@ print("LEX grade:    ", grade_case_output(sql_case, lex_good))
 > We verified pre-call `count_tokens` directly against live synchronous `usage_metadata.prompt_token_count` on `gemini-4-carbon`: `-1,357` predicted vs. `-1,354` actually billed (**`0.2%` error**), because fixed `~42`-token chat-template wrappers subtract cleanly out of `Before - After`.
 
 > **Q4: What happens if a compacted prompt increases `thoughts_token_count` on a reasoning model?**
-> Under `2026-12-30` pricing, `thoughts_token_count` bills at the exact **`5x` output rate** (`$20–$59.40 / 1M`). That is why Section 6's `score_paired_trial()` sums `candidates_token_count + thoughts_token_count` explicitly and why `Law 90.92` blocks any decode-expanding prompt from upstream PRs.
+> Under `2026-12-30` pricing, `thoughts_token_count` bills at the exact **`5x` output rate** (`$20–$59.40 / 1M`). That is why Section 2.6's 5-step `usage_metadata` protocol (paired with `grade_case_output()` in Lab 2.6) sums `candidates_token_count + thoughts_token_count` explicitly and why `Law 90.92` blocks any decode-expanding prompt from upstream PRs.
 
 > **Q5: Why does `scripts/compute_financial_appendix.py` keep both the `1.33x` DB heuristic and Gemini BPE rows?**
 > Provenance and auditability. Early SQL telemetry stored `1.33x` whitespace estimates before full Gemini BPE tokenization ran across `clean_181` (`952.67` on `200`, `917.39` on `181`). Keeping both side by side proves no metric was cherry-picked between tokenizers.

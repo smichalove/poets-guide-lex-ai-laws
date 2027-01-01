@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
@@ -107,13 +107,13 @@ Before any worker pulls a single job from the PostgreSQL queue, the fabric orche
 
 Good experimental science keeps a ledger of every excluded row. Look at how the full `240`-repo GitHub corpus narrows cleanly with deterministic audit predicates (stored in PostgreSQL tables `wild_repos`, `prompt_defects`, and `silicon_runs`):
 
-| Cohort Stage | Count | Exact Inclusion Gate | Purpose in Empirical Pipeline |
-| :--- | :---: | :--- | :--- |
-| **Raw Audited Repositories** | `240` | Public AI frameworks & skill repos scanned by `O(n)` AST discovery | Broadest denominator across Medical, Legal, Academic, and Agent codebases |
-| **Sealed Code Deeds (`prompt_defects`)** | `202` | `SHA3-512` sealed `UserStory` + `DataStruct` + `compacted_text` | `LEXentr` (`10 -> 0`) static defect migration (`7.01 -> 2.32` mean) |
-| **Non-Null Paired Texts** | `200` | Both `compacted_text` and baseline `non_dense_text` non-null (`defect_id 1, 2` excluded) | Full paired `Gemini BPE` token reconciliation (`-58.79%` input cut) |
-| **Clean-Gated Cohort (`0.14 <= r <= 0.99`)** | `181` | `0.14 <= words_after / words_before <= 0.99` and both texts present (`182` pass ratio alone) | Excludes over-truncated outliers (`1584 -> 4` words) and untouched `r = 1.00` prompts |
-| **V4 Soaked Clean Repos** | `127` | Clean-gated cohort executed across `3` regimes on `4` silicon classes (`13,590` V4 trials) | Primary `prefill_only` (`127`), `cold` (`126`), and `warm_prefix` (`126`) hardware proof |
+| Cohort Stage // Provenance Funnel | Target Goal // Audit Gate | `[WIN]` Audited Count // Zero Silent Drops | Exact Inclusion Gate // SQL Predicate | Purpose // Empirical Pipeline Role |
+| :--- | :--- | :---: | :--- | :--- |
+| **Raw Audited Repositories** | `[TARGET:LK 240 Repos]` Discovery ceiling | `[YELLOW:FL 240]` full scan | Public AI frameworks & skill repos scanned by `O(n)` AST discovery | Broadest denominator across Medical, Legal, Academic, and Agent codebases |
+| **Sealed Code Deeds (`prompt_defects`)** | `[TARGET:LK SHA3-512]` Sealed deeds | `[GREEN:LK 202]` `-38` non-deed | `SHA3-512` sealed `UserStory` + `DataStruct` + `compacted_text` | `LEXentr` (`10 -> 0`) static defect migration (`7.01 -> 2.32` mean) |
+| **Non-Null Paired Texts** | `[TARGET:LK Paired]` Non-null texts | `[GREEN:LK 200]` `-2` (`id 1, 2`) | Both `compacted_text` and baseline `non_dense_text` non-null (`defect_id 1, 2` excluded) | Full paired `Gemini BPE` token reconciliation (`-58.79%` input cut) |
+| **Clean-Gated Cohort (`0.14 <= r <= 0.99`)** | `[TARGET:BD 0.14-0.99]` Clean ratio | `[GREEN:LK 181]` `-19` outliers | `0.14 <= words_after / words_before <= 0.99` and both texts present (`182` pass ratio alone) | Excludes over-truncated outliers (`1584 -> 4` words) and untouched `r = 1.00` prompts |
+| **V4 Soaked Clean Repos** | `[TARGET:UP 127 Soaked]` `3` regimes · `4` nodes | `[GREEN:LK 127]` `13,590` trials | Clean-gated cohort executed across `3` regimes on `4` silicon classes (`13,590` V4 trials) | Primary `prefill_only` (`127`), `cold` (`126`), and `warm_prefix` (`126`) hardware proof |
 
 ### Why `0.14 <= word_retention <= 0.99` Exists
 
@@ -123,10 +123,10 @@ Without a lower bound on retention (`r = words_after / words_before`), an aggres
 
 During hostile peer review, a referee raised an incisive objection: *"How do we know V3's energy drops were not caused by KV-cache bleed across consecutive pairs?"* Rather than guessing, we isolated the **exact intersection of `44` repositories** that had complete NVML telemetry in both V3 (un-busted) and V4 (`cold`, nonce-busted):
 
-| Shared `44`-Repo NVML Cohort | Trials (`NVML`) | Mean Wall Latency (`Ctrl -> LEX`) | Pooled NVML Energy ± SD (`Ctrl -> LEX`) | Relative Change |
-| :--- | :---: | :---: | :---: | :---: |
-| **V3 Historical (Un-busted Pair Boundary)** | `2,680` (`2,680`) | `3,611.7 -> 3,336.2 ms` (`-7.6%`) | `511.8 ± 364.8 -> 458.7 ± 281.7 J` | **`-10.4%` J** |
-| **V4 Hardened (`cold`, Nonce-Busted)** | `1,770` (`1,770`) | `5,908.2 -> 4,283.0 ms` (`-27.5%`) | `885.4 ± 712.0 -> 567.6 ± 388.6 J` | **`-35.9%` J** |
+| Shared `44`-Repo NVML Cohort // Reproducibility Proof | Target Goal // Band & Direction | Trials (`NVML`) // Coverage | Mean Wall Latency // `Ctrl -> LEX` | Pooled NVML Energy ± SD // `Ctrl -> LEX` | `[WIN]` Relative Change // Cold Energy Delta |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **V3 Historical (Un-busted Pair Boundary)** | `[TARGET:DN Cold J]` Eliminate KV bleed | `[YELLOW:FL 2,680]` (`2,680` NVML) | `[YELLOW:DN -7.6%]` `3,611.7 -> 3,336.2 ms` | `[YELLOW:DN 458.7 J]` `511.8 ± 364.8 -> 458.7 ± 281.7` | `[YELLOW:DN -10.4% J]` understated by KV bleed |
+| **V4 Hardened (`cold`, Nonce-Busted)** | `[TARGET:DN Cold J]` Equal-len nonces | `[GREEN:LK 1,770]` (`1,770` NVML) | `[GREEN:DN -27.5%]` `5,908.2 -> 4,283.0 ms` | `[GREEN:DN 567.6 J]` `885.4 ± 712.0 -> 567.6 ± 388.6` | `[GREEN:DN -35.9% J]` true cold causal delta |
 
 > [!TIP]
 > **Worked Example — Interpreting the `44`-Repo Reproducibility Jump (`-10.4% -> -35.9%` J):**

@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
@@ -12,7 +12,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 **Folklore Epigraph:** *"Water flows effortlessly to the lowest valley while turning every millwheel along the stream—know the exact turn of the wheel, and silver coins and river current speak one tongue."* — Cloud token invoices and bare-metal kilowatt-hours are not separate worlds; they are opposite faces of the same wheel (`2,769.23 kJ_NVML / kWh_DC` at `PUE 1.3`), attenuating together as cached water glides freely down the chute.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part V:** *Token Economics & The Cloud-to-Silicon Variable Exchange Rate* · **Author:** Steven Michalove *(Independent Engineering Research)*  
-**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`scripts/compute_financial_appendix.py`](../../scripts/compute_financial_appendix.py) · [`tests/test_financial_appendix.py`](../../tests/test_financial_appendix.py)
 
 > [!NOTE]
@@ -62,14 +62,14 @@ In empirical systems research, the fastest way to lose credibility with a review
 4. **`v4_127_gemini_bpe` (`N = 127`) & `v4_26b_cold_126` (`N = 126`):** The subset of clean-gated repositories that completed full V4 native-Ollama `100 ms` hardware soaking (`184,897 -> 77,015` Gemini BPE tokens; `849.46` mean cut, `-58.35%`; `126` completed `cold` and `warm_prefix` runs after one long-tail prompt timed out under strict soak walls).
 5. **`v4_31b_37_gemini_bpe` (`N = 37`):** The heavier prompt subset executed on `32 GB` HBM2 datacenter CUDA silicon running Dense `gemma4:31b` (`112,293 -> 32,212` Gemini BPE tokens; `2,164.35` mean cut, `-71.31%`).
 
-| Cohort Identifier | `N` | `1.33x` Heuristic (`Before -> After`) | Heuristic Cut (`Mean / %`) | Gemini BPE (`Before -> After`) | Gemini BPE Cut (`Total / Mean / %`) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| `all_202_heuristic` | 202 | `236,015 -> 89,219` | `726.71` / `-62.20%` | *(2 rows lack Control text)* | — |
-| `nonnull_200` | 200 | `234,098 -> 87,418` | `733.40` / `-62.66%` | `324,073 -> 133,538` | `190,535` / `952.67` / `-58.79%` |
-| **`clean_181` *(Primary)*** | **181** | `207,511 -> 77,440` | `718.62` / `-62.68%` | `281,082 -> 115,035` | **`166,047`** / **`917.39`** / **`-59.07%`** |
-| `v4_127` *(Soaked)* | 127 | `139,921 -> 52,499` | `688.36` / `-62.48%` | `184,897 -> 77,015` | `107,882` / `849.46` / `-58.35%` |
-| `v4_26b_cold_126` | 126 | `139,652 -> 52,268` | `693.52` / `-62.57%` | `184,647 -> 76,782` | `107,865` / `856.07` / `-58.42%` |
-| `v4_31b_37` *(Heavier)* | 37 | `84,447 -> 21,370` | `1,704.78` / `-74.69%` | `112,293 -> 32,212` | `80,081` / `2,164.35` / `-71.31%` |
+| Cohort Identifier // Provenance Filter | Target Goal // Cohort Gate | `N` // Repos | `1.33x` Heuristic // `Before -> After` | Heuristic Cut // `Mean / %` | Gemini BPE // `Before -> After` | `[WIN]` Gemini BPE Cut // `Total / Mean / %` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `all_202_heuristic` | `[TARGET:LK All Deeds]` Audit ceiling | `[YELLOW:FL 202]` | `236,015 -> 89,219` | `[GREEN:DN -62.20%]` `726.71` mean | *(2 rows lack Control text)* | — |
+| `nonnull_200` | `[TARGET:LK Paired Text]` Non-null pair | `[GREEN:LK 200]` | `234,098 -> 87,418` | `[GREEN:DN -62.66%]` `733.40` mean | `324,073 -> 133,538` | `[GREEN:DN -58.79%]` `190,535` / `952.67` |
+| **`clean_181` *(Primary)*** | `[TARGET:BD 0.14-0.99]` Clean primary | `[GREEN:LK 181]` | `207,511 -> 77,440` | `[GREEN:DN -62.68%]` `718.62` mean | `281,082 -> 115,035` | `[GREEN:DN -59.07%]` **`166,047`** / **`917.39`** |
+| `v4_127` *(Soaked)* | `[TARGET:LK Hardware]` `127` soaked | `[GREEN:LK 127]` | `139,921 -> 52,499` | `[GREEN:DN -62.48%]` `688.36` mean | `184,897 -> 77,015` | `[GREEN:DN -58.35%]` `107,882` / `849.46` |
+| `v4_26b_cold_126` | `[TARGET:LK 26B Cold]` `126` paired | `[GREEN:LK 126]` | `139,652 -> 52,268` | `[GREEN:DN -62.57%]` `693.52` mean | `184,647 -> 76,782` | `[GREEN:DN -58.42%]` `107,865` / `856.07` |
+| `v4_31b_37` *(Heavier)* | `[TARGET:LK 31B Subset]` HBM2 `37` | `[GREEN:LK 37]` | `84,447 -> 21,370` | `[GREEN:DN -74.69%]` `1,704.78` mean | `112,293 -> 32,212` | `[GREEN:DN -71.31%]` `80,081` / `2,164.35` |
 
 ### Why Live Probing Caught `<= 0.16%` Tokenizer Jitter and Verified `0.2%` Billing Accuracy
 
@@ -111,15 +111,15 @@ Let `P_in` denote the published uncached input price (`$/1M` tokens), `d` in `[0
    ```
    Notice the exact arithmetic simplification: `1,000,000` calls multiplied by `Delta_tok` tokens per call divided by `1,000,000` tokens per billing unit equals `Delta_tok * P_eff(h)` identically with zero rounding drift!
 
-| Cache Hit Rate `h` | `Carbon Std` `P_eff` (`Impl / 1.25xW`) | `Carbon Std` `tokens/$` (`Impl`) | `clean_181` `Carbon Std` Saved / `1M` | `Titanium Pri` `tokens/$` (`Impl`) | `clean_181` `Titanium Pri` Saved / `1M` |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| `0%` *(Cold)* | `$4.0000 / $4.0000` | `250,000` | **`$3,669.55`** / `$3,669.55` | `84,175` | **`$10,898.55`** |
-| `25%` | `$3.0500 / $3.8000` | `327,869` | `$2,798.03` / `$3,486.07` | `110,394` | `$8,310.15` |
-| `50%` | `$2.1000 / $2.6000` | `476,190` | `$1,926.51` / `$2,385.21` | `160,333` | `$5,721.74` |
-| `75%` | `$1.1500 / $1.4000` | `869,565` | `$1,054.99` / `$1,284.34` | `292,783` | `$3,133.33` |
-| `90%` | `$0.5800 / $0.6800` | `1,724,138` | `$532.08` / `$623.82` | `580,518` | `$1,580.29` |
-| `95%` | `$0.3900 / $0.4400` | `2,564,103` | `$357.78` / `$403.65` | `863,334` | `$1,062.61` |
-| `100%` *(Floor)* | `$0.2000 / $0.2000` | `5,000,000` | **`$183.48`** / `$183.48` | `1,683,502` | **`$544.93`** |
+| Cache Hit Rate `h` // Cloud Prefix | Target Goal // Attenuation | `Carbon Std` `P_eff` // `Impl / 1.25xW` | `Carbon Std` `tokens/$` // Implicit | `[WIN]` `clean_181` `Carbon Std` // Saved / `1M` | `Titanium Pri` `tokens/$` // Implicit | `clean_181` `Titanium Pri` // Saved / `1M` |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: |
+| `0%` *(Cold)* | `[TARGET:UP Cold Baseline]` `1.0x` input | `$4.0000 / $4.0000` | `[YELLOW:FL 250,000]` `1.0x` | `[GREEN:UP $3,669.55]` / `$3,669.55` | `84,175` | `[GREEN:UP $10,898.55]` |
+| `25%` | `[TARGET:UP > 20.8% Write]` breaks even | `$3.0500 / $3.8000` | `327,869` | `[GREEN:UP $2,798.03]` / `$3,486.07` | `110,394` | `[GREEN:UP $8,310.15]` |
+| `50%` | `[TARGET:BD Blended Mix]` `+23.8%` write | `$2.1000 / $2.6000` | `476,190` | `[GREEN:UP $1,926.51]` / `$2,385.21` | `160,333` | `[GREEN:UP $5,721.74]` |
+| `75%` | `[TARGET:BD Warm SaaS]` `3.5x` MPG | `$1.1500 / $1.4000` | `869,565` | `[GREEN:UP $1,054.99]` / `$1,284.34` | `292,783` | `[GREEN:UP $3,133.33]` |
+| `90%` | `[TARGET:BD High Repeat]` `6.9x` MPG | `$0.5800 / $0.6800` | `1,724,138` | `[GREEN:BD $532.08]` / `$623.82` | `580,518` | `[GREEN:BD $1,580.29]` |
+| `95%` | `[TARGET:BD Fixed Prefix]` `10.3x` MPG | `$0.3900 / $0.4400` | `2,564,103` | `[GREEN:BD $357.78]` / `$403.65` | `863,334` | `[GREEN:BD $1,062.61]` |
+| `100%` *(Floor)* | `[TARGET:BD 20x Floor]` `h_loc=1 -> $0` | `$0.2000 / $0.2000` | `[YELLOW:BD 5,000,000]` `20x` | `[YELLOW:BD $183.48]` / `$183.48` | `1,683,502` | `[YELLOW:BD $544.93]` (`h_loc=1 -> $0.00`) |
 
 ---
 
@@ -167,14 +167,14 @@ How do we connect cloud billing dollars cleanly to physical electrical work meas
 >   - `DC_kWh_1M = (107.97 / 3.6) * 1.3 = 38.9892 kWh_DC`.
 >   - At `h = 0%`: **`$102.59 / kWh_DC`** (`Carbon Std`) to **`$304.70 / kWh_DC`** (`Titanium Pri`), attenuating `20x` to **`$5.13`**–**`$15.24 / kWh_DC`** at `h = 100%`.
 
-| Local V4 NVML Silicon Analog (`GemBPE dTok`) | `DC kWh/1M` (`PUE 1.3`) | Cloud Tier | `h = 0%` (`$/kWh · kJ/$`) | `h = 50%` (`$/kWh · kJ/$`) | `h = 90%` (`$/kWh · kJ/$`) | `h = 100%` (`$/kWh · kJ/$`) |
-| :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **`gemma4:26b` `prefill_only`** (`175.48 J`, `1,106.71`) | `63.37` | `Carbon Std` / `Titanium Pri` | **`$69.86`** / **`$207.48`** | `$36.68` / `$108.93` | `$10.13` / `$30.08` | **`$3.49`** / **`$10.37`** |
-| **`gemma4:26b` `cold`** (`124.53 J`, `1,110.11`) | `44.97` | `Carbon Std` / `Titanium Pri` | **`$98.74`** / **`$293.26`** | `$51.84` / `$153.96` | `$14.32` / `$42.52` | **`$4.94`** / **`$14.66`** |
-| **`gemma4:31b` `prefill_only`** (`827.87 J`, `2,164.35`) | `298.95` | `Carbon Std` / `Titanium Pri` | **`$28.96`** / **`$86.01`** | `$15.20` / `$45.15` | `$4.20` / `$12.47` | **`$1.45`** / **`$4.30`** |
-| **`gemma4:31b` `cold`** (`847.68 J`, `2,164.35`) | `306.11` | `Carbon Std` / `Titanium Pri` | **`$28.28`** / **`$84.00`** | `$14.85` / `$44.10` | `$4.10` / `$12.18` | **`$1.41`** / **`$4.20`** |
-| **`V4 OLS` Causal Slope** (`107.97 J`, `1,000.00`) | `38.99` | `Carbon Std` / `Titanium Pri` | **`$102.59`** / **`$304.70`** | `$53.86` / `$159.97` | `$14.88` / `$44.18` | **`$5.13`** / **`$15.24`** |
-| **`warm_prefix` Dual-Cache Floor** (`h_loc = 1.0`) | `0.00` | `Carbon Std` / `Titanium Pri` | `$0.00` · `0.0` | `$0.00` · `0.0` | `$0.00` · `0.0` | `$0.00` · `0.0` |
+| Local V4 NVML Silicon Analog // `GemBPE dTok` | Target Goal // Identity `2,769.23` | `DC kWh/1M` // `PUE 1.3` | Cloud Tier // Anchor Pair | `[WIN]` `h = 0%` // `$/kWh · kJ/$` | `h = 50%` // `$/kWh · kJ/$` | `h = 90%` // `$/kWh · kJ/$` | `h = 100%` // `$/kWh · kJ/$` |
+| :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
+| **`gemma4:26b` `prefill_only`** (`175.48 J`, `1,106.71`) | `[TARGET:LK PUE 1.3]` `2,769.23 kJ/kWh` | `63.37` | `Carbon Std` / `Titanium Pri` | `[GREEN:UP $69.86-$207]` **`$69.86`** / **`$207.48`** | `[GREEN:BD $36.68-$109]` `$36.68` / `$108.93` | `[GREEN:BD $10.13-$30]` `$10.13` / `$30.08` | `[YELLOW:BD $3.49-$10.4]` **`$3.49`** / **`$10.37`** |
+| **`gemma4:26b` `cold`** (`124.53 J`, `1,110.11`) | `[TARGET:LK PUE 1.3]` `2,769.23 kJ/kWh` | `44.97` | `Carbon Std` / `Titanium Pri` | `[GREEN:UP $98.74-$293]` **`$98.74`** / **`$293.26`** | `[GREEN:BD $51.84-$154]` `$51.84` / `$153.96` | `[GREEN:BD $14.32-$43]` `$14.32` / `$42.52` | `[YELLOW:BD $4.94-$14.7]` **`$4.94`** / **`$14.66`** |
+| **`gemma4:31b` `prefill_only`** (`827.87 J`, `2,164.35`) | `[TARGET:LK PUE 1.3]` `2,769.23 kJ/kWh` | `298.95` | `Carbon Std` / `Titanium Pri` | `[GREEN:UP $28.96-$86]` **`$28.96`** / **`$86.01`** | `[GREEN:BD $15.20-$45]` `$15.20` / `$45.15` | `[GREEN:BD $4.20-$12.5]` `$4.20` / `$12.47` | `[YELLOW:BD $1.45-$4.3]` **`$1.45`** / **`$4.30`** |
+| **`gemma4:31b` `cold`** (`847.68 J`, `2,164.35`) | `[TARGET:LK PUE 1.3]` `2,769.23 kJ/kWh` | `306.11` | `Carbon Std` / `Titanium Pri` | `[GREEN:UP $28.28-$84]` **`$28.28`** / **`$84.00`** | `[GREEN:BD $14.85-$44]` `$14.85` / `$44.10` | `[GREEN:BD $4.10-$12.2]` `$4.10` / `$12.18` | `[YELLOW:BD $1.41-$4.2]` **`$1.41`** / **`$4.20`** |
+| **`V4 OLS` Causal Slope** (`107.97 J`, `1,000.00`) | `[TARGET:LK PUE 1.3]` `2,769.23 kJ/kWh` | `38.99` | `Carbon Std` / `Titanium Pri` | `[GREEN:UP $102.6-$305]` **`$102.59`** / **`$304.70`** | `[GREEN:BD $53.86-$160]` `$53.86` / `$159.97` | `[GREEN:BD $14.88-$44]` `$14.88` / `$44.18` | `[YELLOW:BD $5.13-$15.2]` **`$5.13`** / **`$15.24`** |
+| **`warm_prefix` Dual-Cache Floor** (`h_loc = 1.0`) | `[TARGET:BD KV Parity]` `Law 90.92` (`p=0.764`) | `0.00` | `Carbon Std` / `Titanium Pri` | `[YELLOW:BD $0.00]` `0.0 kJ/$` | `[YELLOW:BD $0.00]` `0.0 kJ/$` | `[YELLOW:BD $0.00]` `0.0 kJ/$` | `[YELLOW:BD $0.00]` `0.0 kJ/$` |
 
 ---
 
@@ -259,7 +259,7 @@ print(measure_cloud_silicon_exchange(delta_tok=1110.11, delta_j=124.53375, h_clo
 
 **TL;DR:** Run the 15-line offline verification lab below directly against `scripts/compute_financial_appendix.py` to confirm all IEEE-754 invariants, `20x` attenuation ratios, and `1.25x` write-fee break-even curves in `< 5` seconds without cloud keys or GPUs.
 
-### Lab 13.1 — Verify Cohort Arithmetic, `20x` Attenuation & the `2,769.23` Identity Offline
+### Lab 13.7 — Verify Cohort Arithmetic, `20x` Attenuation & the `2,769.23` Identity Offline
 
 ```bash
 python3 - <<'PY'

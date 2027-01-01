@@ -55,7 +55,7 @@ _CODE_RE = re.compile(r"`([^`]+)`")
 _BOLD_RE = re.compile(r"\*\*(.+?)\*\*")
 _ITALIC_RE = re.compile(r"(?<!\*)\*([^*]+)\*(?!\*)")
 _ITALIC_CAP_I_RE = re.compile(r"\bI ")
-_OL_RE = re.compile(r"^\d+\.\s+(.*)$")
+_OL_RE = re.compile(r"^(\d+)\.\s+(.*)$")
 _ALERT_LINE_RE = re.compile(r"^\[!(NOTE|TIP|WARNING|IMPORTANT|CAUTION)\]\s*$")
 _MERMAID_QUOTED_RE = re.compile(r'([A-Za-z0-9_]+)\s*[\[\(\{]+"([^"]+)"[\]\)\}]')
 _MERMAID_BARE_RE = re.compile(r"([A-Za-z0-9_]+)\s*[\[\(\{]+([^\"\]\)\}\n]+)[\]\)\}]")
@@ -281,6 +281,17 @@ class _PdfDoc(Protocol):
     def close(self) -> None:
         """Close the open PDF document handle."""
 
+    def new_page(self, *, width: float = 612.0, height: float = 792.0) -> _PdfPage:
+        """Append a new page of ``width`` x ``height`` points at the end of the PDF.
+
+        Args:
+            width (float): Page width in points (US Letter = ``612.0``).
+            height (float): Page height in points (US Letter = ``792.0``).
+
+        Returns:
+            _PdfPage: Newly created page handle.
+        """
+
 
 class _PyMuPDFModule(Protocol):
     """Minimal structural protocol for the dynamically imported ``pymupdf`` package."""
@@ -412,7 +423,10 @@ def _render_inline(text: str, md_dir: Path) -> str:
         Returns:
             str: Placeholder marker for ``<code>...</code>``.
         """
-        return _stash(f"<code>{html.escape(match.group(1))}</code>")
+        esc_c = html.escape(match.group(1)).replace(
+            "-&gt;", '<span class="arr-nw">-&gt;</span>'
+        )
+        return _stash(f"<code>{esc_c}</code>")
 
     def _sub_italic(match: re.Match[str]) -> str:
         """Render an ``<em>`` span with non-breaking standalone capital ``I``.
@@ -429,6 +443,7 @@ def _render_inline(text: str, md_dir: Path) -> str:
     work = _LINK_RE.sub(_sub_link, text)
     work = _CODE_RE.sub(_sub_code, work)
     work = html.escape(work)
+    work = work.replace("-&gt;", '<span class="arr-nw">-&gt;</span>')
     work = _BOLD_RE.sub(r"<strong>\1</strong>", work)
     work = _ITALIC_RE.sub(_sub_italic, work)
     for idx, frag in enumerate(stashed):
@@ -436,27 +451,478 @@ def _render_inline(text: str, md_dir: Path) -> str:
     return work
 
 
+_SVG_ICO_PASS = (
+    '<svg class="v-ico" viewBox="0 0 14 14" aria-hidden="true">'
+    '<circle cx="7" cy="7" r="6.2" fill="#059669"/>'
+    '<path d="M4.0 7.2 L6.1 9.3 L10.2 4.8" stroke="#ffffff" stroke-width="1.85" '
+    'fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+)
+_SVG_ICO_DRIFT = (
+    '<svg class="v-ico" viewBox="0 0 14 14" aria-hidden="true">'
+    '<polygon points="7,0.8 13.2,7 7,13.2 0.8,7" fill="#fef3c7" stroke="#d97706" stroke-width="1.65"/>'
+    '<line x1="4.4" y1="7" x2="9.6" y2="7" stroke="#92400e" stroke-width="1.85" stroke-linecap="round"/></svg>'
+)
+_SVG_ICO_FAIL = (
+    '<svg class="v-ico" viewBox="0 0 14 14" aria-hidden="true">'
+    '<rect x="1.2" y="1.2" width="11.6" height="11.6" rx="2.3" fill="#dc2626"/>'
+    '<path d="M4.3 4.3 L9.7 9.7 M9.7 4.3 L4.3 9.7" stroke="#ffffff" stroke-width="1.85" '
+    'stroke-linecap="round"/></svg>'
+)
+_SVG_ARR_DN = (
+    '<svg class="d-ico" viewBox="0 0 10 10" aria-hidden="true">'
+    '<path d="M5 1.4 V8.3 M2.2 5.7 L5 8.6 L7.8 5.7" stroke="currentColor" stroke-width="1.55" '
+    'fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+)
+_SVG_ARR_UP = (
+    '<svg class="d-ico" viewBox="0 0 10 10" aria-hidden="true">'
+    '<path d="M5 8.6 V1.7 M2.2 4.3 L5 1.4 L7.8 4.3" stroke="currentColor" stroke-width="1.55" '
+    'fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+)
+_SVG_ARR_LK = (
+    '<svg class="d-ico" viewBox="0 0 10 10" aria-hidden="true">'
+    '<rect x="2.2" y="4.6" width="5.6" height="4.2" rx="0.9" stroke="currentColor" stroke-width="1.35" fill="none"/>'
+    '<path d="M3.4 4.6 V3.2 A1.6 1.6 0 0 1 6.6 3.2 V4.6" stroke="currentColor" stroke-width="1.35" fill="none"/></svg>'
+)
+_SVG_ARR_BD = (
+    '<svg class="d-ico" viewBox="0 0 10 10" aria-hidden="true">'
+    '<path d="M1.4 5 H8.6 M3.2 3.1 L1.3 5 L3.2 6.9 M6.8 3.1 L8.7 5 L6.8 6.9" stroke="currentColor" '
+    'stroke-width="1.35" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+)
+_DIR_SVGS: dict[str, str] = {
+    "DN": _SVG_ARR_DN,
+    "UP": _SVG_ARR_UP,
+    "LK": _SVG_ARR_LK,
+    "BD": _SVG_ARR_BD,
+    "EQ": _SVG_ARR_BD,
+    "FL": "",
+    "": "",
+}
+_VERDICT_SVGS: dict[str, str] = {
+    "pass": _SVG_ICO_PASS,
+    "drift": _SVG_ICO_DRIFT,
+    "fail": _SVG_ICO_FAIL,
+}
+_SC_CELL_RE = re.compile(
+    r"^\s*[`*]*\[(TARGET|TGT|GREEN|PASS|YELLOW|DRIFT|RED|FAIL)(?::([A-Z]{2}))?\s+([^\]]+)\][`*]*\s*(.*)$"
+)
+_WIN_PREFIX_RE = re.compile(r"^\s*[`*]*\[WIN\][`*]*\s*")
+_HDR_SUB_RE = re.compile(r"^(.*?)\s*\(([^()]+)\s*\)\s*$")
+
+
+def _split_scorecard_header(raw_hdr: str, md_dir: Path) -> tuple[str, bool]:
+    """Render a two-tier scorecard column header and detect winner highlighting.
+
+    Args:
+        raw_hdr (str): Raw Markdown column header cell.
+        md_dir (Path): Source Markdown directory.
+
+    Returns:
+        tuple[str, bool]: ``(rendered_th_inner_html, is_winner_column)``.
+    """
+    clean = raw_hdr.strip()
+    is_win = False
+    if _WIN_PREFIX_RE.match(clean):
+        is_win = True
+        clean = _WIN_PREFIX_RE.sub("", clean).strip()
+    plain_unbold = re.sub(r"^\*\*(.+)\*\*$", r"\1", clean).strip()
+    low = plain_unbold.lower()
+    if any(
+        kw in low
+        for kw in (
+            "v4 final",
+            "v4 print final",
+            "arm d",
+            "lex remediated",
+            "lex accuracy",
+            "lex-steered",
+            "lex `--no-ollama`",
+            "net engineering verdict",
+        )
+    ):
+        is_win = True
+    if " // " in plain_unbold:
+        main_p, sub_p = plain_unbold.split(" // ", 1)
+        return (
+            f'{_render_inline(main_p.strip(), md_dir)}<span class="th-sub">'
+            f"{_render_inline(sub_p.strip(), md_dir)}</span>",
+            is_win,
+        )
+    hm = _HDR_SUB_RE.match(plain_unbold)
+    if hm:
+        return (
+            f'{_render_inline(hm.group(1).strip(), md_dir)}<span class="th-sub">'
+            f"{_render_inline(hm.group(2).strip(), md_dir)}</span>",
+            is_win,
+        )
+    return _render_inline(plain_unbold, md_dir), is_win
+
+
+def _render_scorecard_cell(
+    raw_cell: str,
+    col_idx: int,
+    is_win_col: bool,
+    is_target_col: bool,
+    md_dir: Path,
+) -> str:
+    """Render a single ``<td>`` inside a ``Target-Based Scorecard`` table.
+
+    Args:
+        raw_cell (str): Raw Markdown table cell text.
+        col_idx (int): Zero-based column index.
+        is_win_col (bool): Whether this column is highlighted as the winning arm.
+        is_target_col (bool): Whether this column is the ``Target Goal`` column.
+        md_dir (Path): Source Markdown directory.
+
+    Returns:
+        str: Complete ``<td class="...">...</td>`` HTML fragment.
+    """
+    if col_idx == 0:
+        return f'<td class="td-metric">{_render_inline(raw_cell, md_dir)}</td>'
+
+    m = _SC_CELL_RE.match(raw_cell.strip())
+    if m:
+        kind = m.group(1).upper()
+        dir_code = (m.group(2) or "").upper()
+        val_raw = m.group(3).strip()
+        sub_raw = m.group(4).strip()
+        dir_svg = _DIR_SVGS.get(dir_code, "")
+        val_html = html.escape(val_raw.strip("`"))
+        sub_html = _render_inline(sub_raw, md_dir) if sub_raw else ""
+
+        if kind in ("TARGET", "TGT"):
+            sub_span = f'<span class="tgt-dir">{sub_html}</span>' if sub_html else ""
+            return (
+                f'<td class="td-target"><div class="tgt-box">'
+                f'<span class="tgt-band">{dir_svg}<span>{val_html}</span></span>'
+                f"{sub_span}</div></td>"
+            )
+
+        state = (
+            "pass"
+            if kind in ("GREEN", "PASS")
+            else ("drift" if kind in ("YELLOW", "DRIFT") else "fail")
+        )
+        td_cls = "td-win" if (is_win_col and state == "pass") else f"td-{state}"
+        v_svg = _VERDICT_SVGS[state]
+        d_span = f'<span class="d-wrap">{dir_svg}</span>' if dir_svg else ""
+        arr_nw = '<span class="arr-nw">-&gt;</span>'
+        sub_safe = sub_html.replace("-&gt;", arr_nw) if sub_html else ""
+        s_span = f'<span class="sc-sub">{sub_safe}</span>' if sub_safe else ""
+        return (
+            f'<td class="{td_cls}"><div class="sc-cell">'
+            f'<span class="sc-pill sc-pill-{state}">{v_svg}<span>{val_html}</span>{d_span}</span>'
+            f"{s_span}</div></td>"
+        )
+
+    if is_target_col:
+        return f'<td class="td-target">{_render_inline(raw_cell, md_dir)}</td>'
+    if is_win_col:
+        return f'<td class="td-win">{_render_inline(raw_cell, md_dir)}</td>'
+    return f'<td class="td-p">{_render_inline(raw_cell, md_dir)}</td>'
+
+
+def _scorecard_legend_html(title: str, subtitle: str) -> str:
+    """Build the standardized ``Target-Based Scorecard`` top legend bar.
+
+    Args:
+        title (str): Short scorecard title (e.g., ``'Target-Based Scorecard'``).
+        subtitle (str): Compact explanatory subtitle.
+
+    Returns:
+        str: HTML string for ``<div class="sc-legend">...</div>``.
+    """
+    return (
+        '<div class="sc-legend">'
+        f"<span><strong>{html.escape(title)}</strong> &middot; {html.escape(subtitle)}</span>"
+        '<span class="sc-legend-items">'
+        f'<span class="sc-key">{_SVG_ICO_PASS}<span>Target Met</span></span>'
+        f'<span class="sc-key">{_SVG_ICO_DRIFT}<span>Partial / Drift</span></span>'
+        f'<span class="sc-key">{_SVG_ICO_FAIL}<span>Defect / Regression</span></span>'
+        "</span></div>"
+    )
+
+
+def _split_md_table_row(line: str) -> list[str]:
+    """Split a Markdown pipe-table row on unescaped ``|`` outside backtick code spans.
+
+    Args:
+        line (str): Raw Markdown table row line.
+
+    Returns:
+        list[str]: Extracted cell strings with ``\\|`` unescaped to ``|``.
+    """
+    s = line.strip()
+    if s.startswith("|"):
+        s = s[1:]
+    if s.endswith("|") and not s.endswith(r"\|"):
+        s = s[:-1]
+    cells: list[str] = []
+    buf: list[str] = []
+    in_ticks = False
+    i = 0
+    n = len(s)
+    while i < n:
+        ch = s[i]
+        if ch == "\\" and i + 1 < n and s[i + 1] == "|":
+            buf.append("|")
+            i += 2
+            continue
+        if ch == "`":
+            in_ticks = not in_ticks
+            buf.append(ch)
+            i += 1
+            continue
+        if ch == "|" and not in_ticks:
+            cells.append("".join(buf).strip())
+            buf = []
+            i += 1
+            continue
+        buf.append(ch)
+        i += 1
+    cells.append("".join(buf).strip())
+    return cells
+
+
+def _render_verdict_pill_cell(raw_cell: str, md_dir: Path) -> str:
+    """Render a Falsification Ledger or Step 0 Route ``Verdict`` cell with SVG pill.
+
+    Args:
+        raw_cell (str): Raw Markdown cell from a ``Verdict`` column.
+        md_dir (Path): Source Markdown directory.
+
+    Returns:
+        str: Styled ``<td class="...">...</td>`` with verdict icon and wrapping badge.
+    """
+    plain = re.sub(r"[*`]+", "", raw_cell).strip()
+    up = plain.upper()
+    cleaned_lbl = re.sub(r"^(?:GREEN|AMBER|YELLOW|RED)\s*[·•:\-]\s*", "", plain, flags=re.I).strip()
+    if any(k in up for k in ("GREEN", "REFUTED", "CONFIRMED", "READY_PR", "VERIFIED", "PASS")) and "AMBER" not in up:
+        state = "pass"
+    elif any(k in up for k in ("RED", "REJECT", "FAIL", "SKIP", "CRITICAL", "SCOPE LIMIT")):
+        state = "fail"
+    else:
+        state = "drift"
+    v_svg = _VERDICT_SVGS[state]
+    if len(cleaned_lbl) <= 44:
+        lbl_html = html.escape(cleaned_lbl).replace(
+            "-&gt;", '<span class="arr-nw">-&gt;</span>'
+        )
+        return (
+            f'<td class="td-{state}"><div class="sc-cell">'
+            f'<span class="sc-pill sc-pill-{state} sc-pill-wrap">{v_svg}<span>{lbl_html}</span></span>'
+            "</div></td>"
+        )
+    return f'<td class="td-{state}">{_render_inline(raw_cell, md_dir)}</td>'
+
+
+def _compute_scorecard_widths(ncols: int, has_target_col: bool) -> list[float]:
+    """Compute balanced column width percentages for an ``ncols`` scorecard table.
+
+    Args:
+        ncols (int): Number of columns in the scorecard table.
+        has_target_col (bool): Whether column 1 is an explicit ``Target Goal`` column.
+
+    Returns:
+        list[float]: List of ``ncols`` percentage widths summing to ``~100.0``.
+    """
+    if ncols <= 3:
+        return [28.0, 20.0, 52.0][:ncols]
+    if has_target_col:
+        metric_w = 18.0 if ncols <= 6 else (16.6 if ncols <= 8 else 15.0)
+        tgt_w = 14.0 if ncols <= 6 else (12.4 if ncols <= 8 else 11.2)
+        rem = 100.0 - metric_w - tgt_w
+        each = round(rem / max(1, ncols - 2), 2)
+        return [metric_w, tgt_w] + [each] * (ncols - 2)
+    metric_w = 20.0 if ncols <= 6 else 16.0
+    each = round((100.0 - metric_w) / max(1, ncols - 1), 2)
+    return [metric_w] + [each] * (ncols - 1)
+
+
 def _render_table(lines: list[str], md_dir: Path) -> str:
-    """Convert a Markdown pipe table into a fixed-layout print table.
+    """Convert a Markdown pipe table into a Target-Based Scorecard or framed table.
 
     Args:
         lines (list[str]): Consecutive Markdown table lines.
         md_dir (Path): Directory of the source Markdown file.
 
     Returns:
-        str: Rendered ``<table>...</table>`` HTML string.
+        str: Rendered HTML card wrapping ``<table>...</table>``.
     """
-    rows = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in lines]
+    rows = [_split_md_table_row(ln) for ln in lines]
     headers = rows[0]
     body_rows = rows[2:]
     ncols = max(1, len(headers))
-    first_hdr = headers[0].lower() if headers else ""
-    if ncols == 3 and "term" in first_hdr:
-        widths = [22.0, 44.0, 34.0]
-    elif ncols == 4 and ("dimension" in first_hdr or "role" in first_hdr):
-        widths = [18.0, 28.0, 30.0, 24.0]
-    elif ncols == 3 and ("attack" in first_hdr or "objection" in first_hdr or "hypothesis" in first_hdr):
-        widths = [28.0, 17.0, 55.0]
+    hdrs_low = [h.lower() for h in headers]
+    first_hdr = hdrs_low[0] if hdrs_low else ""
+
+    has_explicit_sc = any(
+        _SC_CELL_RE.match(cell.strip()) is not None
+        for r in body_rows
+        for cell in r[:ncols]
+    ) or any("target" in h for h in hdrs_low[1:3])
+
+    # 1. Explicit Target-Based Scorecard Table
+    if has_explicit_sc:
+        has_tgt_col = ncols >= 3 and "target" in hdrs_low[1]
+        widths = _compute_scorecard_widths(ncols, has_tgt_col)
+        cols_html = "".join(f'<col style="width:{w}%;"/>' for w in widths)
+        th_parts: list[str] = []
+        win_cols: list[bool] = []
+        for idx, h in enumerate(headers):
+            h_html, is_win = _split_scorecard_header(h, md_dir)
+            if idx == 0:
+                is_win = False
+            win_cols.append(is_win)
+            cls_attr = ' class="th-final"' if is_win else ""
+            th_parts.append(f"<th{cls_attr}>{h_html}</th>")
+        tr_parts: list[str] = []
+        for row in body_rows:
+            padded = row + [""] * max(0, ncols - len(row))
+            tds = "".join(
+                _render_scorecard_cell(
+                    c,
+                    c_idx,
+                    win_cols[c_idx],
+                    has_tgt_col and c_idx == 1,
+                    md_dir,
+                )
+                for c_idx, c in enumerate(padded[:ncols])
+            )
+            tr_parts.append(f"<tr>{tds}</tr>")
+        legend = _scorecard_legend_html(
+            "Target-Based Scorecard",
+            "Arrows indicate direction vs. baseline",
+        )
+        legend_tr = f'<tr><th colspan="{ncols}" class="th-legend">{legend}</th></tr>'
+        wrap_cls = "sc-wrap sc-compact" if len(body_rows) <= 8 else "sc-wrap"
+        return (
+            f'<div class="{wrap_cls}"><table class="scorecard">'
+            f"<colgroup>{cols_html}</colgroup><thead>{legend_tr}<tr>{''.join(th_parts)}</tr></thead>"
+            f"<tbody>{''.join(tr_parts)}</tbody></table></div>"
+        )
+
+    # 2. Falsification Ledger / Route Verdict Scorecard (3 or 4 columns with a Verdict column)
+    verdict_col = next(
+        (idx for idx, h in enumerate(hdrs_low) if "verdict" in h),
+        -1,
+    )
+    if verdict_col != -1 and ncols in (3, 4):
+        if ncols == 3 and verdict_col == 0:
+            widths = [24.0, 37.0, 39.0]
+        elif ncols == 3:
+            widths = [26.5, 22.5, 51.0]
+        else:
+            widths = [7.5, 24.5, 21.5, 46.5]
+        cols_html = "".join(f'<col style="width:{w}%;"/>' for w in widths)
+        ths = "".join(
+            f"<th>{_split_scorecard_header(h, md_dir)[0]}</th>" for h in headers
+        )
+        trs_v: list[str] = []
+        for row in body_rows:
+            padded = row + [""] * max(0, ncols - len(row))
+            row_tds: list[str] = []
+            for c_idx, c in enumerate(padded[:ncols]):
+                if c_idx == verdict_col:
+                    row_tds.append(_render_verdict_pill_cell(c, md_dir))
+                elif c_idx == 0:
+                    row_tds.append(f'<td class="td-metric">{_render_inline(c, md_dir)}</td>')
+                else:
+                    row_tds.append(f"<td>{_render_inline(c, md_dir)}</td>")
+            trs_v.append(f"<tr>{''.join(row_tds)}</tr>")
+        legend = _scorecard_legend_html(
+            "Target-Based Scorecard",
+            "Empirical verification & falsification status",
+        )
+        legend_tr = f'<tr><th colspan="{ncols}" class="th-legend">{legend}</th></tr>'
+        wrap_v = "sc-wrap sc-compact" if len(body_rows) <= 7 else "sc-wrap"
+        return (
+            f'<div class="{wrap_v}"><table class="scorecard">'
+            f"<colgroup>{cols_html}</colgroup><thead>{legend_tr}<tr>{ths}</tr></thead>"
+            f"<tbody>{''.join(trs_v)}</tbody></table></div>"
+        )
+
+    # 3. 4-Column Before -> After Systems Transformation Table
+    is_before_after = ncols == 4 and (
+        any(
+            k in hdrs_low[1]
+            for k in (
+                "folklore",
+                "bloated",
+                "status quo",
+                "unsteered",
+                "single-layer",
+                "uncompacted",
+                "wild input",
+                "unhardened",
+                "unsealed",
+                "v3 historical",
+                "control",
+                "vulnerable",
+                "hype-driven",
+                "unranked",
+                "naive",
+                "before",
+            )
+        )
+        and any(
+            k in hdrs_low[2]
+            for k in (
+                "lex",
+                "second-order",
+                "orthogonal",
+                "code-gate",
+                "arm d",
+                "hardened",
+                "sealed",
+                "v4 ",
+                "dual-audience",
+                "ranked",
+                "after",
+            )
+        )
+    )
+    if is_before_after:
+        widths = [17.0, 27.5, 29.5, 26.0]
+        cols_html = "".join(f'<col style="width:{w}%;"/>' for w in widths)
+        second_is_fail = any(k in hdrs_low[2] for k in ("second-order", "over-constraint"))
+        h0 = _split_scorecard_header(headers[0], md_dir)[0]
+        h1 = f"{_SVG_ICO_FAIL} {_split_scorecard_header(headers[1], md_dir)[0]}"
+        h2_ico = _SVG_ICO_FAIL if second_is_fail else _SVG_ICO_PASS
+        h2_cls = "th-before" if second_is_fail else "th-after"
+        td2_cls = "td-ba-before" if second_is_fail else "td-ba-after"
+        h2 = f"{h2_ico} {_split_scorecard_header(headers[2], md_dir)[0]}"
+        h3 = _split_scorecard_header(headers[3], md_dir)[0]
+        th_row = (
+            f"<th>{h0}</th>"
+            f'<th class="th-before">{h1}</th>'
+            f'<th class="{h2_cls}">{h2}</th>'
+            f'<th class="th-final">{h3}</th>'
+        )
+        trs_ba: list[str] = []
+        for row in body_rows:
+            p = row + [""] * max(0, 4 - len(row))
+            trs_ba.append(
+                "<tr>"
+                f'<td class="td-metric">{_render_inline(p[0], md_dir)}</td>'
+                f'<td class="td-ba-before">{_render_inline(p[1], md_dir)}</td>'
+                f'<td class="{td2_cls}">{_render_inline(p[2], md_dir)}</td>'
+                f'<td class="td-ba-impact">{_render_inline(p[3], md_dir)}</td>'
+                "</tr>"
+            )
+        wrap_ba = "sc-wrap sc-compact" if len(body_rows) <= 10 else "sc-wrap"
+        return (
+            f'<div class="{wrap_ba}"><table class="scorecard">'
+            f"<colgroup>{cols_html}</colgroup><thead><tr>{th_row}</tr></thead>"
+            f"<tbody>{''.join(trs_ba)}</tbody></table></div>"
+        )
+
+    # 4. Clean Framed Reference / Vocabulary / Syllabus Table
+    if ncols == 3 and ("term" in first_hdr or "formula" in first_hdr or "quarter" in first_hdr):
+        widths = [22.0, 42.0, 36.0]
+    elif ncols == 4 and ("week" in first_hdr or "ordinal" in first_hdr or "stage" in first_hdr):
+        widths = [14.0, 26.0, 34.0, 26.0]
+    elif ncols == 6 and "slot" in first_hdr:
+        widths = [7.0, 10.0, 21.0, 20.0, 24.0, 18.0]
     else:
         widths = [round(100.0 / ncols, 2)] * ncols
     cols = "".join(f'<col style="width:{w}%;"/>' for w in widths)
@@ -466,17 +932,21 @@ def _render_table(lines: list[str], md_dir: Path) -> str:
         padded = row + [""] * max(0, ncols - len(row))
         tds = "".join(f"<td>{_render_inline(c, md_dir)}</td>" for c in padded[:ncols])
         trs.append(f"<tr>{tds}</tr>")
-    return f"<table><colgroup>{cols}</colgroup><thead><tr>{ths}</tr></thead><tbody>{''.join(trs)}</tbody></table>"
+    tbl_cls = "tbl-wrap sc-compact" if len(body_rows) <= 10 else "tbl-wrap"
+    return (
+        f'<div class="{tbl_cls}"><table><colgroup>{cols}</colgroup>'
+        f"<thead><tr>{ths}</tr></thead><tbody>{''.join(trs)}</tbody></table></div>"
+    )
 
 
 def _render_mermaid_card(code_lines: list[str]) -> str:
-    """Render a Mermaid flowchart block into a clean print diagram card.
+    """Render a Mermaid flowchart block into a deduplicated causal architecture grid.
 
     Args:
         code_lines (list[str]): Lines inside a `` ```mermaid `` block.
 
     Returns:
-        str: Styled HTML flow card replacing raw Mermaid source syntax.
+        str: Styled HTML flow card where every node ID renders once in causal order.
     """
     raw = "\n".join(code_lines)
     labels: dict[str, str] = {}
@@ -484,26 +954,55 @@ def _render_mermaid_card(code_lines: list[str]) -> str:
         labels[node_id] = lbl.strip()
     for node_id, lbl in _MERMAID_QUOTED_RE.findall(raw):
         labels[node_id] = lbl.strip()
-    steps: list[str] = []
+    ordered_ids: list[str] = []
+    outgoing: dict[str, list[tuple[str, str]]] = {}
+
+    def _touch(nid: str) -> None:
+        """Record ``nid`` once in first-appearance traversal order.
+
+        Args:
+            nid (str): Mermaid node identifier.
+        """
+        if nid not in ordered_ids:
+            ordered_ids.append(nid)
+
     for ln in code_lines:
         skeleton = _MERMAID_STRIP_DEF_RE.sub(r"\1", ln)
         for src_id, edge_lbl, dst_id in _MERMAID_EDGE_RE.findall(skeleton):
-            s_txt = html.escape(labels.get(src_id, src_id))
-            d_txt = html.escape(labels.get(dst_id, dst_id))
-            el = (edge_lbl or "").strip()
-            arr = f"--({html.escape(el)})--&gt;" if el else "-&gt;"
-            steps.append(
-                f'<div class="flow-step"><span class="flow-node">{s_txt}</span>'
-                f'<span class="flow-arr">{arr}</span>'
-                f'<span class="flow-node">{d_txt}</span></div>'
-            )
-    if not steps:
+            _touch(src_id)
+            _touch(dst_id)
+            outgoing.setdefault(src_id, []).append(((edge_lbl or "").strip(), dst_id))
+
+    if not ordered_ids:
         escaped = html.escape(raw)
         return f'<div class="code-box"><div class="code-hdr">ARCHITECTURE DIAGRAM</div><pre><code>{escaped}</code></pre></div>'
+
+    cards: list[str] = []
+    for idx_n, nid in enumerate(ordered_ids, start=1):
+        full_lbl = html.escape(labels.get(nid, nid)).replace(
+            "-&gt;", '<span class="arr-nw">-&gt;</span>'
+        )
+        outs = outgoing.get(nid, [])
+        next_parts: list[str] = []
+        for el, dst in outs:
+            dst_raw = labels.get(dst, dst)
+            dst_short = dst_raw.split(":", 1)[0].strip()
+            tag = f"({el}) {dst_short}" if el else dst_short
+            next_parts.append(html.escape(tag))
+        next_html = (
+            f'<div class="flow-next"><span class="arr-nw">-&gt;</span> '
+            f'{" &middot; ".join(next_parts)}</div>'
+            if next_parts
+            else ""
+        )
+        cards.append(
+            f'<div class="flow-stage"><div class="flow-node-lbl">'
+            f'<span class="flow-idx">{idx_n}</span><span>{full_lbl}</span></div>'
+            f"{next_html}</div>"
+        )
     return (
         '<div class="flow-card"><div class="flow-title">System Architecture &amp; Causal Flow</div>'
-        + "".join(steps)
-        + "</div>"
+        f'<div class="flow-grid">{"".join(cards)}</div></div>'
     )
 
 
@@ -647,8 +1146,8 @@ def textbook_markdown_to_html(md_text: str, md_dir: Path) -> str:
                     '<div class="hero-kicker">Computer Science, AI Systems &amp; Agent Curriculum · Typeset in Palimpsest</div>'
                     f"<h1>{title_html}</h1>"
                     '<div class="hero-meta"><strong>Author:</strong> Steven Michalove · '
-                    '<strong>Copyright:</strong> &copy; 2026 Hakloud.art · '
-                    '<strong>Edition:</strong> Complete 6-Part, 16-Chapter Galley · '
+                    '<strong>Copyright:</strong> &copy; 2026&ndash;2027 Hakloud.art · '
+                    '<strong>Edition:</strong> 2027 Complete 6-Part, 16-Chapter Edition · '
                     '<strong>License:</strong> MIT</div></div>'
                 )
             else:
@@ -707,17 +1206,20 @@ def textbook_markdown_to_html(md_text: str, md_dir: Path) -> str:
             in_brief_toc = False
             out.append(f"<ul{ul_cls}>{''.join(u_items)}</ul>")
             continue
-        if _OL_RE.match(stripped):
+        ol_first = _OL_RE.match(stripped)
+        if ol_first:
+            start_num = int(ol_first.group(1))
             o_items: list[str] = []
             while i < len(lines):
                 om = _OL_RE.match(lines[i].strip())
                 if not om:
                     break
-                o_items.append(f"<li>{_render_inline(om.group(1), md_dir)}</li>")
+                o_items.append(f"<li>{_render_inline(om.group(2), md_dir)}</li>")
                 i += 1
             is_refs = bool(out and "Chapter References</h2>" in out[-2:])
             cls_attr = ' class="refs"' if is_refs else ""
-            out.append(f"<ol{cls_attr}>{''.join(o_items)}</ol>")
+            start_attr = f' start="{start_num}"' if start_num != 1 else ""
+            out.append(f"<ol{cls_attr}{start_attr}>{''.join(o_items)}</ol>")
             continue
         p_lines: list[str] = []
         while i < len(lines):
@@ -857,6 +1359,55 @@ def _stamp_footers_and_audit_g7(
 
     totals = _extract_chapter_section_totals(md_text)
     doc = pymupdf.open(str(pdf_path))
+    raw_pages = len(doc)
+    sig_rem = raw_pages % 4
+    sig_pad = (4 - sig_rem) % 4
+    if sig_pad > 0 and raw_pages >= 4:
+        base_rect = doc[0].rect
+        for pad_i in range(sig_pad):
+            np = doc.new_page(width=base_rect.width, height=base_rect.height)
+            p_num = raw_pages + pad_i + 1
+            is_odd_np = (p_num % 2) == 1
+            lx = 56.16 if is_odd_np else 40.32
+            rx = base_rect.width - (40.32 if is_odd_np else 56.16)
+            title_s = (
+                "Print Galley Colophon & Reader's Bench Notes"
+                if pad_i == 0
+                else "Reader's Bench Notes"
+            )
+            np.insert_text(
+                pymupdf.Point(lx, 62.0),
+                title_s,
+                fontname="tibo",
+                fontsize=11.5,
+                color=(0.06, 0.09, 0.16),
+            )
+            if pad_i == 0:
+                col_lines = [
+                    "Edition: 2027 Complete 6-Part, 16-Chapter Print & Digital Galley · Copyright © 2026–2027 Hakloud.art (MIT)",
+                    f"Typography & Press Geometry: Typeset in Palimpsest & Georgia · US Letter (8.5 x 11.0 in) · Duplex Gutter 0.78 in / 0.56 in",
+                    f"Signature Imposition: {raw_pages + sig_pad} pages ({(raw_pages + sig_pad) // 4} x 4-page duplex leaves; multiple-of-4 press signature)",
+                ]
+                for c_idx, c_ln in enumerate(col_lines):
+                    np.insert_text(
+                        pymupdf.Point(lx, 80.0 + c_idx * 13.0),
+                        c_ln,
+                        fontname="tiro",
+                        fontsize=8.2,
+                        color=(0.28, 0.33, 0.41),
+                    )
+                y_start = 132.0
+            else:
+                y_start = 88.0
+            y_cur = y_start
+            while y_cur <= base_rect.height - 62.0:
+                np.draw_line(
+                    pymupdf.Point(lx, y_cur),
+                    pymupdf.Point(rx, y_cur),
+                    color=(0.86, 0.89, 0.92),
+                    width=0.4,
+                )
+                y_cur += 22.0
     total_pages = len(doc)
     embedded_fonts: set[str] = set()
     type3_cff_xrefs: set[int] = set()
@@ -930,14 +1481,18 @@ def _stamp_footers_and_audit_g7(
                 elif h_txt.startswith("Chapter References"):
                     active_section = f"References ({ch_tot} sections total)"
                 elif active_ch_key == "BM" and bm_m:
-                    active_section = f"Sec. BM.{bm_m.group(1)} ( of 5 total)".replace(
-                        "( of", f"({bm_m.group(1)} of"
-                    )
+                    active_section = f"Sec. BM.{bm_m.group(1)} ({bm_m.group(1)} of 4 total)"
+
+        if idx >= raw_pages:
+            active_chapter = "Colophon & Bench Notes"
+            active_section = "4-Page Signature Leaf"
 
         if idx >= 1:
             rect = page.rect
-            left_x = 46.8
-            right_edge = rect.width - 46.8
+            page_num = idx + 1
+            is_recto = (page_num % 2) == 1
+            left_x = 56.16 if is_recto else 40.32
+            right_edge = rect.width - (40.32 if is_recto else 56.16)
             y_base = rect.height - 23.0
             rule_y = y_base - 9.5
             page.draw_line(
@@ -946,20 +1501,25 @@ def _stamp_footers_and_audit_g7(
                 color=(0.80, 0.84, 0.88),
                 width=0.45,
             )
-            left_txt = (
+            copy_txt = (
                 "Finding the Signal in the Weights · Typeset in Palimpsest · "
-                "Copyright © 2026 Hakloud.art (MIT)"
+                "Copyright © 2026–2027 Hakloud.art (MIT)"
             )
             coord = (
                 f"{active_chapter} · {active_section}"
                 if active_section
                 else active_chapter
             )
-            right_txt = f"{coord}  |  Page {idx + 1} of {total_pages}"
+            slate = (0.36, 0.42, 0.49)
+            if is_recto:
+                left_txt = copy_txt
+                right_txt = f"{coord}  |  Page {page_num} of {total_pages}"
+            else:
+                left_txt = f"Page {page_num} of {total_pages}  |  {coord}"
+                right_txt = copy_txt
             right_w = float(
                 pymupdf.get_text_length(right_txt, fontname="tiro", fontsize=7.3)
             )
-            slate = (0.36, 0.42, 0.49)
             page.insert_text(
                 pymupdf.Point(left_x, y_base),
                 left_txt,
@@ -968,7 +1528,7 @@ def _stamp_footers_and_audit_g7(
                 color=slate,
             )
             page.insert_text(
-                pymupdf.Point(max(left_x + 250.0, right_edge - right_w), y_base),
+                pymupdf.Point(max(left_x + 180.0, right_edge - right_w), y_base),
                 right_txt,
                 fontname="tiro",
                 fontsize=7.3,
@@ -1041,7 +1601,7 @@ def compile_textbook_pdf(md_path: Path, pdf_path: Path) -> dict[str, object]:
     body_html = textbook_markdown_to_html(md_text, md_path.parent)
     doc = (
         '<!doctype html><html><head><meta charset="utf-8"/>'
-        '<title>Finding the Signal in the Weights — Typeset in Palimpsest — Copyright © 2026 Hakloud.art</title>'
+        '<title>Finding the Signal in the Weights — Typeset in Palimpsest — Copyright © 2026–2027 Hakloud.art</title>'
         f"<style>{css_text}</style></head>"
         f"<body>{body_html}</body></html>"
     )

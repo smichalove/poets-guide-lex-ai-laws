@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
@@ -62,11 +62,11 @@ Every repository in the `127`-repo clean V4 cohort (`0.14 <= word_retention <= 0
 
 ### Pooled Three-Regime Outcomes (`127` Clean Repos · Repo-Level Wilcoxon & `PCG64` 95% CIs)
 
-| V4 Regime | Trials (`NVML`) | Repos | `eval_tokens` (`Ctrl -> LEX`) | Pure Prefill TTFT (`ms`) | NVML Prefill J (`Ctrl -> LEX`) | NVML Total J ± SD (`Ctrl -> LEX`) | `J / out_tok` (`Ctrl -> LEX`) | Repo Win Rate (`Wilcoxon p`, 95% CI) |
+| V4 Regime // `127` Clean Repos | Trials // `NVML` | Repos // `N` | `eval_tokens` // `Ctrl -> LEX` | Pure Prefill TTFT // `ms` (`Ctrl -> LEX`) | NVML Prefill J // `Ctrl -> LEX` | NVML Total J ± SD // `Ctrl -> LEX` | `J / out_tok` // `Ctrl -> LEX` | `[WIN]` Repo Win Rate // Wilcoxon `p` · `95%` CI |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`prefill_only`** | `4,550` (`3,590`) | `127` | `1.0 -> 1.0` (`0.0%`) | `2,918 -> 1,133` (**`-61.2%`**) | `319.3 -> 101.7` (**`-68.2%`**) | `449.7 ± 404.1 -> 207.0 ± 142.9` (**`-54.0%`**) | `449.7 -> 207.0` (**`-54.0%`**) | **`122/127` (`96.1%`)** · **`p = 3.84e-22`** `[-36.2%, -28.1%]` |
-| **`cold`** (full) | `4,520` (`3,580`) | `126` | `100.1 -> 97.3` (`-2.8%`) | `1,420 -> 624` (**`-56.1%`**) | `231.0 -> 86.2` (**`-62.7%`**) | `691.9 ± 584.7 -> 492.6 ± 341.8` (**`-28.9%`**) | `9.715 -> 5.814` (**`-40.2%`**) | **`112/126` (`88.9%`)** · **`p = 6.57e-15`** `[-21.3%, -11.4%]` |
-| **`warm_prefix`** | `4,520` (`3,580`) | `126` | `84.4 -> 84.9` (`+0.6%`) | `282 -> 462` | `33.2 -> 65.5` | `373.6 ± 252.7 -> 391.2 ± 270.4` (`+4.7%`) | `4.901 -> 5.251` (`+7.1%`) | `67/126` (`53.2%`) · `p = 0.764` *(J/tok `p = 0.252` null)* |
+| **`prefill_only`** | `4,550` (`3,590`) | `127` | `[GREEN:LK 1.0 -> 1.0]` `0.0%` pinned | `[GREEN:DN -61.2%]` `2,918 -> 1,133` | `[GREEN:DN -68.2%]` `319.3 -> 101.7` | `[GREEN:DN -54.0%]` `449.7 ± 404.1 -> 207.0 ± 142.9` | `[GREEN:DN -54.0%]` `449.7 -> 207.0` | `[GREEN:UP 96.1%]` `122/127` · **`p = 3.84e-22`** `[-36.2%, -28.1%]` |
+| **`cold`** (full) | `4,520` (`3,580`) | `126` | `[GREEN:BD -2.8%]` `100.1 -> 97.3` | `[GREEN:DN -56.1%]` `1,420 -> 624` | `[GREEN:DN -62.7%]` `231.0 -> 86.2` | `[GREEN:DN -28.9%]` `691.9 ± 584.7 -> 492.6 ± 341.8` | `[GREEN:DN -40.2%]` `9.715 -> 5.814` | `[GREEN:UP 88.9%]` `112/126` · **`p = 6.57e-15`** `[-21.3%, -11.4%]` |
+| **`warm_prefix`** | `4,520` (`3,580`) | `126` | `[GREEN:BD +0.6%]` `84.4 -> 84.9` | `[YELLOW:BD jitter]` `282 -> 462` | `[YELLOW:BD jitter]` `33.2 -> 65.5` | `[YELLOW:BD +4.7%]` `373.6 ± 252.7 -> 391.2 ± 270.4` | `[YELLOW:BD +7.1%]` `4.901 -> 5.251` | `[YELLOW:BD p=0.764]` `67/126` (`53.2%`) · `J/tok p = 0.252` null |
 
 ### Regime 1 — `prefill_only` (`1 -> 1` Token Isolation)
 Setting `num_predict = 1` pins `eval_tokens = 1.0 -> 1.0` (`0.0%` delta) across both arms. Zero output-length variation can leak into the power integral. Under this strict lock:
@@ -97,14 +97,14 @@ Now look at the third row in **Figure 3** and the table above. When Turn 2 reuse
 
 Compare **Panel A** (`gemma4:26b`, `9,640` NVML trials) and **Panel B** (`gemma4:31b`, `1,110` NVML trials on `32 GB Datacenter CUDA (HBM2)`) in **Figure 3**:
 
-| Model & Architecture | Regime | NVML Trials (`Repos`) | `eval_tokens` (`Ctrl -> LEX`) | Pure Prefill TTFT (`ms`) | NVML Prefill J (`Ctrl -> LEX`) | NVML Total J ± SD (`Ctrl -> LEX`) | `J / out_tok` (`Ctrl -> LEX`) |
+| Model & Architecture // Active Weights | Regime // Cache Mode | NVML Trials // `Repos` | `eval_tokens` // `Ctrl -> LEX` | Pure Prefill TTFT // `ms` (`Ctrl -> LEX`) | NVML Prefill J // `Ctrl -> LEX` | `[WIN]` NVML Total J ± SD // `Ctrl -> LEX` | `J / out_tok` // `Ctrl -> LEX` |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `gemma4:26b` (Sparse MoE) | `prefill_only` | `3,220` (`127`) | `1.0 -> 1.0` | `2,421 -> 977` (**`-59.6%`**) | `236.9 -> 83.8` (**`-64.6%`**) | `354.1 ± 269.2 -> 178.7 ± 104.0` (**`-49.5%`**) | `354.1 -> 178.7` (**`-49.5%`**) |
-| `gemma4:26b` (Sparse MoE) | `cold` | `3,210` (`126`) | `99.2 -> 96.5` (`-2.7%`) | `903 -> 444` (**`-50.8%`**) | `135.9 -> 59.3` (**`-56.4%`**) | `526.1 ± 297.6 -> 401.6 ± 195.9` (**`-23.7%`**) | `8.472 -> 4.961` (**`-41.4%`**) |
-| `gemma4:26b` (Sparse MoE) | `warm_prefix` | `3,210` (`126`) | `82.4 -> 83.5` (`+1.3%`) | `287 -> 441` | `32.8 -> 57.5` | `312.1 ± 166.9 -> 324.9 ± 174.5` (`+4.1%`) | `4.456 -> 4.661` (`+4.6%`) |
-| `gemma4:31b` (Dense, HBM2) | `prefill_only` | `370` (`37`) | `1.0 -> 1.0` | `8,217 -> 2,800` (**`-65.9%`**) | `1,036.2 -> 257.5` (**`-75.2%`**) | `1,281.6 ± 427.1 -> 453.7 ± 190.9` (**`-64.6%`**) | `1,281.6 -> 453.7` (**`-64.6%`**) |
-| `gemma4:31b` (Dense, HBM2) | `cold` | `370` (`37`) | `110.7 -> 105.9` (`-4.3%`) | `7,052 -> 2,582` (**`-63.4%`**) | `1,056.8 -> 319.4` (**`-69.8%`**) | `2,129.7 ± 484.1 -> 1,282.0 ± 320.0` (**`-39.8%`**) | `20.499 -> 13.214` (**`-35.5%`**) |
-| `gemma4:31b` (Dense, HBM2) | `warm_prefix` | `370` (`37`) | `105.5 -> 100.6` (`-4.6%`) | `226 -> 691` | `36.6 -> 134.9` | `907.3 ± 242.2 -> 967.1 ± 271.8` (`+6.6%`) | `8.764 -> 10.368` (`+18.3%`) |
+| `gemma4:26b` (Sparse MoE) | `prefill_only` | `3,220` (`127`) | `[GREEN:LK 1.0 -> 1.0]` | `[GREEN:DN -59.6%]` `2,421 -> 977` | `[GREEN:DN -64.6%]` `236.9 -> 83.8` | `[GREEN:DN -49.5%]` `354.1 ± 269.2 -> 178.7 ± 104.0` | `[GREEN:DN -49.5%]` `354.1 -> 178.7` |
+| `gemma4:26b` (Sparse MoE) | `cold` | `3,210` (`126`) | `[GREEN:BD -2.7%]` `99.2 -> 96.5` | `[GREEN:DN -50.8%]` `903 -> 444` | `[GREEN:DN -56.4%]` `135.9 -> 59.3` | `[GREEN:DN -23.7%]` `526.1 ± 297.6 -> 401.6 ± 195.9` | `[GREEN:DN -41.4%]` `8.472 -> 4.961` |
+| `gemma4:26b` (Sparse MoE) | `warm_prefix` | `3,210` (`126`) | `[GREEN:BD +1.3%]` `82.4 -> 83.5` | `[YELLOW:BD jitter]` `287 -> 441` | `[YELLOW:BD jitter]` `32.8 -> 57.5` | `[YELLOW:BD +4.1%]` `312.1 ± 166.9 -> 324.9 ± 174.5` | `[YELLOW:BD +4.6%]` `4.456 -> 4.661` |
+| `gemma4:31b` (Dense, HBM2) | `prefill_only` | `370` (`37`) | `[GREEN:LK 1.0 -> 1.0]` | `[GREEN:DN -65.9%]` `8,217 -> 2,800` | `[GREEN:DN -75.2%]` `1,036.2 -> 257.5` | `[GREEN:DN -64.6%]` `1,281.6 ± 427.1 -> 453.7 ± 190.9` | `[GREEN:DN -64.6%]` `1,281.6 -> 453.7` |
+| `gemma4:31b` (Dense, HBM2) | `cold` | `370` (`37`) | `[GREEN:BD -4.3%]` `110.7 -> 105.9` | `[GREEN:DN -63.4%]` `7,052 -> 2,582` | `[GREEN:DN -69.8%]` `1,056.8 -> 319.4` | `[GREEN:DN -39.8%]` `2,129.7 ± 484.1 -> 1,282.0 ± 320.0` | `[GREEN:DN -35.5%]` `20.499 -> 13.214` |
+| `gemma4:31b` (Dense, HBM2) | `warm_prefix` | `370` (`37`) | `[GREEN:BD -4.6%]` `105.5 -> 100.6` | `[YELLOW:BD jitter]` `226 -> 691` | `[YELLOW:BD jitter]` `36.6 -> 134.9` | `[YELLOW:BD +6.6%]` `907.3 ± 242.2 -> 967.1 ± 271.8` | `[YELLOW:BD +18.3%]` `8.764 -> 10.368` |
 
 Look at why the Dense `31B` scale (`2,750 J` ceiling) towers nearly **`4x`** above Sparse MoE `26B` (`700 J` ceiling):
 - On `gemma4:26b` (Sparse MoE), the router wakes roughly `~4B` active parameters per token during prefill—saving `124.5 J/call` (`-23.7%`) in `cold` decode and `-64.6%` pure prefill energy.
@@ -114,14 +114,14 @@ Look at why the Dense `31B` scale (`2,750 J` ceiling) towers nearly **`4x`** abo
 
 Never average `Apple Silicon 32 GB UMA` latency with `32 GB Datacenter CUDA (HBM2)` NVML watts into one opaque grand mean. Reporting every silicon class on its own row preserves exact hardware physics:
 
-| Silicon Family Class (Native Ollama `>= 0.30`) | V4 Trials (`NVML`) | Clean Repos | Schema Pass | Mean Wall Latency ± SD (`Ctrl -> LEX`, ms) | Pooled NVML Energy ± SD (`Ctrl -> LEX`, J) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **`32 GB Datacenter CUDA (HBM2)`** | `4,020` (`4,020`) | `90` | `99.13%` | `3,424 ± 2,952 -> 2,492 ± 1,841` (**`-27.2%`**) | `551.3 ± 652.6 -> 361.1 ± 408.7` (**`-34.5%`**) |
-| **`24 GB Pascal CUDA (Node B)`** | `3,490` (`3,490`) | `113` | `99.17%` | `3,613 ± 1,547 -> 3,109 ± 1,271` (**`-13.9%`**) | `457.6 ± 241.9 -> 363.3 ± 185.2` (**`-20.6%`**) |
-| **`24 GB Pascal CUDA (Node A)`** | `3,240` (`3,240`) | `104` | `98.86%` | `4,009 ± 1,980 -> 3,304 ± 1,330` (**`-17.6%`**) | `498.8 ± 306.1 -> 366.6 ± 186.3` (**`-26.5%`**) |
-| **`Apple Silicon 32 GB UMA (High-BW)`** | `2,840` (`0`) | `90` | `99.37%` | `4,816 ± 8,257 -> 3,373 ± 4,462` (**`-30.0%`**) | `Not measured (non-NVML)` |
-| **V4 CUDA NVML Subtotal** | **`10,750` (`10,750`)** | **`127`** | **`99.06%`** | **`3,662 ± 2,296 -> 2,937 ± 1,565`** (**`-19.8%`**) | **`505.0 ± 456.0 -> 363.5 ± 289.9`** (**`-28.0%`**) |
-| **V4 Combined Total (`schema_version = 4`)** | **`13,590` (`10,750`)** | **`127`** | **`99.12%`** | **`3,903 ± 4,316 -> 3,028 ± 2,475`** (**`-22.4%`**) | **`505.0 ± 456.0 -> 363.5 ± 289.9`** *(CUDA only)* |
+| Silicon Family Class // Native Ollama `>= 0.30` | Target Goal // Unpooled Gate | V4 Trials // `NVML` | Clean Repos // `N` | Schema Pass // Structural | Mean Wall Latency ± SD // `Ctrl -> LEX` (ms) | `[WIN]` Pooled NVML Energy ± SD // `Ctrl -> LEX` (J) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`32 GB Datacenter CUDA (HBM2)`** | `[TARGET:DN NVML + Lat]` `>= 98%` schema | `4,020` (`4,020`) | `90` | `[GREEN:UP 99.13%]` pass | `[GREEN:DN -27.2%]` `3,424 ± 2,952 -> 2,492 ± 1,841` | `[GREEN:DN -34.5%]` `551.3 ± 652.6 -> 361.1 ± 408.7` |
+| **`24 GB Pascal CUDA (Node B)`** | `[TARGET:DN NVML + Lat]` `>= 98%` schema | `3,490` (`3,490`) | `113` | `[GREEN:UP 99.17%]` pass | `[GREEN:DN -13.9%]` `3,613 ± 1,547 -> 3,109 ± 1,271` | `[GREEN:DN -20.6%]` `457.6 ± 241.9 -> 363.3 ± 185.2` |
+| **`24 GB Pascal CUDA (Node A)`** | `[TARGET:DN NVML + Lat]` `>= 98%` schema | `3,240` (`3,240`) | `104` | `[GREEN:UP 98.86%]` pass | `[GREEN:DN -17.6%]` `4,009 ± 1,980 -> 3,304 ± 1,330` | `[GREEN:DN -26.5%]` `498.8 ± 306.1 -> 366.6 ± 186.3` |
+| **`Apple Silicon 32 GB UMA (High-BW)`** | `[TARGET:BD Lat Only]` non-NVML rail | `2,840` (`0`) | `90` | `[GREEN:UP 99.37%]` pass | `[GREEN:DN -30.0%]` `4,816 ± 8,257 -> 3,373 ± 4,462` | `[YELLOW:BD Non-NVML]` Not measured (non-NVML) |
+| **V4 CUDA NVML Subtotal** | `[TARGET:DN NVML Pool]` CUDA subtotal | **`10,750` (`10,750`)** | **`127`** | `[GREEN:UP 99.06%]` pass | `[GREEN:DN -19.8%]` `3,662 ± 2,296 -> 2,937 ± 1,565` | `[GREEN:DN -28.0%]` `505.0 ± 456.0 -> 363.5 ± 289.9` |
+| **V4 Combined Total (`schema_version = 4`)** | `[TARGET:LK Full Soak]` `127` clean | **`13,590` (`10,750`)** | **`127`** | `[GREEN:UP 99.12%]` pass | `[GREEN:DN -22.4%]` `3,903 ± 4,316 -> 3,028 ± 2,475` | `[YELLOW:BD CUDA Only]` `505.0 ± 456.0 -> 363.5 ± 289.9` *(CUDA only)* |
 
 ---
 
@@ -135,13 +135,13 @@ Raw energy differences (`Delta_J = J_Control - J_LEX`) mix two distinct physical
 Delta_J = 41.41 + 107.97 * (Delta_PTok / 1000) + 3.75 * Delta_ETok + 666.27 * is_Dense_31b - 112.11 * is_HBM2_Class
 ```
 
-| Conservation Predictor (`N = 343` Clusters · `126` Repos · `R^2 = 0.7286`) | Coefficient `beta ± SE` | `t`-Stat | Two-Sided `p`-Value | Physical Meaning |
-| :--- | :---: | :---: | :---: | :--- |
-| **`Delta_PTok` (`1,000` input tokens cut)** | **`+107.97 ± 9.13 J`** | `+11.83` | **`2.68e-32`** | Pure causal NVML energy saved per `1k` input tokens removed (`Delta_ETok` held fixed) |
-| **`Delta_ETok` (`Ctrl - LEX` decode tokens)** | **`+3.75 ± 0.29 J`** | `+12.93` | **`3.13e-38`** | Exact per-token decode cost; accounts for every decode-expansion holdback |
-| **`is_Dense_31b` (Dense `31B` vs. MoE `26B`)** | **`+666.27 ± 35.22 J`** | `+18.92` | **`7.80e-80`** | Dense full-parameter matrix sweep multiplies input-compaction leverage |
-| **`is_HBM2_Class` (`HBM2` vs. `Pascal GDDR5X`)** | `-112.11 ± 21.80 J` | `-5.14` | `2.72e-07` | Higher HBM2 memory bandwidth reduces baseline absolute Joules per run |
-| **Intercept** | `+41.41 ± 14.71 J` | `+2.81` | `4.89e-03` | Residual fixed prefill launch overhead |
+| Conservation Predictor // `N = 343` Clusters · `126` Repos (`R^2 = 0.7286`) | Target Goal // Conservation | `[WIN]` Coefficient // `beta ± SE` | `t`-Stat // `df = 338` | Two-Sided `p`-Value // Significance | Physical Meaning // Thermodynamic Mechanism |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **`Delta_PTok` (`1,000` input tokens cut)** | `[TARGET:UP > 0 J/1k]` Causal savings | `[GREEN:UP +107.97 J]` `± 9.13 J` | `+11.83` | `[GREEN:LK 2.68e-32]` | Pure causal NVML energy saved per `1k` input tokens removed (`Delta_ETok` held fixed) |
+| **`Delta_ETok` (`Ctrl - LEX` decode tokens)** | `[TARGET:UP > 0 J/tok]` Decode slope | `[GREEN:UP +3.75 J]` `± 0.29 J` | `+12.93` | `[GREEN:LK 3.13e-38]` | Exact per-token decode cost; accounts for every decode-expansion holdback |
+| **`is_Dense_31b` (Dense `31B` vs. MoE `26B`)** | `[TARGET:UP > 0 J]` Arch multiplier | `[GREEN:UP +666.27 J]` `± 35.22 J` | `+18.92` | `[GREEN:LK 7.80e-80]` | Dense full-parameter matrix sweep multiplies input-compaction leverage |
+| **`is_HBM2_Class` (`HBM2` vs. `Pascal GDDR5X`)** | `[TARGET:BD BW Shift]` Mem class offset | `[GREEN:DN -112.11 J]` `± 21.80 J` | `-5.14` | `[GREEN:LK 2.72e-07]` | Higher HBM2 memory bandwidth reduces baseline absolute Joules per run |
+| **Intercept** | `[TARGET:BD Fixed Cost]` Launch overhead | `[YELLOW:BD +41.41 J]` `± 14.71 J` | `+2.81` | `4.89e-03` | Residual fixed prefill launch overhead |
 
 > [!TIP]
 > **Worked Example — Napkin Check on Two Real Repos (`#124` Pure Win vs. `#110` RED Holdback):**

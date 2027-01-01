@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
@@ -12,7 +12,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 **Folklore Epigraph:** *"Deal with trouble before it exists; mend the crack while it is still small—and wait quietly until the mud settles and the water clears to zero."* — Compounded cracks in an earthen dike multiply toward flood (`1 - prod(1 - w_i)`) rather than averaging on a ledger; static `LEXentr` grading settles every muddy anti-pattern and unquarantined `{user_input}` breach (`PI:H -> PI:Q`) down to `0.00` before a single drop of live traffic flows.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part III:** Static Analysis, `10 -> 0` Scoring & Code Deeds  
-**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`src/lex_bench/cadastral_bom.py`](../../src/lex_bench/cadastral_bom.py) · [`skills/lexifier/scripts/lexify.py`](../../skills/lexifier/scripts/lexify.py) · [`tests/test_cadastral_bom_and_v3_fabric.py`](../../tests/test_cadastral_bom_and_v3_fabric.py)
 
 > [!NOTE]
@@ -66,14 +66,14 @@ Two properties anchor the curve: (1) **Strict Zero Anchor:** `ISS == 0.0` if and
 
 In `src/lex_bench/cadastral_bom.py` and `skills/lexifier/scripts/lexify.py`, six independent defect detectors populate the `ISS` product:
 
-| Vector Field | Condition in `compute_lex_entropy_score()` | Weight `w_i` | Code | Antipattern Emitted |
+| Vector Field // `ISS` Axis | Condition // `compute_lex_entropy_score()` | Defect Weight `w_i` // Target `0.00` | Code // Vector Tag | Antipattern Emitted // Static Flag |
 | :--- | :--- | :---: | :---: | :--- |
-| **`P30`** *(Sink Miss)* | `not law_pass` (fails Single-Tuple Law in Tokens `1–30`) | `0.56` (`0.00` if pass) | `H` / `N` | `P30_ATTENTION_SINK_MISS` |
-| **`BO`** *(Banned Openers)* | `n_bo >= 3` -> `0.56`; `n_bo == 2` -> `0.40`; `n_bo == 1` -> `0.22`; `0` -> `0.00` | `0.00–0.56` | `H/M/L/N` | `BANNED_CONVERSATIONAL_OPENER` |
-| **`PI`** *(Injection Surface)* | `_UNTRUSTED_SLOT_RE` match without `_QUARANTINE_GUARD_RE` (`PI:H`), with quarantine (`PI:Q`), or no slot (`PI:N`) | `0.56` (`H`), `0.00` (`Q`/`N`) | `H/Q/N` | `UNQUARANTINED_PROMPT_INJECTION_SURFACE` |
-| **`KV`** *(Prompt Bloat)* | `words > 1500 or tokens > 2048` -> `0.56` (`H`); `> 900` or `> 1200` -> `0.40` (`M`); `> 400` or `> 600` -> `0.22` (`L`) | `0.00–0.56` | `H/M/L/N` | `LAYER1_PROMPT_BLOAT_GT_400W`, `KV_HEADROOM_PRESSURE` |
-| **`CR`** *(Compaction Ratio)* | `ratio >= 1.0 and words > 400` (`U`, uncompacted) or `ratio < 0.15` (`D`, overcompacted); healthy `G` or `None` `N` | `0.22` (`U`/`D`), `0.00` (`G`/`N`) | `U/D/G/N` | `UNCOMPACTED_RATIO:...` / `OVERCOMPACTED_DRIFT_RATIO:...` |
-| **`RW`** *(Readiness Warnings)* | `min(0.22, 0.11 * len(readiness_warnings))` | `0.00–0.22` | *(in `AP`)* | `READINESS_WARNING:...` |
+| **`P30`** *(Sink Miss)* | `not law_pass` (fails Single-Tuple Law in Tokens `1–30`) | [RED:UP 0.56] (`0.00` if pass) | [RED:FL H / N] `N` pass target | `P30_ATTENTION_SINK_MISS` |
+| **`BO`** *(Banned Openers)* | `n_bo >= 3` -> `0.56`; `n_bo == 2` -> `0.40`; `n_bo == 1` -> `0.22`; `0` -> `0.00` | [RED:UP 0.00-0.56] stepped penalty | [YELLOW:FL H/M/L/N] `N` = `0` openers | `BANNED_CONVERSATIONAL_OPENER` |
+| **`PI`** *(Injection Surface)* | `_UNTRUSTED_SLOT_RE` match without `_QUARANTINE_GUARD_RE` (`PI:H`), with quarantine (`PI:Q`), or no slot (`PI:N`) | [RED:UP 0.56 (H)] `0.00` (`Q`/`N`) | [RED:FL H/Q/N] `Q` / `N` target (`0.00`) | `UNQUARANTINED_PROMPT_INJECTION_SURFACE` |
+| **`KV`** *(Prompt Bloat)* | `words > 1500 or tokens > 2048` -> `0.56` (`H`); `> 900` or `> 1200` -> `0.40` (`M`); `> 400` or `> 600` -> `0.22` (`L`) | [YELLOW:UP 0.00-0.56] length penalty | [YELLOW:FL H/M/L/N] `N` <= `400w` | `LAYER1_PROMPT_BLOAT_GT_400W`, `KV_HEADROOM_PRESSURE` |
+| **`CR`** *(Compaction Ratio)* | `ratio >= 1.0 and words > 400` (`U`, uncompacted) or `ratio < 0.15` (`D`, overcompacted); healthy `G` or `None` `N` | [YELLOW:UP 0.22 (U/D)] `0.00` (`G`/`N`) | [YELLOW:FL U/D/G/N] `G` healthy (`>= 0.15`) | `UNCOMPACTED_RATIO:...` / `OVERCOMPACTED_DRIFT_RATIO:...` |
+| **`RW`** *(Readiness Warnings)* | `min(0.22, 0.11 * len(readiness_warnings))` | [YELLOW:UP 0.00-0.22] `0.11` / warning | [YELLOW:FL in AP] `W` if active | `READINESS_WARNING:...` |
 
 ### 8.1.2 Exact Exploitability Sub-Score & Final `10x` Formula
 
@@ -145,12 +145,12 @@ In `skills/lexifier/scripts/lexify.py`, `map_nist_aml_tags(antipatterns, law_slo
 
 Notice how Figure 2 (Panel D) and the V4 lab audit report the exact corpus distribution *without* inflating automation claims:
 
-| Corpus Metric (`N = 202` Sealed Code Deeds) | Upstream Control (`Before`) | LEX Remediated (`After`) | Delta / Operational Action |
-| :--- | :---: | :---: | :--- |
-| **Mean `LEX` Severity (`0 -> 10` Human / `LEXentr 10x`)** | **`7.01` (`70.10`)** · RED (`HIGH`) | **`2.32` (`23.20`)** · YELLOW (`LOW`) | **`-66.9%` mean severity reduction** |
-| **RED Zone (`>= 7.0`, `HIGH` / `CRITICAL`)** | **`99 / 202` (`49.0%`)** | **`6 / 202` (`3.0%`)** | **`-93.9%` (`99 -> 6`) RED reduction** |
-| **Exact `0.0` GREEN PASS (`NONE`)** | `0 / 202` (`0.0%`) | **`105 / 202` (`52.0%`)** | Cleared static defect gates automatically |
-| **Remaining `LOW` / `MEDIUM` (`0.01–6.99`) + `6` `RED`** | — | `91` YELLOW + `6` RED | Held transparently for human `Law 80.81` decomposition |
+| Corpus Metric // `N = 202` Sealed Code Deeds | Target Goal // Band & Direction | Upstream Control // `Before` | [WIN] LEX Remediated // `After` | Delta / Operational Action // `Law 80.81 / 90.92` |
+| :--- | :--- | :---: | :---: | :--- |
+| **Mean `LEX` Severity (`0 -> 10` Human / `LEXentr 10x`)** | [TARGET:DN <= 2.50 (0.0)] Minimize defect load | [RED:UP 7.01 (70.10)] RED (`HIGH`) | [YELLOW:DN 2.32 (23.20)] YELLOW (`LOW`) | [GREEN:DN -66.9%] mean severity reduction |
+| **RED Zone (`>= 7.0`, `HIGH` / `CRITICAL`)** | [TARGET:DN 0% (0/202)] Zero critical prompts | [RED:UP 49.0% (99)] `99 / 202` RED | [GREEN:DN 3.0% (6)] `6 / 202` residual | [GREEN:DN -93.9%] (`99 -> 6`) RED reduction |
+| **Exact `0.0` GREEN PASS (`NONE`)** | [TARGET:UP 100% (202)] Full defect clearance | [RED:DN 0.0% (0)] `0 / 202` clean | [GREEN:UP 52.0% (105)] `105 / 202` cleared | [GREEN:UP 105 cleared] Cleared static defect gates automatically |
+| **Remaining `LOW` / `MEDIUM` (`0.01–6.99`) + `6` `RED`** | [TARGET:LK Split L1/L2] Human `Law 80.81` | — *(unflagged)* | [YELLOW:FL 91 YEL + 6 RED] monoliths `> 400w` | [YELLOW:LK 97 held] Held transparently for human `Law 80.81` decomposition |
 
 Why did `97 / 202` prompts remain nonzero (`91` YELLOW, `6` RED)? Legacy monoliths exceeding `400` words (`KV:L`/`KV:M`) or carrying `readiness_warnings` remain flagged until an engineer splits Layer 1 from Layer 2 or hoists procedural checks into code—`Law 90.92` honesty in action.
 

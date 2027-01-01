@@ -78,14 +78,14 @@ Between V3 (`13,561` trials) and V4 (`13,590` trials), I hunted down and elimina
 > **Watch Out — Why Table 1 Never Averages Different Hardware Together:** A datacenter GPU with 32 GB HBM2 memory, a 24 GB Pascal card, and an Apple Silicon laptop have completely different wattmeters and memory buses (Apple Silicon does not expose NVIDIA NVML). Pooling them into one blended number hides physics. We always report each silicon family on its own row, along with `± SD` (**Standard Deviation**, which tells you how tightly clustered or noisy the runs were).
 
 ### Table 1: V4 Native-Ollama Silicon-Family Matrix (Per-Class, Unpooled Across Architectures)
-| Silicon Family Class (Native Ollama Only) | V4 Trials (`NVML`) | Clean Repos | Schema Pass | Mean Wall Latency ± SD (`Ctrl -> LEX`, ms) | Pooled NVML Energy ± SD (`Ctrl -> LEX`, J) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| 32 GB Datacenter CUDA (HBM2) | `4,020` (`4,020`) | 90 | 99.13% | `3424 ± 2952 -> 2492 ± 1841` (**`-27.2%`**) | `551.3 ± 652.6 -> 361.1 ± 408.7` (**`-34.5%`**) |
-| 24 GB Pascal CUDA (Node B) | `3,490` (`3,490`) | 113 | 99.17% | `3613 ± 1547 -> 3109 ± 1271` (**`-13.9%`**) | `457.6 ± 241.9 -> 363.3 ± 185.2` (**`-20.6%`**) |
-| 24 GB Pascal CUDA (Node A) | `3,240` (`3,240`) | 104 | 98.86% | `4009 ± 1980 -> 3304 ± 1330` (**`-17.6%`**) | `498.8 ± 306.1 -> 366.6 ± 186.3` (**`-26.5%`**) |
-| Apple Silicon 32 GB UMA (High-BW) | `2,840` (`0`) | 90 | 99.37% | `4816 ± 8257 -> 3373 ± 4462` (**`-30.0%`**) | `Not measured (non-NVML)` |
-| **V4 CUDA NVML Subtotal** | **`10,750` (`10,750`)** | **127** | **99.06%** | **`3662 ± 2296 -> 2937 ± 1565`** (**`-19.8%`**) | **`505.0 ± 456.0 -> 363.5 ± 289.9`** (**`-28.0%`**) |
-| **V4 Combined Total (`schema_version=4`)** | **`13,590` (`10,750`)** | **127** | **99.12%** | **`3903 ± 4316 -> 3028 ± 2475`** (**`-22.4%`**) | **`505.0 ± 456.0 -> 363.5 ± 289.9`** *(CUDA only)* |
+| Silicon Family Class // Native Ollama `>= 0.30` | Target Goal // Unpooled Gate | V4 Trials // `NVML` | Clean Repos // `N` | Schema Pass // Structural | Mean Wall Latency ± SD // `Ctrl -> LEX` (ms) | `[WIN]` Pooled NVML Energy ± SD // `Ctrl -> LEX` (J) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **32 GB Datacenter CUDA (HBM2)** | `[TARGET:DN NVML + Lat]` `>= 98%` schema | `4,020` (`4,020`) | `90` | `[GREEN:UP 99.13%]` pass | `[GREEN:DN -27.2%]` `3424 ± 2952 -> 2492 ± 1841` | `[GREEN:DN -34.5%]` `551.3 ± 652.6 -> 361.1 ± 408.7` |
+| **24 GB Pascal CUDA (Node B)** | `[TARGET:DN NVML + Lat]` `>= 98%` schema | `3,490` (`3,490`) | `113` | `[GREEN:UP 99.17%]` pass | `[GREEN:DN -13.9%]` `3613 ± 1547 -> 3109 ± 1271` | `[GREEN:DN -20.6%]` `457.6 ± 241.9 -> 363.3 ± 185.2` |
+| **24 GB Pascal CUDA (Node A)** | `[TARGET:DN NVML + Lat]` `>= 98%` schema | `3,240` (`3,240`) | `104` | `[GREEN:UP 98.86%]` pass | `[GREEN:DN -17.6%]` `4009 ± 1980 -> 3304 ± 1330` | `[GREEN:DN -26.5%]` `498.8 ± 306.1 -> 366.6 ± 186.3` |
+| **Apple Silicon 32 GB UMA (High-BW)** | `[TARGET:BD Lat Only]` non-NVML rail | `2,840` (`0`) | `90` | `[GREEN:UP 99.37%]` pass | `[GREEN:DN -30.0%]` `4816 ± 8257 -> 3373 ± 4462` | `[YELLOW:BD Non-NVML]` `Not measured (non-NVML)` |
+| **V4 CUDA NVML Subtotal** | `[TARGET:DN NVML Pool]` CUDA subtotal | **`10,750` (`10,750`)** | **127** | `[GREEN:UP 99.06%]` pass | `[GREEN:DN -19.8%]` `3662 ± 2296 -> 2937 ± 1565` | `[GREEN:DN -28.0%]` `505.0 ± 456.0 -> 363.5 ± 289.9` |
+| **V4 Combined Total (`schema_version=4`)** | `[TARGET:LK Full Soak]` `127` clean | **`13,590` (`10,750`)** | **127** | `[GREEN:UP 99.12%]` pass | `[GREEN:DN -22.4%]` `3903 ± 4316 -> 3028 ± 2475` | `[YELLOW:BD CUDA Only]` `505.0 ± 456.0 -> 363.5 ± 289.9` *(CUDA only)* |
 
 > **Worked Example — Look at the Standard Deviation (`± SD`) Drop in Table 1:** Notice that on the `32 GB` HBM2 GPU, not only did average energy drop **`-34.5%`** (`551.3 -> 361.1 J`), the **spread (`SD`) also shrank `-37.4%`** (`±652.6 -> ±408.7 J`). Shorter, cleaner prompts do not just save average power—they make tail latency and worst-case power spikes dramatically more predictable.
 
@@ -127,21 +127,21 @@ Between V3 (`13,561` trials) and V4 (`13,590` trials), I hunted down and elimina
 > **Plain-English Concept — Sparse MoE (`26B`) vs. Dense (`31B`) ("Specialist Doctors vs. Whole Hospital"):** Look at Panels A and B of Figure 3—why is the Y-axis `700 J` on the left (`26B`) and `2,750 J` on the right (`31B`)? A **Sparse Mixture-of-Experts (MoE)** model [Shazeer et al., 2017; Fedus et al., 2022] like `gemma4:26b` routes each incoming word to only a small fraction of active expert weights—like a hospital calling only 2 specialist doctors to handle your case. A **Dense** model like `gemma4:31b` multiplies *every single one* of its 31 billion parameters for every single input token [Samsi et al., 2023; Stojkovic et al., 2025]—waking up the entire hospital for every word of *"You are a helpful AI assistant"*. That is why removing boilerplate from a Dense model saves an enormous **`-848 Joules per call` (`-39.8%`)** on cold decode!
 
 ### Table 2: Pooled V4 Regimes With Repo-Level Wilcoxon & PCG64 95% Bootstrap CIs
-| V4 Regime | Trials (`NVML`) | Repos | `eval_tokens` (`Ctrl -> LEX`) | Pure Prefill TTFT (`ms`) | NVML Prefill J (`Ctrl -> LEX`) | NVML Total J ± SD (`Ctrl -> LEX`) | `J / out_tok` (`Ctrl -> LEX`) | Repo Win Rate (`Wilcoxon p`, 95% CI) |
+| V4 Regime // `127` Clean Repos | Trials // `NVML` | Repos // `N` | `eval_tokens` // `Ctrl -> LEX` | Pure Prefill TTFT // `ms` (`Ctrl -> LEX`) | NVML Prefill J // `Ctrl -> LEX` | NVML Total J ± SD // `Ctrl -> LEX` | `J / out_tok` // `Ctrl -> LEX` | `[WIN]` Repo Win Rate // Wilcoxon `p` · `95%` CI |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`prefill_only`** | `4,550` (`3,590`) | 127 | `1.0 -> 1.0` (`0.0%`) | `2918 -> 1133` (**`-61.2%`**) | `319.3 -> 101.7` (**`-68.2%`**) | `449.7 ± 404.1 -> 207.0 ± 142.9` (**`-54.0%`**) | `449.7 -> 207.0` (**`-54.0%`**) | **`122/127` (`96.1%`)** · **`p=3.8e-22`** `[-36.2%, -28.1%]` |
-| **`cold`** (full) | `4,520` (`3,580`) | 126 | `100.1 -> 97.3` (`-2.8%`) | `1420 -> 624` (**`-56.1%`**) | `231.0 -> 86.2` (**`-62.7%`**) | `691.9 ± 584.7 -> 492.6 ± 341.8` (**`-28.9%`**) | `9.715 -> 5.814` (**`-40.2%`**) | **`112/126` (`88.9%`)** · **`p=6.6e-15`** `[-21.3%, -11.4%]` |
-| **`warm_prefix`** | `4,520` (`3,580`) | 126 | `84.4 -> 84.9` (`+0.6%`) | `282 -> 462` | `33.2 -> 65.5` | `373.6 ± 252.7 -> 391.2 ± 270.4` (`+4.7%`) | `4.901 -> 5.251` (`+7.1%`) | `67/126` (`53.2%`) · `p=0.764` *(J/tok `p=0.252` null)* |
+| **`prefill_only`** | `4,550` (`3,590`) | `127` | `[GREEN:LK 1.0 -> 1.0]` `0.0%` | `[GREEN:DN -61.2%]` `2918 -> 1133` | `[GREEN:DN -68.2%]` `319.3 -> 101.7` | `[GREEN:DN -54.0%]` `449.7 ± 404.1 -> 207.0 ± 142.9` | `[GREEN:DN -54.0%]` `449.7 -> 207.0` | `[GREEN:UP 96.1%]` `122/127` · **`p=3.8e-22`** `[-36.2%, -28.1%]` |
+| **`cold`** (full) | `4,520` (`3,580`) | `126` | `[GREEN:BD -2.8%]` `100.1 -> 97.3` | `[GREEN:DN -56.1%]` `1420 -> 624` | `[GREEN:DN -62.7%]` `231.0 -> 86.2` | `[GREEN:DN -28.9%]` `691.9 ± 584.7 -> 492.6 ± 341.8` | `[GREEN:DN -40.2%]` `9.715 -> 5.814` | `[GREEN:UP 88.9%]` `112/126` · **`p=6.6e-15`** `[-21.3%, -11.4%]` |
+| **`warm_prefix`** | `4,520` (`3,580`) | `126` | `[GREEN:BD +0.6%]` `84.4 -> 84.9` | `[YELLOW:BD jitter]` `282 -> 462` | `[YELLOW:BD jitter]` `33.2 -> 65.5` | `[YELLOW:BD +4.7%]` `373.6 ± 252.7 -> 391.2 ± 270.4` | `[YELLOW:BD +7.1%]` `4.901 -> 5.251` | `[YELLOW:BD p=0.764]` `67/126` (`53.2%`) · *(J/tok `p=0.252` null)* |
 
 ### Table 3: Model Architecture Split — Sparse MoE (`gemma4:26b`) vs. Dense (`gemma4:31b`)
-| Model & Architecture | Regime | NVML Trials (`Repos`) | `eval_tokens` (`Ctrl -> LEX`) | Pure Prefill TTFT (`ms`) | NVML Prefill J (`Ctrl -> LEX`) | NVML Total J ± SD (`Ctrl -> LEX`) | `J / out_tok` (`Ctrl -> LEX`) |
+| Model & Architecture // Active Weights | Regime // Cache Mode | NVML Trials // `Repos` | `eval_tokens` // `Ctrl -> LEX` | Pure Prefill TTFT // `ms` (`Ctrl -> LEX`) | NVML Prefill J // `Ctrl -> LEX` | `[WIN]` NVML Total J ± SD // `Ctrl -> LEX` | `J / out_tok` // `Ctrl -> LEX` |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `gemma4:26b` (Sparse MoE) | `prefill_only` | `3,220` (`127`) | `1.0 -> 1.0` | `2421 -> 977` (**`-59.6%`**) | `236.9 -> 83.8` (**`-64.6%`**) | `354.1 ± 269.2 -> 178.7 ± 104.0` (**`-49.5%`**) | `354.1 -> 178.7` (**`-49.5%`**) |
-| `gemma4:26b` (Sparse MoE) | `cold` | `3,210` (`126`) | `99.2 -> 96.5` (`-2.7%`) | `903 -> 444` (**`-50.8%`**) | `135.9 -> 59.3` (**`-56.4%`**) | `526.1 ± 297.6 -> 401.6 ± 195.9` (**`-23.7%`**) | `8.472 -> 4.961` (**`-41.4%`**) |
-| `gemma4:26b` (Sparse MoE) | `warm_prefix` | `3,210` (`126`) | `82.4 -> 83.5` (`+1.3%`) | `287 -> 441` | `32.8 -> 57.5` | `312.1 ± 166.9 -> 324.9 ± 174.5` (`+4.1%`) | `4.456 -> 4.661` (`+4.6%`) |
-| `gemma4:31b` (Dense, HBM2) | `prefill_only` | `370` (`37`) | `1.0 -> 1.0` | `8217 -> 2800` (**`-65.9%`**) | `1036.2 -> 257.5` (**`-75.2%`**) | `1281.6 ± 427.1 -> 453.7 ± 190.9` (**`-64.6%`**) | `1281.6 -> 453.7` (**`-64.6%`**) |
-| `gemma4:31b` (Dense, HBM2) | `cold` | `370` (`37`) | `110.7 -> 105.9` (`-4.3%`) | `7052 -> 2582` (**`-63.4%`**) | `1056.8 -> 319.4` (**`-69.8%`**) | `2129.7 ± 484.1 -> 1282.0 ± 320.0` (**`-39.8%`**) | `20.499 -> 13.214` (**`-35.5%`**) |
-| `gemma4:31b` (Dense, HBM2) | `warm_prefix` | `370` (`37`) | `105.5 -> 100.6` (`-4.6%`) | `226 -> 691` | `36.6 -> 134.9` | `907.3 ± 242.2 -> 967.1 ± 271.8` (`+6.6%`) | `8.764 -> 10.368` (`+18.3%`) |
+| `gemma4:26b` (Sparse MoE) | `prefill_only` | `3,220` (`127`) | `[GREEN:LK 1.0 -> 1.0]` | `[GREEN:DN -59.6%]` `2421 -> 977` | `[GREEN:DN -64.6%]` `236.9 -> 83.8` | `[GREEN:DN -49.5%]` `354.1 ± 269.2 -> 178.7 ± 104.0` | `[GREEN:DN -49.5%]` `354.1 -> 178.7` |
+| `gemma4:26b` (Sparse MoE) | `cold` | `3,210` (`126`) | `[GREEN:BD -2.7%]` `99.2 -> 96.5` | `[GREEN:DN -50.8%]` `903 -> 444` | `[GREEN:DN -56.4%]` `135.9 -> 59.3` | `[GREEN:DN -23.7%]` `526.1 ± 297.6 -> 401.6 ± 195.9` | `[GREEN:DN -41.4%]` `8.472 -> 4.961` |
+| `gemma4:26b` (Sparse MoE) | `warm_prefix` | `3,210` (`126`) | `[GREEN:BD +1.3%]` `82.4 -> 83.5` | `[YELLOW:BD jitter]` `287 -> 441` | `[YELLOW:BD jitter]` `32.8 -> 57.5` | `[YELLOW:BD +4.1%]` `312.1 ± 166.9 -> 324.9 ± 174.5` | `[YELLOW:BD +4.6%]` `4.456 -> 4.661` |
+| `gemma4:31b` (Dense, HBM2) | `prefill_only` | `370` (`37`) | `[GREEN:LK 1.0 -> 1.0]` | `[GREEN:DN -65.9%]` `8217 -> 2800` | `[GREEN:DN -75.2%]` `1036.2 -> 257.5` | `[GREEN:DN -64.6%]` `1281.6 ± 427.1 -> 453.7 ± 190.9` | `[GREEN:DN -64.6%]` `1281.6 -> 453.7` |
+| `gemma4:31b` (Dense, HBM2) | `cold` | `370` (`37`) | `[GREEN:BD -4.3%]` `110.7 -> 105.9` | `[GREEN:DN -63.4%]` `7052 -> 2582` | `[GREEN:DN -69.8%]` `1056.8 -> 319.4` | `[GREEN:DN -39.8%]` `2129.7 ± 484.1 -> 1282.0 ± 320.0` | `[GREEN:DN -35.5%]` `20.499 -> 13.214` |
+| `gemma4:31b` (Dense, HBM2) | `warm_prefix` | `370` (`37`) | `[GREEN:BD -4.6%]` `105.5 -> 100.6` | `[YELLOW:BD jitter]` `226 -> 691` | `[YELLOW:BD jitter]` `36.6 -> 134.9` | `[YELLOW:BD +6.6%]` `907.3 ± 242.2 -> 967.1 ± 271.8` | `[YELLOW:BD +18.3%]` `8.764 -> 10.368` |
 
 > **Watch Out — What Amber `warm_prefix` Parity (`p = 0.764`) Teaches You:** Look at row 3 of Table 2: under a warm KV-cache hit, LEX won `67 / 126` repos (`53.2%`, a literal coin flip). That is **good science, not bad news**! It proves directly on hardware that once a static system prompt is cached in GPU VRAM, prefill compaction stops saving marginal GPU Joules—so energy wins belong strictly to cold starts, multi-tenant cache evictions, and dynamic agent prompts (while warm prompts still save KV-cache VRAM capacity and uncached API input spend).
 
@@ -158,29 +158,29 @@ Between V3 (`13,561` trials) and V4 (`13,590` trials), I hunted down and elimina
 ![Figure 4. Causal Joule Conservation Law (OLS R^2 = 0.7286) and full 126-repository Red/Yellow/Green cold-NVML traffic-light matrix showing all wins and decode-expansion holdbacks.](./figures/fig4_v4_causal_joules_and_traffic_light.png)
 
 ### Table 4: Within-Repo Causal Conservation Regression (`N = 343` Clusters · `126` Repos · `R^2 = 0.7286`)
-| Predictor in `Delta_J` Conservation Model (`N = 343` Clusters · `126` Repos · `R^2 = 0.7286`) | Coefficient `beta ± SE` | `t`-Stat | Two-Sided `p`-Value | Physical Interpretation |
-| :--- | :---: | :---: | :---: | :--- |
-| `Delta_PTok` (`1,000` input tokens removed) | **`+107.97 ± 9.13 J`** | `+11.83` | **`2.68e-32`** | Pure causal NVML energy saved per `1k` input tokens removed (`eval_tokens` held constant) |
-| `Delta_ETok` (`+1` Control-minus-LEX decode token) | **`+3.75 ± 0.29 J`** | `+12.93` | **`3.13e-38`** | Exact decode-length slope; explains all `6/90` V4 cold holdbacks where LEX decoded longer |
-| `is_Dense_31b` (Dense `31b` vs. Sparse MoE `26b`) | **`+666.27 ± 35.22 J`** | `+18.92` | **`7.80e-80`** | Dense models activate all weights during prefill, multiplying LEX energy savings |
-| `is_HBM2_Class` (32 GB HBM2 vs. Pascal GDDR5X) | `-112.11 ± 21.80 J` | `-5.14` | `2.72e-07` | Higher memory bandwidth lowers baseline absolute Joules per call vs. Pascal |
-| Intercept | `+41.41 ± 14.71 J` | `+2.81` | `4.89e-03` | Residual fixed prefill overhead |
+| Predictor in `Delta_J` Conservation Model // `N = 343` Clusters · `126` Repos (`R^2 = 0.7286`) | Target Goal // Conservation | `[WIN]` Coefficient // `beta ± SE` | `t`-Stat // `df = 338` | Two-Sided `p`-Value // Significance | Physical Interpretation // Thermodynamic Mechanism |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| `Delta_PTok` (`1,000` input tokens removed) | `[TARGET:UP > 0 J/1k]` Causal savings | `[GREEN:UP +107.97 J]` `± 9.13 J` | `+11.83` | `[GREEN:LK 2.68e-32]` | Pure causal NVML energy saved per `1k` input tokens removed (`eval_tokens` held constant) |
+| `Delta_ETok` (`+1` Control-minus-LEX decode token) | `[TARGET:UP > 0 J/tok]` Decode slope | `[GREEN:UP +3.75 J]` `± 0.29 J` | `+12.93` | `[GREEN:LK 3.13e-38]` | Exact decode-length slope; explains all `6/90` V4 cold holdbacks where LEX decoded longer |
+| `is_Dense_31b` (Dense `31b` vs. Sparse MoE `26b`) | `[TARGET:UP > 0 J]` Arch multiplier | `[GREEN:UP +666.27 J]` `± 35.22 J` | `+18.92` | `[GREEN:LK 7.80e-80]` | Dense models activate all weights during prefill, multiplying LEX energy savings |
+| `is_HBM2_Class` (32 GB HBM2 vs. Pascal GDDR5X) | `[TARGET:BD BW Shift]` Mem class offset | `[GREEN:DN -112.11 J]` `± 21.80 J` | `-5.14` | `[GREEN:LK 2.72e-07]` | Higher memory bandwidth lowers baseline absolute Joules per call vs. Pascal |
+| Intercept | `[TARGET:BD Fixed Cost]` Launch overhead | `[YELLOW:BD +41.41 J]` `± 14.71 J` | `+2.81` | `4.89e-03` | Residual fixed prefill overhead |
 
 ### Table 5: Top 12 Verified V4 Cold NVML Energy Winners (`>= 30` Cold NVML Trials · `0.14 <= Retention <= 0.99`)
-| ID | Repository | Words (`B->A`) | Cold NVML | `eval_tokens` (`Ctrl -> LEX`) | NVML Total J ± SD (`Ctrl -> LEX`) | `J / out_tok` (`Ctrl -> LEX`) | Uncached DC `kWh/1M` (`PUE 1.3`) |
+| ID // Rank | Repository // Clean Cohort | Words // `B -> A` | Cold NVML // Trials | `eval_tokens` // `Ctrl -> LEX` | `[WIN]` NVML Total J ± SD // `Ctrl -> LEX` | `J / out_tok` // `Ctrl -> LEX` | Uncached DC `kWh/1M` // `PUE 1.3` |
 | :-: | :--- | :---: | :---: | :---: | :---: | :---: | ---: |
-| `#111` | `sambanova/ai-starter-kit` | `153->93` | 30 | `116.1 -> 17.1` | `371.8 ± 117.6 -> 114.2 ± 43.1` (**`-69.3%`**) | `3.23 -> 6.87` | `93.0` |
-| `#39` | `mem0ai/mem0` | `582->277` | 30 | `120.0 -> 15.0` | `568.6 ± 205.7 -> 186.5 ± 96.7` (**`-67.2%`**) | `4.74 -> 12.44` | `138.0` |
-| `#74` | `xai-org/grok-build-plugin-cc` | `589->344` | 30 | `120.0 -> 13.8` | `542.8 ± 181.5 -> 182.6 ± 98.3` (**`-66.4%`**) | `4.52 -> 13.81` | `130.1` |
-| `#90` | `Accenture/mcp-bench` | `1931->333` | 40 | `120.0 -> 74.0` | `1247.3 ± 868.5 -> 498.0 ± 332.5` (**`-60.1%`**) | `10.39 -> 9.21` | `270.6` |
-| `#80` | `google/adk-python` | `1735->480` | 40 | `78.7 -> 61.5` | `952.8 ± 779.6 -> 410.8 ± 157.1` (**`-56.9%`**) | `10.81 -> 13.52` | `195.7` |
-| `#128` | `ollama/ollama` | `1928->745` | 40 | `120.0 -> 77.5` | `1465.9 ± 1086.4 -> 662.2 ± 424.7` (**`-54.8%`**) | `12.22 -> 9.06` | `290.2` |
-| `#125` | `meta-llama/PurpleLlama` | `1615->312` | 40 | `104.0 -> 95.8` | `890.9 ± 459.2 -> 415.3 ± 114.2` (**`-53.4%`**) | `11.08 -> 7.40` | `171.7` |
-| `#70` | `xai-org/grok-prompts` | `1089->336` | 40 | `120.0 -> 68.0` | `861.9 ± 509.6 -> 401.9 ± 153.3` (**`-53.4%`**) | `7.18 -> 7.31` | `166.1` |
-| `#139` | `All-Hands-AI/OpenHands` | `873->337` | 30 | `41.8 -> 24.0` | `397.3 ± 157.1 -> 197.5 ± 92.5` (**`-50.3%`**) | `9.79 -> 8.23` | `72.2` |
-| `#124` | `meta-llama/llama-models` | `2021->346` | 40 | **`120.0 -> 120.0`** | `1280.0 ± 895.8 -> 653.8 ± 371.7` (**`-48.9%`**) | **`10.67 -> 5.45`** | `226.1` |
-| `#135` | `allenai/open-instruct` | `901->344` | 30 | `2.0 -> 3.0` | `284.8 ± 118.8 -> 148.8 ± 79.8` (**`-47.8%`**) | `142.39 -> 49.59` | `49.1` |
-| `#38` | `FoundationAgents/MetaGPT` | `887->218` | 30 | `110.6 -> 67.5` | `568.0 ± 201.5 -> 302.3 ± 119.9` (**`-46.8%`**) | `5.35 -> 4.47` | `96.0` |
+| `#111` | `sambanova/ai-starter-kit` | `153->93` | `30` | `116.1 -> 17.1` | `[GREEN:DN -69.3%]` `371.8 ± 117.6 -> 114.2 ± 43.1` | `[YELLOW:BD +J/tok]` `3.23 -> 6.87` | `93.0` |
+| `#39` | `mem0ai/mem0` | `582->277` | `30` | `120.0 -> 15.0` | `[GREEN:DN -67.2%]` `568.6 ± 205.7 -> 186.5 ± 96.7` | `[YELLOW:BD +J/tok]` `4.74 -> 12.44` | `138.0` |
+| `#74` | `xai-org/grok-build-plugin-cc` | `589->344` | `30` | `120.0 -> 13.8` | `[GREEN:DN -66.4%]` `542.8 ± 181.5 -> 182.6 ± 98.3` | `[YELLOW:BD +J/tok]` `4.52 -> 13.81` | `130.1` |
+| `#90` | `Accenture/mcp-bench` | `1931->333` | `40` | `120.0 -> 74.0` | `[GREEN:DN -60.1%]` `1247.3 ± 868.5 -> 498.0 ± 332.5` | `[GREEN:DN -J/tok]` `10.39 -> 9.21` | `270.6` |
+| `#80` | `google/adk-python` | `1735->480` | `40` | `78.7 -> 61.5` | `[GREEN:DN -56.9%]` `952.8 ± 779.6 -> 410.8 ± 157.1` | `[YELLOW:BD +J/tok]` `10.81 -> 13.52` | `195.7` |
+| `#128` | `ollama/ollama` | `1928->745` | `40` | `120.0 -> 77.5` | `[GREEN:DN -54.8%]` `1465.9 ± 1086.4 -> 662.2 ± 424.7` | `[GREEN:DN -J/tok]` `12.22 -> 9.06` | `290.2` |
+| `#125` | `meta-llama/PurpleLlama` | `1615->312` | `40` | `104.0 -> 95.8` | `[GREEN:DN -53.4%]` `890.9 ± 459.2 -> 415.3 ± 114.2` | `[GREEN:DN -J/tok]` `11.08 -> 7.40` | `171.7` |
+| `#70` | `xai-org/grok-prompts` | `1089->336` | `40` | `120.0 -> 68.0` | `[GREEN:DN -53.4%]` `861.9 ± 509.6 -> 401.9 ± 153.3` | `[YELLOW:BD +J/tok]` `7.18 -> 7.31` | `166.1` |
+| `#139` | `All-Hands-AI/OpenHands` | `873->337` | `30` | `41.8 -> 24.0` | `[GREEN:DN -50.3%]` `397.3 ± 157.1 -> 197.5 ± 92.5` | `[GREEN:DN -J/tok]` `9.79 -> 8.23` | `72.2` |
+| `#124` | `meta-llama/llama-models` | `2021->346` | `40` | `[GREEN:LK 120 -> 120]` `120.0 -> 120.0` | `[GREEN:DN -48.9%]` `1280.0 ± 895.8 -> 653.8 ± 371.7` | `[GREEN:DN -J/tok]` **`10.67 -> 5.45`** | `226.1` |
+| `#135` | `allenai/open-instruct` | `901->344` | `30` | `2.0 -> 3.0` | `[GREEN:DN -47.8%]` `284.8 ± 118.8 -> 148.8 ± 79.8` | `[GREEN:DN -J/tok]` `142.39 -> 49.59` | `49.1` |
+| `#38` | `FoundationAgents/MetaGPT` | `887->218` | `30` | `110.6 -> 67.5` | `[GREEN:DN -46.8%]` `568.0 ± 201.5 -> 302.3 ± 119.9` | `[GREEN:DN -J/tok]` `5.35 -> 4.47` | `96.0` |
 
 > **Worked Example — How to Spot Real Prefill Savings vs. Short-Answer Effects in Table 5:** Compare two rows in Table 5. Look at **`#124 meta-llama/llama-models`**: both arms wrote the *exact same* `120.0 -> 120.0` output tokens, yet GPU energy plunged **`-48.9%`** (`1,280 -> 654 J`) and cost per output word fell in half (`10.67 -> 5.45 J/out_tok`). That is pure, zero-confounder prefill physics! Now look at **`#111 sambanova`**: raw Joules dropped `-69.3%` *partly* because LEX stopped the model from rambling (`116 -> 17` output tokens), which actually pushed `J/out_tok` up (`3.23 -> 6.87`) because fixed startup power divided over fewer words. Printing both columns side by side lets you tell the difference immediately.
 
@@ -199,10 +199,10 @@ Between V3 (`13,561` trials) and V4 (`13,590` trials), I hunted down and elimina
 ![Figure 5. Deterministic Accuracy vs. NVML Joules Pareto Telemetry Console across 144 Python-graded trials (zero LLM-as-judge) showing per-suite pass rates and energy deltas.](./figures/fig5_v4_accuracy_joules_pareto_dashboard.png)
 
 ### Table 6: Programmatic Accuracy vs. NVML Energy (`task_eval_runs` · `144` Paired Trials)
-| Model & Arch | Paired Trials (`Nodes`) | Control Accuracy | LEX Accuracy | Accuracy Delta | Tokens (`PTok / ETok`) | NVML GPU Energy (`Ctrl -> LEX`, J) |
+| Model & Arch // Active Weights | Paired Trials // `Nodes` | Control Accuracy // Baseline | `[WIN]` LEX Accuracy // Post-Compaction | Accuracy Delta // PP Shift | Tokens // `PTok / ETok` | NVML GPU Energy // `Ctrl -> LEX` (J) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `gemma4:26b` (Sparse MoE) | `48 + 48` (`4` nodes) | `75.0%` (`36/48`) | **`91.7%`** (`44/48`) | **`+16.7 pp`** | `232.3->92.0` / `36.9->19.9` | `251.2 -> 133.3` (**`-46.9%`**) |
-| `gemma4:31b` (Dense) | `24 + 24` (`2` nodes) | `91.7%` (`22/24`) | `83.3%` (`20/24`) | `-8.3 pp` | `232.3->92.0` / `24.6->18.7` | `370.8 -> 240.2` (**`-35.2%`**) |
+| `gemma4:26b` (Sparse MoE) | `48 + 48` (`4` nodes) | `75.0%` (`36/48`) | `[GREEN:UP 91.7%]` (`44/48`) | `[GREEN:UP +16.7 pp]` gain | `[GREEN:DN 232.3->92.0]` / `36.9->19.9` | `[GREEN:DN -46.9%]` `251.2 -> 133.3` |
+| `gemma4:31b` (Dense) | `24 + 24` (`2` nodes) | `91.7%` (`22/24`) | `[YELLOW:BD 83.3%]` (`20/24`) | `[YELLOW:DN -8.3 pp]` `1` noop case | `[GREEN:DN 232.3->92.0]` / `24.6->18.7` | `[GREEN:DN -35.2%]` `370.8 -> 240.2` |
 
 > **Worked Example — Why Compacting Made `26B` MORE Accurate (and Cost `31B` One Case):**
 > - **Why `26B` MoE Jumped `+16.7 pp`:** Under the bloated Control prompt, `26B` fell into the **Blandness / Rambling Trap** on `stc_04_dspy_patch_plan` and `rea_04_outlier_filter`: it opened with polite prose (*"Certainly! Let's carefully analyze your request step by step..."*) and hit the token cap before finishing its JSON object! The compact LEX prompt stopped the preamble cold, lifting both `structured_tool_call` (`75% -> 100%`) and `exact_reasoning` (`50% -> 75%`) by `+25 pp`.
@@ -223,13 +223,13 @@ Between V3 (`13,561` trials) and V4 (`13,590` trials), I hunted down and elimina
 > **Worked Example — How Hostile Refutation Proved V3 Actually Understated Savings:** A skeptical reviewer asked: *"Did V3 leak KV cache across consecutive pairs?"* Instead of dismissing the question, we compared the **exact same `44` repositories** measured with NVML in V3 (un-busted) vs. V4 `cold` (nonce-busted) in Table 7 below. Un-busted V3 showed `-10.4%` J (`2,680` runs), while cache-busted V4 `cold` jumped to **`-35.9%` J (`1,770` runs)**! Checking the reviewer's attack proved V3 had been *conservative*, not inflated.
 
 ### Table 7: Exact Shared-Deed V3 vs. V4 Reproducibility & Preserved V3 Summary
-| Dataset / Overlap Cohort | Trials (`NVML`) | Repos | Mean Input Tokens (`Ctrl -> LEX`) | Mean Wall Latency (`Ctrl -> LEX`, ms) | Pooled NVML Energy ± SD (`Ctrl -> LEX`, J) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **V3 Full Historical (`schema_version=3`)** | `13,561` (`3,666`) | 107 | `1577.1 -> 610.7` (`-61.3%`) | `6415.5 -> 4784.8` (`-25.4%`) | `525.1 ± 373.2 -> 455.2 ± 288.7` (`-13.3%`) |
-| **V3 Clean NVML Cohort (`0.14 <= r < 1.0`)** | `2,782` (`2,782`) | 45 | `2612.1 -> 846.2` (`-67.6%`) | `3626.0 -> 3340.0` (`-7.9%`) | `515.0 ± 365.4 -> 460.7 ± 285.3` (`-10.6%`) |
-| **Shared `44` NVML Repos — V3 (Un-busted)** | `2,680` (`2,680`) | 44 | — | `3611.7 -> 3336.2` (`-7.6%`) | `511.8 ± 364.8 -> 458.7 ± 281.7` (`-10.4%`) |
-| **Shared `44` NVML Repos — V4 `cold` (Busted)** | `1,770` (`1,770`) | 44 | — | `5908.2 -> 4283.0` (**`-27.5%`**) | `885.4 ± 712.0 -> 567.6 ± 388.6` (**`-35.9%`**) |
-| **V4 Full Hardened (`schema_version=4`)** | `13,590` (`10,750`) | 127 | `1899.3 -> 687.1` (`-63.8%`) | `3902.9 -> 3028.0` (`-22.4%`) | `505.0 ± 456.0 -> 363.5 ± 289.9` (`-28.0%`) |
+| Dataset / Overlap Cohort // Provenance | Target Goal // Gate | Trials // `NVML` | Repos // `N` | Mean Input Tokens // `Ctrl -> LEX` | Mean Wall Latency // `Ctrl -> LEX` (ms) | `[WIN]` Pooled NVML Energy ± SD // `Ctrl -> LEX` (J) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **V3 Full Historical (`schema_version=3`)** | `[TARGET:BD V3 Baseline]` `3,666` NVML | `13,561` (`3,666`) | `107` | `[GREEN:DN -61.3%]` `1577.1 -> 610.7` | `[GREEN:DN -25.4%]` `6415.5 -> 4784.8` | `[GREEN:DN -13.3%]` `525.1 ± 373.2 -> 455.2 ± 288.7` |
+| **V3 Clean NVML Cohort (`0.14 <= r < 1.0`)** | `[TARGET:BD 0.14-0.99]` Clean V3 | `2,782` (`2,782`) | `45` | `[GREEN:DN -67.6%]` `2612.1 -> 846.2` | `[GREEN:DN -7.9%]` `3626.0 -> 3340.0` | `[GREEN:DN -10.6%]` `515.0 ± 365.4 -> 460.7 ± 285.3` |
+| **Shared `44` NVML Repos — V3 (Un-busted)** | `[TARGET:BD Un-busted]` Warm leak | `2,680` (`2,680`) | `44` | `—` | `[GREEN:DN -7.6%]` `3611.7 -> 3336.2` | `[YELLOW:DN -10.4%]` `511.8 ± 364.8 -> 458.7 ± 281.7` |
+| **Shared `44` NVML Repos — V4 `cold` (Busted)** | `[TARGET:LK Nonce Bust]` Refutation | `1,770` (`1,770`) | `44` | `—` | `[GREEN:DN -27.5%]` `5908.2 -> 4283.0` | `[GREEN:DN -35.9%]` `885.4 ± 712.0 -> 567.6 ± 388.6` |
+| **V4 Full Hardened (`schema_version=4`)** | `[TARGET:LK Hardened V4]` `100%` NVML | **`13,590` (`10,750`)** | `127` | `[GREEN:DN -63.8%]` `1899.3 -> 687.1` | `[GREEN:DN -22.4%]` `3902.9 -> 3028.0` | `[GREEN:DN -28.0%]` `505.0 ± 456.0 -> 363.5 ± 289.9` |
 
 ### Hard Scope Boundaries & Power Stewardship (`Law 120`)
 1. **Local Open-Weight Models Only (Not Cloud APIs):** All `27,151` silicon trials and `144` accuracy trials ran locally on open-weight `gemma4` (plus excluded `gpt-oss:20b` in V3). Input token cuts (`-61.3%` to `-63.8%`) hold across tokenizers, but cloud API latency, caching, and accuracy on Claude, GPT, or Gemini were **not** benchmarked here.
@@ -246,13 +246,13 @@ Between V3 (`13,561` trials) and V4 (`13,590` trials), I hunted down and elimina
 > **Watch Out — Why We Separate Field Triage From Bare-Metal Physics (and Report Our Mistakes):** Open-source adoption is social and slow—never use GitHub comments to "prove" GPU physics! Equally important, look at **`avibe-bot/avibe#6868`** in Table 8: on Day 1, our automated preflight missed dropped test coverage for `references/*.md`, and Codex flagged it. Instead of hiding the miss, we fixed it transparently (`a9d2b28`, `11/11` pytest, Codex re-approved), codified the check into `skills/lex-pr-filer/` so future waves cannot repeat it, and on `2026-12-29 18:38 PST` maintainer `@cyhhao` **merged `#6868` into `main`**. Honesty in engineering compounds.
 
 ### Table 8: Initial Field Triage & QA Outcome Log (Snapshot `2026-12-29 18:45 PST`)
-| Cohort | Filed | Open | Merged | Closed | Verified Triage Events & Honest QA Verdicts |
+| Cohort // Wave Scope | Filed // Total | Open // Active | `[WIN]` Merged // Landed | Closed // Bot/Wontfix | Verified Triage Events & Honest QA Verdicts // `Law 80.81` & `90.92` |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Pull Requests (Waves A/B/C)** | 10 | 8 | **1** | 1 | **QA MISS -> FIXED -> MERGED:** **`avibe-bot/avibe#6868`** (`@cyhhao` merged `2026-12-29 18:38 PST` after we fixed dropped `references/*.md` tests in `a9d2b28`, `11/11` pytest, Codex approved!). **QA MISS:** `stripe/ai#663` (missed `.github/workflows/guard-skills.yml` read-only mirror). `langchain#42688` bot-closed (`require-issue-link` -> re-filed as `#42698`). `7` other signed PRs queued. |
-| **Core Ecosystem Issues** | 11 | 9 | — | 2 | **`mistralai/mistral-vibe#2081`** (synced to Linear & assigned to `@doulmi`), **`google/adk-python#9035`** (assigned `@sanketpatil06`, `needs review`; `@chelsealong` splitting PR), `langchain#42698` (`@swapnil1222589` volunteer), `amd/gaia#12062` (polite cloud-Claude pushback — issue-first avoided wasted PR), `claude-code#121183` (triage metadata), plus `4` open; `2` bot-closed (`langchain#42697`, `dify#49738`). |
-| **Academic Wave 1 (`2026-12-28`)** | 4 | 4 | — | 0 | **`stanfordnlp/dspy#11318`** (`@Dayyan-Saeed` built `-38%` draft + updated snapshot + `247` passing tests), **`nasa/fprime#6716`** (Project v2 + `@thomas-bc-autowot` triage), `Qiskit/mcp-servers#236`, `OpenHands/OpenHands#21148`. |
-| **Academic Wave 2 (`2026-12-29`)** | 4 | 4 | — | 0 | `Future-House/paper-qa#1394` (`used_images` JSON type contradiction + 5x Vision dedup), `snap-stanford/Biomni#401` (`L1136` Python `SyntaxError`), `huggingface/smolagents#3646` (routed Issue-First by new `.github/workflows/` guard scan), `microsoft/RD-Agent#1636` (`prompts.yaml:7` trailing-comma JSON). |
-| **Soak 2 Hybrid (`2026-12-29`)** | 5 | 5 | — | 0 | **`crewAIInc/crewAI#11708` -> External PR `#11713` OPENED** by `@saaranshgarg1` (`fix: dedupe planning observation prompt and add DATA_ONLY memory guard`, `+13` lines of `test_i18n.py` unit tests, `MERGEABLE`), **`pydantic/pydantic-ai#20861`** (assigned `@dsfaccini`), `allenai/ai2-scholarqa-lib#74`, `camel-ai/camel#4690`, `browser-use/browser-use#6889`. (`3` already-clean repos skipped.) |
+| **Pull Requests (Waves A/B/C)** | `10` | `8` | `[GREEN:UP 1 merged]` | `[YELLOW:BD 1 closed]` | `[YELLOW:BD 1 fix / 1 miss]` **QA MISS -> FIXED -> MERGED:** **`avibe-bot/avibe#6868`** (`@cyhhao` merged `2026-12-29 18:38 PST` after we fixed dropped `references/*.md` tests in `a9d2b28`, `11/11` pytest, Codex approved!). **QA MISS:** `stripe/ai#663` (missed `.github/workflows/guard-skills.yml` read-only mirror). `langchain#42688` bot-closed (`require-issue-link` -> re-filed as `#42698`). `7` other signed PRs queued. |
+| **Core Ecosystem Issues** | `11` | `9` | `—` | `[YELLOW:BD 2 closed]` | `[GREEN:UP 3 triaged]` **`mistralai/mistral-vibe#2081`** (synced to Linear & assigned to `@doulmi`), **`google/adk-python#9035`** (assigned `@sanketpatil06`, `needs review`; `@chelsealong` splitting PR), `langchain#42698` (`@swapnil1222589` volunteer), `amd/gaia#12062` (polite cloud-Claude pushback — issue-first avoided wasted PR), `claude-code#121183` (triage metadata), plus `4` open; `2` bot-closed (`langchain#42697`, `dify#49738`). |
+| **Academic Wave 1 (`2026-12-28`)** | `4` | `4` | `—` | `[GREEN:LK 0 closed]` | `[GREEN:UP 2 active]` **`stanfordnlp/dspy#11318`** (`@Dayyan-Saeed` built `-38%` draft + updated snapshot + `247` passing tests), **`nasa/fprime#6716`** (Project v2 + `@thomas-bc-autowot` triage), `Qiskit/mcp-servers#236`, `OpenHands/OpenHands#21148`. |
+| **Academic Wave 2 (`2026-12-29`)** | `4` | `4` | `—` | `[GREEN:LK 0 closed]` | `[YELLOW:BD 4 open]` `Future-House/paper-qa#1394` (`used_images` JSON type contradiction + 5x Vision dedup), `snap-stanford/Biomni#401` (`L1136` Python `SyntaxError`), `huggingface/smolagents#3646` (routed Issue-First by new `.github/workflows/` guard scan), `microsoft/RD-Agent#1636` (`prompts.yaml:7` trailing-comma JSON). |
+| **Soak 2 Hybrid (`2026-12-29`)** | `5` | `5` | `—` | `[GREEN:LK 0 closed]` | `[GREEN:UP 1 ext PR]` **`crewAIInc/crewAI#11708` -> External PR `#11713` OPENED** by `@saaranshgarg1` (`fix: dedupe planning observation prompt and add DATA_ONLY memory guard`, `+13` lines of `test_i18n.py` unit tests, `MERGEABLE`), **`pydantic/pydantic-ai#20861`** (assigned `@dsfaccini`), `allenai/ai2-scholarqa-lib#74`, `camel-ai/camel#4690`, `browser-use/browser-use#6889`. (`3` already-clean repos skipped.) |
 
 - **Closed-Loop Tooling (`100%` Green CI):** `69/69` pytest across Python 3.11–3.13, `mypy --strict` (`0` errors), `ruff` Google-docstring & annotation lint (`0` errors), and `audit_public_hygiene.py` (`0` violations). Public comments were submitted to `SP-2400-102@nist.gov` mapping static prompt-injection & mirror auditing to `NISTAML.061–067`.
 
@@ -296,65 +296,65 @@ Between V3 (`13,561` trials) and V4 (`13,590` trials), I hunted down and elimina
 > **Plain-English Concept — `tokens/$`, `20x` Cache Attenuation & the `2,769.23` `PUE` Ratio:** Think of **`tokens/$`** as **miles per gallon in reverse**: how many input tokens `$1.00` buys (`1,000,000 / P_eff`). On uncached `Gemini 4 Carbon` Global Standard (`$4.00 / 1M` tokens), `$1.00` buys **`250,000` tokens** (`h = 0%`). Because modern APIs discount cached prefixes by **`95%`** (`90%` on `Gemini 3.1 Pro >200K`), effective input price follows `P_eff(h) = P_in x (1 - h x d)`. At `100%` cache hit (`h = 1.0`), `$1.00` buys **`5,000,000` tokens**—meaning cloud dollar savings per saved token **attenuate by `20x`**, so every honest projection must span `h: 0% -> 100%`. When converting local silicon Joules to datacenter electricity (`1 kWh = 3,600 kJ`), `PUE = 1.3` gives `DC_kWh / 1M calls = (1 - h_loc) x (Delta_J / 3.6) x 1.3`. Consequently, Cloud `$ / kWh_DC` (`PUE = 1.3`) times bare-metal NVML `kJ / $` (`PUE = 1.0`) always equals **`3,600 / 1.3 = 2,769.23 kJ_NVML / kWh_DC`** (or `3,600 kJ_DC / kWh_DC` when both sides include `PUE = 1.3`).
 
 ### Table B1: Reconciled Cohort Token Census (`1.33x` DB Heuristic vs. Deterministic Gemini BPE)
-| Prompt Cohort | `N` | DB `1.33x` Heuristic (`Before -> After`) | DB Cut (`Total / Mean / %`) | Gemini BPE (`Before -> After`) | Gemini BPE Cut (`Total / Mean / %`) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **All Audited Deeds** | 202 | `236,015 -> 89,219` | `146,796` / `726.71` / `-62.20%` | *(2 rows lack `non_dense_text`)* | — |
-| **Non-Null Paired Texts** | 200 | `234,098 -> 87,418` | `146,680` / `733.40` / `-62.66%` | `324,073 -> 133,538` | **`190,535`** / **`952.67`** / **`-58.79%`** |
-| **Clean-Gated (`0.14–0.99`)** | 181 | `207,511 -> 77,440` | `130,071` / `718.62` / `-62.68%` | `281,082 -> 115,035` | **`166,047`** / **`917.39`** / **`-59.07%`** |
-| **Clean-Ratio All (`0.14–0.99`)** | 182 | `207,742 -> 77,543` | `130,199` / `715.38` / `-62.67%` | *(includes `#2` null Control)* | — |
-| **V4 Soaked Clean Repos** | 127 | `139,921 -> 52,499` | `87,422` / `688.36` / `-62.48%` | `184,897 -> 77,015` | **`107,882`** / **`849.46`** / **`-58.35%`** |
-| **V4 `26b` Cold Subset** | 126 | `139,652 -> 52,268` | `87,384` / `693.52` / `-62.57%` | `184,647 -> 76,782` | **`107,865`** / **`856.07`** / **`-58.42%`** |
-| **V4 `31b` Subset (Heavier)** | 37 | `84,447 -> 21,370` | `63,077` / `1,704.78` / `-74.69%` | `112,293 -> 32,212` | **`80,081`** / **`2,164.35`** / **`-71.31%`** |
+| Prompt Cohort // Provenance Filter | Target Goal // Cohort Gate | `N` // Repos | DB `1.33x` Heuristic // `Before -> After` | DB Cut // `Total / Mean / %` | Gemini BPE // `Before -> After` | `[WIN]` Gemini BPE Cut // `Total / Mean / %` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **All Audited Deeds** | `[TARGET:LK All Deeds]` Audit ceiling | `[YELLOW:FL 202]` | `236,015 -> 89,219` | `[GREEN:DN -62.20%]` `146,796` / `726.71` | *(2 rows lack `non_dense_text`)* | `[YELLOW:BD 2 null]` `—` |
+| **Non-Null Paired Texts** | `[TARGET:LK Paired Text]` Non-null pair | `[GREEN:LK 200]` | `234,098 -> 87,418` | `[GREEN:DN -62.66%]` `146,680` / `733.40` | `324,073 -> 133,538` | `[GREEN:DN -58.79%]` **`190,535`** / **`952.67`** |
+| **Clean-Gated (`0.14–0.99`)** | `[TARGET:BD 0.14-0.99]` Clean primary | `[GREEN:LK 181]` | `207,511 -> 77,440` | `[GREEN:DN -62.68%]` `130,071` / `718.62` | `281,082 -> 115,035` | `[GREEN:DN -59.07%]` **`166,047`** / **`917.39`** |
+| **Clean-Ratio All (`0.14–0.99`)** | `[TARGET:BD 0.14-0.99]` Incl `#2` null | `[YELLOW:FL 182]` | `207,742 -> 77,543` | `[GREEN:DN -62.67%]` `130,199` / `715.38` | *(includes `#2` null Control)* | `[YELLOW:BD 1 null]` `—` |
+| **V4 Soaked Clean Repos** | `[TARGET:LK Hardware]` `127` soaked | `[GREEN:LK 127]` | `139,921 -> 52,499` | `[GREEN:DN -62.48%]` `87,422` / `688.36` | `184,897 -> 77,015` | `[GREEN:DN -58.35%]` **`107,882`** / **`849.46`** |
+| **V4 `26b` Cold Subset** | `[TARGET:LK 26B Cold]` `126` paired | `[GREEN:LK 126]` | `139,652 -> 52,268` | `[GREEN:DN -62.57%]` `87,384` / `693.52` | `184,647 -> 76,782` | `[GREEN:DN -58.42%]` **`107,865`** / **`856.07`** |
+| **V4 `31b` Subset (Heavier)** | `[TARGET:LK 31B Subset]` HBM2 `37` | `[GREEN:LK 37]` | `84,447 -> 21,370` | `[GREEN:DN -74.69%]` `63,077` / `1,704.78` | `112,293 -> 32,212` | `[GREEN:DN -71.31%]` **`80,081`** / **`2,164.35`** |
 
 ### Why Cohort Sizes Differ (`202` vs. `200` vs. `181` vs. `127`) & Tokenizer Stability
 In my engineering log, every filter leaves an audit trail in PostgreSQL (`prompt_defects` and `silicon_runs`): `202` records carry sealed LEX `compacted_text`, `200` carry both Control and LEX texts (`defect_id` `1` and `2` lack `non_dense_text`), `182` pass the ratio gate `0.14 <= words_after / words_before <= 0.99`, **`181`** pass both text presence and ratio gating, and **`127`** completed V4 hardware soaking. Probing live `count_tokens` also surfaced a subtle API detail: `gemini-4-carbon` exhibited minor server-side jitter (`<= 0.16%`, `~28–38` tokens across identical repeats), whereas `gemini-4-neon`, `gemini-3.1-pro-preview`, and `gemini-2.5-pro` share the underlying Gemini BPE vocabulary with **zero jitter** (`3/3` identical repeats). Every financial table below anchors to that deterministic Gemini BPE baseline while preserving the `1.33x` DB heuristic row for exact provenance.
 
 ### Table B2: Official Vertex AI / Gemini Model-Card Ceiling (Retrieved `2026-12-30`)
-| Model & Service Tier | Endpoint | Input (`$/1M`) | Cache Read (`$/1M`) | Discount | Cache Write (`2027-01-12`) | Output (`$/1M`) |
+| Model & Service Tier // Official Schedule | Endpoint // Routing | `[WIN]` Input // `$/1M` (Base) | Cache Read // `$/1M` | Discount // Warm Hit | Cache Write // `2027-01-12` | Output // `$/1M` (Multiplier) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`Gemini Titanium` (Priority)** | Non-global | **`$11.88`** | `$0.594` | 95% | `$14.85` (`1.25x`) | `$59.40` |
-| **`Gemini Titanium` (Priority)** | Global | `$10.80` | `$0.540` | 95% | `$13.50` (`1.25x`) | `$54.00` |
-| **`Gemini Titanium` (Standard)** | Non-global | `$6.60` | `$0.330` | 95% | `$8.25` (`1.25x`) | `$33.00` |
-| **`Gemini Titanium` (Standard)** | Global | **`$6.00`** | `$0.300` | 95% | `$7.50` (`1.25x`) | `$30.00` |
-| **`Gemini 4 Carbon` (Priority)** | Non-global | **`$7.92`** | `$0.396` | 95% | `$9.90` (`1.25x`) | `$39.60` |
-| **`Gemini 4 Carbon` (Priority)** | Global | `$7.20` | `$0.360` | 95% | `$9.00` (`1.25x`) | `$36.00` |
-| **`Gemini 4 Carbon` (Standard)** | Non-global | `$4.40` | `$0.220` | 95% | `$5.50` (`1.25x`) | `$22.00` |
-| **`Gemini 4 Carbon` (Standard)** | Global | **`$4.00`** | `$0.200` | 95% | `$5.00` (`1.25x`) | `$20.00` |
-| **`Gemini 3.1 Pro Preview` (Std `>200K`)** | Global | `$4.00` | `$0.400` | 90% | `N/A` | `$18.00` |
-| **`Gemini 4 Neon` (Standard)** | Global | `$3.00` | `$0.150` | 95% | `$3.75` (`1.25x`) | `$15.00` |
+| **`Gemini Titanium` (Priority)** | Non-global | **`$11.88`** | `$0.594` | `[GREEN:DN 95% off]` | `[RED:UP 1.25x write]` `$14.85` | `[RED:UP 5x output]` `$59.40` |
+| **`Gemini Titanium` (Priority)** | Global | `$10.80` | `$0.540` | `[GREEN:DN 95% off]` | `[RED:UP 1.25x write]` `$13.50` | `[RED:UP 5x output]` `$54.00` |
+| **`Gemini Titanium` (Standard)** | Non-global | `$6.60` | `$0.330` | `[GREEN:DN 95% off]` | `[RED:UP 1.25x write]` `$8.25` | `[RED:UP 5x output]` `$33.00` |
+| **`Gemini Titanium` (Standard)** | Global | **`$6.00`** | `$0.300` | `[GREEN:DN 95% off]` | `[RED:UP 1.25x write]` `$7.50` | `[RED:UP 5x output]` `$30.00` |
+| **`Gemini 4 Carbon` (Priority)** | Non-global | **`$7.92`** | `$0.396` | `[GREEN:DN 95% off]` | `[RED:UP 1.25x write]` `$9.90` | `[RED:UP 5x output]` `$39.60` |
+| **`Gemini 4 Carbon` (Priority)** | Global | `$7.20` | `$0.360` | `[GREEN:DN 95% off]` | `[RED:UP 1.25x write]` `$9.00` | `[RED:UP 5x output]` `$36.00` |
+| **`Gemini 4 Carbon` (Standard)** | Non-global | `$4.40` | `$0.220` | `[GREEN:DN 95% off]` | `[RED:UP 1.25x write]` `$5.50` | `[RED:UP 5x output]` `$22.00` |
+| **`Gemini 4 Carbon` (Standard)** | Global | **`$4.00`** | `$0.200` | `[GREEN:DN 95% off]` | `[RED:UP 1.25x write]` `$5.00` | `[RED:UP 5x output]` `$20.00` |
+| **`Gemini 3.1 Pro Preview` (Std `>200K`)** | Global | `$4.00` | `$0.400` | `[YELLOW:BD 90% off]` | `[YELLOW:BD N/A]` | `[RED:UP 4.5x output]` `$18.00` |
+| **`Gemini 4 Neon` (Standard)** | Global | `$3.00` | `$0.150` | `[GREEN:DN 95% off]` | `[RED:UP 1.25x write]` `$3.75` | `[RED:UP 5x output]` `$15.00` |
 
 *Official Pricing Sources (`2026-12-30`): [Google Cloud Vertex AI Pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing) and [Google Gemini API Pricing](https://ai.google.dev/gemini-api/docs/pricing). Note: On `2026-12-30`, Vertex AI lists implicit caching with no write fee (`N/A` write column on Carbon), while the Gemini API notice schedules a `1.25x` cache-write fee starting `2027-01-12` (`$5.00`–`$9.90` on Carbon, `$7.50`–`$14.85` on Titanium) for guaranteed 5-minute TTLs (opt-out available). On our test project, `Gemini Titanium` returned `404` on the `global` `count_tokens` probe, making **`Gemini 4 Carbon` (`$4.00`–`$7.92`)** the highest live-verified tier and **`Gemini Titanium` (`$6.00`–`$11.88`)** the published model-card ceiling.*
 
 ### Table B3: All-Cohort Savings (`$/1M` Calls) & `tokens/$` Across `0% -> 100%` Attenuation
-| Cohort (Mean Cut / Call) | Cloud Tier | Uncached `tokens/$` | `h = 0%` (`$/1M`) | `h = 50%` (`$/1M`) | `h = 90%` (`$/1M`) | `h = 100%` (`$/1M`) |
+| Cohort // Mean Cut / Call | Cloud Tier // Pricing Anchor | Uncached `tokens/$` // Base | `[WIN]` `h = 0%` // `$/1M` (Cold) | `h = 50%` // `$/1M` (Mix) | `h = 90%` // `$/1M` (Warm) | `h = 100%` // `$/1M` (Floor) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`202` All Audited (`726.71` DB)** | `Carbon Std Global ($4.00)` | `250,000` | `$2,906.85` | `$1,526.10` | `$421.49` | `$145.34` |
-| **`202` All Audited (`726.71` DB)** | `Titanium Std Global ($6.00)` | `166,667` | `$4,360.28` | `$2,289.15` | `$632.24` | `$218.01` |
-| **`202` All Audited (`726.71` DB)** | `Carbon Pri Reg ($7.92)` | `126,263` | `$5,755.57` | `$3,021.67` | `$834.56` | `$287.78` |
-| **`202` All Audited (`726.71` DB)** | `Titanium Pri Reg ($11.88)` | `84,175` | `$8,633.35` | `$4,532.51` | `$1,251.84` | `$431.67` |
-| **`200` Non-Null (`952.67` GemBPE)** | `Carbon Std Global ($4.00)` | `250,000` | `$3,810.70` | `$2,000.62` | `$552.55` | `$190.54` |
-| **`200` Non-Null (`952.67` GemBPE)** | `Titanium Std Global ($6.00)` | `166,667` | `$5,716.05` | `$3,000.93` | `$828.83` | `$285.80` |
-| **`200` Non-Null (`952.67` GemBPE)** | `Carbon Pri Reg ($7.92)` | `126,263` | `$7,545.19` | `$3,961.22` | `$1,094.05` | `$377.26` |
-| **`200` Non-Null (`952.67` GemBPE)** | `Titanium Pri Reg ($11.88)` | `84,175` | `$11,317.78` | `$5,941.83` | `$1,641.08` | `$565.89` |
-| **`181` Clean-Gated (`917.39` GemBPE)** | `Carbon Std Global ($4.00)` | `250,000` | **`$3,669.55`** | `$1,926.51` | `$532.08` | **`$183.48`** |
-| **`181` Clean-Gated (`917.39` GemBPE)** | `Titanium Std Global ($6.00)` | `166,667` | `$5,504.32` | `$2,889.77` | `$798.13` | `$275.22` |
-| **`181` Clean-Gated (`917.39` GemBPE)** | `Carbon Pri Reg ($7.92)` | `126,263` | `$7,265.70` | `$3,814.49` | `$1,053.53` | `$363.29` |
-| **`181` Clean-Gated (`917.39` GemBPE)** | `Titanium Pri Reg ($11.88)` | `84,175` | **`$10,898.55`** | `$5,721.74` | `$1,580.29` | **`$544.93`** |
-| **`127` V4 Soaked (`849.46` GemBPE)** | `Carbon Std Global ($4.00)` | `250,000` | `$3,397.86` | `$1,783.88` | `$492.69` | `$169.89` |
-| **`127` V4 Soaked (`849.46` GemBPE)** | `Titanium Std Global ($6.00)` | `166,667` | `$5,096.79` | `$2,675.81` | `$739.03` | `$254.84` |
-| **`127` V4 Soaked (`849.46` GemBPE)** | `Carbon Pri Reg ($7.92)` | `126,263` | `$6,727.76` | `$3,532.07` | `$975.53` | `$336.39` |
-| **`127` V4 Soaked (`849.46` GemBPE)** | `Titanium Pri Reg ($11.88)` | `84,175` | `$10,091.64` | `$5,298.11` | `$1,463.29` | `$504.58` |
+| **`202` All Audited (`726.71` DB)** | `Carbon Std Global ($4.00)` | `[YELLOW:FL 250,000]` | `[GREEN:UP $2,906.85]` | `[GREEN:UP $1,526.10]` | `[GREEN:BD $421.49]` | `[YELLOW:BD $145.34]` |
+| **`202` All Audited (`726.71` DB)** | `Titanium Std Global ($6.00)` | `166,667` | `[GREEN:UP $4,360.28]` | `[GREEN:UP $2,289.15]` | `[GREEN:BD $632.24]` | `[YELLOW:BD $218.01]` |
+| **`202` All Audited (`726.71` DB)** | `Carbon Pri Reg ($7.92)` | `126,263` | `[GREEN:UP $5,755.57]` | `[GREEN:UP $3,021.67]` | `[GREEN:BD $834.56]` | `[YELLOW:BD $287.78]` |
+| **`202` All Audited (`726.71` DB)** | `Titanium Pri Reg ($11.88)` | `84,175` | `[GREEN:UP $8,633.35]` | `[GREEN:UP $4,532.51]` | `[GREEN:BD $1,251.84]` | `[YELLOW:BD $431.67]` |
+| **`200` Non-Null (`952.67` GemBPE)** | `Carbon Std Global ($4.00)` | `[YELLOW:FL 250,000]` | `[GREEN:UP $3,810.70]` | `[GREEN:UP $2,000.62]` | `[GREEN:BD $552.55]` | `[YELLOW:BD $190.54]` |
+| **`200` Non-Null (`952.67` GemBPE)** | `Titanium Std Global ($6.00)` | `166,667` | `[GREEN:UP $5,716.05]` | `[GREEN:UP $3,000.93]` | `[GREEN:BD $828.83]` | `[YELLOW:BD $285.80]` |
+| **`200` Non-Null (`952.67` GemBPE)** | `Carbon Pri Reg ($7.92)` | `126,263` | `[GREEN:UP $7,545.19]` | `[GREEN:UP $3,961.22]` | `[GREEN:BD $1,094.05]` | `[YELLOW:BD $377.26]` |
+| **`200` Non-Null (`952.67` GemBPE)** | `Titanium Pri Reg ($11.88)` | `84,175` | `[GREEN:UP $11,317.78]` | `[GREEN:UP $5,941.83]` | `[GREEN:BD $1,641.08]` | `[YELLOW:BD $565.89]` |
+| **`181` Clean-Gated (`917.39` GemBPE)** | `Carbon Std Global ($4.00)` | `[YELLOW:FL 250,000]` | **`[GREEN:UP $3,669.55]`** | `[GREEN:UP $1,926.51]` | `[GREEN:BD $532.08]` | **`[YELLOW:BD $183.48]`** |
+| **`181` Clean-Gated (`917.39` GemBPE)** | `Titanium Std Global ($6.00)` | `166,667` | `[GREEN:UP $5,504.32]` | `[GREEN:UP $2,889.77]` | `[GREEN:BD $798.13]` | `[YELLOW:BD $275.22]` |
+| **`181` Clean-Gated (`917.39` GemBPE)** | `Carbon Pri Reg ($7.92)` | `126,263` | `[GREEN:UP $7,265.70]` | `[GREEN:UP $3,814.49]` | `[GREEN:BD $1,053.53]` | `[YELLOW:BD $363.29]` |
+| **`181` Clean-Gated (`917.39` GemBPE)** | `Titanium Pri Reg ($11.88)` | `84,175` | **`[GREEN:UP $10,898.55]`** | `[GREEN:UP $5,721.74]` | `[GREEN:BD $1,580.29]` | **`[YELLOW:BD $544.93]`** |
+| **`127` V4 Soaked (`849.46` GemBPE)** | `Carbon Std Global ($4.00)` | `[YELLOW:FL 250,000]` | `[GREEN:UP $3,397.86]` | `[GREEN:UP $1,783.88]` | `[GREEN:BD $492.69]` | `[YELLOW:BD $169.89]` |
+| **`127` V4 Soaked (`849.46` GemBPE)** | `Titanium Std Global ($6.00)` | `166,667` | `[GREEN:UP $5,096.79]` | `[GREEN:UP $2,675.81]` | `[GREEN:BD $739.03]` | `[YELLOW:BD $254.84]` |
+| **`127` V4 Soaked (`849.46` GemBPE)** | `Carbon Pri Reg ($7.92)` | `126,263` | `[GREEN:UP $6,727.76]` | `[GREEN:UP $3,532.07]` | `[GREEN:BD $975.53]` | `[YELLOW:BD $336.39]` |
+| **`127` V4 Soaked (`849.46` GemBPE)** | `Titanium Pri Reg ($11.88)` | `84,175` | `[GREEN:UP $10,091.64]` | `[GREEN:UP $5,298.11]` | `[GREEN:BD $1,463.29]` | `[YELLOW:BD $504.58]` |
 
 ### Table B3b: `clean_181` (`917.39` tok/call) Sensitivity — Implicit Cache vs. `2027-01-12` `1.25x` Write Fee
-| Cache Hit `h` | Carbon `P_eff` (`Impl / 1.25xW`) | Carbon `tok/$` (`Impl / 1.25xW`) | Carbon `$/1M` (`Impl / 1.25xW`) | Titanium Pri `tok/$` (`Impl`) | Titanium Pri `$/1M` (`Impl`) |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| `0%` | `$4.0000 / $4.0000` | `250,000 / 250,000` | `$3,669.55 / $3,669.55` | `84,175` | `$10,898.55` |
-| `25%` | `$3.0500 / $3.8000` | `327,869 / 263,158` | `$2,798.03 / $3,486.07` | `110,394` | `$8,310.15` |
-| `50%` | `$2.1000 / $2.6000` | `476,190 / 384,615` | `$1,926.51 / $2,385.21` | `160,333` | `$5,721.74` |
-| `75%` | `$1.1500 / $1.4000` | `869,565 / 714,286` | `$1,054.99 / $1,284.34` | `292,783` | `$3,133.33` |
-| `90%` | `$0.5800 / $0.6800` | `1,724,138 / 1,470,588` | `$532.08 / $623.82` | `580,518` | `$1,580.29` |
-| `95%` | `$0.3900 / $0.4400` | `2,564,103 / 2,272,727` | `$357.78 / $403.65` | `863,334` | `$1,062.61` |
-| `100%` | `$0.2000 / $0.2000` | `5,000,000 / 5,000,000` | `$183.48 / $183.48` | `1,683,502` | `$544.93` |
+| Cache Hit `h` // Cloud Prefix | Target Goal // Attenuation | Carbon `P_eff` // `Impl / 1.25xW` | Carbon `tok/$` // `Impl / 1.25xW` | `[WIN]` Carbon `$/1M` // `Impl / 1.25xW` | Titanium Pri `tok/$` // Implicit | Titanium Pri `$/1M` // Implicit |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: |
+| `0%` *(Cold)* | `[TARGET:UP Cold Baseline]` `1.0x` input | `$4.0000 / $4.0000` | `[YELLOW:FL 250,000]` / `250,000` | `[GREEN:UP $3,669.55]` / `$3,669.55` | `84,175` | `[GREEN:UP $10,898.55]` |
+| `25%` | `[TARGET:UP > 20.8% Write]` breaks even | `$3.0500 / $3.8000` | `327,869 / 263,158` | `[GREEN:UP $2,798.03]` / `$3,486.07` | `110,394` | `[GREEN:UP $8,310.15]` |
+| `50%` | `[TARGET:BD Blended Mix]` `+23.8%` write | `$2.1000 / $2.6000` | `476,190 / 384,615` | `[GREEN:UP $1,926.51]` / `$2,385.21` | `160,333` | `[GREEN:UP $5,721.74]` |
+| `75%` | `[TARGET:BD Warm SaaS]` `3.5x` MPG | `$1.1500 / $1.4000` | `869,565 / 714,286` | `[GREEN:UP $1,054.99]` / `$1,284.34` | `292,783` | `[GREEN:UP $3,133.33]` |
+| `90%` | `[TARGET:BD High Repeat]` `6.9x` MPG | `$0.5800 / $0.6800` | `1,724,138 / 1,470,588` | `[GREEN:BD $532.08]` / `$623.82` | `580,518` | `[GREEN:BD $1,580.29]` |
+| `95%` | `[TARGET:BD Fixed Prefix]` `10.3x` MPG | `$0.3900 / $0.4400` | `2,564,103 / 2,272,727` | `[GREEN:BD $357.78]` / `$403.65` | `863,334` | `[GREEN:BD $1,062.61]` |
+| `100%` *(Floor)* | `[TARGET:BD 20x Floor]` `h_loc=1 -> $0` | `$0.2000 / $0.2000` | `[YELLOW:BD 5,000,000]` / `5,000,000` | `[YELLOW:BD $183.48]` / `$183.48` | `1,683,502` | `[YELLOW:BD $544.93]` |
 
 *Cache-Write Sensitivity Note: Under the post-`2027-01-12` `1.25x` write model (`P_eff_write(h) = P_in x (1.25 x (1 - h) + h x (1 - d))` for `h > 0`, opting out at `h = 0`), caching breaks even at `h >= 20.8%` (`>= 1.26` calls per write) and lowers `h = 50%` discount attenuation from `0.525 x P_in` to `0.650 x P_in` (`+23.8%` higher effective input rate and savings).*
 
@@ -363,19 +363,19 @@ In my engineering log, every filter leaves an audit trail in PostgreSQL (`prompt
 > 2. **Live Non-Batch `gemini-4-carbon` `usage_metadata` Proof (`defect_id=3`, `max_output_tokens=32`, `temperature=0.0`):** Calling synchronous `count_tokens` vs. live `generate_content` verified that pre-call tokenization tracks actual billed input tokens within `0.2%`: Control went from `count_tokens = 1,432` to `usage_metadata.prompt_token_count = 1,473` (`+41` wrapper tokens), while LEX went from `75` to `119` (`+44` wrapper tokens)—an observed input cut of `-1,357` (`-94.8%`) vs. `-1,354` billed (`-91.9%`), with `thoughts_token_count = 32` billed at the `5x` output rate (`$20/1M` Global Standard).
 
 ### Table B4: Local Silicon Energy Analogs (`V4 NVML`) & Attenuated Cloud-to-Silicon Exchange Rate (`PUE = 1.3`)
-| Local V4 NVML Analog (Matched GemBPE `dTok`) | `DC kWh/1M` (`PUE 1.3`) | Cloud Tier | `h = 0%` (`$/kWh · kJ/$`) | `h = 50%` (`$/kWh · kJ/$`) | `h = 90%` (`$/kWh · kJ/$`) | `h = 100%` (`$/kWh · kJ/$`) |
+| Local V4 NVML Analog // Matched GemBPE `dTok` | `DC kWh/1M` // `PUE 1.3` | Cloud Tier // Pricing Anchor | `[WIN]` `h = 0%` // `$/kWh · kJ/$` | `h = 50%` // `$/kWh · kJ/$` | `h = 90%` // `$/kWh · kJ/$` | `h = 100%` // `$/kWh · kJ/$` |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **`gemma4:26b` `prefill_only`** (`175.48 J`, `1,106.71`) | `63.37` | `Carbon Std ($4.00)` | **`$69.86`** · `39.6` | `$36.68` · `75.5` | `$10.13` · `273.4` | **`$3.49`** · `792.8` |
-| **`gemma4:26b` `prefill_only`** (`175.48 J`, `1,106.71`) | `63.37` | `Titanium Pri ($11.88)` | **`$207.48`** · `13.3` | `$108.93` · `25.4` | `$30.08` · `92.0` | **`$10.37`** · `266.9` |
-| **`gemma4:26b` `cold`** (`124.53 J`, `1,110.11`) | `44.97` | `Carbon Std ($4.00)` | **`$98.74`** · `28.0` | `$51.84` · `53.4` | `$14.32` · `193.4` | **`$4.94`** · `560.9` |
-| **`gemma4:26b` `cold`** (`124.53 J`, `1,110.11`) | `44.97` | `Titanium Pri ($11.88)` | **`$293.26`** · `9.4` | `$153.96` · `18.0` | `$42.52` · `65.1` | **`$14.66`** · `188.9` |
-| **`gemma4:31b` `prefill_only`** (`827.87 J`, `2,164.35`) | `298.95` | `Carbon Std ($4.00)` | **`$28.96`** · `95.6` | `$15.20` · `182.1` | `$4.20` · `659.5` | **`$1.45`** · `1,912.5` |
-| **`gemma4:31b` `prefill_only`** (`827.87 J`, `2,164.35`) | `298.95` | `Titanium Pri ($11.88)` | **`$86.01`** · `32.2` | `$45.15` · `61.3` | `$12.47` · `222.0` | **`$4.30`** · `643.9` |
-| **`gemma4:31b` `cold`** (`847.68 J`, `2,164.35`) | `306.11` | `Carbon Std ($4.00)` | **`$28.28`** · `97.9` | `$14.85` · `186.5` | `$4.10` · `675.3` | **`$1.41`** · `1,958.3` |
-| **`gemma4:31b` `cold`** (`847.68 J`, `2,164.35`) | `306.11` | `Titanium Pri ($11.88)` | **`$84.00`** · `33.0` | `$44.10` · `62.8` | `$12.18` · `227.4` | **`$4.20`** · `659.4` |
-| **`V4 OLS` Causal Slope** (`107.97 J / 1k tok`) | `38.99` | `Carbon Std ($4.00)` | **`$102.59`** · `27.0` | `$53.86` · `51.4` | `$14.88` · `186.2` | **`$5.13`** · `539.8` |
-| **`V4 OLS` Causal Slope** (`107.97 J / 1k tok`) | `38.99` | `Titanium Pri ($11.88)` | **`$304.70`** · `9.1` | `$159.97` · `17.3` | `$44.18` · `62.7` | **`$15.24`** · `181.8` |
-| **`warm_prefix` Dual-Cache Floor** (`h_loc = 100%`) | `0.00` | `Carbon Std / Tit Pri` | `$0.00` · `0.0` | `$0.00` · `0.0` | `$0.00` · `0.0` | `$0.00` · `0.0` |
+| **`gemma4:26b` `prefill_only`** (`175.48 J`, `1,106.71`) | `63.37` | `Carbon Std ($4.00)` | **`[GREEN:UP $69.86]`** · `39.6` | `[GREEN:BD $36.68]` · `75.5` | `[GREEN:BD $10.13]` · `273.4` | **`[YELLOW:BD $3.49]`** · `792.8` |
+| **`gemma4:26b` `prefill_only`** (`175.48 J`, `1,106.71`) | `63.37` | `Titanium Pri ($11.88)` | **`[GREEN:UP $207.48]`** · `13.3` | `[GREEN:BD $108.93]` · `25.4` | `[GREEN:BD $30.08]` · `92.0` | **`[YELLOW:BD $10.37]`** · `266.9` |
+| **`gemma4:26b` `cold`** (`124.53 J`, `1,110.11`) | `44.97` | `Carbon Std ($4.00)` | **`[GREEN:UP $98.74]`** · `28.0` | `[GREEN:BD $51.84]` · `53.4` | `[GREEN:BD $14.32]` · `193.4` | **`[YELLOW:BD $4.94]`** · `560.9` |
+| **`gemma4:26b` `cold`** (`124.53 J`, `1,110.11`) | `44.97` | `Titanium Pri ($11.88)` | **`[GREEN:UP $293.26]`** · `9.4` | `[GREEN:BD $153.96]` · `18.0` | `[GREEN:BD $42.52]` · `65.1` | **`[YELLOW:BD $14.66]`** · `188.9` |
+| **`gemma4:31b` `prefill_only`** (`827.87 J`, `2,164.35`) | `298.95` | `Carbon Std ($4.00)` | **`[GREEN:UP $28.96]`** · `95.6` | `[GREEN:BD $15.20]` · `182.1` | `[GREEN:BD $4.20]` · `659.5` | **`[YELLOW:BD $1.45]`** · `1,912.5` |
+| **`gemma4:31b` `prefill_only`** (`827.87 J`, `2,164.35`) | `298.95` | `Titanium Pri ($11.88)` | **`[GREEN:UP $86.01]`** · `32.2` | `[GREEN:BD $45.15]` · `61.3` | `[GREEN:BD $12.47]` · `222.0` | **`[YELLOW:BD $4.30]`** · `643.9` |
+| **`gemma4:31b` `cold`** (`847.68 J`, `2,164.35`) | `306.11` | `Carbon Std ($4.00)` | **`[GREEN:UP $28.28]`** · `97.9` | `[GREEN:BD $14.85]` · `186.5` | `[GREEN:BD $4.10]` · `675.3` | **`[YELLOW:BD $1.41]`** · `1,958.3` |
+| **`gemma4:31b` `cold`** (`847.68 J`, `2,164.35`) | `306.11` | `Titanium Pri ($11.88)` | **`[GREEN:UP $84.00]`** · `33.0` | `[GREEN:BD $44.10]` · `62.8` | `[GREEN:BD $12.18]` · `227.4` | **`[YELLOW:BD $4.20]`** · `659.4` |
+| **`V4 OLS` Causal Slope** (`107.97 J / 1k tok`) | `38.99` | `Carbon Std ($4.00)` | **`[GREEN:UP $102.59]`** · `27.0` | `[GREEN:BD $53.86]` · `51.4` | `[GREEN:BD $14.88]` · `186.2` | **`[YELLOW:BD $5.13]`** · `539.8` |
+| **`V4 OLS` Causal Slope** (`107.97 J / 1k tok`) | `38.99` | `Titanium Pri ($11.88)` | **`[GREEN:UP $304.70]`** · `9.1` | `[GREEN:BD $159.97]` · `17.3` | `[GREEN:BD $44.18]` · `62.7` | **`[YELLOW:BD $15.24]`** · `181.8` |
+| **`warm_prefix` Dual-Cache Floor** (`h_loc = 100%`) | `0.00` | `Carbon Std / Tit Pri` | `[YELLOW:BD $0.00]` · `0.0` | `[YELLOW:BD $0.00]` · `0.0` | `[YELLOW:BD $0.00]` · `0.0` | `[YELLOW:BD $0.00]` · `0.0` |
 
 > **Watch Out — Four Guardrails That Keep This Financial Model Honest (`Law 90.92`):**
 > 1. **`5x` Output & Thinking-Token Leverage (`6/90` RED Holdbacks):** Output and reasoning tokens cost **`5x`** input tokens (`$20/$4` on Carbon; `$59.40/$11.88` on Titanium). Because V4 `cold` `eval_tokens` stayed nearly neutral (`100.3 -> 98.1`, `-2.2%`; `26b` `99.1 -> 97.2`; `31b` `110.4 -> 105.5`), input-only savings remain conservative on valid compacts—but on the `6/90` RED holdbacks where `eval_tokens` expanded `+73%` to `+225%`, a `5x` output surcharge swamps input savings, which is why `Law 90.92` blocks them from upstream filing.

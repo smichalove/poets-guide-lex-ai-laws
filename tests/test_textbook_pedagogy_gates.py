@@ -334,14 +334,14 @@ def test_textbook_completeness_and_complete_edition_sync() -> None:
 
     license_text = (TEXTBOOK_DIR / "LICENSE").read_text(encoding="utf-8")
     assert "MIT License" in license_text, "docs/textbook/LICENSE missing 'MIT License'"
-    assert "Copyright © 2026 Hakloud.art" in license_text, (
-        "docs/textbook/LICENSE missing 'Copyright © 2026 Hakloud.art'"
+    assert "Copyright © 2026–2027 Hakloud.art" in license_text, (
+        "docs/textbook/LICENSE missing 'Copyright © 2026–2027 Hakloud.art'"
     )
 
     llms_path = REPO_ROOT / "llms.txt"
     llms_text = llms_path.read_text(encoding="utf-8")
-    assert "Copyright © 2026 Hakloud.art" in llms_text, (
-        "llms.txt missing 'Copyright © 2026 Hakloud.art'"
+    assert "Copyright © 2026–2027 Hakloud.art" in llms_text, (
+        "llms.txt missing 'Copyright © 2026–2027 Hakloud.art'"
     )
     assert "SPDX-License-Identifier: MIT" in llms_text, (
         "llms.txt missing 'SPDX-License-Identifier: MIT'"
@@ -358,8 +358,8 @@ def test_textbook_completeness_and_complete_edition_sync() -> None:
 
     for md_path in sorted(TEXTBOOK_DIR.glob("*.md")):
         md_text = md_path.read_text(encoding="utf-8")
-        assert "Copyright © 2026 Hakloud.art" in md_text, (
-            f"{md_path.name} missing 'Copyright © 2026 Hakloud.art'"
+        assert "Copyright © 2026–2027 Hakloud.art" in md_text, (
+            f"{md_path.name} missing 'Copyright © 2026–2027 Hakloud.art'"
         )
         assert "SPDX-License-Identifier: MIT" in md_text, (
             f"{md_path.name} missing 'SPDX-License-Identifier: MIT'"

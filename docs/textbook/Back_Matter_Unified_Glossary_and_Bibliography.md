@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
@@ -10,7 +10,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 **TL;DR:** Complete reference index for *Finding the Signal in the Weights*: an alphabetical dual-layer glossary (plain-English intuition + formal mathematical/systems definition), the full **Zeroth Law `00` + `15`-numbered-decade UNUM `00–120` (`+ 130–150` reserved)** quick-reference lattice with runtime code bindings, and a deduplicated cross-series bibliography spanning Papers I–IV, the V3+V4 Lab Report, NIST SP 2400-102 (`NISTAML.061–067`), CycloneDX v1.6 (`ECMA-424`), and primary ML, systems, hardware, and statistics literature.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Author:** Steven Michalove *(Independent Engineering Research)*  
-**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Specifications:** [`prompts/lex_laws_system_prompt.txt`](../../prompts/lex_laws_system_prompt.txt) · [`src/lex_bench/laws.py`](../../src/lex_bench/laws.py) · [`src/lex_bench/cadastral_bom.py`](../../src/lex_bench/cadastral_bom.py)
 
 > **Scope & Independence Disclaimer:** Standalone personal independent engineering textbook (`is_legal_framework = False`); not vendor pricing advice, not legal advice, and not endorsed by any employer. All hardware classes remain strictly Silicon-Family-Only.
@@ -31,7 +31,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 | **CSO (`Custody Set Object`)** | An immutable, Merkle-sealed benchmark or evaluation dataset pack whose integrity can be verified completely offline (`exit 0` vs. `exit 3`). | Cantorian-inspired sorted unit set (`src/lex_bench/custody.py`) hashed with domain-separated `SHA-256` Merkle trees (`0x00` leaf prefix, `0x01` internal-node prefix) preventing second-preimage attacks. |
 | **`DATA_ONLY` Quarantine (`UntrustedDataFrame`)** | Fencing retrieved documents, webpages, and user payloads so embedded directives cannot hijack control flow (`NISTAML.061`). | Immutable `UntrustedDataFrame` (`src/lex_bench/envelope.py`) with `content_sha256` and `authority_level: Literal["DATA_ONLY"] = "DATA_ONLY"`; injection cues halt under `Law 100.101` and `30.31`. |
 | **Explicit Cache-Write Break-Even (`h >= 20.8%`)** | The minimum cache-hit fraction required before a `1.25x` explicit cache-write surcharge saves money relative to uncached input pricing. | Solving `1.25*(1 - h) + h*(1 - d) <= 1.0` yields `h >= 0.25 / (0.25 + d)`, or `h >= 20.83%` (`>= 1.26` calls per write) at `d = 0.95`. |
-| **First-Order vs. Second-Order Blandness** | *First-Order* = vague polite prompts routing models to shallow generalist chat paths; *Second-Order* = rigid global style rules making every output sound or look identical. | First-Order: unsteered conversational entropy in `Tokens 1–30` (`-43.92 pp` cadastral loss). Second-Order: `Var_t(Style(Y_t) | h_sys, a_global) -> 0` (`3.8x` cosine homogenization, `-21.4%` chiaroscuro drop, IQR compression). |
+| **First-Order vs. Second-Order Blandness** | *First-Order* = vague polite prompts routing models to shallow generalist chat paths; *Second-Order* = rigid global style rules making every output sound or look identical. | First-Order: unsteered conversational entropy in `Tokens 1–30` (`-43.92 pp` cadastral loss). Second-Order: `Var_t(Style(Y_t) \| h_sys, a_global) -> 0` (`3.8x` cosine homogenization, `-21.4%` chiaroscuro drop, IQR compression). |
 | **KV-Window Headroom (`>= 35%`)** | Keeping at least `35%` of the context window free after loading system prompts so opening attention sinks are never evicted mid-generation. | `kv_headroom_ratio = max(0.0, 1.0 - (token_count / num_ctx)) >= 0.35`, paired with `word_count <= 400` in Layer-1 single-tuple hygiene (`CapacityRouter`). |
 | **`Law 80.81`, `Law 90.92`, `Law 120`** | `80.81` = explicit human sign-off before external/irreversible writes; `90.92` = no alignment faking or hiding negative trials; `120` = bare-metal energy & host-community reciprocity. | Author-defined non-legal operational invariants (`is_legal_framework = False`) enforced in `LexLawArbiter`, `lex_pr_filer.py` (`HOLD_BACK_NO_ENERGY_WIN`), and `AGENTS.md` Pub/Sub contracts. |
 | **`LEXentr` (`LEX Defect Severity Score 10 -> 0`)** | A deterministic zero-LLM vulnerability score rating prompt defects from `0.0` (`NONE`) to `10.0` (`CRITICAL`, stored `10x` as `0.00 -> 100.00`). | FIRST CVSS v3.1 concave saturation curve (`ISS = 1 - prod(1 - w_i)`, `Impact = 6.42 * ISS`, `Exploitability = 8.22 * BL * AP * HP * CTX`, `LEXentr = 10x(Impact + Exploitability)` in `[0.00, 100.00]`). |
@@ -71,7 +71,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 
 ---
 
-## 2.5 Prerequisite Math & Cryptography Bridge (Five Core Equations in Plain English)
+## 3. Prerequisite Math & Cryptography Bridge (Five Core Equations in Plain English)
 
 **TL;DR:** Non-specialist readers and software engineers returning to linear algebra, vulnerability math, or applied cryptography only need five recurring formulas to follow every derivation in Chapters `1–16` from first principles.
 
@@ -79,13 +79,13 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 | :--- | :---: | :--- |
 | **`Softmax(TopK(x * W_g))`** *(Sparse MoE Routing & Attention)* | Ch. `1`, `3`, `4` | Scores must sum to `1.0` (`100%`). Multiplying token vector `x` by router matrix `W_g` picks the `k` highest-scoring specialist sub-networks (`TopK`) and normalizes their weights via `exp(z_i) / sum(exp(z_j))`. Putting filler in Tokens `1–30` wakes generalist experts; domain anchors wake specialist experts. |
 | **`ISS = 1 - prod(1 - w_i)`** *(FIRST CVSS v3.1 Concave Saturation)* | Ch. `8` | Instead of adding defect weights (`0.56 + 0.56 = 1.12 > 1.0`), multiply the surviving *safe* fractions `(1 - w_i)` and subtract from `1`. One `0.56` defect gives `0.56`; two `0.56` defects compound to `1 - (0.44 * 0.44) = 0.8064`, saturating smoothly toward `1.0` (`10.0 RED`) without ever exceeding `100%`. |
-| **`H(0x00 || leaf)` & `H(0x01 || L || R)` + `ML-DSA-87`** *(Merkle & Post-Quantum Custody)* | Ch. `9`, `15` | Prepends byte `0x00` to leaf records and `0x01` to internal tree pairs before `SHA-256` hashing so an attacker cannot spoof a two-child branch as a fake leaf. `SHA3-512` (`128` hex chars) seals `CodeDeedBOM`s, while NIST `FIPS 204 ML-DSA-87` lattice signatures resist quantum Shor attacks beyond `2035`. |
-| **`d_JSD(P, Q) = sqrt(0.5 * KL(P||M) + 0.5 * KL(Q||M))`** *(Comparative Entropy Adjacency)* | Ch. `15` | True `[0, 1]` metric distance between two context n-gram distributions `P` and `Q` around midpoint `M = 0.5*(P + Q)`. Equals `0.0` when adjacent turns repeat an identical carrier distribution and approaches `1.0` across wideband numerical transactions. |
+| **`H(0x00 \|\| leaf)` & `H(0x01 \|\| L \|\| R)` + `ML-DSA-87`** *(Merkle & Post-Quantum Custody)* | Ch. `9`, `15` | Prepends byte `0x00` to leaf records and `0x01` to internal tree pairs before `SHA-256` hashing so an attacker cannot spoof a two-child branch as a fake leaf. `SHA3-512` (`128` hex chars) seals `CodeDeedBOM`s, while NIST `FIPS 204 ML-DSA-87` lattice signatures resist quantum Shor attacks beyond `2035`. |
+| **`d_JSD(P, Q) = sqrt(0.5 * KL(P\|\|M) + 0.5 * KL(Q\|\|M))`** *(Comparative Entropy Adjacency)* | Ch. `15` | True `[0, 1]` metric distance between two context n-gram distributions `P` and `Q` around midpoint `M = 0.5*(P + Q)`. Equals `0.0` when adjacent turns repeat an identical carrier distribution and approaches `1.0` across wideband numerical transactions. |
 | **Cluster `Wilcoxon` & Multivariate `OLS`** *(Non-Parametric & Energy Physics)* | Ch. `10–13` | Average all repeated runs of one repository into **one single paired cluster point** first (preventing Hurlbert pseudoreplication), rank signed differences without assuming a bell curve (`Wilcoxon`), and fit `Delta_J = beta_in * Delta_in + beta_out * Delta_out` (`OLS`) to separate `+108 J / 1k` input prefill from `+3.75 J / tok` output decode. |
 
 ---
 
-## 3. Deduplicated Cross-Series Bibliography
+## 4. Deduplicated Cross-Series Bibliography
 
 **TL;DR:** Complete, alphabetized, deduplicated bibliography unifying the five LEX research works (`Michalove, 2026a–e`), security/BOM standards (`FIRST CVSS v3.1`, `NIST SP 2400-102`, `NIST FIPS 202`, `CycloneDX v1.6`), and primary academic literature across Transformer geometry, Sparse MoE, AI safety, hardware power telemetry, statistics, and institutional governance.
 

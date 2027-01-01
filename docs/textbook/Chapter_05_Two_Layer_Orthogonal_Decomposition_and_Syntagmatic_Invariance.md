@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
@@ -12,7 +12,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 **Folklore Epigraph:** *"Shape clay into a vessel; it is the empty space within that holds the tea—and when the uncarved block is split into splinters, the vessel loses its spirit."* — Layer 1 forms the quiet clay walls (`<= 400` words, free of mood or camera decrees) so Layer 2's open interior can restore full surround-sound depth and color beat by beat, while keeping `66` poetic spans unbroken honors the uncarved block instead of sweeping language into bag-of-words sawdust.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part II:** Orthogonal Layers & Second-Order Blandness  
-**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Modules:** [`layers.py`](../../src/lex_bench/layers.py) · [`compactor.py`](../../src/lex_bench/compactor.py) · [`decrutch.py`](../../src/lex_bench/decrutch.py) · [`lexicon.py`](../../src/lex_bench/lexicon.py)
 
 > [!NOTE]
@@ -89,12 +89,12 @@ Once aesthetic over-constraints are stripped out of Layer 1, the remaining mecha
 
 ### Empirical Effect of Single-Tuple Compaction in Study I (`CSO-WAN-ALBUM-VEO-12`)
 
-| Model Architecture | Arm | Sys. Words | Prompt Toks | All Gates (`5/5`) | Mean Score (`/5`) | Paired Delta (`95%` Boot CI) | Wilcoxon `p` vs. `Arm A` |
+| Model & Arm // Study I (`N = 12`) | Target Goal // Band & Direction | Sys. Words // `<= 400w` | Prompt Toks // Total Input | All Gates (`5/5`) // Pass Rate | Mean Score // `/ 5.000` | `[WIN]` Paired Delta // `95%` Boot CI | Wilcoxon `p` // vs. `Arm A` |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Sparse MoE (`26B-A4B`)** | `Arm A`: `v4.0` Bland | `655` | `1,241.8` | `0.0%` (`0/12`) | `3.667` | — | — |
-| **Sparse MoE (`26B-A4B`)** | `Arm B`: Full Verbose Lex | `655` | `1,529.3` | `91.7%` (`11/12`) | `4.917` | `+1.250` | `0.00098` |
-| **Sparse MoE (`26B-A4B`)** | **`Arm C`: Compact Single-Tuple** | **`382` (`-41.7%`)** | **`1,035.3` (`-32.3%`)** | **`100.0%` (`12/12`)** | **`5.000`** | **`+1.333` `[+1.083, +1.583]`** | **`0.00049`** |
-| **Dense (`31B`, `think=False`)** | `Arm A` -> **`Arm C`** | `655 ->` **`382`** | `1,241.8 ->` **`1,035.3`** | `0/12 ->` **`12/12`** | `3.750 ->` **`5.000`** | **`+1.250` `[+1.000, +1.500]`** | **`0.00049`** |
+| **Sparse MoE (`26B`) · `Arm A` Bland** | `[TARGET:UP 12/12]` `<= 400w` Layer-1 | `[RED:UP 655w]` +64% over | `[YELLOW:FL 1,241.8]` baseline | `[RED:DN 0.0%]` `0/12` pass | `[RED:DN 3.667]` unsteered | — | — |
+| **Sparse MoE (`26B`) · `Arm B` Verbose** | `[TARGET:UP 12/12]` `<= 400w` Layer-1 | `[RED:UP 655w]` uncompacted | `[RED:UP 1,529.3]` +23% bloat | `[YELLOW:UP 91.7%]` `11/12` (`1` slip) | `[GREEN:UP 4.917]` near ceiling | `[GREEN:UP +1.250]` strong lift | `0.00098` |
+| **Sparse MoE (`26B`) · `Arm C` Compact** | `[TARGET:UP 12/12]` `<= 400w` Layer-1 | `[GREEN:DN 382w]` `-41.7%` cut | `[GREEN:DN 1,035.3]` `-32.3%` vs B | `[GREEN:UP 100.0%]` `12/12` locked | `[GREEN:UP 5.000]` ceiling hit | `[GREEN:UP +1.333]` `[+1.08, +1.58]` | **`0.00049`** |
+| **Dense (`31B`) · `Arm A -> Arm C`** | `[TARGET:UP 12/12]` `<= 400w` Layer-1 | `[GREEN:DN 382w]` `655 -> 382w` | `[GREEN:DN 1,035.3]` `1,242 -> 1,035` | `[GREEN:UP 100.0%]` `0/12 -> 12/12` | `[GREEN:UP 5.000]` `3.75 -> 5.00` | `[GREEN:UP +1.250]` `[+1.00, +1.50]` | **`0.00049`** |
 
 Notice the subtle triumph on Sparse `26B-A4B`: **compacting `655` system words down to `382` words (`-41.7%`) actually *improved* `26B-A4B` reliability from `11/12` (`Arm B`) to `12/12` (`Arm C`)** by eliminating the final `G2` LUT/grain leakage! Shorter, single-register rules gave the MoE gating router cleaner routing margins across all `12` beats while cutting `~494` input tokens per scene.
 
@@ -123,16 +123,16 @@ When you break an evocative line like `"a blueness / That speaks of beauty witho
 
 ### Study II Empirical Trajectory (`Arm A -> v1 Global -> v3 Two-Layer -> v4 Print Final`)
 
-| Metric (`N = 10` Chapters) | `Arm A`: Original | `v1` Global (`31B` Dense) | `v3` Two-Layer (`26B` MoE) | `v3` Two-Layer (`31B` Dense) | **`v4` Final (`31B` + De-Crutch)** | Exact Wilcoxon `p` (`v4 vs. Orig` / `v4 vs. v1`) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Editorial AI Cliches / Ch** | `1.50` | `0.40` | `0.40` | `0.30` | **`0.30` (`-80.0%`)** | **`0.0078`** / `1.00` |
-| **Sentence-Length IQR (Breath)** | `20.28w` | `15.78w` *(-4.50w)* | `21.68w` | `23.40w` | **`23.23w` (`+7.45w` vs `v1`)** | `0.154` / **`0.0156`** |
-| **Overall Staccato (`<= 8w`)** | `20.4%` | `28.3%` *(noir chop)* | `13.9%` | `8.6%` | **`8.6%` (`-19.7%` vs `v1`)** | **`0.0039`** / **`0.0020`** |
-| **— Calm Chs vs. Ch. 5 Crisis** | `20.1%` / `27.6%` | `27.0%` / `33.3%` | `11.9%` / `31.0%` | `8.0%` / `25.0%` | **`8.0%` / `25.0%`** | Fracture isolated strictly to crisis beat |
-| **Sensory Anchors (`/100w`)** | `1.64` | `2.33` | `2.01` | `2.33` | **`2.18` (`+33.2%`)** | **`0.0137`** |
-| **Non-Ch.5 `"clinical"` Echoes** | `0` | `4` *(`7` on `26B`)* | **`0`** | **`0`** | **`0`** | **`100%` eliminated** |
-| **Lexical Diversity (`MATTR-50`)** | `0.8689` | `0.8667` | `0.8577` | `0.8680` | **`0.8671`** | `0.770` *(stable diversity)* |
-| **Verbatim Factual Fidelity** | `100.0%` | `100.0%` | `100.0%` | `100.0%` | **`100.0%` (`72/72`)** | Exact dollar, tag & Danish/dialogue lock |
+| Metric // `N = 10` Chapters | Target Goal // Band & Direction | `Arm A` // Raw Original | `v1` Global // 1-Layer `31B` | `v3` 2-Layer // `26B` MoE | `v3` 2-Layer // `31B` Dense | `[WIN]` `v4` Print Final // `31B` + De-Crutch | Wilcoxon `p` // `v4/Orig` · `v4/v1` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Editorial AI Cliches / Ch** | `[TARGET:DN <= 0.50]` Minimize cliches | `[RED:FL 1.50]` 3x over ceiling | `[GREEN:DN 0.40]` `-73%` cut | `[GREEN:DN 0.40]` `-73%` cut | `[GREEN:DN 0.30]` `-80%` cut | `[GREEN:DN 0.30]` `-80.0%` vs Orig | **`0.0078`** / `1.00` |
+| **Sentence-Length IQR (Breath)** | `[TARGET:UP 20–25w]` Preserve cadence | `[GREEN:BD 20.28w]` natural breath | `[RED:DN 15.78w]` `-4.50w` crushed | `[GREEN:UP 21.68w]` `+5.90w` vs `v1` | `[GREEN:UP 23.40w]` `+7.62w` vs `v1` | `[GREEN:UP 23.23w]` `+7.45w` vs `v1` | `0.154` / **`0.0156`** |
+| **Overall Staccato (`<= 8w`)** | `[TARGET:DN <= 12.0%]` Avoid noir chop | `[YELLOW:FL 20.4%]` baseline chop | `[RED:UP 28.3%]` `+7.9%` noir spike | `[YELLOW:DN 13.9%]` `1.9%` above cap | `[GREEN:DN 8.6%]` smooth prose | `[GREEN:DN 8.6%]` `-19.7%` vs `v1` | **`0.0039`** / **`0.0020`** |
+| **— Calm Chs vs. Ch. 5 Crisis** | `[TARGET:BD <=10 / ~25%]` Isolate fracture | `[YELLOW:FL 20/28%]` unseparated | `[RED:UP 27/33%]` global bleed | `[YELLOW:DN 12/31%]` mostly gated | `[GREEN:BD 8/25%]` crisis gated | `[GREEN:BD 8/25%]` strict beat lock | Isolated to Ch. 5 crisis |
+| **Sensory Anchors (`/100w`)** | `[TARGET:UP >= 2.00]` Concrete detail | `[YELLOW:FL 1.64]` sparse detail | `[GREEN:UP 2.33]` `+42%` lift | `[GREEN:UP 2.01]` meets floor | `[GREEN:UP 2.33]` `+42%` lift | `[GREEN:UP 2.18]` `+33.2%` vs Orig | **`0.0137`** |
+| **Non-Ch.5 `"clinical"` Echoes** | `[TARGET:LK 0 leaks]` Zero prompt bleed | `[GREEN:LK 0]` clean source | `[RED:UP 4 leaks]` `7` on `26B` · bleed | `[GREEN:DN 0]` `0` leaks | `[GREEN:DN 0]` `0` leaks | `[GREEN:LK 0]` `100%` excised | **`100%`** eliminated |
+| **Lexical Diversity (`MATTR-50`)** | `[TARGET:BD 0.86–0.88]` Stable diversity | `[GREEN:BD 0.8689]` in band | `[GREEN:BD 0.8667]` blind to chop | `[YELLOW:DN 0.8577]` `-0.002` dip | `[GREEN:BD 0.8680]` in band | `[GREEN:BD 0.8671]` stable band | `0.770` *(invariant)* |
+| **Verbatim Factual Fidelity** | `[TARGET:LK 100% (72/72)]` Exact anchor lock | `[GREEN:LK 100.0%]` `72/72` source | `[GREEN:LK 100.0%]` `72/72` intact | `[GREEN:LK 100.0%]` `72/72` intact | `[GREEN:LK 100.0%]` `72/72` intact | `[GREEN:LK 100.0%]` `72/72` locked | Dollar, tag & Danish/dialogue lock |
 
 Look at what Layer-2 orthogonal separation accomplished between `v1` and `v4`:
 - **Dynamic Range Restored:** Calm chapters (`1–4, 6, 9, 10`) breathed smoothly (`8.0%` short sentences, `0.0%` in Chapters 4, 8, 9, and 10), while Chapter 5's acute crisis beat retained `25.0%–31.0%` short-sentence fracture.
@@ -156,10 +156,10 @@ Inside [`src/lex_bench/decrutch.py`](../../src/lex_bench/decrutch.py), `ThirdOrd
 
 Study II also uncovered a subtle hardware-allocation law separating macro stylometry from print orthography:
 
-| Output Scale & Task | `26B-A4B` Sparse MoE (`~4B` Active) | `31B` Dense (`31B` Active) | Operational Engineering Rule |
-| :--- | :--- | :--- | :--- |
-| **Macro Literary Metrics** (`N = 10` ch.) | `100%` factual retention, `0.40` tells/ch, `21.68w` IQR, `0` `"clinical"` echoes (`30.8–38.2 tok/s`, `~3.5x` faster) | `100%` factual retention, `0.30` tells/ch, `23.40w` IQR, `0` `"clinical"` echoes (`8.8–9.5 tok/s`) | **Equivalent for prototyping** and fast `~155`-word camera plates (`0.0006 x 155 ~= 0.09` expected slips). |
-| **Micro-Orthographic Print Spelling** (`> 6,500` words) | **`~0.05%–0.08%` subword slip rate** (`3` slips in `v1`; `5` in `v3` across `~6,550w`: *"meternome"*, *"thinnc"*, etc.) | **`0.00%` subword spelling hallucinations** (`0` slips across **`> 12,000` words** in `v1` + `v3` combined) | **`31B` Dense is mandatory** for press-ready book typesetting (`6,800w x 0.0007 ~= 4.8` typos otherwise). |
+| Output Scale & Task // `N = 10` Chapters | Target Goal // Print Standard | `26B-A4B` Sparse MoE // `~4B` Active (`3.5x` Faster) | `[WIN]` `31B` Dense // `31B` Active (Press Pass) | Operational Engineering Rule |
+| :--- | :--- | :--- | :--- | :--- |
+| **Macro Literary Metrics** (`~155w` plates) | `[TARGET:UP 100% / >=20w]` Fast draft parity | `[GREEN:UP 21.68w IQR]` `100%` facts · `0.40` tells · `30.8–38.2 tok/s` | `[GREEN:UP 23.40w IQR]` `100%` facts · `0.30` tells · `8.8–9.5 tok/s` | **Equivalent for prototyping** & `~155w` camera plates (`~0.09` expected slips). |
+| **Micro-Orthographic Print Spelling** (`> 6,500w`) | `[TARGET:LK 0.00% slips]` Zero print typos | `[YELLOW:UP 0.05–0.08%]` `3–5` subword slips (*"meternome"*, *"thinnc"*) | `[GREEN:LK 0.00% slips]` `0` slips across `> 12,000` words (`v1` + `v3`) | **`31B` Dense mandatory** for press-ready book typesetting (`~4.8` typos otherwise). |
 
 > [!WARNING]
 > **Watch Out — Do Not Confuse VRAM Concurrency Crashes With Model Quality:** On a `16 GB` consumer GPU (`NVIDIA Blackwell-class GPU`), running `gemma4:26b` in a **single** `num_ctx = 8192` slot achieved `30.8–38.2 tok/s` cleanly (`239.3s` across 10 chapters). Attempting to run *two* concurrent `12,288`-token context slots on `16 GB` VRAM overflowed KV memory with `HTTP 500` on Chapter 8! Always match slot concurrency to physical VRAM headroom (`>= 35%` free KV reserve) and route long-form `> 6,000`-word print passes sequentially to `31B` Dense.

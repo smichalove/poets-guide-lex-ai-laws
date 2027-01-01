@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
@@ -12,7 +12,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 **Folklore Epigraph:** *"Spoken promises blow away with autumn leaves, and penciled maps grow wider every winter; only notched oak and sealed wax keep neighbors honest."* — Fold every trial leaf and surveyed prompt boundary into a single cryptographic root, and nobody can shave two acres off a benchmark or swap a single byte in the dark without cracking the courthouse seal (`exit 3`).
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part III:** Static Analysis, `10 -> 0` Scoring & Code Deeds  
-**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`src/lex_bench/custody.py`](../../src/lex_bench/custody.py) · [`src/lex_bench/forensics.py`](../../src/lex_bench/forensics.py) · [`src/lex_bench/canonical.py`](../../src/lex_bench/canonical.py) · [`src/lex_bench/cadastral_bom.py`](../../src/lex_bench/cadastral_bom.py) · [`src/lex_bench/cli.py`](../../src/lex_bench/cli.py) · [`src/lex_bench/storage/sqlite_store.py`](../../src/lex_bench/storage/sqlite_store.py)
 
 > [!NOTE]
@@ -116,13 +116,13 @@ In `src/lex_bench/forensics.py`, every completed benchmark trial is hashed via `
 
 When an external reviewer—or CI pipeline—runs `verify_bundle_offline(cso, bundle, trials, report_obj)` (invoked via `PYTHONPATH=src python3 -m lex_bench.cli verify --bundle <dir>`), four sequential gates execute completely offline:
 
-| Stage | What `verify_bundle_offline()` Re-Computes & Checks | Exit Code & Diagnostic on Failure |
-| :--- | :--- | :--- |
-| **Stage 1 (`stage1_cso_root`)** | Re-sorts `cso.units` by `unit_id`, recomputes `merkle_root([canonical_json(u)...])`, and checks equality against `cso.merkle_root_sha256`, `bundle.input_cso_merkle_root`, and `bundle.parent_hash_sha256`. | `exit_code = 3`, `offending_unit_id = None`, `"TAMPER_DETECTED: input CSO Merkle root mismatch."` |
-| **Stage 2 (`stage2_trial_leaves`)** | Recomputes `compute_trial_leaf(trial)` for every trial in `trials`, compares against recorded `trial_evidence_sha256`, and verifies the sorted leaf tuple equals `bundle.trial_leaves_sha256`. | `exit_code = 3`, **`offending_unit_id = trial.get("unit_id")`**, `"TAMPER_DETECTED: trial leaf digest mismatch..."` (or set mismatch). |
-| **Stage 3 (`stage3_run_evidence_root`)** | Recomputes `merkle_root([leaf.encode("ascii") for leaf in sorted_leaves])` against `bundle.run_evidence_merkle_root_sha256`. | `exit_code = 3`, `offending_unit_id = None`, `"TAMPER_DETECTED: run_evidence_merkle_root_sha256 mismatch."` |
-| **Stage 4 (`stage4_report_digest`)** | Recomputes `sha256_canonical(report_obj)` against `bundle.report_digest_sha256`. | `exit_code = 3`, `offending_unit_id = None`, `"TAMPER_DETECTED: report_digest_sha256 mismatch."` |
-| **All 4 Stages Pass** | `verified = True`, all 4 flags `True`. | **`exit_code = 0`**, `"VERIFIED: all 4 offline forensic custody stages passed."` |
+| Verification Stage // `verify_bundle_offline()` | Target Goal // Custody Gate | Re-Computed Cryptographic Check // Offline Parity | `[WIN]` Exit Code & Diagnostic // Fail-Closed Custody |
+| :--- | :--- | :--- | :--- |
+| **Stage 1 (`stage1_cso_root`)** | `[TARGET:LK Match Root]` CSO `merkle_root` | Re-sorts `cso.units` by `unit_id`, recomputes `merkle_root([canonical_json(u)...])`, and checks equality against `cso.merkle_root_sha256`, `bundle.input_cso_merkle_root`, and `bundle.parent_hash_sha256`. | `[RED:FL Exit 3]` `offending_unit_id = None` · `"TAMPER_DETECTED: input CSO Merkle root mismatch."` |
+| **Stage 2 (`stage2_trial_leaves`)** | `[TARGET:LK All Leaves]` Every trial digest | Recomputes `compute_trial_leaf(trial)` for every trial in `trials`, compares against recorded `trial_evidence_sha256`, and verifies the sorted leaf tuple equals `bundle.trial_leaves_sha256`. | `[RED:FL Exit 3]` **`offending_unit_id = trial.get("unit_id")`** · `"TAMPER_DETECTED: trial leaf digest mismatch..."` (or set mismatch). |
+| **Stage 3 (`stage3_run_evidence_root`)** | `[TARGET:LK Run Root]` `run_evidence_merkle_root` | Recomputes `merkle_root([leaf.encode("ascii") for leaf in sorted_leaves])` against `bundle.run_evidence_merkle_root_sha256`. | `[RED:FL Exit 3]` `offending_unit_id = None` · `"TAMPER_DETECTED: run_evidence_merkle_root_sha256 mismatch."` |
+| **Stage 4 (`stage4_report_digest`)** | `[TARGET:LK Report Hash]` `report_digest_sha256` | Recomputes `sha256_canonical(report_obj)` against `bundle.report_digest_sha256`. | `[RED:FL Exit 3]` `offending_unit_id = None` · `"TAMPER_DETECTED: report_digest_sha256 mismatch."` |
+| **All 4 Stages Pass** | `[TARGET:LK 4/4 Flags]` `verified = True` | `verified = True`, all 4 flags `True`. | `[GREEN:LK Exit 0]` `"VERIFIED: all 4 offline forensic custody stages passed."` |
 
 > [!TIP]
 > **Worked Example — Pinpointing Single-Byte Trial Tampering (`test_custody_and_forensics.py`):**

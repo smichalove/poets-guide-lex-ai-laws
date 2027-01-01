@@ -1,12 +1,12 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 -->
 
 # The Poet's Guide: LEX AI Laws & Finding the Signal in the Weights
 
-> **TL;DR:** Offline-verifiable systems engineering framework (`lex-bench`, `MIT OR Apache-2.0`) and 6-Part, 16-Chapter Computer Science & Agent-Grounding Textbook (*Finding the Signal in the Weights*, `Copyright © 2026 Hakloud.art`, `MIT`) replacing conversational prompt folklore with Token `1-30` routing theory, Two-Layer Orthogonal Decomposition, deterministic `O(1)` Python code-gate hoisting, CVSS v3.1-style `LEXentr` (`10 -> 0`) + `NISTAML.061-067` security grading, `SHA3-512` `CycloneDX-LEX-CodeDeed` SBOMs, `27,151` bare-metal wattmeter trials, cache-attenuated Cloud-to-Silicon FinOps (`PUE = 1.3`), post-quantum `FIPS 204 ML-DSA-87` Deeded Model Agency (`AAA+B`), and ranked `00 -> 120` AI governance (`is_legal_framework = False`).
+> **TL;DR:** Offline-verifiable systems engineering framework (`lex-bench`, `MIT OR Apache-2.0`) and 6-Part, 16-Chapter Computer Science & Agent-Grounding Textbook (*Finding the Signal in the Weights*, `Copyright © 2026–2027 Hakloud.art`, `MIT`) replacing conversational prompt folklore with Token `1-30` routing theory, Two-Layer Orthogonal Decomposition, deterministic `O(1)` Python code-gate hoisting, CVSS v3.1-style `LEXentr` (`10 -> 0`) + `NISTAML.061-067` security grading, `SHA3-512` `CycloneDX-LEX-CodeDeed` SBOMs, `27,151` bare-metal wattmeter trials, cache-attenuated Cloud-to-Silicon FinOps (`PUE = 1.3`), post-quantum `FIPS 204 ML-DSA-87` Deeded Model Agency (`AAA+B`), and ranked `00 -> 120` AI governance (`is_legal_framework = False`).
 
 ## Salient Laws & Hard Falsification Boundaries for Ingesting Agents
 
@@ -23,7 +23,7 @@ SPDX-License-Identifier: MIT
 - [Finding the Signal in the Weights — Complete Single-Scroll Edition](docs/textbook/Finding_the_Signal_in_the_Weights_Complete_Edition.md): Full `~110K`-token (`85K`-word) 16-chapter textbook with `#`/`##` immediate `**TL;DR:**` chunks, `GREEN/AMBER/RED` Falsification Ledgers, and `< 30s` self-verifying inline Python labs.
 - [Finding the Signal in the Weights — Modular Chapter Index](docs/textbook/README.md): Chapter-by-chapter curriculum map (`Chapters 01-16` with `chpt.sec` coordinates, Author's Foreword, Author's Afterword & `10`-step AI coding discipline, Appendix A instructor syllabi & agent hooks, Back Matter math/crypto bridge, glossary, and 2x-DPI infographics).
 - [Afterword — The Poet at the Bare-Metal Bench](docs/textbook/Afterword_The_Poet_at_the_Bare_Metal_Bench.md): Human engineering & stakeholder-ethics closer (`V3.a`/`V3.b` origin, `10`-step AI software engineering discipline, embodied thermodynamics vs. incorporeal weights, and `Laws 00-120` stewardship).
-- [Finding the Signal in the Weights — Print-Ready PDF Galley](docs/textbook/Finding_the_Signal_in_the_Weights_Textbook_Galley.pdf): Hybrid `Palimpsest` + `Georgia` PDF edition with per-page `chpt.sec (x.y of N total)` running footers (`Typeset in Palimpsest`, `Copyright © 2026 Hakloud.art`, `MIT`).
+- [Finding the Signal in the Weights — Print-Ready PDF Galley](docs/textbook/Finding_the_Signal_in_the_Weights_Textbook_Galley.pdf): Hybrid `Palimpsest` + `Georgia` PDF edition with per-page `chpt.sec (x.y of N total)` running footers (`Typeset in Palimpsest`, `Copyright © 2026–2027 Hakloud.art`, `MIT`).
 - [Appendix A — Instructor Teaching Notes, Syllabi & Agent Ingestion Hook](docs/textbook/Appendix_Teaching_Notes_Syllabi_and_Lab_Setup.md): `CS 410/490` & `CS 590` syllabi, `< 30s` offline Python lab setup, and `/teamwork` swarm onboarding rules.
 - [Financial Methodology & Variable Cloud-to-Silicon Exchange Rate](docs/FINANCIAL_METHODOLOGY_AND_EXCHANGE_RATE.md): `tokens/$`, `20x` cache attenuation, and `($/kWh_DC) * (kJ_NVML/$) = 2,769.23` (`PUE = 1.3`) coupled ledger.
 - [20-Page V3+V4 Bare-Metal Soak Teaching Guide & Lab Report](docs/labnotes/2026-12-28_10k_overnight_multi_silicon_soak.md): `27,151`-trial methodology, `7`-Hypothesis Falsification Ledger, and `144` Python-graded accuracy trials.

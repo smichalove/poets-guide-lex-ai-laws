@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
@@ -12,7 +12,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 **Folklore Epigraph:** *"Sending a bucket of tokens downhill into the well is light work, but winching every full bucket of output tokens up to the surface is where the rope groans five times harder."* — Gravity carries input tokens down (`1x` uncached, `0.05x` cached), while raising generated output and thinking tokens back to the surface costs `5x` per token—so clearing mud off the rope saves silver going down and stops wasted hauling coming up.
 
 **Author:** Steven Michalove *(Independent Engineering Research)* · **Course Track:** *Computer Systems, AI Economics & Deterministic Software Engineering*  
-**Pedagogical Standard:** Layer-1 Grounded (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Pedagogical Standard:** Layer-1 Grounded (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`scripts/compute_financial_appendix.py`](../../scripts/compute_financial_appendix.py) · [`src/lex_bench/v4_accuracy_suite.py`](../../src/lex_bench/v4_accuracy_suite.py) · [`skills/lexifier/`](../../skills/lexifier/SKILL.md)
 
 > [!NOTE]
@@ -96,12 +96,12 @@ flowchart TD
 
 ### Table 1: Cross-Corpus Proof Ledger — Simultaneous Cost/Energy Drops and Accuracy Gains
 
-| Empirical Study & Workload | Grading Method (*Zero LLM-as-Judge*) | Input Token / Prompt Delta | Hardware Energy Delta | Accuracy / Compliance (`Control -> LEX`) | Statistical / Audit Verdict |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **1. V4 Programmatic Suite — `gemma4:26b` Sparse MoE** (`96` paired runs, `4` nodes) | Deterministic Python unit tests (JSON schema, `NISTAML` injection refusal, exact bug line) | `232.3 -> 92.0` (`-60.4%` PTok)<br>`36.9 -> 19.9` (`-46.1%` ETok) | `251.2 -> 133.3 J` (**`-46.9%` NVML J**) | **`75.0%` (`36/48`) -> `91.7%` (`44/48`)** (**`+16.7 pp`**)<br>Tool JSON: `75% -> 100%` · Injection: `100% -> 100%` | **Pareto Win:** Cheaper input, fewer `5x` output tokens, `-46.9%` energy, `+16.7 pp` accuracy |
-| **2. V4 Programmatic Suite — `gemma4:31b` Dense** (`48` paired runs, `2` nodes) | Identical deterministic Python unit tests (`12` tasks x `2` nodes) | `232.3 -> 92.0` (`-60.4%` PTok)<br>`24.6 -> 18.7` (`-24.0%` ETok) | `370.8 -> 240.2 J` (**`-35.2%` NVML J**) | `91.7%` (`22/24`) -> `83.3%` (`20/24`) (`-8.3 pp`, `-1` conservative `"noop"` task) · Injection: `100% -> 100%` | **`Law 90.92` Tradeoff Disclosed:** `-1` missing-context case vs. `-35.2%` energy & `-60.4%` tokens |
-| **3. Paper II Study III — Microgrid Telemetry (`CSO-RAINFOREST-TELEM-12`)** (`404` trials, `4` US open-weight families) | Deterministic `G7` physical power-conservation & `9/9` fault-isolation gates | `~2,780 -> ~420` tok (**`-84.9%` compaction** + Python `gates.py` hoisting) | `660.7 -> 107.9 J` per valid diagnosis (**`6.12x` reduction**, `INA3221` / `AppleSMC`) | Sub-`5B` Dense `G7`: **`0/12`, `3/12`, `5/12` -> `12/12` (`100%`)** across all families; Google vs. OpenAI MoE bias neutralized (`12/12`) | Exact paired `p = 0.00049` to `0.00391`; SHA-256 Merkle sealed |
-| **4. Paper I — Historical Cadastral Land Deeds** (`316,641` 19th-century cursive deeds) | Field-level Grantor/Grantee & metes-and-bounds survey extraction verification | Token `1–30` Three-Pillar routing + **`>= 35%` KV headroom** | Eliminates context-overflow re-runs & quadratic prefill spill | **`+43.92 pp` structured cadastral extraction lift** | Sealed `SHA-256` Merkle DAG provenance |
+| Empirical Study & Workload // Multi-Corpus Proof | Target Goal // Pareto Gate | Grading Method // *Zero LLM-as-Judge* | Input Token / Prompt Delta // `Ctrl -> LEX` | Hardware Energy Delta // `100 ms` Rail | `[WIN]` Accuracy / Compliance // `Control -> LEX` | Statistical / Audit Verdict // Custody & Significance |
+| :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| **1. V4 Programmatic Suite — `gemma4:26b` Sparse MoE** (`96` paired runs, `4` nodes) | `[TARGET:UP Pareto Win]` `-J` & `>= Ctrl` Acc | Deterministic Python unit tests (JSON schema, `NISTAML` injection refusal, exact bug line) | `[GREEN:DN -60.4% PTok]` `232.3 -> 92.0` · `36.9 -> 19.9` (`-46.1%` ETok) | `[GREEN:DN -46.9% J]` `251.2 -> 133.3 J` NVML | `[GREEN:UP +16.7 pp]` **`75.0%` (`36/48`) -> `91.7%` (`44/48`)** · Tool JSON: `75% -> 100%` · Injection: `100% -> 100%` | `[GREEN:UP Pareto Win]` Cheaper input, fewer `5x` output tokens, `-46.9%` energy, `+16.7 pp` accuracy |
+| **2. V4 Programmatic Suite — `gemma4:31b` Dense** (`48` paired runs, `2` nodes) | `[TARGET:UP Pareto Check]` `-J` & `>= Ctrl` Acc | Identical deterministic Python unit tests (`12` tasks x `2` nodes) | `[GREEN:DN -60.4% PTok]` `232.3 -> 92.0` · `24.6 -> 18.7` (`-24.0%` ETok) | `[GREEN:DN -35.2% J]` `370.8 -> 240.2 J` NVML | `[YELLOW:DN -8.3 pp]` `91.7%` (`22/24`) -> `83.3%` (`20/24`) (`-1` `"noop"`) · Injection: `100% -> 100%` | `[YELLOW:BD Law 90.92]` `-1` missing-context case vs. `-35.2%` energy & `-60.4%` tokens |
+| **3. Paper II Study III — Microgrid Telemetry (`CSO-RAINFOREST-TELEM-12`)** (`404` trials, `4` US open-weight families) | `[TARGET:UP 12/12 G7]` `100%` gates · `-J` | Deterministic `G7` physical power-conservation & `9/9` fault-isolation gates | `[GREEN:DN -84.9% Cut]` `~2,780 -> ~420` tok + Python `gates.py` hoisting | `[GREEN:DN 6.12x Cut]` `660.7 -> 107.9 J` per valid diagnosis (`INA3221` / `AppleSMC`) | `[GREEN:UP 12/12 (100%)]` Sub-`5B` Dense `G7`: **`0/12`, `3/12`, `5/12` -> `12/12`** across all families; Google vs. OpenAI MoE bias neutralized | `[GREEN:LK p=0.00049]` to `0.00391`; SHA-256 Merkle sealed |
+| **4. Paper I — Historical Cadastral Land Deeds** (`316,641` 19th-century cursive deeds) | `[TARGET:UP +Lift]` Cadastral lock | Field-level Grantor/Grantee & metes-and-bounds survey extraction verification | `[GREEN:LK >= 35% KV]` Token `1–30` Three-Pillar routing | `[GREEN:DN Zero Spill]` Eliminates context-overflow re-runs & quadratic prefill spill | `[GREEN:UP +43.92 pp]` structured cadastral extraction lift | `[GREEN:LK Sealed]` `SHA-256` Merkle DAG provenance |
 
 > [!WARNING]
 > **Watch Out — Why We Report Dense `31B`'s `-1` Case Right Alongside Sparse MoE `26B`'s `+16.7 pp` Win (`Law 90.92`):** A sales brochure hides the second row of Table 1; a university textbook teaches from it. On task `stc_04_dspy_patch_plan`, no raw source file was attached to the prompt. Under bloated conversational framing, Dense `31B` guessed a plausible patch plan; under strict compacted LEX framing, Dense `31B` chose the conservative safe fallback (`"action": "noop"`), costing `1` task (`22/24 -> 20/24`) while cutting `-60.4%` input tokens and `-35.2%` Joules. Meanwhile, Sparse MoE `26B` gained **`+16.7 pp`** because compaction stopped its polite rambling preamble from truncating valid JSON! That architecture contrast gives engineering leaders a concrete deployment rule: **always run a deterministic 12-to-50-case Python regression gate before shipping a compacted prompt to production.**
@@ -116,13 +116,13 @@ flowchart TD
 
 Look at the official `2026-12-30` Vertex AI / Gemini API pricing ratios in Table 2 below: across every single tier, **1 output or thinking token costs exactly `5.0x` 1 uncached input token**—and when prompt caching discounts input reads by `95%` (`$0.20 / 1M` on Carbon Standard), **1 output token (`$20.00 / 1M`) costs `100x` 1 cached input token!**
 
-| Model & Service Tier (`2026-12-30` Model Card) | Endpoint | Uncached Input (`$/1M`) | Cached Input (`95%` Off) | Post-`2027-01-12` Cache Write (`1.25x`) | Output & Thinking (`$/1M`) | Output-to-Input Price Multiple |
+| Model & Service Tier // `2026-12-30` Model Card | Endpoint // Routing | Uncached Input // `$/1M` | Cached Input // `95%` Off | Post-`2027-01-12` Cache Write // `1.25x` | Output & Thinking // `$/1M` | `[WIN]` Output-to-Input Price Multiple // `5x` Trap |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`Gemini Titanium` (Priority)** *(Published Ceiling)* | Non-global | **`$11.88`** | `$0.594` | `$14.85` | **`$59.40`** | **`5.0x` cold / `100x` cached** |
-| **`Gemini Titanium` (Standard)** | Global | **`$6.00`** | `$0.300` | `$7.50` | **`$30.00`** | **`5.0x` cold / `100x` cached** |
-| **`Gemini 4 Carbon` (Priority)** *(Live-Verified)* | Non-global | **`$7.92`** | `$0.396` | `$9.90` | **`$39.60`** | **`5.0x` cold / `100x` cached** |
-| **`Gemini 4 Carbon` (Standard)** *(Live-Verified)* | Global | **`$4.00`** | `$0.200` | `$5.00` | **`$20.00`** | **`5.0x` cold / `100x` cached** |
-| **`Gemini 4 Neon` (Standard)** | Global | `$3.00` | `$0.150` | `$3.75` | `$15.00` | `5.0x` cold / `100x` cached |
+| **`Gemini Titanium` (Priority)** *(Published Ceiling)* | Non-global | **`$11.88`** | `$0.594` | `$14.85` | **`$59.40`** | `[RED:UP 5x / 100x]` **`5.0x` cold / `100x` cached** |
+| **`Gemini Titanium` (Standard)** | Global | **`$6.00`** | `$0.300` | `$7.50` | **`$30.00`** | `[RED:UP 5x / 100x]` **`5.0x` cold / `100x` cached** |
+| **`Gemini 4 Carbon` (Priority)** *(Live-Verified)* | Non-global | **`$7.92`** | `$0.396` | `$9.90` | **`$39.60`** | `[RED:UP 5x / 100x]` **`5.0x` cold / `100x` cached** |
+| **`Gemini 4 Carbon` (Standard)** *(Live-Verified)* | Global | **`$4.00`** | `$0.200` | `$5.00` | **`$20.00`** | `[RED:UP 5x / 100x]` **`5.0x` cold / `100x` cached** |
+| **`Gemini 4 Neon` (Standard)** | Global | `$3.00` | `$0.150` | `$3.75` | `$15.00` | `[RED:UP 5x / 100x]` `5.0x` cold / `100x` cached |
 
 > [!TIP]
 > **Worked Example — Napkin Math on Both Sides of the `5x` Output Lever (`1M` Calls on `Gemini 4 Carbon` Standard `@ $4/$20`):**
@@ -147,14 +147,14 @@ Look at the official `2026-12-30` Vertex AI / Gemini API pricing ratios in Table
 
 Every database filter from `202` total audited deeds down to the `181` clean-gated primary cohort and `127` V4 hardware-soaked repos is accounted for explicitly:
 
-| Prompt Cohort | `N` | DB `1.33x` Heuristic (`Before -> After`) | DB Mean Cut (`%`) | Deterministic Gemini BPE (`Before -> After`) | Gemini BPE Cut (`Total / Mean / %`) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **All Audited Deeds** | 202 | `236,015 -> 89,219` | `726.71` (`-62.20%`) | *(2 rows lack `non_dense_text`)* | — |
-| **Non-Null Paired Texts** | 200 | `234,098 -> 87,418` | `733.40` (`-62.66%`) | `324,073 -> 133,538` | `190,535` / `952.67` / `-58.79%` |
-| **Clean-Gated (`0.14–0.99`)** *(Primary)* | **181** | `207,511 -> 77,440` | `718.62` (`-62.68%`) | `281,082 -> 115,035` | **`166,047`** / **`917.39`** / **`-59.07%`** |
-| **V4 Soaked Clean Repos** | 127 | `139,921 -> 52,499` | `688.36` (`-62.48%`) | `184,897 -> 77,015` | `107,882` / `849.46` / `-58.35%` |
-| **V4 `26b` Cold Subset** | 126 | `139,652 -> 52,268` | `693.52` (`-62.57%`) | `184,647 -> 76,782` | `107,865` / `856.07` / `-58.42%` |
-| **V4 `31b` Subset (Heavier)** | 37 | `84,447 -> 21,370` | `1,704.78` (`-74.69%`) | `112,293 -> 32,212` | `80,081` / `2,164.35` / `-71.31%` |
+| Prompt Cohort // Provenance Filter | Target Goal // Cohort Gate | `N` // Repos | DB `1.33x` Heuristic // `Before -> After` | DB Mean Cut // `%` | Deterministic Gemini BPE // `Before -> After` | `[WIN]` Gemini BPE Cut // `Total / Mean / %` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **All Audited Deeds** | `[TARGET:LK All Deeds]` Audit ceiling | `[YELLOW:FL 202]` | `236,015 -> 89,219` | `[GREEN:DN -62.20%]` `726.71` | *(2 rows lack `non_dense_text`)* | — |
+| **Non-Null Paired Texts** | `[TARGET:LK Paired Text]` Non-null pair | `[GREEN:LK 200]` | `234,098 -> 87,418` | `[GREEN:DN -62.66%]` `733.40` | `324,073 -> 133,538` | `[GREEN:DN -58.79%]` `190,535` / `952.67` |
+| **Clean-Gated (`0.14–0.99`)** *(Primary)* | `[TARGET:BD 0.14-0.99]` Clean primary | `[GREEN:LK 181]` | `207,511 -> 77,440` | `[GREEN:DN -62.68%]` `718.62` | `281,082 -> 115,035` | `[GREEN:DN -59.07%]` **`166,047`** / **`917.39`** |
+| **V4 Soaked Clean Repos** | `[TARGET:LK Hardware]` `127` soaked | `[GREEN:LK 127]` | `139,921 -> 52,499` | `[GREEN:DN -62.48%]` `688.36` | `184,897 -> 77,015` | `[GREEN:DN -58.35%]` `107,882` / `849.46` |
+| **V4 `26b` Cold Subset** | `[TARGET:LK 26B Cold]` `126` paired | `[GREEN:LK 126]` | `139,652 -> 52,268` | `[GREEN:DN -62.57%]` `693.52` | `184,647 -> 76,782` | `[GREEN:DN -58.42%]` `107,865` / `856.07` |
+| **V4 `31b` Subset (Heavier)** | `[TARGET:LK 31B Subset]` HBM2 `37` | `[GREEN:LK 37]` | `84,447 -> 21,370` | `[GREEN:DN -74.69%]` `1,704.78` | `112,293 -> 32,212` | `[GREEN:DN -71.31%]` `80,081` / `2,164.35` |
 
 - **Live `usage_metadata` Billing Check (`gemini-4-carbon`, Non-Batch Synchronous Probe):** On `defect_id = 3` (`temperature = 0.0`, `max_output_tokens = 32`), pre-call `count_tokens` predicted `1,432 -> 75` (`-1,357` tokens), while actual billed `usage_metadata.prompt_token_count` recorded `1,473 -> 119` (**`-1,354` billed tokens, a `99.8%` / `0.2%`-error match** because the `+41` to `+44` chat-template wrapper tokens cancel out in `Delta_tok`).
 
@@ -165,15 +165,15 @@ Let `h` in `[0.0, 1.0]` denote your production cloud prompt cache-hit rate and `
 - **Post-`2027-01-12` Explicit `1.25x` Cache-Write Rate (`h > 0`, opt-out at `h = 0`):** `P_eff_write(h) = P_in x (1.25 x (1 - h) + 0.05 x h)` *(breaks even at `h >= 20.8%` and raises `h = 50%` savings by `+23.8%`)*
 - **Purchasing Power & Cloud Savings (`1M` Calls):** `tokens/$ = 1,000,000 / P_eff(h)` · `USD_saved_1M(h) = 917.3867 x P_eff(h)`
 
-| Cache Hit Rate `h` | Operating Workload Archetype | Carbon Std `tokens/$` (`$4.00` Base) | Carbon Std Saved / `1M` (`Impl / 1.25xW`) | Titanium Pri Saved / `1M` (`$11.88` Ceiling) | Enterprise Annual (`10M` Calls/Mo = `120M`/Yr) |
-| :---: | :--- | :---: | :---: | :---: | :---: |
-| **`0%` *(Cold)*** | Dynamic RAG, custom doc/deed review, unique agent turns | `250,000` | **`$3,669.55`** / `$3,669.55` | **`$10,898.55`** | **`$440,346 – $1,307,826 / yr`** |
-| `25%` | High-churn multi-tenant agent pipelines | `327,869` | `$2,798.03` / `$3,486.07` | `$8,310.15` | `$335,764 – $997,218 / yr` |
-| **`50%` *(Blended)*** | Enterprise copilots & mixed multi-turn workflows | `476,190` | **`$1,926.51`** / `$2,385.21` | **`$5,721.74`** | **`$231,181 – $686,609 / yr`** |
-| `75%` | Warm business-hours SaaS assistants | `869,565` | `$1,054.99` / `$1,284.34` | `$3,133.33` | `$126,599 – $376,000 / yr` |
-| `90%` | High-repeat customer support routing | `1,724,138` | `$532.08` / `$623.82` | `$1,580.29` | `$63,850 – $189,635 / yr` |
-| `95%` | Fixed-prefix internal bots with occasional cold starts | `2,564,103` | `$357.78` / `$403.65` | `$1,062.61` | `$42,934 – $127,513 / yr` |
-| **`100%` *(Floor)*** | Theoretical zero-eviction static prefix (`20x` floor) | `5,000,000` | **`$183.48`** / `$183.48` | **`$544.93`** | **`$22,018 – $65,392 / yr`** |
+| Cache Hit Rate `h` // Cloud Prefix | Target Goal // Attenuation | Operating Workload Archetype // Profile | `Carbon Std` `tokens/$` // `$4.00` Base | `[WIN]` `Carbon Std` Saved / `1M` // `Impl / 1.25xW` | `Titanium Pri` Saved / `1M` // `$11.88` Ceiling | Enterprise Annual // `10M` Calls/Mo (`120M`/Yr) |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: |
+| **`0%` *(Cold)*** | `[TARGET:UP Cold Baseline]` `1.0x` input | Dynamic RAG, custom doc/deed review, unique agent turns | `[YELLOW:FL 250,000]` `1.0x` | `[GREEN:UP $3,669.55]` / `$3,669.55` | `[GREEN:UP $10,898.55]` | **`$440,346 – $1,307,826 / yr`** |
+| `25%` | `[TARGET:UP > 20.8% Write]` breaks even | High-churn multi-tenant agent pipelines | `327,869` | `[GREEN:UP $2,798.03]` / `$3,486.07` | `[GREEN:UP $8,310.15]` | `$335,764 – $997,218 / yr` |
+| **`50%` *(Blended)*** | `[TARGET:BD Blended Mix]` `+23.8%` write | Enterprise copilots & mixed multi-turn workflows | `476,190` | `[GREEN:UP $1,926.51]` / `$2,385.21` | `[GREEN:UP $5,721.74]` | **`$231,181 – $686,609 / yr`** |
+| `75%` | `[TARGET:BD Warm SaaS]` `3.5x` MPG | Warm business-hours SaaS assistants | `869,565` | `[GREEN:UP $1,054.99]` / `$1,284.34` | `[GREEN:UP $3,133.33]` | `$126,599 – $376,000 / yr` |
+| `90%` | `[TARGET:BD High Repeat]` `6.9x` MPG | High-repeat customer support routing | `1,724,138` | `[GREEN:BD $532.08]` / `$623.82` | `[GREEN:BD $1,580.29]` | `$63,850 – $189,635 / yr` |
+| `95%` | `[TARGET:BD Fixed Prefix]` `10.3x` MPG | Fixed-prefix internal bots with occasional cold starts | `2,564,103` | `[GREEN:BD $357.78]` / `$403.65` | `[GREEN:BD $1,062.61]` | `$42,934 – $127,513 / yr` |
+| **`100%` *(Floor)*** | `[TARGET:BD 20x Floor]` `h_loc=1 -> $0` | Theoretical zero-eviction static prefix (`20x` floor) | `[YELLOW:BD 5,000,000]` `20x` | `[YELLOW:BD $183.48]` / `$183.48` | `[YELLOW:BD $544.93]` (`h_loc=1 -> $0.00`) | **`$22,018 – $65,392 / yr`** |
 
 ### Step 4.3 — Coupling Cloud Dollars to Bare-Metal Watts (`PUE = 1.3` Exchange Rate)
 
@@ -182,14 +182,14 @@ How do those cloud API dollars compare to the actual physical electricity burned
 - `Cloud_USD_per_kWh_DC(h) = USD_saved_1M(h) / DC_kWh_1M`
 - **Universal Conservation Identity:** `(Cloud $/kWh_DC) x (Bare-Metal kJ_NVML/$) = 3,600 / 1.3 = 2,769.23 kJ_NVML / kWh_DC` on every non-zero row.
 
-| Local V4 NVML Silicon Analog (Matched GemBPE `dTok`) | `DC kWh / 1M` (`PUE 1.3`) | `h = 0%` Cold (`Carbon / Titanium` `$/kWh_DC`) | `h = 50%` Blended (`Carbon / Titanium` `$/kWh_DC`) | `h = 100%` Cached (`Carbon / Titanium` `$/kWh_DC`) | Multiple vs. `$0.12/kWh` Utility Power (`Cold`) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **`V4 OLS` Causal Slope** (`107.97 J` @ `1,000` tok) | `38.99` | **`$102.59` / `$304.70`** | `$53.86` / `$159.97` | `$5.13` / `$15.24` | **`855x – 2,539x`** |
-| **`gemma4:26b` `cold`** (`124.53 J`, `1,110.11` tok) | `44.97` | **`$98.74` / `$293.26`** | `$51.84` / `$153.96` | `$4.94` / `$14.66` | **`823x – 2,444x`** |
-| **`gemma4:26b` `prefill_only`** (`175.48 J`, `1,106.71` tok) | `63.37` | **`$69.86` / `$207.48`** | `$36.68` / `$108.93` | `$3.49` / `$10.37` | **`582x – 1,729x`** |
-| **`gemma4:31b` `prefill_only`** (`827.87 J`, `2,164.35` tok) | `298.95` | **`$28.96` / `$86.01`** | `$15.20` / `$45.15` | `$1.45` / `$4.30` | **`241x – 717x`** |
-| **`gemma4:31b` `cold`** (`847.68 J`, `2,164.35` tok) | `306.11` | **`$28.28` / `$84.00`** | `$14.85` / `$44.10` | `$1.41` / `$4.20` | **`236x – 700x`** |
-| **`warm_prefix` Dual-Cache Floor** (`h_loc = 100%`) | `0.00` | `$0.00 / $0.00` | `$0.00 / $0.00` | `$0.00 / $0.00` | `0x` *(GPU KV Parity `p=0.764`)* |
+| Local V4 NVML Silicon Analog // `Matched GemBPE dTok` | Target Goal // Identity `2,769.23` | `DC kWh / 1M` // `PUE 1.3` | `[WIN]` `h = 0%` Cold // `Carbon / Titanium` `$/kWh_DC` | `h = 50%` Blended // `Carbon / Titanium` `$/kWh_DC` | `h = 100%` Cached // `Carbon / Titanium` `$/kWh_DC` | Multiple vs. `$0.12/kWh` // Utility Power (`Cold`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`V4 OLS` Causal Slope** (`107.97 J` @ `1,000` tok) | `[TARGET:LK PUE 1.3]` `2,769.23 kJ/kWh` | `38.99` | `[GREEN:UP $102.6-$305]` **`$102.59` / `$304.70`** | `[GREEN:BD $53.86-$160]` `$53.86` / `$159.97` | `[YELLOW:BD $5.13-$15.2]` `$5.13` / `$15.24` | **`855x – 2,539x`** |
+| **`gemma4:26b` `cold`** (`124.53 J`, `1,110.11` tok) | `[TARGET:LK PUE 1.3]` `2,769.23 kJ/kWh` | `44.97` | `[GREEN:UP $98.74-$293]` **`$98.74` / `$293.26`** | `[GREEN:BD $51.84-$154]` `$51.84` / `$153.96` | `[YELLOW:BD $4.94-$14.7]` `$4.94` / `$14.66` | **`823x – 2,444x`** |
+| **`gemma4:26b` `prefill_only`** (`175.48 J`, `1,106.71` tok) | `[TARGET:LK PUE 1.3]` `2,769.23 kJ/kWh` | `63.37` | `[GREEN:UP $69.86-$207]` **`$69.86` / `$207.48`** | `[GREEN:BD $36.68-$109]` `$36.68` / `$108.93` | `[YELLOW:BD $3.49-$10.4]` `$3.49` / `$10.37` | **`582x – 1,729x`** |
+| **`gemma4:31b` `prefill_only`** (`827.87 J`, `2,164.35` tok) | `[TARGET:LK PUE 1.3]` `2,769.23 kJ/kWh` | `298.95` | `[GREEN:UP $28.96-$86]` **`$28.96` / `$86.01`** | `[GREEN:BD $15.20-$45]` `$15.20` / `$45.15` | `[YELLOW:BD $1.45-$4.3]` `$1.45` / `$4.30` | **`241x – 717x`** |
+| **`gemma4:31b` `cold`** (`847.68 J`, `2,164.35` tok) | `[TARGET:LK PUE 1.3]` `2,769.23 kJ/kWh` | `306.11` | `[GREEN:UP $28.28-$84]` **`$28.28` / `$84.00`** | `[GREEN:BD $14.85-$44]` `$14.85` / `$44.10` | `[YELLOW:BD $1.41-$4.2]` `$1.41` / `$4.20` | **`236x – 700x`** |
+| **`warm_prefix` Dual-Cache Floor** (`h_loc = 100%`) | `[TARGET:BD KV Parity]` `Law 90.92` (`p=0.764`) | `0.00` | `[YELLOW:BD $0.00]` `$0.00 / $0.00` | `[YELLOW:BD $0.00]` `$0.00 / $0.00` | `[YELLOW:BD $0.00]` `$0.00 / $0.00` | `0x` *(GPU KV Parity `p=0.764`)* |
 
 > [!NOTE]
 > **Plain-English Concept — The "Build vs. Buy" CFO Rule Hidden Inside `$28–$305 / kWh_DC`:** Why does `1 kWh` of saved GPU electricity correspond to `$28–$305` of uncached cloud input billing when industrial electricity costs `$0.12 / kWh`? Because cloud token pricing amortizes frontier AI accelerator capital depreciation, HBM memory capacity, networking, R&D, and gross margin—a **`235x to 2,500x` markup over raw utility power**! That gives technical and financial leaders two distinct business cases:
@@ -273,13 +273,13 @@ If you run open-weight models on your own GPUs (Ollama, vLLM, TensorRT-LLM, or A
 ### Step 5 — Aggregate by Task Cluster & Apply the Go / No-Go Production Scorecard
 Average repeated runs down to **one paired score per distinct task or prompt** first (never treat `30` repeats of `1` prompt as `N = 30` independent samples—avoiding pseudoreplication!), run `lex_bench.stats` paired Wilcoxon + `PCG64` bootstrap CIs, and check all five gates before merging:
 
-| DIY Production Gate | How You Measure It | `GREEN` Ship Threshold | `RED` Holdback Action (`Law 90.92`) |
+| DIY Production Gate // Verification Step | How You Measure It // Deterministic Tool | `[WIN]` `GREEN` Ship Threshold // Merge Pass | `RED` Holdback Action // `Law 90.92` Gate |
 | :--- | :--- | :---: | :--- |
-| **1. Defect & Injection Score** | `lexify.py --dry-run` (`10 -> 0` scale) | **`0.0` (`NONE`)** (`PI:Q` / `PI:N`) | Block if `{user_input}` lacks `DATA_ONLY` quarantine (`PI:H`) |
-| **2. Deterministic Task Accuracy** | `12–50` Python unit tests (`0` LLM judge) | **`>= Control` accuracy** | Block & restore missing domain anchor if accuracy drops |
-| **3. `5x` Output + Thinking Delta** | `candidates + thoughts` tokens | **`<= +2%` expansion** | Add explicit output-schema bound in Tokens `1–30` |
-| **4. All-In Cache-Adjusted `$/1M`** | `score_paired_trial()` on real `h` | **`Net $/1M > $0`** (`95%` CI `> 0`) | Do not claim OpEx ROI if `h -> 100%` + output expanded |
-| **5. Cold Hardware Energy *(On-Prem)*** | Paired `ABABAB` `100 ms` wattmeter | **`Delta_J > 0`** (`p < 0.05`) | Hold back from PRs if raw cold Joules increased |
+| **1. Defect & Injection Score** | `lexify.py --dry-run` (`10 -> 0` scale) | `[GREEN:LK 0.0 (NONE)]` (`PI:Q` / `PI:N`) | `[RED:FL PI:H Blocked]` Block if `{user_input}` lacks `DATA_ONLY` quarantine (`PI:H`) |
+| **2. Deterministic Task Accuracy** | `12–50` Python unit tests (`0` LLM judge) | `[GREEN:UP >= Ctrl Acc]` `>= Control` accuracy | `[RED:FL Restore Key]` Block & restore missing domain anchor if accuracy drops |
+| **3. `5x` Output + Thinking Delta** | `candidates + thoughts` tokens | `[GREEN:DN <= +2% Out]` `<= +2%` expansion | `[RED:FL Bound Tok1-30]` Add explicit output-schema bound in Tokens `1–30` |
+| **4. All-In Cache-Adjusted `$/1M`** | `score_paired_trial()` on real `h` | `[GREEN:UP Net $/1M > $0]` (`95%` CI `> 0`) | `[YELLOW:BD No OpEx ROI]` Do not claim OpEx ROI if `h -> 100%` + output expanded |
+| **5. Cold Hardware Energy *(On-Prem)*** | Paired `ABABAB` `100 ms` wattmeter | `[GREEN:DN Delta_J > 0]` (`p < 0.05`) | `[RED:FL Hold Back PR]` Hold back from PRs if raw cold Joules increased |
 
 ---
 

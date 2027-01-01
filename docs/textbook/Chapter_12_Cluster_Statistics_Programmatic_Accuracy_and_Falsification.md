@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
@@ -83,10 +83,10 @@ Look at **Figure 5** (`../labnotes/figures/fig5_v4_accuracy_joules_pareto_dashbo
 
 ### Pooled Accuracy vs. NVML Joules Outcomes (`task_eval_runs` · `144` Paired Trials)
 
-| Model & Architecture | Paired Trials (`Nodes`) | Control Accuracy | LEX Accuracy | Accuracy Delta | Tokens (`PTok / ETok`) | NVML Energy (`Ctrl -> LEX`) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`gemma4:26b` (Sparse MoE)** | `48 + 48` (`4` nodes) | `75.0%` (`36/48`) | **`91.7%`** (`44/48`) | **`+16.7 pp`** | `232.3 -> 92.0` / `36.9 -> 19.9` | `251.2 -> 133.3 J` (**`-46.9%`**) |
-| **`gemma4:31b` (Dense)** | `24 + 24` (`2` nodes) | `91.7%` (`22/24`) | `83.3%` (`20/24`) | `-8.3 pp` | `232.3 -> 92.0` / `24.6 -> 18.7` | `370.8 -> 240.2 J` (**`-35.2%`**) |
+| Model & Architecture // `144` Paired Trials | Target Goal // Pareto Gate | Paired Trials // `Nodes` | Control Accuracy // Baseline | `[WIN]` LEX Accuracy // `12` Python Cases | Accuracy Delta // `pp` Shift | Tokens // `PTok` · `ETok` | NVML Energy // `Ctrl -> LEX` (J) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`gemma4:26b` (Sparse MoE)** | `[TARGET:UP >= Ctrl / -J]` Pareto win | `[GREEN:LK 48 + 48]` (`4` nodes) | `[YELLOW:FL 75.0%]` `36/48` baseline | `[GREEN:UP 91.7%]` `44/48` (`100%` JSON) | `[GREEN:UP +16.7 pp]` Pareto lift | `[GREEN:DN -60.4%/-46.1%]` `232.3->92.0` · `36.9->19.9` | `[GREEN:DN -46.9% J]` `251.2 -> 133.3 J` |
+| **`gemma4:31b` (Dense)** | `[TARGET:UP >= Ctrl / -J]` Pareto check | `[GREEN:LK 24 + 24]` (`2` nodes) | `[GREEN:BD 91.7%]` `22/24` baseline | `[YELLOW:DN 83.3%]` `20/24` (`-1` `"noop"`) | `[YELLOW:DN -8.3 pp]` `Law 90.92` candor | `[GREEN:DN -60.4%/-24.0%]` `232.3->92.0` · `24.6->18.7` | `[GREEN:DN -35.2% J]` `370.8 -> 240.2 J` |
 
 > [!TIP]
 > **Worked Example — Diagnosing Both the `+16.7 pp` MoE Pareto Win and the `-1` Case Dense Trade-Off:**

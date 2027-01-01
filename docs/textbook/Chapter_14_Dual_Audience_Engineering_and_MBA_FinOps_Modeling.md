@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
@@ -12,7 +12,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 **Folklore Epigraph:** *"The blacksmith speaks in hammer-heat and anvil ring; the grain merchant speaks in bushels and winter margin—yet both are pricing the same horseshoe."* — Speak only Joules upstairs and the countinghouse nods without funding the forge; promise uncached silver miracles without checking the `20.8%` cache-lease threshold or the `5x` uphill output haul, and trust breaks on the first winter ledger.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part V:** *Token Economics & The Cloud-to-Silicon Variable Exchange Rate* · **Author:** Steven Michalove *(Independent Engineering Research)*  
-**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Layer Strata:** [Layer-1 Pedagogical Baseline](../../prompts/pedagogical_paper_layer1_baseline.txt) + [Layer-2 Author Voice Envelope](../../prompts/pedagogical_textbook_layer2_author_voice.txt) (`LEXentr = 0.00`) · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Code:** [`scripts/compute_financial_appendix.py`](../../scripts/compute_financial_appendix.py) · [`docs/textbook/Chapter_Financial_Business_Case_Saving_AI_Costs_While_Increasing_Accuracy.md`](./Chapter_Financial_Business_Case_Saving_AI_Costs_While_Increasing_Accuracy.md)
 
 > [!NOTE]
@@ -65,12 +65,12 @@ Instead, the self-hosted CFO cares about **GPU Utilization, Concurrency, and Cap
 - **KV-Cache VRAM Footprint Reduction (`-59.07%` Input Tokens):** Shorter system prefixes consume less HBM KV-cache memory per active request slot, allowing higher batch sizes before spilling to host DDR5 or throttling new users.
 - **Resulting Fleet Capacity Headroom (`1.4x–2.5x`):** Freeing `28%–60%` of prefill compute and per-turn KV state lets an existing 8-GPU node absorb **`1.4x–2.5x` peak request throughput** cleanly—turning an impending `$400,000–$1,200,000` cluster expansion or colocation rack-power upgrade into a zero-CapEx software fix.
 
-| Financial Dimension | Hosted Cloud API Team (`OpEx` Model) | Dedicated / On-Prem GPU Team (`CapEx` Model) |
-| :--- | :--- | :--- |
-| **Primary Financial Lever** | Direct monthly invoice reduction (`USD_saved_1M`) | Fleet capacity expansion (`1.4x–2.5x` concurrency) & deferred GPU CapEx |
-| **Cash Value of `44.97 kWh_DC` Saved (`26B` Cold)** | **`$4,440–$13,188 / 1M`** (`h=0%`) -> **`$222–$659 / 1M`** (`h=100%`) | `$5.40 / 1M` electric bill savings (`$0.12/kWh`) + **avoided server expansion** |
-| **Primary Waste Trap** | Paying `5x` output prices for polite preambles + `1.25x` write fee below `h=20.8%` | Hitting HBM KV-cache exhaustion (`DDR5` PCIe spill) under bloated system prompts |
-| **Warm-Cache Boundary** | Cash savings attenuate `20x` (`1 - 0.95*h`) | Marginal GPU Joules flatten (`p = 0.764`), **but VRAM concurrency savings remain** |
+| Financial Dimension // OpEx vs. CapEx | Target Goal // FinOps Metric | `[WIN]` Hosted Cloud API Team // `OpEx` Model | Dedicated / On-Prem GPU Team // `CapEx` Model |
+| :--- | :--- | :--- | :--- |
+| **Primary Financial Lever** | `[TARGET:UP OpEx / CapEx]` Primary ROI | `[GREEN:DN USD/1M Cut]` Direct monthly invoice reduction (`USD_saved_1M`) | `[GREEN:UP 1.4x-2.5x]` Concurrency headroom & deferred GPU CapEx |
+| **Cash Value of `44.97 kWh_DC` Saved (`26B` Cold)** | `[TARGET:UP Tiered ROI]` Realized value | `[GREEN:DN $4,440-$13.2K]` `$4,440–$13,188 / 1M` (`h=0%`) -> `$222–$659 / 1M` (`h=100%`) | `[YELLOW:BD $5.40 / 1M]` utility (`$0.12/kWh`) + **avoided server expansion** |
+| **Primary Waste Trap** | `[TARGET:LK Zero Traps]` Guarded cliffs | `[RED:UP 5x Out/1.25xW]` Paying `5x` output for preambles + `1.25x` write fee `< 20.8%` | `[RED:UP HBM Spill]` HBM KV-cache exhaustion (`DDR5` PCIe spill) under bloat |
+| **Warm-Cache Boundary** | `[TARGET:BD Honest Floor]` Cache parity | `[YELLOW:BD 20x Atten.]` Cash savings attenuate `20x` (`1 - 0.95*h`) | `[YELLOW:BD p = 0.764]` Marginal GPU Joules flatten, **but VRAM concurrency stays** |
 
 > [!TIP]
 > **Plain-English Concept — Never Pitch Electric Bills to an On-Premises Infrastructure VP:** If your company runs self-hosted GPUs, never headline *"Save `$36` on power per million requests!"* Headline **CapEx Avoidance**: *"Cutting cold prefill latency by `51%–63%` and reclaiming `59%` of prefix KV memory increases existing cluster capacity by `1.4x–2.5x`, deferring Q3's `$600K` GPU node purchase by 9–12 months."*
@@ -84,19 +84,19 @@ Instead, the self-hosted CFO cares about **GPU Utilization, Concurrency, and Cap
 Every enterprise AI portfolio combines three structurally distinct traffic classes whose cache-hit profiles differ by an order of magnitude. Using `clean_181_gemini_bpe` (`917.39` tokens saved per call) across `Gemini 4 Carbon` Global Standard (`$4.00 / 1M`, live-verified) through `Gemini Titanium` Non-Global Priority (`$11.88 / 1M`, official ceiling):
 
 1. **Archetype A — Dynamic RAG, Document/Deed Triage & Custom Agent Context (`h = 0%`, Cold):**
-   Prompts inject per-user documents, dynamic tool schemas, retrieved chunks, or freshly assembled few-shot examples ahead of the static boundary—or run intermittently across cold workers. Under `h = 0%`, implicit caching triggers zero discount (`P_eff = P_in`), yielding **`$3,669.55` to `$10,898.55` saved per `1M` calls** (`$440,346` to `$1,307,826 / year` at `10M` calls/month). Explicit `1.25x` caching MUST stay disabled here (`opt-out`), because writing once without reuse costs `+$25%` extra!
+   Prompts inject per-user documents, dynamic tool schemas, retrieved chunks, or freshly assembled few-shot examples ahead of the static boundary—or run intermittently across cold workers. Under `h = 0%`, implicit caching triggers zero discount (`P_eff = P_in`), yielding **`$3,669.55` to `$10,898.55` saved per `1M` calls** (`$440,346` to `$1,307,826 / year` at `10M` calls/month). Explicit `1.25x` caching MUST stay disabled here (`opt-out`), because writing once without reuse costs `+25%` extra!
 2. **Archetype B — Blended Multi-Turn Enterprise Copilots (`h = 50%`, Mixed):**
    Half of prefix turns reuse an active 5-minute TTL cache window while half arrive cold after idle timeouts, worker rebalancing, or session resets. Under implicit caching (`P_eff = 0.525 * P_in`), input savings sit at **`$1,926.51` to `$5,721.74` per `1M` calls** (`$231,181` to `$686,609 / year` at `10M/mo`). Under post-`2027-01-12` explicit `1.25x` caching (`P_eff_write(0.50) = 0.650 * P_in`), effective rates and compaction savings rise **`+23.8%`** (`$2,385.21` on Carbon Std, `$7,084.06` on Titanium Pri).
 3. **Archetype C — High-Repeat Static Bots (`h = 95%–100%`, Warm Floor):**
    A single fixed customer-support or routing prompt stays hot in shared cache across steady traffic (`h = 95%` to theoretical `100%` floor). Here `95%` read discounts attenuate input cash savings by `10x–20x` down to **`$357.78–$1,062.61` per `1M` calls** at `h = 95%` (and **`$183.48–$544.93 / 1M`** at the `100%` floor). On Archetype C, **do not sell the CFO an uncached input ROI story**—the primary wins are **`5x`-priced output preamble reduction** (`100x` cached input!), higher JSON accuracy (`+16.7 pp` on `26B` MoE), and `DATA_ONLY` injection security (`NISTAML.061`).
 
-| Workload Archetype | Cloud Hit `h` | `Carbon Std ($4.00)` / `1M` | `Titanium Pri ($11.88)` / `1M` | `10M` Calls/Mo Annual Range | Primary FinOps Justification |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **A. Dynamic RAG / Doc Triage** | **`0%`** | **`$3,669.55`** | **`$10,898.55`** | `$440K – $1.31M / yr` | Pure uncached input bill + TTFT latency + `1.25x` write opt-out |
-| **B. Blended Enterprise Copilot** | **`50%`** *(Impl)* | **`$1,926.51`** | **`$5,721.74`** | `$231K – $687K / yr` | Cache-attenuated input savings + `5x` output preamble removal |
-| **B'. Blended Copilot (`1.25x` Write)** | **`50%`** *(Write)* | `$2,385.21` | `$7,084.06` | `$286K – $850K / yr` | Misses billed at `1.25x` make compact prefixes `+23.8%` more valuable |
-| **C. Static Bot (`95%` Warm)** | **`95%`** | `$357.78` | `$1,062.61` | `$43K – $128K / yr` | **`5x` output tokens (`100x` cached input)**, accuracy (`+16.7 pp`), `DATA_ONLY` |
-| **C'. Theoretical `100%` Static Floor** | **`100%`** | **`$183.48`** | **`$544.93`** | `$22K – $65K / yr` | Security + determinism + residual `5%` cache-read floor |
+| Workload Archetype // Traffic Profile | Target Goal // Profile Gate | Cloud Hit `h` // Regime | `Carbon Std` // `$4.00` / `1M` | `Titanium Pri` // `$11.88` / `1M` | `[WIN]` `10M` Calls/Mo // Annual Range | Primary FinOps Justification // Strategy |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **A. Dynamic RAG / Doc Triage** | `[TARGET:DN OptOut 1.25xW]` `h < 20.8%` cold | **`0%`** | `[GREEN:UP $3,669.55]` | `[GREEN:UP $10,898.55]` | `[GREEN:UP $440K-$1.31M]` `/ yr` | Pure uncached input bill + TTFT latency + `1.25x` write opt-out |
+| **B. Blended Enterprise Copilot** | `[TARGET:BD Mixed TTL]` Implicit `d=0.95` | **`50%`** *(Impl)* | `[GREEN:UP $1,926.51]` | `[GREEN:UP $5,721.74]` | `[GREEN:UP $231K-$687K]` `/ yr` | Cache-attenuated input savings + `5x` output preamble removal |
+| **B'. Blended Copilot (`1.25x` Write)** | `[TARGET:UP >= 20.8% Gate]` Misses at `1.25x` | **`50%`** *(Write)* | `[GREEN:UP $2,385.21]` | `[GREEN:UP $7,084.06]` | `[GREEN:UP $286K-$850K]` `/ yr` | Misses billed at `1.25x` make compact prefixes `+23.8%` more valuable |
+| **C. Static Bot (`95%` Warm)** | `[TARGET:BD 5x Out + Acc]` `95%` cache read | **`95%`** | `[YELLOW:BD $357.78]` | `[YELLOW:BD $1,062.61]` | `[YELLOW:BD $43K-$128K]` `/ yr` | **`5x` output tokens (`100x` cached input)**, accuracy (`+16.7 pp`), `DATA_ONLY` |
+| **C'. Theoretical `100%` Static Floor** | `[TARGET:BD 20x Floor]` Security + `5x` out | **`100%`** | `[YELLOW:BD $183.48]` | `[YELLOW:BD $544.93]` | `[YELLOW:BD $22K-$65K]` `/ yr` | Security + determinism + residual `5%` cache-read floor |
 
 ---
 
@@ -215,7 +215,7 @@ print(build_cfo_scorecard("Static-Bot", 10_000_000, 917.39, -17.0, h_obs=0.95))
 
 **TL;DR:** Simulate a realistic multi-archetype enterprise AI portfolio offline in `< 5` seconds, verifying implicit vs. `1.25x` write amortization, `5x` output sensitivity, and `10M`-call/month P&L rollups directly from `scripts/compute_financial_appendix.py`.
 
-### Lab 14.1 — Multi-Archetype Portfolio FinOps & Sensitivity Simulation
+### Lab 14.7 — Multi-Archetype Portfolio FinOps & Sensitivity Simulation
 
 ```bash
 python3 - <<'PY'

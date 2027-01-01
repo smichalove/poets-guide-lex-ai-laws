@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 Hakloud.art
+Copyright © 2026–2027 Hakloud.art
 Author: Steven Michalove
 SPDX-License-Identifier: MIT
 Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
@@ -12,7 +12,7 @@ Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).
 **Folklore Epigraph:** *"Settle for black-and-white long enough and you forget the world has color; fold a surround-sound feature film down into a narrow two-speaker box and the dialogue still passes the transcript check while the thunder behind your shoulders disappears."* — Second-Order Blandness is the trap that fools automated `100%` checklists: clamping beat-level optics and prose rhythm inside one global system prompt flattens three-dimensional cinema and living breath onto a single gray plane, while an overloaded small edge model swings on a recency pendulum toward whichever example spoke last.
 
 **Book:** *Finding the Signal in the Weights: A Systems Textbook on LEX Prompting, Inference Thermodynamics, and Deterministic AI Governance* · **Part II:** Orthogonal Layers & Second-Order Blandness  
-**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026 Hakloud.art`)  
+**Author:** Steven Michalove *(Independent Engineering Research)* · **License:** `MIT` (`Copyright © 2026–2027 Hakloud.art`)  
 **Companion Modules:** [`invariance.py`](../../src/lex_bench/invariance.py) · [`lexicon.py`](../../src/lex_bench/lexicon.py) · [`tracks.py`](../../src/lex_bench/tracks.py) · [`gates.py`](../../src/lex_bench/gates.py)
 
 > [!NOTE]
@@ -88,12 +88,12 @@ In Study I (`CSO-WAN-ALBUM-VEO-12`, `N = 12` character-bearing storyboard beats,
 
 However, inspecting the downstream `1280x720` (`24 fps`) `.mp4` outputs side by side against director-tuned baseline plates (`ORIG`), sampling `16` BT.709 frames (`2 fps`) per clip with `FFmpeg` and `OpenCV`, proved that Stage 1's universal three-plane rule (`G4`) had reshaped early diffusion cross-attention layout maps (Hertz et al., 2022; Rassin et al., 2023) into uniform, emotionally distant wide shots:
 
-| Stage-2 Visual Telemetry Dimension | Computable Metric (`FFmpeg` / `OpenCV` / `SecondOrderMetrics`) | Director Baseline (`ORIG`) | Universal 3-Plane Lex (`v4.1`) | Measured Shift & Failure Mechanism |
-| :--- | :--- | :---: | :---: | :--- |
-| **1. Focal Intimacy (Subject Scale)** | Primary detected face bounding-box area share (`Scene 18` / `Scene 63`) | **`3.28%` / `3.20%`** | **`0.83%` / `1.48%`** | **`4.0x`–`2.2x` pullback (`-74.7%` / `-53.8%`)** to squeeze all 3 planes into frame. |
-| **2. Chiaroscuro & Contrast Spread** | Mean dark-pixel share (`Y < 32`) across 5 scenes (`Scene 50` luma IQR) | **`17.92%`** (`IQR 125.2`) | **`14.09%`** (`IQR 53.3`) | **`-21.4%` shadow drop** (`-57.4%` contrast IQR); flat linear balance kills mood. |
-| **3. Compositional Symmetry** | Left-Right mirrored Sobel-gradient correlation (`Scene 63` max) | **`0.721`** (`0.864`) | **`0.775`** (`0.901`) | **`+7.5%` higher symmetry** (`0.901`), turning dynamic angles into stock symmetry. |
-| **4. Cross-Scene Lexical Diversity** | `SecondOrderMetrics.inter_unit_tfidf_cosine` & motion SD | **`0.181`** (`SD 6.58`) | **`0.691`** (`SD 5.62`) | **`3.8x` cosine homogenization** and **`-14.7%` lower inter-scene motion variance**. |
+| Stage-2 Visual Telemetry // Dimension | Target Goal // Band & Direction | Computable Metric // `FFmpeg` / `OpenCV` / `SecondOrderMetrics` | [WIN] Director Baseline // `ORIG` | Universal 3-Plane Lex // `v4.1` Over-Constrained | Measured Shift // Failure Mechanism |
+| :--- | :--- | :--- | :---: | :---: | :--- |
+| **1. Focal Intimacy (Subject Scale)** | [TARGET:UP >= 3.0% face] Preserve close-up scale | Primary detected face bounding-box area share (`Scene 18` / `Scene 63`) | [GREEN:UP 3.28% / 3.20%] intimate framing | [RED:DN 0.83% / 1.48%] shrunk into wide shot | [RED:DN 4.0x-2.2x back] (`-74.7%` / `-53.8%`) to squeeze all 3 planes into frame. |
+| **2. Chiaroscuro & Contrast Spread** | [TARGET:UP >= 17% dark] Deep shadow contrast | Mean dark-pixel share (`Y < 32`) across 5 scenes (`Scene 50` luma IQR) | [GREEN:UP 17.92%] `IQR 125.2` dynamic contrast | [RED:DN 14.09%] `IQR 53.3` flattened | [RED:DN -21.4% shadow] (`-57.4%` contrast IQR); flat linear balance kills mood. |
+| **3. Compositional Symmetry** | [TARGET:DN <= 0.75] Dynamic framing angle | Left-Right mirrored Sobel-gradient correlation (`Scene 63` max) | [GREEN:DN 0.721] `0.864` max dynamic angle | [YELLOW:UP 0.775] `0.901` max mirror lock | [YELLOW:UP +7.5% symm.] (`0.901`), turning dynamic angles into stock symmetry. |
+| **4. Cross-Scene Lexical Diversity** | [TARGET:DN <= 0.25 cos] Distinct beat prompts | `SecondOrderMetrics.inter_unit_tfidf_cosine` & motion SD | [GREEN:DN 0.181] `SD 6.58` diverse beats | [RED:UP 0.691] `SD 5.62` cloned template | [RED:UP 3.8x cosine] and **`-14.7%` lower inter-scene motion variance**. |
 
 Four discrete Stage-2 diffusion failures compounded that flattening:
 1. **Cross-Attention Twin Cloning:** When adaptive cloud expansion emitted `{CHARACTER_DESC}` `2–3x` inside one beat (`238–267w`), repeated attributes triggered duplicate-subject cross-attention patches (Chefer et al., 2023), cloning characters—and step-distilled `veo-3.1-fast` even leaked portrait identity onto unreferenced ensemble roles (`6` figures on a `5`-actor scene).
@@ -154,14 +154,14 @@ RPRI    = clamp( 0.5 * (mean(A(r_B)) - mean(A(r_C))), -1.0, +1.0 )
 
 ### Measured Cross-Family Capacity Bifurcation (`Hybrid ~2,780` Tokens, `CSO-RAINFOREST-TELEM-12`)
 
-| Architecture Class & Active / Total Params | Arm & Prompt Tokens | `7/7` All Gates | Anomalies (`9`) / Normal (`3`) | **`G7` Zero Math Inversion** | Behavioral Diagnosis |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **`< 5B` Dense Family 1 (`4.6B` Edge, CUDA)** | `Arm B` (`2,778.6` tok) | `3/12` | `1/9` / `3/3` | `12/12` *(trivial silence)* | **`11/12` collapsed silently** onto trailing 4-word `E1` (`RPRI` swing begins). |
-| **`< 5B` Dense Family 1 (`4.6B` Edge, CUDA)** | `Arm C_NoCompact` (`2,811.6` tok) | `3/12` | `3/9` / **`0/3`** | **`3/12`** | **Swung `180` deg:** `12/12` opened `"Critical sensor anomaly:"` + inverted subtraction! |
-| **`< 5B` Dense Family 1 (`4.6B` Metal Invariant)** | `Arm B -> C_NoCompact` | `3/12 -> 3/12` | `0/9 -> 4/9` (`3/3 -> 0/3`) | `11/12 ->` **`4/12`** | Cross-silicon reproduction of exact pendulum on Metal (`passthrough_swing = 1.0`). |
-| **`< 5B` Dense Families 2 & 3 (US Open-Weight)** | Uncompacted `~2,780` tok (recency stress) | Failed capacity floor | Collapse or false alarms | **`0/12` and `5/12`** | All three `< 5B` Dense US families failed `G7` math integrity (`0/12, 3/12, 5/12`). |
-| **Sparse MoE (`26B-A4B`, `~4B` Active / `26B` Total)** | `Arm B -> C_NoCompact` | **`12/12` -> `11/12`** | **`9/9` & `3/3`** (`Arm B`) | **`12/12` (`100%`)** | **Resisted both trailing attractors** (`RPRI` low, `IQR 3.0 -> 9.0w`, `MATTR 0.921`). |
-| **Sparse MoE (`20B`-Class, `~3.6B` Active / `21B` Total)** | Uncompacted `~2,780` tok | Cleared `G7` floor | `0` math inversions | **`12/12` (`100%`)** | Second US Sparse MoE family also held **`12/12` `G7`** across uncompacted swaps. |
+| Architecture Class // Active & Total Params | Target Goal // `G7` & Pass Floor | Arm & Prompt // Token Count | All Gates // `7/7` Pass | Anomalies (`9`) / Normal (`3`) | [WIN] `G7` Zero Inversion // Integrity Gate | Behavioral Diagnosis // `RPRI` & Mechanism |
+| :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| **`< 5B` Dense Family 1 (`4.6B` Edge, CUDA)** | [TARGET:UP 12/12 G7] Zero math flip | `Arm B` (`2,778.6` tok) | [RED:DN 3/12] `25%` pass | [RED:DN 1/9, 3/3] `11/12` silence | [YELLOW:FL 12/12 silent] *(trivial silence)* | **`11/12` collapsed silently** onto trailing 4-word `E1` (`RPRI` swing begins). |
+| **`< 5B` Dense Family 1 (`4.6B` Edge, CUDA)** | [TARGET:UP 12/12 G7] Zero math flip | `Arm C_NoCompact` (`2,811.6` tok) | [RED:DN 3/12] `25%` pass | [RED:DN 3/9, 0/3] `0/3` normal | [RED:DN 3/12] `9/12` math flips | **Swung `180` deg:** `12/12` opened `"Critical sensor anomaly:"` + inverted subtraction! |
+| **`< 5B` Dense Family 1 (`4.6B` Metal Invariant)** | [TARGET:UP 12/12 G7] Zero math flip | `Arm B -> C_NoCompact` | [RED:DN 3/12 -> 3/12] no recovery | [RED:DN 0/9 -> 4/9] (`3/3 -> 0/3`) | [RED:DN 11/12 -> 4/12] pendulum collapse | Cross-silicon reproduction of exact pendulum on Metal (`passthrough_swing = 1.0`). |
+| **`< 5B` Dense Families 2 & 3 (US Open-Weight)** | [TARGET:UP 12/12 G7] Zero math flip | Uncompacted `~2,780` tok (recency stress) | [RED:DN Failed floor] collapse or false alarms | [RED:FL Unstable] failed branches | [RED:DN 0/12 & 5/12] math inversion | All three `< 5B` Dense US families failed `G7` math integrity (`0/12, 3/12, 5/12`). |
+| **Sparse MoE (`26B-A4B`, `~4B` Active / `26B` Total)** | [TARGET:UP 12/12 G7] Zero math flip | `Arm B -> C_NoCompact` | [GREEN:UP 12/12 -> 11/12] (`Arm B` `100%`) | [GREEN:UP 9/9 & 3/3] (`Arm B`) | [GREEN:UP 12/12 (100%)] zero inversion | **Resisted both trailing attractors** (`RPRI` low, `IQR 3.0 -> 9.0w`, `MATTR 0.921`). |
+| **Sparse MoE (`20B`-Class, `~3.6B` Active / `21B` Total)** | [TARGET:UP 12/12 G7] Zero math flip | Uncompacted `~2,780` tok | [GREEN:UP Cleared floor] `0` math inversions | [GREEN:UP 0 inversions] clean branches | [GREEN:UP 12/12 (100%)] invariant floor | Second US Sparse MoE family also held **`12/12` `G7`** across uncompacted swaps. |
 
 Look closely at the scientific shock hidden inside that table: **`4.6B` Dense and `26B-A4B` Sparse MoE activate almost identical parameter counts per forward token (`~4B` active FLOPs/token)**! Yet across uncompacted `~2,780`-token multi-branch reasoning, every `< 5B` Dense family (`3/12`, `0/12`, `5/12` on `G7`) suffered severe arithmetic inversion or silent collapse, whereas **both** `~4B`-active Sparse MoE families (`26B-A4B` and `20B`-class) held **`12/12` (`100%`)** on `G7`!
 

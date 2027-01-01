@@ -42,7 +42,7 @@ EXCLUDED_CHAPTER_NAMES: frozenset[str] = frozenset(
 SPDX_HEADER_BLOCK = "\n".join(
     (
         "<!--",
-        "Copyright © 2026 Hakloud.art",
+        "Copyright © 2026–2027 Hakloud.art",
         "Author: Steven Michalove",
         "SPDX-License-Identifier: MIT",
         "Licensed under the MIT License (see docs/textbook/LICENSE and LICENSE-MIT).",
@@ -58,6 +58,45 @@ _MD_LINK_INLINE_RE = re.compile(r"\[([^\]]+)\]\([^)]+\)")
 _CODE_SPAN_RE = re.compile(r"`([^`]*)`")
 _EMPHASIS_RE = re.compile(r"\*+([^*]*)\*+")
 _HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
+_PART_OVERVIEW_IMG_RE = re.compile(
+    r"^\s*!\[[^\]]*\]\((\./figures/Part_0[1-6]_[^)]+\.png)\)\s*$"
+)
+
+
+def _deduplicate_part_infographics(
+    body: str,
+    seen_part_imgs: set[str],
+) -> str:
+    """Omit redundant duplicate Part-overview PNG embeds after their first Part appearance.
+
+    Args:
+        body (str): Cleaned Markdown body of one chapter.
+        seen_part_imgs (set[str]): Mutable set of Part-overview relative image paths seen so far.
+
+    Returns:
+        str: Chapter Markdown with duplicate Part-overview full-width PNG lines omitted.
+    """
+    out_lines: list[str] = []
+    fence_ticks = 0
+    for line in body.splitlines():
+        stripped = line.lstrip()
+        if stripped.startswith("```"):
+            ticks = len(stripped) - len(stripped.lstrip("`"))
+            if fence_ticks == 0:
+                fence_ticks = ticks
+            elif ticks >= fence_ticks and stripped[ticks:].strip() == "":
+                fence_ticks = 0
+            out_lines.append(line)
+            continue
+        if fence_ticks == 0:
+            m = _PART_OVERVIEW_IMG_RE.match(line)
+            if m:
+                img_rel = m.group(1)
+                if img_rel in seen_part_imgs:
+                    continue
+                seen_part_imgs.add(img_rel)
+        out_lines.append(line)
+    return "\n".join(out_lines)
 
 
 @dataclass(frozen=True, slots=True)
@@ -448,15 +487,17 @@ def build_complete_edition_text(textbook_dir: Path) -> str:
             "in the Weights*, opening directly with a 1-page Brief Table of Contents "
             "and the Author's Foreword before entering Chapter 1, with instructor "
             "syllabi in Appendix A and the full section-level `chpt.sec` directory "
-            "in Appendix B (`is_legal_framework = False`, `MIT`, `Copyright © 2026 Hakloud.art`)."
+            "in Appendix B (`is_legal_framework = False`, `MIT`, `Copyright © 2026–2027 Hakloud.art`)."
         ),
         "",
         brief_toc,
     ]
 
     compiled_chunks = ["\n".join(header_lines)]
+    seen_part_imgs: set[str] = set()
     for _, _, body in pre_sections:
-        compiled_chunks.append("\n---\n\n" + body)
+        dedup_body = _deduplicate_part_infographics(body, seen_part_imgs)
+        compiled_chunks.append("\n---\n\n" + dedup_body)
     compiled_chunks.append("\n---\n\n" + appendix_b_md)
     compiled_chunks.append("\n---\n\n" + back_section[2])
 
