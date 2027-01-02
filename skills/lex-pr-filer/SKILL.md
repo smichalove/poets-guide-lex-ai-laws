@@ -25,7 +25,7 @@ Assemble repeatable, maintainer-friendly **"Teach, Learn, Care"** PR review pack
 
 ## Non-Negotiable Execution Rules
 
-**TL;DR:** Prefix every bundle with `TL;DR`, require frontier-authored rewrites, enforce `100%` custody + `Law 90.92` energy holdback + zero-PII public hygiene, and never run `gh pr create` without explicit human `Law 80.81` sign-off.
+**TL;DR:** Prefix every bundle with `TL;DR`, lead every external issue/PR ticket card right up front with a Cloud Cost Invariant Estimate per `1M` tokens / `1M` calls (`0%` cold vs. `95%`-off cached), preserve direct quotes/metaphors strictly verbatim without unconfirmed embellishment, require frontier-authored rewrites, enforce `100%` custody + `Law 90.92` energy holdback + zero-PII public hygiene, and never run `gh pr create` without explicit human `Law 80.81` sign-off.
 
 0. **Invariant Law — `TL;DR` Shall Always Prefix:** Every `TICKET_BUNDLE.md`, PR description, and index MUST begin with a crisp **`TL;DR`** stating exact word delta, `LEXentr` shift, custody status, and SBOM digest.
 1. **Law `80.81` Human Sign-Off Gate (Zero Automated Filing):** Default mode is `--dry-run` (zero files written). Passing `--write-bundle` writes only local inspection files (`TICKET_BUNDLE.md`, `PR_SBOM_CycloneDX_LEX.json`, `proposed.patch`, `proposed_patch_content.txt`). Even `--print-gh-command` prints a copy-paste `gh pr create` command and NEVER executes network or GitHub mutations.
@@ -41,6 +41,10 @@ Assemble repeatable, maintainer-friendly **"Teach, Learn, Care"** PR review pack
    - `HOLD_ISSUE_FIRST_REQUIRED` (repos requiring an accepted/assigned issue before PR) -> holds PR unless `--issue-ref #N` (or `--docs-only` when docs-exempt) is supplied, and emits `ISSUE_PROPOSAL.md`.
    - `HOLD_SECURITY_ADVISORY` (prompt-injection mitigation on a repo with private `SECURITY.md` disclosure) -> holds public PR pending private advisory review.
    - `READY_WITH_REPO_GATES` -> emits `PR_BODY_NATIVE.md` leading with **hyperscaler-hosted frontier dense & MoE token + determinism gains** (citing local bare-metal runs strictly as controlled physics/wattmeter simulations), preserving the upstream PR template verbatim, honoring concise human-native descriptions, and listing required DCO/CLA/SSH/lint/test checks.
+8. **Mandatory Up-Front Cloud Cost Invariant Estimate per `1M` Tokens / `1M` Calls ("Teach, Learn, Care"):** Every future external repository GitHub issue (`ISSUE_PROPOSAL.md`) and PR ticket card (`TICKET_BUNDLE.md` / `PR_BODY_NATIVE.md`) MUST open right up front with a concrete **Cloud Cost Invariant Estimate per `1M` tokens / `1M` calls** anchored on `docs/FINANCIAL_METHODOLOGY_AND_EXCHANGE_RATE.md` as the primary FinOps business case for maintainers:
+   - State the exact input tokens saved per call (`Delta_tok`) -> USD saved per `1M` calls (`USD_saved_1M(h) = Delta_tok * P_eff(h)`) across both **`0%` cold (`h = 0.0`)** and **`95%`-off cached (`h = 1.0`, `20x` attenuation, `P_eff(h) = P_in * (1 - 0.95 * h)`)** regimes alongside the explicit **`$/1M`-token unit basis**.
+   - **Canonical `2026-12-30` Unit Basis:** `Gemini 4 Carbon` Standard Global `$4.00 / 1M` input (`$0.200 / 1M` `95%`-off cache read, `$20.00 / 1M` output) through Priority `$7.92 / 1M` input (`$0.396 / 1M` cache read); `Gemini Titanium` Global `$6.00 / 1M` through Priority Non-Global ceiling `$11.88 / 1M` input (`$0.594 / 1M` cache read, `$59.40 / 1M` output). Reference benchmark (`clean_181`, `917.39` GemBPE tok/call cut): `$3,669.55–$10,898.55 / 1M` calls cold -> `$183.48–$544.93 / 1M` calls at `100%` `95%`-off cache hit.
+9. **Verbatim Custody of Direct Quotes & Metaphors (Zero Unconfirmed Embellishment):** Never embellish, pad, paraphrase, or restate the user's or author's direct quotes, metaphors, epigraphs, or spoken lines in any PR, issue, doc, or skill artifact without explicit positive confirmation; preserve exact wording verbatim or fail closed until confirmed.
 
 ## Quick Execution
 

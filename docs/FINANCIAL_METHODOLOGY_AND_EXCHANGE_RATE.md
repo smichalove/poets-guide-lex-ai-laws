@@ -6,7 +6,7 @@ Dual-licensed under the MIT License or Apache License, Version 2.0 (see LICENSE-
 
 # Financial Economics, `tokens/$` & Attenuated Cloud-to-Silicon Exchange Rate Methodology
 
-**TL;DR:** This standalone methodology note explains—step by step, with zero hidden assumptions—how the LEX Prompting Teaching Monograph ([20-Page PDF](./labnotes/2026-12-28_10k_overnight_multi_silicon_soak_palimpsest.pdf) · [Markdown](./labnotes/2026-12-28_10k_overnight_multi_silicon_soak.md#appendix-b--financial-economics-tokens--attenuated-cloud-to-silicon-exchange-rate)) converts deterministic prompt-token reductions (`917.39` Gemini BPE tokens/call cut across `181` clean public repositories, verified within **`0.2%`** against live Vertex AI `usage_metadata`) into **cache-attenuated cloud input savings (`$3,669.55`–`$10,898.55` per `1M` calls cold -> `$183.48`–`$544.93` at `100%` `95%`-off cache hit)** and pairs them with bare-metal V4 NVML wattmeter runs (`PUE = 1.3`) to produce an exact, offline-reproducible **Cloud-to-Silicon Variable Exchange Rate (`$28.28`–`$304.70 / kWh_DC` cold -> `$1.41`–`$15.24 / kWh_DC` warm)**.
+**TL;DR:** This standalone methodology note explains—step by step, with zero hidden assumptions—how the LEX Prompting Teaching Monograph ([21-Page PDF (Google Drive)](https://drive.google.com/file/d/1h6RyZXpnzlfKtFwlK2-S0VdNUPy4hYlT/view?usp=sharing) · [Zenodo Reader](https://zenodo.org/records/25878091/preview/LEX_Lab_Notes_2027.pdf) · [Markdown](./labnotes/2026-12-28_10k_overnight_multi_silicon_soak.md#appendix-b--financial-economics-tokens--attenuated-cloud-to-silicon-exchange-rate)) converts deterministic prompt-token reductions (`917.39` Gemini BPE tokens/call cut across `181` clean public repositories, verified within **`0.2%`** against live Vertex AI `usage_metadata`) into **cache-attenuated cloud input savings (`$3,669.55`–`$10,898.55` per `1M` calls cold -> `$183.48`–`$544.93` at `100%` `95%`-off cache hit)** and pairs them with bare-metal V4 NVML wattmeter runs (`PUE = 1.3`) to produce an exact, offline-reproducible **Cloud-to-Silicon Variable Exchange Rate (`$28.28`–`$304.70 / kWh_DC` cold -> `$1.41`–`$15.24 / kWh_DC` warm)**.
 
 ### Visual Summary — Two Views of the Same Verified Numbers
 
@@ -119,4 +119,4 @@ python3 scripts/compute_financial_appendix.py --pg-dsn "$LEX_TELEMETRY_DSN"
 
 ---
 
-*Companion to the [20-Page V3+V4 Teaching Monograph PDF](./labnotes/2026-12-28_10k_overnight_multi_silicon_soak_palimpsest.pdf) · Repository: `smichalove/poets-guide-lex-ai-laws` · License: `MIT OR Apache-2.0`*
+*Companion to the [21-Page V3+V4 Teaching Monograph PDF (Google Drive)](https://drive.google.com/file/d/1h6RyZXpnzlfKtFwlK2-S0VdNUPy4hYlT/view?usp=sharing) · [Zenodo PDF Reader](https://zenodo.org/records/25878091/preview/LEX_Lab_Notes_2027.pdf) · Repository: `smichalove/poets-guide-lex-ai-laws` · License: `MIT OR Apache-2.0`*
