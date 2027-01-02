@@ -1,8 +1,9 @@
 {
+  "$schema": "./fabric_config.schema.json",
   "schema_version": 4,
   "study_id": "STUDY-20261229-SOAK4",
   "global_mode": "active",
-  "target_v4_runs": 2400,
+  "target_v4_runs": 14400,
   "pairs_per_batch": 10,
   "poll_interval_sec": 5,
   "min_word_retention": 0.14,
@@ -16,54 +17,94 @@
   "exclude_models": [
     "gpt-oss:20b"
   ],
+  "shard_nodes": true,
+  "deed_refresh_sec": 60,
   "nodes": [
     {
-      "hostname": "cuda-server-hbm2",
+      "hostname": "atlas-hbm2-01",
       "node_type": "gpu_server",
-      "ollama_url": "http://192.0.2.10:11434",
-      "gpu_label": "32 GB Datacenter CUDA (HBM2)",
+      "ollama_url": "http://192.0.2.11:11434",
+      "gpu_label": "32 GB Datacenter CUDA Class (HBM2)",
       "vram_gb": 32.0,
       "nvml_mode": "ssh",
-      "ssh_nvml": "cuda-server-hbm2",
+      "ssh_nvml": "atlas-hbm2-01",
       "gpu_index": 0,
-      "models": ["gemma4:26b", "gemma4:31b"],
+      "models": [
+        "gemma4:31b",
+        "gemma4:26b"
+      ],
       "state": "active"
     },
     {
-      "hostname": "cuda-server-24g",
+      "hostname": "zephyr-blackwell-02",
+      "node_type": "workstation_gpu",
+      "ollama_url": "http://192.0.2.12:11434",
+      "gpu_label": "16 GB Consumer Blackwell CUDA Class",
+      "vram_gb": 16.0,
+      "nvml_mode": "ssh",
+      "ssh_nvml": "zephyr-blackwell-02",
+      "gpu_index": 0,
+      "models": [
+        "gemma4:26b"
+      ],
+      "state": "active"
+    },
+    {
+      "hostname": "boreas-pascal24-03",
       "node_type": "gpu_server",
-      "ollama_url": "http://192.0.2.11:11434",
-      "gpu_label": "24 GB Datacenter CUDA",
+      "ollama_url": "http://192.0.2.13:11434",
+      "gpu_label": "24 GB Datacenter Pascal CUDA Class",
       "vram_gb": 24.0,
       "nvml_mode": "ssh",
-      "ssh_nvml": "cuda-server-24g",
+      "ssh_nvml": "boreas-pascal24-03",
       "gpu_index": 0,
-      "models": ["gemma4:26b"],
+      "models": [
+        "gemma4:26b"
+      ],
       "state": "draining"
     },
     {
-      "hostname": "edge-small-gpu",
+      "hostname": "kronos-coordinator-04",
       "node_type": "edge_node",
-      "ollama_url": "http://192.0.2.12:11434",
-      "gpu_label": "Edge Compact GPU",
+      "ollama_url": "http://192.0.2.14:11434",
+      "gpu_label": "8 GB Compact Ada CUDA Class",
       "vram_gb": 8.0,
-      "nvml_mode": "ssh",
-      "ssh_nvml": "edge-small-gpu",
+      "nvml_mode": "local",
+      "ssh_nvml": null,
       "gpu_index": 0,
-      "models": ["gemma4:12b"],
-      "state": "active"
+      "models": [
+        "gemma4:12b"
+      ],
+      "state": "paused"
     },
     {
-      "hostname": "apple-uma-64g",
+      "hostname": "helios-uma64-05",
       "node_type": "mac_client",
-      "ollama_url": "http://192.0.2.20:11434",
-      "gpu_label": "Apple Silicon 64 GB UMA",
+      "ollama_url": "http://198.51.100.21:11434",
+      "gpu_label": "Apple Silicon 64 GB Unified Memory Class",
       "vram_gb": 64.0,
       "nvml_mode": "none",
       "ssh_nvml": null,
       "gpu_index": 0,
-      "models": ["gemma4:26b"],
+      "models": [
+        "gemma4:26b",
+        "gemma4:31b"
+      ],
       "state": "active"
+    },
+    {
+      "hostname": "selene-uma16-06",
+      "node_type": "mac_client",
+      "ollama_url": "http://198.51.100.22:11434",
+      "gpu_label": "Apple Silicon 16 GB Unified Memory Class",
+      "vram_gb": 16.0,
+      "nvml_mode": "none",
+      "ssh_nvml": null,
+      "gpu_index": 0,
+      "models": [
+        "gemma4:12b"
+      ],
+      "state": "disabled"
     }
   ]
 }

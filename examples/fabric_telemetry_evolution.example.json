@@ -1,0 +1,209 @@
+{
+  "disclaimer": "100% FICTITIOUS HOSTNAMES & RFC-5737 TEST-NET-1/2 IP ADDRESSES (192.0.2.0/24, 198.51.100.0/24). Illustrates the exact unmodified PostgreSQL lex_telemetry schema evolution (schema_version 3 -> 4) and live --state-file runtime snapshot for pedagogical storytelling.",
+  "canonical_studies_lineage": [
+    {
+      "ordinal_index": 1,
+      "study_id": "STUDY-20261227-SOAK2",
+      "study_name": "V3 Overnight Multi-Silicon ABAB Soak (Unsplit End-to-End Joules)",
+      "cso_id": "CSO-WILD-SOAK-2",
+      "repo_count": 202,
+      "prompt_count": 202,
+      "hash_alg": "SHA3-512",
+      "parent_ordinal_root": "GENESIS",
+      "ordinal_root_prefix": "ed0592b2669726f4",
+      "lessons_that_drove_v4": [
+        "One-shot remote SSH power polling missed sub-2s completions or returned 0.00 J on non-CUDA UMA endpoints.",
+        "Unsplit wall_ms and joules coupled prefill savings with stochastic decode output length.",
+        "Adjacent warm turns without equal-length cold nonces suffered prefix KV-cache bleed."
+      ]
+    },
+    {
+      "ordinal_index": 2,
+      "study_id": "STUDY-20261229-SOAK4",
+      "study_name": "V4 Hostile-Referee Three-Regime Persistent 100ms NVML & Programmatic Accuracy Soak",
+      "cso_id": "CSO-V4-THREE-REGIME-127",
+      "repo_count": 127,
+      "prompt_count": 181,
+      "hash_alg": "SHA3-512",
+      "parent_ordinal_root": "ed0592b2669726f4",
+      "ordinal_root_prefix": "9a4c71e08b3d52a1",
+      "v4_instrumentation_upgrades": [
+        "Added columns 15..22 to silicon_runs (eval_tokens, prompt_eval_ms, eval_ms, prefill_joules, decode_joules, j_per_out_tok, cache_mode, schema_version=4) without breaking V3 rows.",
+        "Isolated three matched regimes: prefill_only (1-token decode, -68.2% J), cold (equal-length nonce cache bust, -28.9% J), and warm_prefix (KV-cache hit parity p=0.764).",
+        "Added fail-closed native Ollama check rejecting 0.1.32 proxy wrappers that stripped prompt_eval_duration.",
+        "Added task_eval_runs table (144 deterministic Python-graded trials, +16.7 pp on Sparse MoE 26B at -46.9% J)."
+      ]
+    }
+  ],
+  "controller_runtime_state_snapshot": {
+    "updated_at": "2026-12-29T09:42:15Z",
+    "study_id": "STUDY-20261229-SOAK4",
+    "global_mode": "active",
+    "power_failover_state": "NORMAL",
+    "clean_deed_cohort_count": 181,
+    "completed_v4_runs": 13590,
+    "target_v4_runs": 14400,
+    "workers": [
+      {
+        "hostname": "atlas-hbm2-01",
+        "desired_state": "active",
+        "runtime_state": "running",
+        "live_models": [
+          "gemma4:31b",
+          "gemma4:26b"
+        ],
+        "current_job": "phase=cold model=gemma4:31b batch_offset=40 pairs=10",
+        "batches_completed": 58,
+        "task_eval_completed": true,
+        "last_update": "2026-12-29T09:42:12Z"
+      },
+      {
+        "hostname": "zephyr-blackwell-02",
+        "desired_state": "active",
+        "runtime_state": "running",
+        "live_models": [
+          "gemma4:26b"
+        ],
+        "current_job": "phase=prefill_only model=gemma4:26b batch_offset=110 pairs=10",
+        "batches_completed": 142,
+        "task_eval_completed": true,
+        "last_update": "2026-12-29T09:42:14Z"
+      },
+      {
+        "hostname": "boreas-pascal24-03",
+        "desired_state": "draining",
+        "runtime_state": "drained",
+        "live_models": [
+          "gemma4:26b"
+        ],
+        "current_job": "",
+        "batches_completed": 96,
+        "task_eval_completed": true,
+        "last_update": "2026-12-29T09:38:04Z"
+      },
+      {
+        "hostname": "kronos-coordinator-04",
+        "desired_state": "paused",
+        "runtime_state": "paused",
+        "live_models": [
+          "gemma4:12b"
+        ],
+        "current_job": "",
+        "batches_completed": 24,
+        "task_eval_completed": false,
+        "last_update": "2026-12-29T08:15:00Z"
+      },
+      {
+        "hostname": "helios-uma64-05",
+        "desired_state": "active",
+        "runtime_state": "running",
+        "live_models": [
+          "gemma4:26b",
+          "gemma4:31b"
+        ],
+        "current_job": "phase=warm_prefix model=gemma4:26b batch_offset=70 pairs=10",
+        "batches_completed": 84,
+        "task_eval_completed": true,
+        "last_update": "2026-12-29T09:42:10Z"
+      }
+    ]
+  },
+  "silicon_runs_schema_evolution_samples": {
+    "v3_legacy_row_sample": {
+      "run_id": 4102,
+      "defect_id": 39,
+      "node_name": "zephyr-blackwell-02",
+      "gpu_name": "16 GB Consumer Blackwell CUDA Class",
+      "arch_class": "MoE",
+      "model_name": "gemma4:26b",
+      "arm": "LEX_ABAB",
+      "prompt_tokens": 481,
+      "wall_ms": 3399.1,
+      "avg_watts": 33.23,
+      "joules": 112.96,
+      "tok_per_sec": 41.8,
+      "passed": true,
+      "recorded_at": "2026-12-28T04:12:09Z",
+      "eval_tokens": null,
+      "prompt_eval_ms": null,
+      "eval_ms": null,
+      "prefill_joules": null,
+      "decode_joules": null,
+      "j_per_out_tok": null,
+      "cache_mode": "cold",
+      "schema_version": 3
+    },
+    "v4_prefill_only_row_sample": {
+      "run_id": 18420,
+      "defect_id": 39,
+      "node_name": "atlas-hbm2-01",
+      "gpu_name": "32 GB Datacenter CUDA Class (HBM2)",
+      "arch_class": "Dense",
+      "model_name": "gemma4:31b",
+      "arm": "Control_ABAB",
+      "prompt_tokens": 3068,
+      "wall_ms": 9705.5,
+      "avg_watts": 125.28,
+      "joules": 1215.86,
+      "tok_per_sec": 0.1,
+      "passed": true,
+      "recorded_at": "2026-12-29T06:18:44Z",
+      "eval_tokens": 1,
+      "prompt_eval_ms": 9682.1,
+      "eval_ms": 23.4,
+      "prefill_joules": 1036.17,
+      "decode_joules": 0.0,
+      "j_per_out_tok": 1215.86,
+      "cache_mode": "prefill_only",
+      "schema_version": 4
+    },
+    "v4_prefill_only_paired_lex_row_sample": {
+      "run_id": 18421,
+      "defect_id": 39,
+      "node_name": "atlas-hbm2-01",
+      "gpu_name": "32 GB Datacenter CUDA Class (HBM2)",
+      "arch_class": "Dense",
+      "model_name": "gemma4:31b",
+      "arm": "LEX_ABAB",
+      "prompt_tokens": 922,
+      "wall_ms": 4349.6,
+      "avg_watts": 98.96,
+      "joules": 430.45,
+      "tok_per_sec": 0.23,
+      "passed": true,
+      "recorded_at": "2026-12-29T06:18:49Z",
+      "eval_tokens": 1,
+      "prompt_eval_ms": 4327.0,
+      "eval_ms": 22.6,
+      "prefill_joules": 257.52,
+      "decode_joules": 0.0,
+      "j_per_out_tok": 430.45,
+      "cache_mode": "prefill_only",
+      "schema_version": 4
+    },
+    "v4_warm_prefix_parity_row_sample": {
+      "run_id": 24910,
+      "defect_id": 39,
+      "node_name": "zephyr-blackwell-02",
+      "gpu_name": "16 GB Consumer Blackwell CUDA Class",
+      "arch_class": "MoE",
+      "model_name": "gemma4:26b",
+      "arm": "LEX_ABAB",
+      "prompt_tokens": 671,
+      "wall_ms": 2789.2,
+      "avg_watts": 90.31,
+      "joules": 251.88,
+      "tok_per_sec": 29.94,
+      "passed": true,
+      "recorded_at": "2026-12-29T08:51:03Z",
+      "eval_tokens": 84,
+      "prompt_eval_ms": 412.5,
+      "eval_ms": 2376.7,
+      "prefill_joules": 57.54,
+      "decode_joules": 195.59,
+      "j_per_out_tok": 3.0,
+      "cache_mode": "warm_prefix",
+      "schema_version": 4
+    }
+  }
+}
